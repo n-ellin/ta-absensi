@@ -1,0 +1,43 @@
+/* Halaman Ubah Data Akun (form dasar dari tambahakun.css) */
+.ubah-wrap{width:100%;max-width:388px;margin:0 auto}
+.ubah-title{font-size:18px;font-weight:500;letter-spacing:-.3px;margin:18px 0 14px;animation:u-in .4s ease backwards}
+.ubah-wrap .form-card{max-width:none;animation:u-in .4s ease .06s backwards}
+.hint-warn{color:#9a6a1f;margin-top:6px}
+.hint-warn[hidden]{display:none}
+.banner{display:flex;align-items:center;gap:8px;font-size:8px;border-radius:8px;padding:8px 10px;margin-bottom:14px;background:#f6ecdd;border:1px solid #eadcc3;color:#9a6a1f;animation:u-in .25s ease}
+.banner[hidden]{display:none}
+.banner>svg{width:11px;height:11px;flex-shrink:0}
+.banner span{flex:1}
+.banner.danger{background:#f8e6e4;border-color:#efc8c4;color:#b3392f}
+.banner-btn{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:8px;padding:4px 8px;border:1px solid #d9c49b;border-radius:6px;background:transparent;color:inherit;cursor:pointer}
+.banner-btn svg{width:9px;height:9px}
+.banner.danger .banner-btn{display:none}
+.btn-save{display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn-save:disabled,.btn-outline.disabled{opacity:.5;cursor:not-allowed;pointer-events:none}
+.spin{width:9px;height:9px;border:1.5px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:u-spin .7s linear infinite}
+.spin[hidden]{display:none}
+.field input:disabled{background:#f4f2f5;color:#888}
+@keyframes u-spin{to{transform:rotate(360deg)}}
+@keyframes u-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* ===== Ukuran diperbesar (khusus halaman Ubah Data Akun) ===== */
+.ubah-wrap{max-width:540px}
+.ubah-title{font-size:24px;margin:22px 0 18px}
+.ubah-wrap .form-card{padding:26px 26px 24px;border-radius:16px}
+.ubah-wrap .field{margin-bottom:20px}
+.ubah-wrap .field label{font-size:13px;margin-bottom:8px}
+.ubah-wrap .field input[type="text"],
+.ubah-wrap .field input[type="email"]{height:42px;font-size:13px;padding:0 14px;border-radius:9px}
+.ubah-wrap .err{font-size:11.5px;margin-top:7px}
+.ubah-wrap .hint{font-size:11.5px;gap:7px;margin-top:8px}
+.ubah-wrap .hint svg{width:14px;height:14px}
+.ubah-wrap .banner{font-size:12px;gap:10px;padding:11px 14px;margin-bottom:20px;border-radius:10px}
+.ubah-wrap .banner>svg{width:15px;height:15px}
+.ubah-wrap .banner-btn{font-size:11.5px;padding:6px 11px;border-radius:8px;gap:6px}
+.ubah-wrap .banner-btn svg{width:13px;height:13px}
+.ubah-wrap .form-actions{gap:10px;margin-top:6px}
+.ubah-wrap .btn-outline,
+.ubah-wrap .btn-save{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 22px;font-size:13px;border-radius:9px}
+.ubah-wrap .btn-save{gap:8px}
+.ubah-wrap .spin{width:13px;height:13px}

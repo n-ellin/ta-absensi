@@ -1,0 +1,146 @@
+/* Halaman Tambah Akun Staf.
+   Layout dasar (sidebar, topbar, warna, tombol) ikut dari beranda.css — file ini hanya style khusus form. */
+
+/* ================= HALAMAN TAMBAH AKUN ================= */
+.form-title {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.3px;
+  margin: 18px 0 18px;
+}
+
+.form-card {
+  width: 100%;
+  max-width: 388px;
+  margin: 0 auto;
+  background: #fff;
+  border: 1px solid #e8e3e2;
+  border-radius: 14px;
+  padding: 18px 17px 17px;
+}
+
+.field { margin-bottom: 14px; }
+
+.field label,
+.label-like {
+  display: block;
+  font-size: 9px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.field input[type="text"],
+.field input[type="email"] {
+  width: 100%;
+  height: 28px;
+  border: 1px solid #ddd8d7;
+  border-radius: 7px;
+  padding: 0 10px;
+  font-family: inherit;
+  font-size: 9px;
+  color: #1f1b2b;
+  background: #fff;
+  outline: none;
+  transition: border-color .15s;
+}
+.field input::placeholder { color: #9b96a1; }
+.field input:focus { border-color: #272333; }
+.field input.invalid { border-color: #d92d20; }
+
+.err {
+  display: none;
+  margin-top: 5px;
+  font-size: 8px;
+  color: #d92d20;
+}
+.err.show { display: block; }
+
+.role-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(2, auto);
+  grid-auto-flow: column;
+  gap: 10px 14px;
+  margin-bottom: 10px;
+}
+
+.cb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 9px;
+  cursor: pointer;
+  user-select: none;
+}
+.cb input { display: none; }
+.cb .box {
+  width: 12px;
+  height: 12px;
+  border: 1.3px solid #77727f;
+  border-radius: 3px;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  flex-shrink: 0;
+  transition: background .15s, border-color .15s;
+}
+.cb .box svg { width: 8px; height: 8px; display: none; }
+.cb input:checked + .box { background: #272333; border-color: #272333; }
+.cb input:checked + .box svg { display: block; }
+
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 7.5px;
+  color: #6c6877;
+}
+.hint svg { width: 9px; height: 9px; }
+
+.info-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  background: #e6eaef;
+  border: 1px solid #d6dce4;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 16px 0 18px;
+  color: #4a5668;
+}
+.info-box svg { width: 11px; height: 11px; margin-top: 1px; }
+.info-box p { font-size: 8px; line-height: 1.55; }
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.btn-outline {
+  height: 26px;
+  padding: 0 14px;
+  background: #fff;
+  border: 1px solid #272333;
+  border-radius: 8px;
+  font-size: 9px;
+  font-weight: 500;
+  color: #1f1b2b;
+}
+.btn-save { height: 26px; }
+
+/* label checkbox peran harus tetap sejajar (menimpa .field label) */
+.field label.cb {
+  display: flex;
+  margin-bottom: 0;
+  font-weight: 400;
+}
+
+/* tombol Batal berupa link: samakan dengan tombol */
+a.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-save:disabled { opacity: .6; cursor: default; }
