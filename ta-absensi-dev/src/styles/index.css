@@ -1,0 +1,540 @@
+@layer theme, bootstrap, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "bootstrap/dist/css/bootstrap.min.css" layer(bootstrap);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* =========================================================
+   Design tokens E-Absensi
+   ========================================================= */
+:root {
+  /* Merek */
+  --color-brand-primary: #282333;
+  --color-brand-secondary: #514857;
+  --color-brand-accent: #807583;
+
+  /* Latar */
+  --color-bg-main: #f5efef;
+  --color-bg-card: #ffffff;
+  --color-bg-soft: #f9f5f5;
+
+  /* Teks */
+  --color-text-primary: #282333;
+  --color-text-secondary: #514857;
+  --color-text-muted: #807583;
+  --color-text-disabled: #c4bdc5;
+  --color-text-light: #ffffff;
+
+  /* Garis */
+  --color-border: #d1c7d1;
+  --color-border-strong: #b1a8b2;
+  --color-border-focus: #514857;
+
+  /* Status */
+  --color-success: #4f7a64;
+  --color-warning: #a47745;
+  --color-danger: #a05252;
+  --color-info: #5c718a;
+  --color-success-bg: #e8f0eb;
+  --color-warning-bg: #f4ede3;
+  --color-danger-bg: #f4e7e7;
+  --color-info-bg: #e9eef2;
+}
+
+/* =========================================================
+   Petakan token ke variabel Bootstrap
+   ========================================================= */
+:root {
+  --bs-body-bg: var(--color-bg-main);
+  --bs-body-color: var(--color-text-primary);
+  --bs-body-color-rgb: 40, 35, 51;
+  --bs-body-font-family: "Poppins", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --bs-secondary-color: var(--color-text-muted);
+  --bs-border-color: var(--color-border);
+
+  --bs-primary: var(--color-brand-primary);
+  --bs-primary-rgb: 40, 35, 51;
+  --bs-secondary: var(--color-text-muted);
+  --bs-secondary-rgb: 128, 117, 131;
+  --bs-dark: var(--color-brand-primary);
+  --bs-dark-rgb: 40, 35, 51;
+
+  --bs-success: var(--color-success);
+  --bs-success-rgb: 79, 122, 100;
+  --bs-warning: var(--color-warning);
+  --bs-warning-rgb: 164, 119, 69;
+  --bs-danger: var(--color-danger);
+  --bs-danger-rgb: 160, 82, 82;
+  --bs-info: var(--color-info);
+  --bs-info-rgb: 92, 113, 138;
+
+  /* Alert (alert-success, alert-danger, dst.) */
+  --bs-success-bg-subtle: var(--color-success-bg);
+  --bs-success-text-emphasis: var(--color-success);
+  --bs-success-border-subtle: var(--color-success);
+  --bs-warning-bg-subtle: var(--color-warning-bg);
+  --bs-warning-text-emphasis: var(--color-warning);
+  --bs-warning-border-subtle: var(--color-warning);
+  --bs-danger-bg-subtle: var(--color-danger-bg);
+  --bs-danger-text-emphasis: var(--color-danger);
+  --bs-danger-border-subtle: var(--color-danger);
+  --bs-info-bg-subtle: var(--color-info-bg);
+  --bs-info-text-emphasis: var(--color-info);
+  --bs-info-border-subtle: var(--color-info);
+
+  /* Validasi form */
+  --bs-form-invalid-color: var(--color-danger);
+  --bs-form-invalid-border-color: var(--color-danger);
+
+  /* Link */
+  --bs-link-color: var(--color-brand-secondary);
+  --bs-link-color-rgb: 81, 72, 87;
+  --bs-link-hover-color: var(--color-brand-primary);
+  --bs-link-hover-color-rgb: 40, 35, 51;
+}
+
+/* =========================================================
+   Tombol
+   ========================================================= */
+.btn-dark {
+  --bs-btn-bg: var(--color-brand-primary);
+  --bs-btn-border-color: var(--color-brand-primary);
+  --bs-btn-hover-bg: var(--color-brand-secondary);
+  --bs-btn-hover-border-color: var(--color-brand-secondary);
+  --bs-btn-active-bg: var(--color-brand-secondary);
+  --bs-btn-active-border-color: var(--color-brand-secondary);
+  --bs-btn-disabled-bg: var(--color-brand-accent);
+  --bs-btn-disabled-border-color: var(--color-brand-accent);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--color-text-primary);
+  --bs-btn-border-color: var(--color-border);
+  --bs-btn-hover-color: var(--color-text-primary);
+  --bs-btn-hover-bg: var(--color-bg-soft);
+  --bs-btn-hover-border-color: var(--color-border-strong);
+  --bs-btn-active-color: var(--color-text-primary);
+  --bs-btn-active-bg: var(--color-bg-soft);
+  --bs-btn-active-border-color: var(--color-border-strong);
+  --bs-btn-disabled-color: var(--color-text-disabled);
+  --bs-btn-disabled-border-color: var(--color-border);
+}
+
+/* =========================================================
+   Autofill Chrome: hilangkan latar biru
+   ========================================================= */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px var(--color-bg-card) inset;
+  -webkit-text-fill-color: var(--color-text-primary);
+  caret-color: var(--color-text-primary);
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* =========================================================
+   Form: fokus satu kesatuan untuk input-group
+   ========================================================= */
+.input-group:not(:has(.is-invalid)) {
+  border-radius: var(--bs-border-radius);
+}
+
+.input-group:not(:has(.is-invalid)):focus-within .form-control,
+.input-group:not(:has(.is-invalid)):focus-within .form-select,
+.input-group:not(:has(.is-invalid)):focus-within .input-group-text {
+  border-color: var(--color-border-focus);
+}
+
+.input-group:not(:has(.is-invalid)) .form-control:focus,
+.input-group:not(:has(.is-invalid)) .form-select:focus {
+  box-shadow: none;
+}
+
+/* Input group saat validasi error */
+.input-group:has(.is-invalid) {
+  border-radius: var(--bs-border-radius);
+  box-shadow: 0 0 0 0.2rem rgba(160, 82, 82, 0.15);
+}
+
+.input-group:has(.is-invalid) .input-group-text {
+  border-color: var(--color-danger);
+  background-color: var(--color-bg-card);
+}
+
+.input-group:has(.is-invalid) .form-control.is-invalid {
+  border-color: var(--color-danger);
+  background-image: none;
+  box-shadow: none;
+}
+
+/* Checkbox */
+.form-check-input:checked {
+  background-color: var(--color-brand-primary);
+  border-color: var(--color-brand-primary);
+}
+
+.form-check-input:focus {
+  border-color: var(--color-border-focus);
+  box-shadow: 0 0 0 0.2rem rgba(209, 199, 209, 0.5);
+}
+
+/* Card dan field tetap putih meski latar halaman krem */
+.card {
+  --bs-card-bg: var(--color-bg-card);
+}
+
+.form-control,
+.form-select,
+.form-check-input:not(:checked) {
+  background-color: var(--color-bg-card);
+}
+
+/* Fokus tetap memakai token kartu; bawaan Bootstrap memakai --bs-body-bg
+   sehingga isi input berubah warna hanya karena di-fokus. */
+.form-control:focus,
+.form-select:focus {
+  background-color: var(--color-bg-card);
+}
+
+/* =========================================================
+   Tagline sidebar Login/Register
+   Font Poppins (global), ukuran diturunkan 14px -> 13px supaya tetap
+   satu baris di dalam kotak 340px. Desain Figma memakai font sistem
+   (314px, satu baris), jadi Poppins yang lebih lebar perlu disesuaikan.
+   ========================================================= */
+aside p.small {
+  font-size: 0.8125rem;
+}
+
+/* =========================================================
+   Layout auth satu kolom (alur multi-langkah)
+   Dipakai halaman Lupa Kata Sandi: stepper di atas, kartu di tengah.
+   MOBILE-FIRST: nilai dasar untuk layar HP, lalu diperbesar lewat
+   breakpoint min-width ke tablet (md) dan web (lg).
+   ========================================================= */
+.auth-centered {
+  min-height: 100vh;
+  min-height: 100dvh; /* HP: tidak terpotong bilah alamat browser */
+}
+
+.auth-centered__header {
+  width: 100%;
+  margin-bottom: 1.5rem;
+}
+
+.auth-centered__card {
+  width: 100%;
+  max-width: 45.125rem; /* 722px sesuai Figma */
+  background-color: var(--color-bg-card);
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  padding: 1.5rem 1.25rem;
+}
+
+@media (min-width: 576px) {
+  .auth-centered__card {
+    padding: 1.875rem; /* 30px */
+  }
+}
+
+@media (min-width: 768px) {
+  .auth-centered__header {
+    margin-bottom: 3rem;
+  }
+}
+
+@media (min-width: 992px) {
+  .auth-centered__header {
+    margin-bottom: 5rem; /* 80px ke kartu */
+  }
+}
+
+/* =========================================================
+   Form Lupa Kata Sandi
+   Semua selector diawali .auth-form agar tidak memengaruhi Login/Register.
+   ========================================================= */
+
+/* Kolom form dibatasi 506px dan dipusatkan di dalam kartu 722px (30px padding)
+   sehingga field, tombol, dan catatan selebar 660px seperti di Figma.
+   --bs-border-radius: input memakai radius 8px; tombol mengeset radius sendiri. */
+.auth-form {
+  max-width: 31.625rem;
+  margin-inline: auto;
+  --bs-border-radius: 0.5rem;
+}
+
+/* Judul: 30px bold (kelas .h4 tetap ada untuk margin & baris). */
+.auth-form h1 {
+  font-size: 1.875rem;
+  line-height: 2rem;
+}
+
+/* Deskripsi: 14px, jarak 32px ke field pertama. */
+.auth-form__desc {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+/* Label: 8px ke input, berat Medium (Figma Poppins Medium). */
+.auth-form .form-label {
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+}
+
+.auth-form__icon {
+  width: 4rem;
+  height: 4rem;
+  margin: 0 auto 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #ede7e7;
+  border-radius: 50%;
+  background-color: var(--color-bg-main);
+  color: var(--color-brand-primary);
+}
+
+/* Target sentuh nyaman di HP (>= 44px); font input tetap 16px agar iOS tidak zoom saat fokus */
+.auth-form .form-control,
+.auth-form .input-group-text {
+  min-height: 2.75rem;
+}
+
+.auth-form__btn {
+  min-height: 3.25rem; /* 52px */
+  padding: 0.875rem 1rem;
+  font-size: 1rem; /* 16px */
+  text-align: center;
+  border-radius: 0.75rem; /* 12px */
+}
+
+.auth-form__btn + .auth-form__btn {
+  margin-top: 0.625rem; /* 10px */
+}
+
+/* Tombol sekunder: garis gelap sesuai Figma, bukan border abu bawaan. */
+.auth-form .btn-outline-secondary {
+  --bs-btn-border-color: var(--color-brand-primary);
+  --bs-btn-hover-border-color: var(--color-brand-primary);
+  --bs-btn-active-border-color: var(--color-brand-primary);
+}
+
+.auth-form__note {
+  font-size: 0.9375rem; /* 15px */
+  color: var(--color-text-secondary);
+  gap: 1.25rem; /* 20px antara ikon dan teks */
+}
+
+/* Ikon sejajar baris pertama saat catatan membungkus di layar sempit */
+.auth-form__note svg {
+  margin-top: 0.1875rem;
+}
+
+/* Alert di halaman ini: tanpa border, teks sedikit lebih kecil (sesuai Figma) */
+.auth-form .alert {
+  border: 0;
+  font-size: 0.78rem;
+  margin-bottom: 0.75rem;
+}
+
+/* Alert di bawah input: rapatkan jarak ke input */
+.auth-form .mb-3 + .alert {
+  margin-top: -0.5rem;
+}
+
+/* Tombol loading/disabled sesuai Figma (#c4bdc5). Dibatasi ke form ini agar
+   tombol Login/Register tidak ikut berubah. */
+.auth-form .btn-dark.auth-form__btn {
+  --bs-btn-disabled-bg: var(--color-text-disabled);
+  --bs-btn-disabled-border-color: var(--color-text-disabled);
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-disabled-opacity: 1;
+}
+
+/* Disabled karena limit: teks redup, bukan putih seperti saat loading */
+.auth-form .btn-dark.auth-form__btn.is-cooldown {
+  --bs-btn-disabled-color: color-mix(
+    in srgb,
+    var(--color-text-muted) 60%,
+    var(--color-text-disabled)
+  );
+}
+
+/* Input terisi (tidak fokus, tidak error): border lebih gelap daripada kosong */
+.auth-form
+  .input-group:not(:has(.is-invalid)):not(:focus-within):has(
+    .form-control:not(:placeholder-shown)
+  )
+  :is(.form-control, .input-group-text) {
+  border-color: var(--color-brand-accent);
+}
+
+/* Surel akun pada Ganti Kata Sandi: terkunci (readonly), isi abu-abu tanpa
+   border sesuai Figma. Memakai kelas khusus agar field readonly di alur lain
+   (mis. saat submit Lupa Kata Sandi) tidak ikut berubah. */
+.auth-form
+  .input-group:has(.auth-form__input--locked)
+  :is(.form-control, .input-group-text) {
+  background-color: var(--color-bg-soft);
+  border-color: transparent;
+  color: var(--color-text-secondary);
+}
+
+@media (min-width: 768px) {
+  .auth-form__icon {
+    width: 5.625rem; /* 90px */
+    height: 5.625rem;
+    margin-bottom: 1.875rem; /* 30px */
+  }
+}
+
+/* =========================================================
+   Kotak OTP (OtpInput)
+   MOBILE-FIRST: kotak mengecil mengikuti lebar layar (maks. 44px),
+   lalu diperbesar ke tablet dan web.
+   ========================================================= */
+.otp-input {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+}
+
+.otp-input__box {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 2.75rem;
+  height: 3rem;
+  padding: 0;
+  text-align: center;
+  font-size: 1.125rem; /* >= 16px agar iOS tidak zoom saat fokus */
+  font-weight: 700;
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-card);
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem; /* 12px */
+  outline: 0;
+  appearance: none;
+}
+
+.otp-input__box::placeholder {
+  color: var(--color-text-disabled);
+  font-weight: 400;
+  opacity: 1;
+}
+
+.otp-input__box:focus {
+  border-color: var(--color-border-focus);
+}
+
+.otp-input__box--invalid,
+.otp-input__box--invalid:focus {
+  border-color: var(--color-danger);
+}
+
+.otp-input__box--valid,
+.otp-input__box--valid:focus {
+  border-color: var(--color-success);
+}
+
+.otp-input__box--muted,
+.otp-input__box:disabled {
+  color: var(--color-text-muted);
+}
+
+.otp-input__dash {
+  flex: 0 0 0.625rem;
+  height: 2px;
+  background-color: var(--color-border-strong);
+}
+
+@media (min-width: 768px) {
+  .otp-input {
+    gap: 0.9375rem; /* 15px */
+  }
+
+  .otp-input__box {
+    height: 3.5rem; /* 56px */
+  }
+
+  .otp-input__dash {
+    flex-basis: 1rem;
+  }
+}
+
+/* =========================================================
+   Langkah verifikasi OTP: pesan, sisa percobaan, kirim ulang
+   ========================================================= */
+.otp-feedback {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.otp-feedback svg {
+  flex-shrink: 0;
+  margin-top: 0.0625rem;
+}
+
+.otp-feedback--error {
+  color: var(--color-danger);
+}
+
+.otp-feedback--success {
+  color: var(--color-success);
+}
+
+/* HP: dua baris bertumpuk di tengah; mulai 576px: kiri dan kanan */
+.auth-form__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  margin-block: 2rem; /* 32px ke kotak OTP dan ke tombol */
+  margin-inline: auto;
+  max-width: 25.875rem; /* 414px, dipusatkan seperti Figma */
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+@media (min-width: 576px) {
+  .auth-form__meta {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}
+
+.auth-form__countdown {
+  color: var(--color-text-muted);
+}
+
+.auth-form__countdown.is-disabled {
+  color: var(--color-text-disabled);
+}
+
+.auth-form .auth-form__link {
+  padding: 0;
+  border: 0;
+  font-size: inherit;
+  font-weight: 500;
+  vertical-align: baseline;
+  color: var(--color-text-primary);
+  text-decoration: underline;
+}
+
+/* =========================================================
+   Buat Kata Sandi Baru: varian ikon sukses (layar selesai)
+   ========================================================= */
+.auth-form__icon.auth-form__icon--success {
+  background-color: var(--color-success-bg);
+  color: var(--color-success);
+}
