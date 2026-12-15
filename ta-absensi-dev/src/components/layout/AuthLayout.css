@@ -1,0 +1,289 @@
+/* Split auth layout (Login, Register, Complete Google Profile).
+   Mobile-first: full-bleed white layout on small screens, elevated floating
+   card on tablet+, and 2-column split panel on desktop (>= 992px). */
+
+.auth-split {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+}
+
+.auth-split__aside {
+  display: none;
+}
+
+.auth-split__main {
+  flex: 1 1 0%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 3rem 1.5rem 2rem;
+  background-color: #ffffff;
+}
+
+.auth-split__mobile-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.auth-split__mobile-logo {
+  height: 58px;
+  width: auto;
+  display: block;
+}
+
+.auth-split__mobile-title {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1rem;
+  color: var(--color-brand-primary);
+}
+
+.auth-split__card {
+  width: 100%;
+  max-width: 400px;
+}
+
+/* Tablet+: centered floating white card on subtle cool canvas */
+@media (min-width: 576px) {
+  .auth-split {
+    background-color: #f8f9fc;
+  }
+
+  .auth-split__main {
+    justify-content: center;
+    padding: 2.5rem 1.5rem;
+    background-color: #f8f9fc;
+  }
+
+  .auth-split__mobile-brand {
+    margin-bottom: 1.5rem;
+  }
+
+  .auth-split__card {
+    max-width: 581px;
+    background-color: var(--color-bg-card);
+    border: 1px solid rgba(243, 244, 246, 0.9);
+    border-radius: 1rem;
+    padding: 2.5rem 2.3125rem;
+    box-shadow:
+      0 10px 30px -4px rgba(0, 0, 0, 0.05),
+      0 4px 12px -2px rgba(0, 0, 0, 0.03);
+  }
+}
+
+/* Desktop+: 2-column split panel with #E8E3E8 aside */
+@media (min-width: 992px) {
+  .auth-split {
+    flex-direction: row;
+  }
+
+  .auth-split__aside {
+    display: flex;
+    flex: 0 0 clamp(360px, 38.2%, 550px);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 3rem 3.5rem;
+    background-color: #e8e3e8;
+    color: var(--color-brand-primary);
+  }
+
+  .auth-split__aside-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3.5rem;
+    max-width: 438px;
+  }
+
+  .auth-split__aside-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .auth-split__aside-logo {
+    height: clamp(136px, 12vw, 173px);
+    width: auto;
+    display: block;
+  }
+
+  .auth-split__aside-title {
+    font-size: 1.5625rem;
+    font-weight: 700;
+    line-height: 1.75rem;
+    margin: 0;
+    color: var(--color-brand-primary);
+  }
+
+  .auth-split__aside-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    max-width: 390px;
+  }
+
+  .auth-split__aside-headline {
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.75rem;
+    margin: 0;
+    color: var(--color-brand-primary);
+  }
+
+  .auth-split__aside-sub {
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.25rem;
+    margin: 0;
+    color: var(--color-brand-primary);
+  }
+
+  .auth-split__mobile-brand {
+    display: none;
+  }
+
+  .auth-split__main {
+    padding: 3rem 2.5rem;
+  }
+
+  .auth-split__card {
+    padding: 3rem 2.3125rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .auth-split__main {
+    padding: 4rem;
+  }
+}
+
+/* =========================================================
+   Auth Card Form Controls (Login / Register / Google Complete)
+   ========================================================= */
+.auth-card-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  --bs-border-radius: 0.5rem;
+}
+
+.auth-card-form__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.auth-card-form__title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 2rem;
+  letter-spacing: -0.02em;
+  color: var(--color-brand-primary);
+  margin: 0;
+}
+
+.auth-card-form__subtitle {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.auth-card-form .form-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-brand-primary);
+  margin-bottom: 0.375rem;
+}
+
+.auth-card-form .input-group-text,
+.auth-card-form .form-control {
+  min-height: 3.0625rem; /* 49px */
+  font-size: 0.875rem;
+  border-color: var(--color-border);
+}
+
+.auth-card-form .form-control {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  color: var(--color-text-primary);
+}
+
+.auth-card-form .form-control::placeholder {
+  color: #a39aa5;
+  opacity: 1;
+}
+
+.auth-card-form .input-group-text {
+  color: var(--color-text-muted);
+}
+
+/* Locked / disabled input state matching Figma (#F0EDEF / #F1EEF1) */
+.auth-card-form .input-group:has(.form-control:disabled),
+.auth-card-form .input-group:has(.auth-input--locked) {
+  background-color: #f0edef;
+  border-radius: 0.5rem;
+}
+
+.auth-card-form .form-control:disabled,
+.auth-card-form .form-control.auth-input--locked,
+.auth-card-form .input-group:has(.form-control:disabled) .input-group-text,
+.auth-card-form .input-group:has(.auth-input--locked) .input-group-text {
+  background-color: #f0edef;
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.auth-card-form__btn {
+  min-height: 3.0625rem; /* 49px */
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.auth-card-form .btn-dark.auth-card-form__btn {
+  --bs-btn-disabled-bg: #c5bdc7;
+  --bs-btn-disabled-border-color: #c5bdc7;
+  --bs-btn-disabled-color: #ffffff;
+  --bs-btn-disabled-opacity: 1;
+}
+
+.auth-card-form__link {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-brand-primary);
+  text-decoration: none;
+}
+
+.auth-card-form__link:hover {
+  text-decoration: underline;
+}
+
+.auth-card-form__footer {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.auth-card-form__note {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  margin: 0;
+}
