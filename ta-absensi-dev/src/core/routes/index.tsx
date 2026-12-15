@@ -3,6 +3,7 @@ import { createBrowserRouter, Outlet } from "react-router-dom";
 import lazyWithRetry from "./lazyWithRetry";
 import ProtectedRoute from "./ProtectedRoute";
 import PageLoader from "@/components/ui/PageLoader";
+import appRoutes from "./appRoutes";
 
 const ErrorPage = lazyWithRetry(() =>
   import("@/features/errors/pages/ErrorPage").then((m) => ({
@@ -11,6 +12,9 @@ const ErrorPage = lazyWithRetry(() =>
 );
 const RegisterPage = lazyWithRetry(
   () => import("@/features/auth/pages/RegisterPage"),
+);
+const CompleteGoogleRegisterPage = lazyWithRetry(
+  () => import("@/features/auth/pages/CompleteGoogleRegisterPage"),
 );
 const LoginPage = lazyWithRetry(
   () => import("@/features/auth/pages/LoginPage"),
@@ -62,6 +66,10 @@ const router = createBrowserRouter([
         element: withSuspense(<RegisterPage />),
       },
       {
+        path: "/register/google",
+        element: withSuspense(<CompleteGoogleRegisterPage />),
+      },
+      {
         path: "/forgot-password",
         element: withSuspense(<ForgotPasswordPage />),
       },
@@ -93,6 +101,7 @@ const router = createBrowserRouter([
           },
         ],
       },
+      appRoutes,
       // Taruh route aplikasi lain di sini, di atas catch-all
       {
         path: "/error/:code",
