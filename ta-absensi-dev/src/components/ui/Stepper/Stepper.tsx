@@ -6,14 +6,15 @@ export interface StepperProps {
   currentStep: number;
 }
 
-const CIRCLE_SIZE = 28;
-const STEP_WIDTH = 64;
+const CIRCLE_SIZE = 32;
+const STEP_WIDTH = 76;
+const CONNECTOR_SIZE = 2;
 
 export function Stepper({ steps, currentStep }: StepperProps) {
   return (
     <ol
       className="list-unstyled d-flex w-100 mx-auto mb-0 p-0"
-      style={{ maxWidth: "34rem" }}
+      style={{ maxWidth: "37.8125rem" }}
       aria-label="Langkah"
     >
       {steps.map((label, index) => {
@@ -39,15 +40,15 @@ export function Stepper({ steps, currentStep }: StepperProps) {
                     ? "bg-dark text-white border-dark"
                     : "bg-white text-secondary"
                 }`}
-                style={{ width: CIRCLE_SIZE, height: CIRCLE_SIZE, fontSize: 12 }}
+                style={{ width: CIRCLE_SIZE, height: CIRCLE_SIZE, fontSize: 14 }}
               >
                 {isDone ? <Check size={14} aria-hidden="true" /> : index + 1}
               </span>
               <span
-                className={`mt-1 text-nowrap ${
+                className={`mt-2 text-nowrap ${
                   isReached ? "fw-semibold" : "text-secondary"
                 }`}
-                style={{ fontSize: 12 }}
+                style={{ fontSize: 13 }}
               >
                 {label}
                 {isDone && <span className="visually-hidden"> (selesai)</span>}
@@ -61,8 +62,8 @@ export function Stepper({ steps, currentStep }: StepperProps) {
                 style={{
                   // Bukan border-top: kelas Bootstrap itu !important sehingga warna inline kalah.
                   backgroundColor: "var(--color-brand-primary)",
-                  marginTop: CIRCLE_SIZE / 2,
-                  height: 1,
+                  marginTop: (CIRCLE_SIZE - CONNECTOR_SIZE) / 2,
+                  height: CONNECTOR_SIZE,
                 }}
                 aria-hidden="true"
               />

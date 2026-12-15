@@ -48,6 +48,8 @@
   --bs-body-bg: var(--color-bg-main);
   --bs-body-color: var(--color-text-primary);
   --bs-body-color-rgb: 40, 35, 51;
+  --bs-body-font-family: "Poppins", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
   --bs-secondary-color: var(--color-text-muted);
   --bs-border-color: var(--color-border);
 
@@ -139,10 +141,6 @@ input:-webkit-autofill:active {
   border-radius: var(--bs-border-radius);
 }
 
-.input-group:not(:has(.is-invalid)):focus-within {
-  box-shadow: 0 0 0 0.2rem rgba(209, 199, 209, 0.5);
-}
-
 .input-group:not(:has(.is-invalid)):focus-within .form-control,
 .input-group:not(:has(.is-invalid)):focus-within .form-select,
 .input-group:not(:has(.is-invalid)):focus-within .input-group-text {
@@ -193,6 +191,23 @@ input:-webkit-autofill:active {
   background-color: var(--color-bg-card);
 }
 
+/* Fokus tetap memakai token kartu; bawaan Bootstrap memakai --bs-body-bg
+   sehingga isi input berubah warna hanya karena di-fokus. */
+.form-control:focus,
+.form-select:focus {
+  background-color: var(--color-bg-card);
+}
+
+/* =========================================================
+   Tagline sidebar Login/Register
+   Font Poppins (global), ukuran diturunkan 14px -> 13px supaya tetap
+   satu baris di dalam kotak 340px. Desain Figma memakai font sistem
+   (314px, satu baris), jadi Poppins yang lebih lebar perlu disesuaikan.
+   ========================================================= */
+aside p.small {
+  font-size: 0.8125rem;
+}
+
 /* =========================================================
    Layout auth satu kolom (alur multi-langkah)
    Dipakai halaman Lupa Kata Sandi: stepper di atas, kartu di tengah.
@@ -211,16 +226,16 @@ input:-webkit-autofill:active {
 
 .auth-centered__card {
   width: 100%;
-  max-width: 42rem;
+  max-width: 45.125rem; /* 722px sesuai Figma */
   background-color: var(--color-bg-card);
-  border: 1px solid #eeedf0;
+  border: 1px solid #e2e8f0;
   border-radius: 1rem;
   padding: 1.5rem 1.25rem;
 }
 
 @media (min-width: 576px) {
   .auth-centered__card {
-    padding: 2rem 2.5rem;
+    padding: 1.875rem; /* 30px */
   }
 }
 
@@ -228,19 +243,11 @@ input:-webkit-autofill:active {
   .auth-centered__header {
     margin-bottom: 3rem;
   }
-
-  .auth-centered__card {
-    padding: 3rem 4rem;
-  }
 }
 
 @media (min-width: 992px) {
   .auth-centered__header {
-    margin-bottom: 4rem;
-  }
-
-  .auth-centered__card {
-    padding: 3rem 6rem;
+    margin-bottom: 5rem; /* 80px ke kartu */
   }
 }
 
@@ -248,6 +255,37 @@ input:-webkit-autofill:active {
    Form Lupa Kata Sandi
    Semua selector diawali .auth-form agar tidak memengaruhi Login/Register.
    ========================================================= */
+
+/* Kolom form dibatasi 506px dan dipusatkan di dalam kartu 722px (30px padding)
+   sehingga field, tombol, dan catatan selebar 660px seperti di Figma.
+   --bs-border-radius: input memakai radius 8px; tombol mengeset radius sendiri. */
+.auth-form {
+  max-width: 31.625rem;
+  margin-inline: auto;
+  --bs-border-radius: 0.5rem;
+}
+
+/* Judul: 30px bold (kelas .h4 tetap ada untuk margin & baris). */
+.auth-form h1 {
+  font-size: 1.875rem;
+  line-height: 2rem;
+}
+
+/* Deskripsi: 14px, jarak 32px ke field pertama. */
+.auth-form__desc {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+/* Label: 8px ke input, berat Medium (Figma Poppins Medium). */
+.auth-form .form-label {
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+}
+
 .auth-form__icon {
   width: 4rem;
   height: 4rem;
@@ -255,6 +293,7 @@ input:-webkit-autofill:active {
   display: flex;
   align-items: center;
   justify-content: center;
+  border: 1px solid #ede7e7;
   border-radius: 50%;
   background-color: var(--color-bg-main);
   color: var(--color-brand-primary);
@@ -267,13 +306,28 @@ input:-webkit-autofill:active {
 }
 
 .auth-form__btn {
-  min-height: 3rem;
-  font-size: 0.875rem;
+  min-height: 3.25rem; /* 52px */
+  padding: 0.875rem 1rem;
+  font-size: 1rem; /* 16px */
   text-align: center;
+  border-radius: 0.75rem; /* 12px */
+}
+
+.auth-form__btn + .auth-form__btn {
+  margin-top: 0.625rem; /* 10px */
+}
+
+/* Tombol sekunder: garis gelap sesuai Figma, bukan border abu bawaan. */
+.auth-form .btn-outline-secondary {
+  --bs-btn-border-color: var(--color-brand-primary);
+  --bs-btn-hover-border-color: var(--color-brand-primary);
+  --bs-btn-active-border-color: var(--color-brand-primary);
 }
 
 .auth-form__note {
-  font-size: 0.8125rem;
+  font-size: 0.9375rem; /* 15px */
+  color: var(--color-text-secondary);
+  gap: 1.25rem; /* 20px antara ikon dan teks */
 }
 
 /* Ikon sejajar baris pertama saat catatan membungkus di layar sempit */
@@ -333,9 +387,9 @@ input:-webkit-autofill:active {
 
 @media (min-width: 768px) {
   .auth-form__icon {
-    width: 5rem;
-    height: 5rem;
-    margin-bottom: 1.5rem;
+    width: 5.625rem; /* 90px */
+    height: 5.625rem;
+    margin-bottom: 1.875rem; /* 30px */
   }
 }
 
@@ -362,8 +416,8 @@ input:-webkit-autofill:active {
   font-weight: 700;
   color: var(--color-text-primary);
   background-color: var(--color-bg-card);
-  border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem; /* 12px */
   outline: 0;
   appearance: none;
 }
@@ -395,17 +449,17 @@ input:-webkit-autofill:active {
 
 .otp-input__dash {
   flex: 0 0 0.625rem;
-  height: 1px;
+  height: 2px;
   background-color: var(--color-border-strong);
 }
 
 @media (min-width: 768px) {
   .otp-input {
-    gap: 0.75rem;
+    gap: 0.9375rem; /* 15px */
   }
 
   .otp-input__box {
-    height: 3.25rem;
+    height: 3.5rem; /* 56px */
   }
 
   .otp-input__dash {
@@ -445,7 +499,9 @@ input:-webkit-autofill:active {
   flex-direction: column;
   align-items: center;
   gap: 0.25rem;
-  margin: 1rem 0 1.5rem;
+  margin-block: 2rem; /* 32px ke kotak OTP dan ke tombol */
+  margin-inline: auto;
+  max-width: 25.875rem; /* 414px, dipusatkan seperti Figma */
   font-size: 0.8125rem;
   color: var(--color-text-secondary);
 }

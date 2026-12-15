@@ -1,9 +1,421 @@
-import { Outlet } from "react-router-dom";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import {
+  Bell,
+  ChevronDown,
+  KeyRound,
+  LogOut,
+  Menu,
+  PanelLeft,
+  X,
+} from "lucide-react";
+import eAbsensiLogo from "@/assets/e-absensi-logo.svg";
+import {
+  formatRoleLabel,
+  getBreadcrumbForPath,
+  getNavigationForRoles,
+  getUserInitials,
+  type NavItem,
+} from "@/core/config/navigation";
+import { useAuth } from "@/features/auth/hooks/useAuth";
+import { useLogout } from "@/features/auth/hooks/useLogout";
+import "./MainLayout.css";
 
-const MainLayout = () => {
+export interface MainLayoutProps {
+  children?: ReactNode;
+  breadcrumb?: string[];
+  notificationCount?: number;
+  pendingLeaveCount?: number;
+  onNotificationClick?: () => void;
+}
+
+const MainLayout = ({
+  children,
+  breadcrumb,
+  notificationCount = 0,
+  pendingLeaveCount = 0,
+  onNotificationClick,
+}: MainLayoutProps) => {
+  const { user } = useAuth();
+  const { handleLogout, handleLogoutAll, isLoggingOut } = useLogout();
+  const location = useLocation();
+
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(
+    {},
+  );
+
+  const profileRef = useRef<HTMLDivElement>(null);
+
+  const navGroups = useMemo(
+    () => getNavigationForRoles(user?.roles),
+    [user?.roles],
+  );
+
+  const activeBreadcrumb = useMemo(
+    () => breadcrumb ?? getBreadcrumbForPath(location.pathname),
+    [breadcrumb, location.pathname],
+  );
+
+  const roleLabel = useMemo(
+    () => formatRoleLabel(user?.roles),
+    [user?.roles],
+  );
+  const initials = useMemo(() => getUserInitials(user?.name), [user?.name]);
+
+  // Tutup dropdown profil saat klik di luar atau tekan Escape
+  useEffect(() => {
+    if (!profileOpen && !mobileOpen) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        profileRef.current &&
+        !profileRef.current.contains(event.target as Node)
+      ) {
+        setProfileOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setProfileOpen(false);
+        setMobileOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [profileOpen, mobileOpen]);
+
+  const isParentActive = (item: NavItem) =>
+    Boolean(
+      item.children?.some((sub) => location.pathname.startsWith(sub.path)),
+    );
+
+  const isGroupExpanded = (item: NavItem) =>
+    expandedGroups[item.id] ?? isParentActive(item);
+
+  const toggleGroup = (id: string) => {
+    if (collapsed) {
+      setCollapsed(false);
+      setExpandedGroups((prev) => ({ ...prev, [id]: true }));
+      return;
+    }
+    setExpandedGroups((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const getBadgeCount = (item: NavItem) => {
+    if (item.badgeKey === "pendingLeave") return pendingLeaveCount;
+    return 0;
+  };
+
+  const pageTitle = activeBreadcrumb[activeBreadcrumb.length - 1] ?? "Beranda";
+
   return (
-    <div className="min-h-screen">
-      <Outlet />
+    <div className="app-shell">
+      {/* Backdrop mobile drawer */}
+      {mobileOpen && (
+        <button
+          type="button"
+          className="app-sidebar__backdrop"
+          aria-label="Tutup menu navigasi"
+          onClick={() => setMobileOpen(false)}
+        />
+      )}
+
+      {/* Sidebar POV per Role */}
+      <aside
+        className={`app-sidebar${mobileOpen ? " is-open" : ""}${
+          collapsed ? " is-collapsed" : ""
+        }`}
+        aria-label="Navigasi utama"
+      >
+        <div className="app-sidebar__brand">
+          <Link
+            to="/"
+            className="app-sidebar__brand-link"
+            onClick={() => setMobileOpen(false)}
+          >
+            <span className="app-sidebar__logo-box">
+              <img src={eAbsensiLogo} alt="" />
+            </span>
+            <span className="app-sidebar__brand-text">E-Absensi SMK</span>
+          </Link>
+
+          {/* Tombol collapse di desktop */}
+          <button
+            type="button"
+            className="app-sidebar__toggle d-none d-lg-inline-flex"
+            aria-label={collapsed ? "Perluas sidebar" : "Ciutkan sidebar"}
+            onClick={() => setCollapsed((prev) => !prev)}
+          >
+            <PanelLeft size={16} />
+          </button>
+
+          {/* Tombol tutup di mobile */}
+          <button
+            type="button"
+            className="app-sidebar__toggle d-inline-flex d-lg-none"
+            aria-label="Tutup menu"
+            onClick={() => setMobileOpen(false)}
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <nav className="app-sidebar__nav">
+          {navGroups.map((group, groupIdx) => (
+            <div key={group.id} className="app-sidebar__group">
+              {groupIdx > 0 && <div className="app-sidebar__divider" />}
+
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const badgeCount = getBadgeCount(item);
+
+                if (item.children?.length) {
+                  const expanded = isGroupExpanded(item);
+                  const activeParent = isParentActive(item);
+
+                  return (
+                    <div key={item.id}>
+                      <button
+                        type="button"
+                        className={`app-sidebar__item${
+                          activeParent && collapsed ? " is-active" : ""
+                        }`}
+                        aria-expanded={expanded}
+                        title={collapsed ? item.label : undefined}
+                        onClick={() => toggleGroup(item.id)}
+                      >
+                        <span className="app-sidebar__item-main">
+                          <Icon size={18} className="app-sidebar__item-icon" />
+                          <span className="app-sidebar__item-label">
+                            {item.label}
+                          </span>
+                        </span>
+                        <ChevronDown
+                          size={15}
+                          className={`app-sidebar__chevron${
+                            expanded ? " is-expanded" : ""
+                          }`}
+                        />
+                      </button>
+
+                      {expanded && (
+                        <div className="app-sidebar__submenu">
+                          {item.children.map((sub) => (
+                            <NavLink
+                              key={sub.id}
+                              to={sub.path}
+                              onClick={() => setMobileOpen(false)}
+                              className={({ isActive }) =>
+                                `app-sidebar__subitem${
+                                  isActive ? " is-active" : ""
+                                }`
+                              }
+                            >
+                              {sub.label}
+                            </NavLink>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+
+                return (
+                  <NavLink
+                    key={item.id}
+                    to={item.path ?? "/"}
+                    end={item.path === "/"}
+                    onClick={() => setMobileOpen(false)}
+                    title={collapsed ? item.label : undefined}
+                    className={({ isActive }) =>
+                      `app-sidebar__item${isActive ? " is-active" : ""}`
+                    }
+                  >
+                    <span className="app-sidebar__item-main">
+                      <Icon size={18} className="app-sidebar__item-icon" />
+                      <span className="app-sidebar__item-label">
+                        {item.label}
+                      </span>
+                    </span>
+                    {badgeCount > 0 && (
+                      <span className="app-sidebar__badge">
+                        {badgeCount > 99 ? "99+" : badgeCount}
+                      </span>
+                    )}
+                  </NavLink>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+
+        <div className="app-sidebar__footer">
+          <div className="app-sidebar__divider" />
+          <button
+            type="button"
+            className="app-sidebar__item app-sidebar__logout"
+            onClick={handleLogout}
+            disabled={isLoggingOut}
+            title={collapsed ? "Keluar" : undefined}
+          >
+            <span className="app-sidebar__item-main">
+              <LogOut size={18} className="app-sidebar__item-icon" />
+              <span className="app-sidebar__item-label">
+                {isLoggingOut ? "Keluar..." : "Keluar"}
+              </span>
+            </span>
+          </button>
+        </div>
+      </aside>
+
+      {/* Panel Kanan: Header (Topbar) + Konten */}
+      <div className="app-panel">
+        <header className="app-header">
+          <div className="app-header__left">
+            <button
+              type="button"
+              className="app-header__hamburger"
+              aria-label="Buka menu navigasi"
+              aria-expanded={mobileOpen}
+              onClick={() => setMobileOpen(true)}
+            >
+              <Menu size={20} />
+            </button>
+
+            <span className="app-header__title-mobile">{pageTitle}</span>
+
+            <nav
+              aria-label="Breadcrumb"
+              className="app-header__breadcrumb"
+            >
+              {activeBreadcrumb.map((crumb, idx) => (
+                <span
+                  key={`${crumb}-${idx}`}
+                  className="d-inline-flex align-items-center gap-2"
+                >
+                  {idx > 0 && (
+                    <span className="app-header__breadcrumb-sep">/</span>
+                  )}
+                  <span className="app-header__breadcrumb-current">
+                    {crumb}
+                  </span>
+                </span>
+              ))}
+            </nav>
+          </div>
+
+          <div className="app-header__right">
+            <button
+              type="button"
+              className="app-header__bell"
+              aria-label="Notifikasi"
+              onClick={onNotificationClick}
+            >
+              <Bell size={20} />
+              {notificationCount > 0 && (
+                <span className="app-header__bell-badge">
+                  {notificationCount > 99 ? "99+" : notificationCount}
+                </span>
+              )}
+            </button>
+
+            <div className="app-header__vdivider" aria-hidden="true" />
+
+            <div className="app-header__profile-wrap" ref={profileRef}>
+              <button
+                type="button"
+                className="app-header__profile-btn"
+                aria-expanded={profileOpen}
+                aria-haspopup="menu"
+                onClick={() => setProfileOpen((prev) => !prev)}
+              >
+                <span className="app-header__avatar">
+                  {user?.avatar_url ? (
+                    <img src={user.avatar_url} alt={user.name} />
+                  ) : (
+                    initials
+                  )}
+                </span>
+                <span className="app-header__profile-info">
+                  <span className="app-header__profile-name">
+                    {user?.name ?? "Pengguna"}
+                  </span>
+                  <span className="app-header__profile-role">{roleLabel}</span>
+                </span>
+                <ChevronDown
+                  size={16}
+                  className="app-header__profile-chevron"
+                />
+              </button>
+
+              {profileOpen && (
+                <div className="app-header__dropdown" role="menu">
+                  <div className="app-header__dropdown-header">
+                    <div className="fw-semibold small text-truncate">
+                      {user?.name ?? "Pengguna"}
+                    </div>
+                    <div
+                      className="text-truncate"
+                      style={{ fontSize: "0.75rem", color: "#5e5562" }}
+                    >
+                      {roleLabel}
+                    </div>
+                  </div>
+
+                  <Link
+                    to="/change-password"
+                    className="app-header__dropdown-item"
+                    role="menuitem"
+                    onClick={() => setProfileOpen(false)}
+                  >
+                    <KeyRound size={15} />
+                    <span>Ganti Kata Sandi</span>
+                  </Link>
+
+                  <button
+                    type="button"
+                    className="app-header__dropdown-item"
+                    role="menuitem"
+                    onClick={handleLogoutAll}
+                    disabled={isLoggingOut}
+                  >
+                    <LogOut size={15} />
+                    <span>Keluar Semua Perangkat</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="app-header__dropdown-item app-header__dropdown-item--danger"
+                    role="menuitem"
+                    onClick={handleLogout}
+                    disabled={isLoggingOut}
+                  >
+                    <LogOut size={15} />
+                    <span>Keluar</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </header>
+
+        <main className="app-content">{children ?? <Outlet />}</main>
+      </div>
     </div>
   );
 };

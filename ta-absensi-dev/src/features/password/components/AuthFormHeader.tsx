@@ -22,7 +22,7 @@ export function AuthFormHeader({
         {icon}
       </div>
       <h1 className="h4 fw-bold text-center mb-2">{title}</h1>
-      <p className="text-secondary small text-center mb-4">{children}</p>
+      <p className="auth-form__desc">{children}</p>
     </>
   );
 }

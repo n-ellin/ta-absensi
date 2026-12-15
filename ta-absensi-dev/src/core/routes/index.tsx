@@ -2,6 +2,7 @@ import { Suspense, type ReactElement } from "react";
 import { createBrowserRouter, Outlet } from "react-router-dom";
 import lazyWithRetry from "./lazyWithRetry";
 import ProtectedRoute from "./ProtectedRoute";
+import MainLayout from "@/components/layout/MainLayout";
 import PageLoader from "@/components/ui/PageLoader";
 
 const ErrorPage = lazyWithRetry(() =>
@@ -49,7 +50,12 @@ const router = createBrowserRouter([
         path: "/",
         element: <ProtectedRoute />,
         children: [
-          { index: true, element: withSuspense(<DashboardPage />) },
+          {
+            element: <MainLayout />,
+            children: [
+              { index: true, element: withSuspense(<DashboardPage />) },
+            ],
+          },
         ],
       },
       // Halaman auth tanpa login
