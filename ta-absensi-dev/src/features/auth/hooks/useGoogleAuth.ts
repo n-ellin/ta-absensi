@@ -70,12 +70,13 @@ export function useGoogleAuth(
           client_id: clientId,
           callback: (response) => handlerRef.current(response.credential),
         });
+        const containerWidth = containerRef.current.clientWidth || 320;
         window.google.accounts.id.renderButton(containerRef.current, {
           theme: "outline",
           size: "large",
           shape: "rectangular",
           text: "continue_with",
-          width: 300,
+          width: Math.min(Math.max(containerWidth, 240), 400),
           locale: "id",
         });
       })

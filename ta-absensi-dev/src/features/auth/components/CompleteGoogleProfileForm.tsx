@@ -1,0 +1,98 @@
+import { Contact, Mail, TriangleAlert, User } from "lucide-react";
+import { Input } from "@/components/ui/Input";
+import { Button } from "@/components/ui/Button";
+import { Alert } from "@/components/ui/Alert";
+import { useCompleteGoogleProfile } from "../hooks/useCompleteGoogleProfile";
+
+export function CompleteGoogleProfileForm() {
+  const {
+    form: {
+      register,
+      formState: { errors },
+    },
+    onSubmit,
+    profile,
+    isSessionExpired,
+    serverError,
+    isSubmitting,
+    handleBackToLogin,
+  } = useCompleteGoogleProfile();
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="auth-card-form">
+      {serverError && (
+        <Alert variant="danger" icon={<TriangleAlert size={16} />}>
+          {serverError}
+        </Alert>
+      )}
+
+      <div className="auth-card-form__header">
+        <h1 className="auth-card-form__title">Lengkapi Data Pendaftaran</h1>
+        <p className="auth-card-form__subtitle">
+          Satu langkah lagi untuk mengaktifkan akun siswa Anda
+        </p>
+      </div>
+
+      <Input
+        label="Nama Lengkap"
+        icon={<User size={16} />}
+        value={profile.name}
+        locked
+        containerClassName="mb-0"
+      />
+
+      <Input
+        label="Surel"
+        type="email"
+        icon={<Mail size={16} />}
+        value={profile.email}
+        locked
+        containerClassName="mb-0"
+      />
+
+      <Input
+        label="NISN"
+        icon={<Contact size={16} />}
+        placeholder="Masukkan nomor induk siswa nasional"
+        inputMode="numeric"
+        maxLength={10}
+        containerClassName="mb-0"
+        disabled={isSubmitting || isSessionExpired}
+        helperText="Masukkan tepat 10 digit angka NISN"
+        error={errors.nisn?.message}
+        {...register("nisn")}
+      />
+
+      <Button
+        type="submit"
+        className="auth-card-form__btn"
+        isLoading={isSubmitting}
+        disabled={isSessionExpired}
+      >
+        {isSubmitting ? "Memproses..." : "Selesaikan Pendaftaran"}
+      </Button>
+
+      {isSessionExpired ? (
+        <Button
+          type="button"
+          variant="outline"
+          className="auth-card-form__btn"
+          onClick={handleBackToLogin}
+        >
+          Kembali
+        </Button>
+      ) : (
+        <div className="text-center">
+          <button
+            type="button"
+            className="btn btn-link p-0 border-0 auth-card-form__link"
+            onClick={handleBackToLogin}
+            disabled={isSubmitting}
+          >
+            Gunakan akun Google lain
+          </button>
+        </div>
+      )}
+    </form>
+  );
+}

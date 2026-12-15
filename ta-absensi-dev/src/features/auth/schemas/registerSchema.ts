@@ -7,21 +7,24 @@ export const registerSchema = z
       .string()
       .trim()
       .min(1, "Nama lengkap wajib diisi")
-      .min(3, "Nama lengkap minimal 3 karakter"),
+      .min(2, "Nama lengkap minimal 2 karakter")
+      .max(150, "Nama lengkap maksimal 150 karakter"),
     email: z
       .string()
       .trim()
       .min(1, "Surel wajib diisi")
-      .email("Format surel tidak valid"),
+      .email("Format surel tidak valid")
+      .max(255, "Surel maksimal 255 karakter"),
     nisn: z
       .string()
       .trim()
       .min(1, "NISN wajib diisi")
-      .regex(/^\d+$/, "NISN hanya boleh berisi angka")
-      .length(10, "NISN harus 10 digit"),
+      .regex(/^\d{10}$/, "NISN harus terdiri dari tepat 10 digit angka"),
     password: z
       .string()
       .min(1, "Kata sandi wajib diisi")
+      .max(72, "Kata sandi maksimal 72 karakter")
+      .refine((v) => !/\s/.test(v), "Kata sandi tidak boleh mengandung spasi")
       .refine(
         (value) => PASSWORD_RULES.every((rule) => rule.test(value)),
         "Kata sandi belum memenuhi semua ketentuan",
@@ -30,7 +33,7 @@ export const registerSchema = z
   })
   .refine((data) => data.password === data.confirmPassword, {
     path: ["confirmPassword"],
-    message: "Konfirmasi kata sandi tidak cocok",
+    message: "Konfirmasi kata sandi tidak sama",
   });
 
 export type RegisterFormValues = z.infer<typeof registerSchema>;

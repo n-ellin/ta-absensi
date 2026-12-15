@@ -2,6 +2,7 @@ import api from "@/core/api/api";
 import type {
   ApiResponse,
   AuthData,
+  AuthMeResponse,
   ChangePasswordPayload,
   ForgotPasswordPayload,
   GoogleLoginPayload,
@@ -28,6 +29,11 @@ export const AuthServices = {
     payload: GoogleLoginPayload,
   ): Promise<ApiResponse<AuthData>> {
     const response = await api.post("/auth/google", payload);
+    return response.data;
+  },
+
+  async me(): Promise<ApiResponse<AuthMeResponse>> {
+    const response = await api.get("/auth/me");
     return response.data;
   },
 
