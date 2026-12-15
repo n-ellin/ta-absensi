@@ -20,7 +20,7 @@ export function Button({
 }: ButtonProps) {
   return (
     <button
-      className={`btn w-100 py-2 fw-semibold d-flex align-items-center justify-content-center gap-2 ${VARIANT_CLASS[variant]} ${className}`}
+      className={`btn w-100 py-2 fw-medium d-flex align-items-center justify-content-center gap-2 ${VARIANT_CLASS[variant]} ${className}`.trim()}
       disabled={disabled || isLoading}
       {...props}
     >

@@ -72,16 +72,16 @@
   /* Alert (alert-success, alert-danger, dst.) */
   --bs-success-bg-subtle: var(--color-success-bg);
   --bs-success-text-emphasis: var(--color-success);
-  --bs-success-border-subtle: var(--color-success);
+  --bs-success-border-subtle: #c5d9cb;
   --bs-warning-bg-subtle: var(--color-warning-bg);
   --bs-warning-text-emphasis: var(--color-warning);
-  --bs-warning-border-subtle: var(--color-warning);
+  --bs-warning-border-subtle: #dec4a3;
   --bs-danger-bg-subtle: var(--color-danger-bg);
   --bs-danger-text-emphasis: var(--color-danger);
-  --bs-danger-border-subtle: var(--color-danger);
+  --bs-danger-border-subtle: #e5c5c5;
   --bs-info-bg-subtle: var(--color-info-bg);
   --bs-info-text-emphasis: var(--color-info);
-  --bs-info-border-subtle: var(--color-info);
+  --bs-info-border-subtle: #c9d5df;
 
   /* Validasi form */
   --bs-form-invalid-color: var(--color-danger);
@@ -198,14 +198,27 @@ input:-webkit-autofill:active {
   background-color: var(--color-bg-card);
 }
 
-/* =========================================================
-   Tagline sidebar Login/Register
-   Font Poppins (global), ukuran diturunkan 14px -> 13px supaya tetap
-   satu baris di dalam kotak 340px. Desain Figma memakai font sistem
-   (314px, satu baris), jadi Poppins yang lebih lebar perlu disesuaikan.
-   ========================================================= */
-aside p.small {
+/* Divider ("ATAU") */
+.auth-divider hr {
+  border-color: #e8e3e8;
+  opacity: 1;
+}
+
+.auth-divider span {
+  font-size: 0.6875rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* Alert di dalam kartu Login / Register / Lengkapi Data */
+.auth-card-form .alert {
+  margin-bottom: 0;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
   font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
 /* =========================================================
