@@ -1,63 +1,24 @@
 import { Link } from "react-router-dom";
-import {
-  GraduationCap,
-  KeyRound,
-  LogOut,
-  ShieldCheck,
-  UserRound,
-} from "lucide-react";
+import { KeyRound, ShieldCheck, UserRound } from "lucide-react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useLogout } from "@/features/auth/hooks/useLogout";
 
 export function DashboardPage() {
   const { user } = useAuth();
-  const { handleLogout, handleLogoutAll, isLoggingOut } = useLogout();
+  const { handleLogoutAll, isLoggingOut } = useLogout();
 
   return (
-    <div className="min-h-screen bg-[#F5EFEF]">
-      {/* Topbar */}
-      <nav className="navbar bg-dark text-white px-3 px-md-4">
-        <div className="container-fluid px-0">
-          <span className="navbar-brand d-flex align-items-center gap-2 fw-bold mb-0 h5">
-            <GraduationCap size={22} /> E-Absensi SMK
-          </span>
-          <div className="d-flex align-items-center gap-3">
-            <span className="small text-white-50 d-none d-sm-inline">
-              {user?.email}
-            </span>
-            <button
-              type="button"
-              className="btn btn-outline-light btn-sm d-inline-flex align-items-center gap-2"
-              onClick={handleLogout}
-              disabled={isLoggingOut}
-            >
-              {isLoggingOut ? (
-                <span
-                  className="spinner-border spinner-border-sm"
-                  aria-hidden="true"
-                />
-              ) : (
-                <LogOut size={14} />
-              )}
-              Keluar
-            </button>
-          </div>
-        </div>
-      </nav>
-
-      <main className="container py-4 py-md-5">
-        <div className="row g-4">
-          {/* Kartu sapaan */}
-          <div className="col-12 col-lg-8">
-            <div className="card border-0 shadow-sm rounded-4">
-              <div className="card-body p-4">
-                <h1 className="h4 fw-bold mb-1">
-                  Halo, {user?.name ?? "Pengguna"}!
-                </h1>
-                <p className="text-secondary small mb-3">
-                  Selamat datang di dasbor E-Absensi. Modul absensi belum
-                  tersedia — halaman ini masih tempat kosong.
-                </p>
+    <div className="row g-4">
+      {/* Kartu sapaan */}
+      <div className="col-12 col-lg-8">
+        <div className="card border-0 shadow-sm rounded-4">
+          <div className="card-body p-4">
+            <h1 className="h4 fw-bold mb-1">
+              Halo, {user?.name ?? "Pengguna"}!
+            </h1>
+            <p className="text-secondary small mb-3">
+              Selamat datang di dasbor E-Absensi. Pilih menu di sidebar sesuai peran Anda.
+            </p>
 
                 <div className="d-flex flex-wrap gap-2 mb-3">
                   {user?.roles?.length ? (
@@ -109,12 +70,12 @@ export function DashboardPage() {
                   disabled={isLoggingOut}
                 >
                   Keluar dari Semua Perangkat
-                </button>
-              </div>
-            </div>
+            </button>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }
+
+export default DashboardPage;
