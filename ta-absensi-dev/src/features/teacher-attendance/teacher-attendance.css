@@ -1,0 +1,579 @@
+/* =========================================================
+   Epic 06 · Teacher Attendance & QR — Figma 1:1 Styles
+   ========================================================= */
+
+.ta-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ta-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ta-header__title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #282333;
+  letter-spacing: -0.015em;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.ta-header__subtitle {
+  font-size: 0.8125rem;
+  color: #786f7c;
+  margin: 4px 0 0;
+}
+
+.ta-role-chip {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 8px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background-color: #d7cfd9;
+  color: #3d3547;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+/* Tabs (Riwayat Kehadiran / Scan Kehadiran) */
+.ta-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ta-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: none;
+  border: 1px solid #dfd9df;
+  background-color: #ffffff;
+  color: #282333;
+  cursor: pointer;
+}
+
+.ta-tab:hover {
+  background-color: #f6f3f6;
+  color: #282333;
+}
+
+.ta-tab.is-active {
+  background-color: #282333;
+  border-color: #282333;
+  color: #ffffff;
+}
+
+/* Buttons */
+.ta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+}
+
+.ta-btn--primary {
+  background-color: #282333;
+  border-color: #282333;
+  color: #ffffff;
+}
+
+.ta-btn--primary:hover:not(:disabled) {
+  background-color: #3a3348;
+  color: #ffffff;
+}
+
+.ta-btn--outline {
+  background-color: #ffffff;
+  border-color: #dfd9df;
+  color: #282333;
+}
+
+.ta-btn--outline:hover:not(:disabled) {
+  background-color: #f6f3f6;
+  color: #282333;
+}
+
+.ta-btn--outline-dark {
+  background-color: #ffffff;
+  border-color: #282333;
+  color: #282333;
+}
+
+.ta-btn--outline-dark:hover:not(:disabled) {
+  background-color: #f6f3f6;
+  color: #282333;
+}
+
+.ta-btn--amber {
+  background-color: #ffffff;
+  border-color: #a67c37;
+  color: #8a6525;
+}
+
+.ta-btn--amber:hover:not(:disabled) {
+  background-color: #fbf6ec;
+  color: #74521a;
+}
+
+.ta-btn--amber-solid {
+  background-color: #8c6a2b;
+  border-color: #8c6a2b;
+  color: #ffffff;
+}
+
+.ta-btn--amber-solid:hover:not(:disabled) {
+  background-color: #785921;
+  color: #ffffff;
+}
+
+.ta-btn--sm {
+  height: 30px;
+  padding: 0 11px;
+  font-size: 0.75rem;
+  border-radius: 8px;
+}
+
+.ta-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Status & Role Pills */
+.ta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.ta-pill--hadir {
+  background-color: #e6f4ea;
+  border-color: #c5e4ce;
+  color: #2e7d4f;
+}
+
+.ta-pill--pengganti {
+  background-color: #e8eef6;
+  border-color: #c5d5ea;
+  color: #2f5e9a;
+}
+
+.ta-pill--absent {
+  background-color: #fbeaea;
+  border-color: #f0c9c9;
+  color: #b44343;
+}
+
+.ta-pill--unrecorded {
+  background-color: #f2eef3;
+  border-color: #dfd8e0;
+  color: #6e6573;
+}
+
+.ta-pill--self {
+  background-color: #fbf2de;
+  border-color: #e5c789;
+  color: #8a6525;
+}
+
+/* Filter Card */
+.ta-filter-card {
+  background-color: #ffffff;
+  border: 1px solid #e5dfe5;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.ta-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+}
+
+.ta-filter-subrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-top: 1px solid #f0ebf0;
+  font-size: 0.8125rem;
+}
+
+.ta-date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid #dfd9df;
+  border-radius: 10px;
+  background-color: #ffffff;
+  font-size: 0.8125rem;
+  color: #282333;
+}
+
+.ta-date-pill.is-invalid {
+  border-color: #c93b3b;
+}
+
+.ta-date-pill input[type="date"] {
+  border: 0;
+  background: transparent;
+  font-size: 0.8125rem;
+  color: #282333;
+  outline: none;
+  padding: 0;
+  width: 118px;
+}
+
+.ta-select-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 34px 0 14px;
+  border: 1px solid #dfd9df;
+  border-radius: 10px;
+  background-color: #ffffff;
+  font-size: 0.8125rem;
+  min-width: 170px;
+}
+
+.ta-select-pill__label {
+  color: #786f7c;
+}
+
+.ta-select-pill__val {
+  color: #282333;
+  font-weight: 600;
+}
+
+.ta-select-pill__chev {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #8a8090;
+  pointer-events: none;
+}
+
+.ta-select-pill__native {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Table Card */
+.ta-card {
+  background-color: #ffffff;
+  border: 1px solid #e5dfe5;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.ta-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.ta-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ta-table thead th {
+  background-color: #faf8fa;
+  color: #786f7c;
+  font-size: 0.78125rem;
+  font-weight: 500;
+  padding: 13px 16px;
+  border-bottom: 1px solid #eae4ea;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.ta-table tbody td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #f0ebf0;
+  font-size: 0.8125rem;
+  color: #282333;
+  vertical-align: middle;
+}
+
+.ta-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ta-table tbody tr:hover td {
+  background-color: #fcfafc;
+}
+
+.ta-table__aksi {
+  border-left: 1px solid #f0ebf0;
+  white-space: nowrap;
+}
+
+.ta-note-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  font-size: 0.8125rem;
+  color: #4b4257;
+  cursor: pointer;
+}
+
+.ta-note-btn:hover {
+  color: #282333;
+}
+
+/* Pagination */
+.ta-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 18px;
+  border-top: 1px solid #f0ebf0;
+}
+
+/* Modal & Drawer */
+.ta-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1055;
+  background-color: rgba(40, 35, 51, 0.48);
+}
+
+.ta-modal-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.ta-modal {
+  width: 100%;
+  max-width: 540px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background-color: #ffffff;
+  border-radius: 16px;
+  padding: 22px 24px;
+  box-shadow: 0 20px 50px rgba(40, 35, 51, 0.22);
+}
+
+.ta-summary-box {
+  background-color: #faf5f5;
+  border: 1px solid #f0e8e8;
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+
+.ta-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1060;
+  width: 420px;
+  max-width: 100%;
+  background-color: #ffffff;
+  border-radius: 16px 0 0 16px;
+  padding: 24px;
+  overflow-y: auto;
+  box-shadow: -12px 0 40px rgba(40, 35, 51, 0.16);
+}
+
+.ta-drawer__empty-hist {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background-color: #ece8ee;
+  color: #5a5161;
+  font-size: 0.78125rem;
+}
+
+/* Result Card (Desktop Guard & Mobile Result) */
+.ta-result-card {
+  background-color: #ffffff;
+  border: 1px solid #e5dfe5;
+  border-radius: 16px;
+  padding: 28px 24px;
+  text-align: center;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.ta-result-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.ta-result-icon--success { background: #e6f4ea; color: #2e7d4f; }
+.ta-result-icon--danger { background: #fbeaea; color: #b44343; }
+.ta-result-icon--warning { background: #fbf2de; color: #8a6525; }
+.ta-result-icon--info { background: #e8eef6; color: #2f5e9a; }
+.ta-result-icon--muted { background: #eceef2; color: #4f5d73; }
+
+/* Scan Viewfinder (E6-28) */
+.ta-scan-box {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  background-color: #282333;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+}
+
+.ta-scan-corners {
+  position: absolute;
+  inset: 16%;
+  pointer-events: none;
+}
+
+.ta-scan-corner {
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  border-color: rgba(255, 255, 255, 0.92);
+  border-style: solid;
+}
+
+.ta-scan-corner--tl { top: 0; left: 0; border-width: 3px 0 0 3px; border-top-left-radius: 14px; }
+.ta-scan-corner--tr { top: 0; right: 0; border-width: 3px 3px 0 0; border-top-right-radius: 14px; }
+.ta-scan-corner--bl { bottom: 0; left: 0; border-width: 0 0 3px 3px; border-bottom-left-radius: 14px; }
+.ta-scan-corner--br { bottom: 0; right: 0; border-width: 0 3px 3px 0; border-bottom-right-radius: 14px; }
+
+.ta-info-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background-color: #ece8ee;
+  border: 1px solid #dfd8e2;
+  color: #4b4257;
+  font-size: 0.78125rem;
+}
+
+/* Confirm / Generate QR Desktop 2-col (E6-144) */
+.ta-qr-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 991.98px) {
+  .ta-qr-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ta-qr-card {
+  background-color: #ffffff;
+  border: 1px solid #e5dfe5;
+  border-radius: 16px;
+  padding: 20px 22px;
+}
+
+.ta-qr-canvas-card {
+  background-color: #ffffff;
+  border: 1px solid #e5dfe5;
+  border-radius: 16px;
+  padding: 36px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ta-countdown-ring {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ta-countdown-ring__num {
+  position: absolute;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+/* Bottom Sheet (E6-38 Backup Code) */
+.ta-sheet {
+  background-color: #ffffff;
+  border: 1px solid #e5dfe5;
+  border-radius: 20px;
+  padding: 20px 22px 24px;
+  box-shadow: 0 12px 32px rgba(40, 35, 51, 0.12);
+}
+
+.ta-sheet__handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background-color: #d6ced9;
+  margin: 0 auto 14px;
+}

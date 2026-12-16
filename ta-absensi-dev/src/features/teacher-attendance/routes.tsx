@@ -14,6 +14,7 @@ const routes: RouteObject[] = [
   {
     element: <RoleGuard allow={["guru_mapel"]} />,
     children: [
+      { path: "/kehadiran", element: <ScanPage /> },
       { path: "/kehadiran-guru/scan", element: <ScanPage /> },
       { path: "/kehadiran-guru/kode-cadangan", element: <BackupCodePage /> },
       { path: "/kehadiran-guru/riwayat", element: <HistoryPage /> },
@@ -21,7 +22,10 @@ const routes: RouteObject[] = [
   },
   {
     element: <RoleGuard allow={["wali_kelas", "siswa_inti"]} />,
-    children: [{ path: "/kehadiran-guru/konfirmasi", element: <ConfirmPage /> }],
+    children: [
+      { path: "/generate-qr", element: <ConfirmPage /> },
+      { path: "/kehadiran-guru/konfirmasi", element: <ConfirmPage /> },
+    ],
   },
 ];
 
