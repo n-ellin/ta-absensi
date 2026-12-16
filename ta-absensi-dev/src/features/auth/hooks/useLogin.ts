@@ -16,11 +16,13 @@ import { SESSION_EXPIRED_STORAGE_KEY } from "./useSessionBootstrap";
 import type { AuthData, GoogleProfileData } from "../interface/auth";
 import type { LoginAlert } from "../interface/hooks";
 import { getDeviceInfo } from "../utils/deviceInfo";
+import { matchDummyAccount } from "@/core/dummy/accounts";
 
 interface LoginLocationState {
   sessionExpired?: boolean;
   passwordResetSuccess?: boolean;
   registerSuccess?: boolean;
+  from?: { pathname?: string; search?: string };
 }
 
 function resolveInitialAlert(state: LoginLocationState | null): LoginAlert | null {
@@ -82,17 +84,28 @@ export function useLogin() {
     defaultValues: { email: "", password: "" },
   });
 
+  const fromPath =
+    locationState?.from?.pathname && locationState.from.pathname !== "/login"
+      ? `${locationState.from.pathname}${locationState.from.search ?? ""}`
+      : "/";
+
   const finishLogin = useCallback(
     (data: AuthData) => {
       setAuth(data.user, data.access_token, data.refresh_token, data.expires_in);
-      navigate("/", { replace: true });
+      navigate(fromPath, { replace: true });
     },
-    [setAuth, navigate],
+    [setAuth, navigate, fromPath],
   );
 
   const onSubmit = form.handleSubmit(async (values) => {
     setAlert(null);
     setHasCredentialError(false);
+
+    const dummyAuth = matchDummyAccount(values.email, values.password);
+    if (dummyAuth) {
+      finishLogin(dummyAuth);
+      return;
+    }
 
     try {
       const res = await AuthServices.login({
