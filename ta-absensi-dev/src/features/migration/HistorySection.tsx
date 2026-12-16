@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { StateBox } from "@/components/ui/StateBox";
 import { HISTORY, HISTORY_DETAIL } from "./data/migration";
+import "./migration.css";
 
 type Phase = "loading" | "error" | "ready";
 
-export function HistorySection() {
+export function HistorySection({ isAdminPage = false }: { isAdminPage?: boolean }) {
   const [params] = useSearchParams();
   const hist = params.get("hist"); // loading | error | empty | derr
   const [phase, setPhase] = useState<Phase>("loading");
@@ -14,10 +16,10 @@ export function HistorySection() {
   const [detailErr, setDetailErr] = useState(false);
 
   useEffect(() => {
-    if (hist === "loading") return; // tetap memuat
+    if (hist === "loading") return;
     const t = setTimeout(
       () => setPhase(hist === "error" && attempt === 0 ? "error" : "ready"),
-      600,
+      400,
     );
     return () => clearTimeout(t);
   }, [hist, attempt]);
@@ -35,36 +37,67 @@ export function HistorySection() {
   };
 
   return (
-    <section className="card border-0 shadow-sm mt-4">
-      <div className="card-body">
-        <h2 className="h6 fw-bold mb-0">Riwayat Migrasi Tahun Ajaran</h2>
-        <p className="text-secondary small mb-3">
-          Catatan seluruh migrasi, hanya untuk dibaca.
-        </p>
+    <div className="mg-page">
+      {isAdminPage && (
+        <div className="mg-followup-card">
+          <div className="mg-followup-card__title">Tindak lanjut pasca-migrasi</div>
+          <div className="d-flex flex-wrap gap-2">
+            <Link to="/manajemen-wali-kelas" className="mg-btn mg-btn--outline">
+              Manajemen Wali Kelas
+            </Link>
+            <Link to="/data-master/kelas" className="mg-btn mg-btn--outline">
+              Data Kelas: buat kelas X
+            </Link>
+            <Link to="/data-master/siswa" className="mg-btn mg-btn--outline">
+              Data Siswa: koreksi kelas
+            </Link>
+            <Link to="/manajemen-akun" className="mg-btn mg-btn--outline">
+              Manajemen Akun: aktivasi/mutasi
+            </Link>
+          </div>
+        </div>
+      )}
 
-        {phase === "loading" && <StateBox kind="loading" />}
+      <section className="mg-card">
+        {!isAdminPage && (
+          <div className="mg-card__head justify-content-between">
+            <div>
+              <div>Riwayat Migrasi Tahun Ajaran</div>
+              <div className="fw-normal text-secondary" style={{ fontSize: "0.78125rem" }}>
+                Catatan seluruh migrasi, hanya untuk dibaca.
+              </div>
+            </div>
+          </div>
+        )}
+
+        {phase === "loading" && (
+          <div className="p-4">
+            <StateBox kind="loading" />
+          </div>
+        )}
         {phase === "error" && (
-          <StateBox
-            kind="error"
-            text="Gagal memuat riwayat migrasi"
-            onRetry={retry}
-          />
+          <div className="p-4">
+            <StateBox kind="error" text="Gagal memuat riwayat migrasi" onRetry={retry} />
+          </div>
         )}
         {phase === "ready" && rows.length === 0 && (
-          <StateBox kind="empty" text="Belum ada riwayat migrasi tahun ajaran" />
+          <div className="p-4">
+            <StateBox kind="empty" text="Belum ada riwayat migrasi tahun ajaran" />
+          </div>
         )}
+
         {phase === "ready" && rows.length > 0 && (
           <>
-            <div className="table-responsive">
-              <table className="table table-hover align-middle small mb-0">
+            <div className="mg-table-wrap">
+              <table className="mg-table">
                 <thead>
                   <tr>
                     <th>Tanggal &amp; Waktu</th>
                     <th>Jenis</th>
                     <th>Tahun Ajaran &amp; Semester</th>
-                    <th className="text-end">Siswa Naik Kelas</th>
-                    <th className="text-end">Siswa Lulus</th>
-                    <th className="text-end">Kelas Baru Dibuat</th>
+                    <th>Siswa Naik Kelas</th>
+                    <th>Siswa Lulus</th>
+                    <th>Kelas Baru Dibuat</th>
                     <th>Pelaku</th>
                   </tr>
                 </thead>
@@ -72,96 +105,118 @@ export function HistorySection() {
                   {rows.map((r) => (
                     <tr key={r.id}>
                       <td className="text-nowrap">{r.at}</td>
-                      <td>{r.type}</td>
-                      <td>{r.period}</td>
-                      <td className="text-end">{r.promoted}</td>
-                      <td className="text-end">{r.graduated}</td>
-                      <td className="text-end">{r.newClasses}</td>
                       <td>
-                        {r.actor}
-                        {r.note && (
-                          <button
-                            type="button"
-                            className="badge text-bg-warning border-0 ms-2"
-                            onClick={openDetail}
-                          >
-                            Ada Catatan
-                          </button>
-                        )}
+                        <span className="mg-pill mg-pill--neutral">{r.type}</span>
+                      </td>
+                      <td>{r.period}</td>
+                      <td>{r.promoted}</td>
+                      <td>{r.graduated}</td>
+                      <td>{r.newClasses}</td>
+                      <td>
+                        <div className="d-flex flex-column align-items-start gap-1">
+                          <span>{r.actor}</span>
+                          {r.note && (
+                            <button
+                              type="button"
+                              className="mg-pill mg-pill--note"
+                              onClick={openDetail}
+                            >
+                              Ada Catatan
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 small text-secondary">
-              <span>
+
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 px-4 py-3 border-top">
+              <span className="small text-secondary">
                 Menampilkan 1 sampai {rows.length} dari {rows.length} item
               </span>
-              <div className="btn-group btn-group-sm">
-                <button className="btn btn-outline-secondary" disabled>
-                  ‹ Sebelumnya
+              <div className="d-flex align-items-center gap-1">
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-secondary"
+                  style={{ borderRadius: 8 }}
+                  disabled
+                >
+                  <ChevronLeft size={13} /> Sebelumnya
                 </button>
-                <button className="btn btn-dark" disabled>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-dark"
+                  style={{ borderRadius: 8, background: "#282333", borderColor: "#282333" }}
+                >
                   1
                 </button>
-                <button className="btn btn-outline-secondary" disabled>
-                  Berikutnya ›
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-secondary"
+                  style={{ borderRadius: 8 }}
+                  disabled
+                >
+                  Berikutnya <ChevronRight size={13} />
                 </button>
               </div>
             </div>
           </>
         )}
-      </div>
+      </section>
 
       {detail && (
-        <>
-          <div className="modal-backdrop fade show" />
-          <div
-            className="modal fade show d-block"
-            role="dialog"
-            aria-modal="true"
-            onClick={() => setDetail(false)}
-          >
-            <div
-              className="modal-dialog modal-dialog-centered"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="modal-content border-0 shadow p-4">
-                <h3 className="h6 fw-bold">Detail riwayat migrasi</h3>
-                {detailErr ? (
-                  <StateBox
-                    kind="error"
-                    text="Detail riwayat migrasi tidak dapat dimuat"
-                  />
-                ) : (
-                  <>
-                    <p className="small text-secondary">{HISTORY_DETAIL.title}</p>
-                    <ul className="small ps-3">
-                      {HISTORY_DETAIL.stats.map((s) => (
-                        <li key={s}>{s}</li>
-                      ))}
-                    </ul>
-                    <div className="fw-semibold small">Catatan Khusus</div>
-                    <ul className="small ps-3">
-                      {HISTORY_DETAIL.notes.map((s) => (
-                        <li key={s}>{s}</li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-                <button
-                  type="button"
-                  className="btn btn-outline-secondary ms-auto"
-                  onClick={() => setDetail(false)}
-                >
-                  Tutup
-                </button>
-              </div>
+        <div
+          className="mg-backdrop"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setDetail(false)}
+        >
+          <div className="mg-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="d-flex align-items-center justify-content-between mb-3">
+              <h3 className="fw-bold mb-0" style={{ fontSize: "1rem", color: "#282333" }}>
+                Detail riwayat migrasi
+              </h3>
+              <button
+                type="button"
+                className="btn btn-sm p-1 border-0 text-secondary"
+                aria-label="Tutup"
+                onClick={() => setDetail(false)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            {detailErr ? (
+              <StateBox kind="error" text="Detail riwayat migrasi tidak dapat dimuat" />
+            ) : (
+              <>
+                <p className="small text-secondary mb-3">{HISTORY_DETAIL.title}</p>
+                <ul className="small ps-3 mb-3">
+                  {HISTORY_DETAIL.stats.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ul>
+                <div className="fw-bold small mb-1">Catatan Khusus</div>
+                <ul className="small ps-3 mb-0">
+                  {HISTORY_DETAIL.notes.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+            <div className="d-flex justify-content-end mt-4">
+              <button
+                type="button"
+                className="mg-btn mg-btn--outline"
+                onClick={() => setDetail(false)}
+              >
+                Tutup
+              </button>
             </div>
           </div>
-        </>
+        </div>
       )}
-    </section>
+    </div>
   );
 }

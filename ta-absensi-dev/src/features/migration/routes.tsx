@@ -1,27 +1,41 @@
 import type { RouteObject } from "react-router-dom";
 import { RoleGuard } from "@/core/routes/RoleGuard";
-import { useDummySession } from "@/core/dummy/session";
+import { useHasRole } from "@/core/dummy/session";
 import { MigrationPage } from "./MigrationPage";
 import { HistorySection } from "./HistorySection";
+import "./migration.css";
 
-function MigrationEntry() {
-  const isWaka = useDummySession((s) => s.roles.includes("waka_kurikulum"));
-  if (isWaka) return <MigrationPage />;
+function MigrationHistoryOnly() {
   return (
-    <div>
-      <h1 className="h4 fw-bold mb-0">Riwayat migrasi</h1>
-      <p className="text-secondary small mb-3">
-        Pindahkan semester atau naikkan kelas seluruh sekolah.
-      </p>
-      <HistorySection />
+    <div className="mg-page">
+      <div>
+        <h1 className="mg-header__title">Riwayat Migrasi Tahun Ajaran</h1>
+        <p className="mg-header__subtitle">
+          Catatan seluruh migrasi, hanya untuk dibaca.
+        </p>
+      </div>
+      <HistorySection isAdminPage />
     </div>
   );
 }
 
+function MigrationEntry() {
+  const isWaka = useHasRole("waka_kurikulum");
+  return isWaka ? <MigrationPage /> : <MigrationHistoryOnly />;
+}
+
 const routes: RouteObject[] = [
   {
+    element: <RoleGuard allow={["waka_kurikulum"]} />,
+    children: [{ path: "/migrasi-tahun-ajaran", element: <MigrationPage /> }],
+  },
+  {
+    element: <RoleGuard allow={["admin"]} />,
+    children: [{ path: "/riwayat-migrasi", element: <MigrationHistoryOnly /> }],
+  },
+  {
     element: <RoleGuard allow={["waka_kurikulum", "admin"]} />,
-    children: [{ path: "migrasi", element: <MigrationEntry /> }],
+    children: [{ path: "/migrasi", element: <MigrationEntry /> }],
   },
 ];
 export default routes;
