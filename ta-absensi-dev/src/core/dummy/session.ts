@@ -1,6 +1,6 @@
-import { create } from "zustand";
+import { useMemo } from "react";
+import { useAuthStore } from "@/core/store/authStore";
 
-// Sesi DUMMY untuk slicing UI (Epic 3, 6, 10). Ganti dengan authStore saat API siap.
 export const ROLE_LABEL = {
   admin: "Admin",
   waka_kurikulum: "Waka Kurikulum",
@@ -14,14 +14,21 @@ export const ROLE_LABEL = {
 export type Role = keyof typeof ROLE_LABEL;
 export const ALL_ROLES = Object.keys(ROLE_LABEL) as Role[];
 
-interface DummySession {
-  roles: Role[];
-  setRoles: (roles: Role[]) => void;
-  hasRole: (...allowed: Role[]) => boolean;
+const VALID_ROLES = new Set<string>(ALL_ROLES);
+
+export function normalizeRoles(raw?: string[] | null): Role[] {
+  if (!raw?.length) return [];
+  return raw
+    .map((r) => r.trim().toLowerCase().replace(/[\s-]+/g, "_"))
+    .filter((r): r is Role => VALID_ROLES.has(r));
 }
 
-export const useDummySession = create<DummySession>((set, get) => ({
-  roles: ["admin"],
-  setRoles: (roles) => set({ roles }),
-  hasRole: (...allowed) => get().roles.some((r) => allowed.includes(r)),
-}));
+export function useSessionRoles(): Role[] {
+  const raw = useAuthStore((s) => s.user?.roles);
+  return useMemo(() => normalizeRoles(raw), [raw]);
+}
+
+export function useHasRole(...allowed: Role[]): boolean {
+  const roles = useSessionRoles();
+  return roles.some((r) => allowed.includes(r));
+}

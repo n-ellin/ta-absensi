@@ -1,6 +1,6 @@
 import { Link, Outlet } from "react-router-dom";
 import { ShieldOff } from "lucide-react";
-import { useDummySession, type Role } from "@/core/dummy/session";
+import { useHasRole, type Role } from "@/core/dummy/session";
 
 export function AccessDenied({ message }: { message?: string }) {
   return (
@@ -25,6 +25,6 @@ export function RoleGuard({
   allow: Role[];
   message?: string;
 }) {
-  const ok = useDummySession((s) => s.roles.some((r) => allow.includes(r)));
+  const ok = useHasRole(...allow);
   return ok ? <Outlet /> : <AccessDenied message={message} />;
 }

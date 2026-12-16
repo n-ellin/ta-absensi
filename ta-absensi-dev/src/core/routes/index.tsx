@@ -19,9 +19,6 @@ const CompleteGoogleRegisterPage = lazyWithRetry(
 const LoginPage = lazyWithRetry(
   () => import("@/features/auth/pages/LoginPage"),
 );
-const DashboardPage = lazyWithRetry(
-  () => import("@/features/dashboard/pages/DashboardPage"),
-);
 const ForgotPasswordPage = lazyWithRetry(
   () => import("@/features/password/pages/ForgotPasswordPage"),
 );
@@ -48,14 +45,8 @@ const router = createBrowserRouter([
     // Menangkap error runtime/loader di semua child route sebagai 500
     errorElement: withSuspense(<ErrorPage code="500" />),
     children: [
-      // Halaman yang butuh login
-      {
-        path: "/",
-        element: <ProtectedRoute />,
-        children: [
-          { index: true, element: withSuspense(<DashboardPage />) },
-        ],
-      },
+      // Halaman yang butuh login (Dashboard + Epic 3/6/10)
+      appRoutes,
       // Halaman auth tanpa login
       {
         path: "/login",
@@ -101,7 +92,6 @@ const router = createBrowserRouter([
           },
         ],
       },
-      appRoutes,
       // Taruh route aplikasi lain di sini, di atas catch-all
       {
         path: "/error/:code",
