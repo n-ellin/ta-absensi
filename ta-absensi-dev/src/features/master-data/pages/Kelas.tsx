@@ -3,13 +3,20 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Info } from "lucide-react";
-import { Alert } from "@/components/ui/Alert";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { Select } from "@/components/ui/select";
+import {
+  Ban,
+  Building2,
+  CheckCircle2,
+  ChevronRight,
+  Info,
+  Lock,
+  Pencil,
+  Trash2,
+  UserCheck,
+  Users,
+} from "lucide-react";
 import { useToast } from "@/components/ui/Toast";
-import { useDummySession } from "@/core/dummy/session";
+import { useHasRole } from "@/core/dummy/session";
 import {
   KELAS_DIAJAR_SAYA,
   KELAS_SAYA_ID,
@@ -20,14 +27,33 @@ import {
   type Siswa,
 } from "../data/store";
 import {
-  BackLink, ButtonLink, Card, ConfirmModal, DataTable, EmptyBox, FilterBar, FilterSelect, InfoRow,
-  ListState, NotFound, PageHeader, Pagination, SearchBox, SimSwitch, StaleBanner, StatusBadge,
-  norm, usePaged, useSim, type Column,
+  BackLink,
+  ButtonLink,
+  Card,
+  ConfirmModal,
+  DataTable,
+  EmptyBox,
+  FilterBar,
+  FilterSelect,
+  FormPageShell,
+  InfoCallout,
+  ListState,
+  NotFound,
+  PageHeader,
+  Pagination,
+  SearchBox,
+  StaleBanner,
+  StatusBadge,
+  ToggleSwitch,
+  norm,
+  usePaged,
+  useSim,
+  type Column,
 } from "../components/common";
 
 export function KelasList() {
   const { kelas, siswa, tahun } = useMaster();
-  const canEdit = useDummySession((s) => s.hasRole("admin", "waka_kurikulum"));
+  const canEdit = useHasRole("admin", "waka_kurikulum");
   const [sim] = useSim();
   const [q, setQ] = useState("");
   const [tf, setTf] = useState("");
@@ -45,125 +71,260 @@ export function KelasList() {
   const count = (id: string) => siswa.filter((s) => s.kelasId === id).length;
 
   const cols: Column<Kelas>[] = [
-    { header: "NO", render: () => null },
     { header: "Nama Kelas", primary: true, render: (k) => k.nama },
-    { header: "Tingkat", render: (k) => k.tingkat },
-    { header: "Tahun Ajaran", render: (k) => k.tahun },
-    { header: "Wali Kelas", render: (k) => k.waliKelas ?? <span className="text-secondary">Belum ditentukan</span> },
-    { header: "Jumlah Siswa", render: (k) => `${count(k.id)} Siswa` },
-    { header: "Status", badge: true, render: (k) => <StatusBadge aktif={k.aktif} /> },
+    { header: "Tingkat", align: "center", render: (k) => k.tingkat },
+    { header: "Tahun Ajaran", align: "center", render: (k) => k.tahun },
+    {
+      header: "Wali Kelas",
+      align: "center",
+      render: (k) =>
+        k.waliKelas ?? <span className="text-secondary">Belum Ditentukan</span>,
+    },
+    {
+      header: "Jumlah Siswa",
+      align: "center",
+      render: (k) => (
+        <span className="d-inline-flex align-items-center gap-1">
+          <Users size={14} className="text-secondary" />
+          {count(k.id)} Siswa
+        </span>
+      ),
+    },
+    { header: "Status", align: "center", badge: true, render: (k) => <StatusBadge aktif={k.aktif} /> },
     {
       header: "Aksi",
       render: (k) => (
-        <div className="d-flex flex-wrap gap-1">
-          <Link to={`/data-master/kelas/${k.id}`} className="btn btn-sm btn-outline-secondary">Detail</Link>
-          {canEdit && <Link to={`/data-master/kelas/${k.id}/ubah`} className="btn btn-sm btn-outline-secondary">Ubah</Link>}
-        </div>
+        <Link to={`/data-master/kelas/${k.id}`} className="md-btn md-btn--outline md-btn--sm">
+          Detail <ChevronRight size={14} />
+        </Link>
       ),
     },
   ];
 
   return (
-    <>
+    <div className="md-page">
+      <div className="md-tabs">
+        <span className="md-tab is-active">Data Kelas</span>
+        <Link to="/manajemen-wali-kelas" className="md-tab">
+          Wali Kelas
+        </Link>
+      </div>
+
       <PageHeader
         title="Daftar Kelas"
-        subtitle={canEdit ? "Kelola data kelas aktif dan nonaktif" : "Akses lihat-saja untuk daftar kelas"}
         action={
-          <>
-            <SimSwitch options={["loading", "empty", "error"]} />
-            {canEdit && <ButtonLink to="/data-master/kelas/tambah">Tambah Kelas</ButtonLink>}
-          </>
+          canEdit ? (
+            <ButtonLink to="/data-master/kelas/tambah" plus>
+              Tambah Kelas
+            </ButtonLink>
+          ) : undefined
         }
       />
+
+      <FilterBar>
+        <SearchBox value={q} onChange={setQ} placeholder="Cari nama kelas..." />
+        <FilterSelect
+          label="Tingkat"
+          value={tf}
+          onChange={setTf}
+          options={["10", "11", "12"].map((v) => ({ value: v, label: `Tingkat ${v}` }))}
+        />
+        <FilterSelect
+          label="Tahun ajaran"
+          value={yf}
+          onChange={setYf}
+          options={tahun.map((t) => ({ value: t.nama, label: t.nama }))}
+        />
+        <FilterSelect
+          label="Status"
+          value={sf}
+          onChange={setSf}
+          options={[
+            { value: "true", label: "Aktif" },
+            { value: "false", label: "Tidak Aktif" },
+          ]}
+        />
+      </FilterBar>
+
       <Card>
-        <FilterBar>
-          <SearchBox value={q} onChange={setQ} placeholder="Cari nama kelas..." />
-          <FilterSelect label="Tingkat" value={tf} onChange={setTf} options={["10", "11", "12"].map((v) => ({ value: v, label: `Tingkat ${v}` }))} />
-          <FilterSelect label="Tahun ajaran" value={yf} onChange={setYf} options={tahun.map((t) => ({ value: t.nama, label: t.nama }))} />
-          <FilterSelect label="Status" value={sf} onChange={setSf} options={[{ value: "true", label: "Aktif" }, { value: "false", label: "Tidak Aktif" }]} />
-        </FilterBar>
         <ListState sim={sim} entity="kelas">
           <DataTable columns={cols} rows={pg.slice} offset={pg.offset} empty="Kelas tidak ditemukan" />
           <Pagination {...pg} total={rows.length} shown={pg.slice.length} unit="kelas" onPage={pg.setPage} />
         </ListState>
       </Card>
-    </>
+    </div>
   );
 }
 
-export function KelasDetail({ hideStudents = false, backTo = "/data-master/kelas" }: { hideStudents?: boolean; backTo?: string }) {
+export function KelasDetail({
+  hideStudents = false,
+  backTo = "/data-master/kelas",
+}: {
+  hideStudents?: boolean;
+  backTo?: string;
+}) {
   const { id } = useParams();
   const nav = useNavigate();
   const toast = useToast();
   const { kelas, siswa, upsert, remove } = useMaster();
-  const canEdit = useDummySession((s) => s.hasRole("admin", "waka_kurikulum")) && !hideStudents;
+  const canEdit = useHasRole("admin", "waka_kurikulum") && !hideStudents;
   const [modal, setModal] = useState<"off" | "on" | "del" | null>(null);
 
   const k = kelas.find((x) => x.id === id);
-  if (!k) return <NotFound text="Kelas tidak ditemukan" to={backTo} back="Kembali ke Daftar Kelas" />;
+  const anggota = k ? siswa.filter((s) => s.kelasId === k.id) : [];
+  const pg = usePaged(anggota, k?.id ?? "");
+  if (!k) return <NotFound text="Kelas tidak ditemukan" to={backTo} back="Daftar Kelas" />;
 
-  const anggota = siswa.filter((s) => s.kelasId === k.id);
   const cols: Column<Siswa>[] = [
-    { header: "NO", render: () => null },
+    { header: "No", render: () => null },
     { header: "Nama", primary: true, render: (s) => s.nama },
-    { header: "NISN", render: (s) => s.nisn },
-    { header: "Status", badge: true, render: (s) => <StatusBadge aktif={s.aktif} /> },
+    { header: "NISN", align: "center", render: (s) => s.nisn },
+    {
+      header: "Aksi",
+      render: (s) => (
+        <Link to={`/data-master/siswa/${s.id}`} className="md-btn md-btn--outline md-btn--sm">
+          Detail <ChevronRight size={14} />
+        </Link>
+      ),
+    },
   ];
 
   return (
-    <>
-      <BackLink to={backTo}>Kembali ke Daftar Kelas</BackLink>
-      <PageHeader
-        title={k.nama}
-        action={
-          <>
+    <div className="md-page">
+      <div>
+        <BackLink to={backTo} current={k.nama}>
+          Daftar Kelas
+        </BackLink>
+        <div className="md-detail-head mb-0">
+          <div className="md-detail-head__left">
+            <h1 className="md-header__title">{k.nama}</h1>
             <StatusBadge aktif={k.aktif} />
-            {canEdit && (
-              <>
-                <ButtonLink to={`/data-master/kelas/${k.id}/ubah`} outline>Ubah</ButtonLink>
-                <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setModal(k.aktif ? "off" : "on")}>
-                  {k.aktif ? "Nonaktifkan" : "Aktifkan"}
-                </button>
-                {anggota.length === 0 && (
-                  <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => setModal("del")}>Hapus</button>
-                )}
-              </>
-            )}
-          </>
-        }
-      />
-      <Card className="mb-3">
-        <h2 className="h6 fw-bold mb-3">Informasi Kelas</h2>
-        <div className="row">
-          <div className="col-sm-4"><InfoRow label="Tingkat">{k.tingkat}</InfoRow></div>
-          <div className="col-sm-4"><InfoRow label="Tahun Ajaran">{k.tahun}</InfoRow></div>
-          <div className="col-sm-4">
-            <InfoRow label="Wali Kelas" hint="Diatur di Manajemen Wali Kelas">
-              {k.waliKelas ?? "Belum ditentukan"}
-            </InfoRow>
           </div>
+          {canEdit && (
+            <div className="md-header__action-row">
+              <Link to={`/data-master/kelas/${k.id}/ubah`} className="md-btn md-btn--outline">
+                <Pencil size={14} /> Ubah
+              </Link>
+              <button
+                type="button"
+                className={`md-btn ${k.aktif ? "md-btn--soft-danger" : "md-btn--soft-success"}`}
+                onClick={() => setModal(k.aktif ? "off" : "on")}
+              >
+                {k.aktif ? <Ban size={14} /> : <CheckCircle2 size={14} />}
+                {k.aktif ? "Nonaktifkan" : "Aktifkan"}
+              </button>
+              {anggota.length === 0 && (
+                <button
+                  type="button"
+                  className="md-btn md-btn--soft-danger"
+                  onClick={() => setModal("del")}
+                >
+                  <Trash2 size={14} /> Hapus
+                </button>
+              )}
+            </div>
+          )}
         </div>
-      </Card>
+      </div>
+
+      <div className="md-info-grid">
+        <Card padded>
+          <div className="md-card-section-head">
+            <div className="md-card-section-head__left">
+              <span className="md-icon-box">
+                <Building2 size={18} />
+              </span>
+              <span className="fw-bold" style={{ fontSize: "0.9375rem", color: "#282333" }}>
+                Informasi Kelas
+              </span>
+            </div>
+          </div>
+          <div className="md-kv-row">
+            <span className="md-kv-row__k">Tingkat</span>
+            <span className="md-kv-row__v">{k.tingkat}</span>
+          </div>
+          <div className="md-kv-row">
+            <span className="md-kv-row__k">Tahun Ajaran</span>
+            <span className="md-kv-row__v">{k.tahun.replace("/", " / ")}</span>
+          </div>
+        </Card>
+
+        <Card padded>
+          <div className="md-card-section-head">
+            <div className="md-card-section-head__left">
+              <span className="md-icon-box">
+                <UserCheck size={18} />
+              </span>
+              <span className="fw-bold" style={{ fontSize: "0.9375rem", color: "#282333" }}>
+                Wali Kelas
+              </span>
+            </div>
+            <Lock size={15} className="text-secondary" />
+          </div>
+          <div className="fw-bold mb-1" style={{ fontSize: "0.9375rem", color: "#282333" }}>
+            {k.waliKelas ?? "Belum Ditentukan"}
+          </div>
+          <div className="text-secondary" style={{ fontSize: "0.8125rem" }}>
+            Diatur di Manajemen Wali Kelas
+          </div>
+        </Card>
+      </div>
+
       {!hideStudents && (
         <Card>
-          <h2 className="h6 fw-bold mb-3">Daftar Siswa ({anggota.length})</h2>
-          <DataTable columns={cols} rows={anggota} empty="Belum ada siswa di kelas ini" />
+          <div
+            className="d-flex align-items-center justify-content-between px-4 py-3"
+            style={{ borderBottom: "1px solid #f0ebf0" }}
+          >
+            <div className="d-flex align-items-center gap-3">
+              <span className="md-icon-box">
+                <Users size={18} />
+              </span>
+              <span className="fw-bold" style={{ fontSize: "0.9375rem", color: "#282333" }}>
+                Anggota kelas ({anggota.length} siswa)
+              </span>
+            </div>
+            <span className="fw-bold" style={{ fontSize: "0.875rem", color: "#282333" }}>
+              {k.tahun}
+            </span>
+          </div>
+          <DataTable columns={cols} rows={pg.slice} offset={pg.offset} empty="Belum ada siswa di kelas ini" />
+          <Pagination {...pg} total={anggota.length} shown={pg.slice.length} unit="siswa" onPage={pg.setPage} />
         </Card>
       )}
+
       {modal && (
         <ConfirmModal
           open
           name={k.nama}
           aktif={k.aktif}
-          title={modal === "del" ? "Hapus Kelas Permanen?" : modal === "off" ? "Nonaktifkan Kelas?" : "Aktifkan Kelas?"}
+          confirmTone={modal === "on" ? "success" : "danger"}
+          confirmIcon={
+            modal === "del" ? (
+              <Trash2 size={14} />
+            ) : modal === "off" ? (
+              <Ban size={14} />
+            ) : (
+              <CheckCircle2 size={14} />
+            )
+          }
+          title={
+            modal === "del"
+              ? "Hapus Kelas Permanen?"
+              : modal === "off"
+                ? "Nonaktifkan Kelas?"
+                : "Aktifkan Kelas?"
+          }
           description={
             modal === "del"
               ? "Kelas kosong ini akan dihapus permanen dan tidak dapat dikembalikan."
               : modal === "off"
-                ? "Kelas nonaktif tidak dapat dipilih saat menempatkan siswa baru."
+                ? "Data ini akan disembunyikan dari pilihan di fitur lain (Jadwal, Data Siswa), tapi riwayat tetap tersimpan."
                 : "Kelas akan kembali aktif dan tersedia untuk penempatan siswa."
           }
-          confirmLabel={modal === "del" ? "Hapus Permanen" : modal === "off" ? "Nonaktifkan" : "Aktifkan"}
+          confirmLabel={
+            modal === "del" ? "Hapus Permanen" : modal === "off" ? "Nonaktifkan" : "Aktifkan"
+          }
           onClose={() => setModal(null)}
           onConfirm={() => {
             if (modal === "del") {
@@ -178,7 +339,7 @@ export function KelasDetail({ hideStudents = false, backTo = "/data-master/kelas
           }}
         />
       )}
-    </>
+    </div>
   );
 }
 
@@ -197,14 +358,25 @@ export function KelasForm() {
   const { kelas, upsert } = useMaster();
   const existing = id ? kelas.find((k) => k.id === id) : undefined;
 
-  const { register, handleSubmit, setError, formState: { errors } } = useForm<FormVal>({
+  const {
+    register,
+    handleSubmit,
+    setError,
+    watch,
+    setValue,
+    formState: { errors },
+  } = useForm<FormVal>({
     resolver: zodResolver(schema),
     defaultValues: existing
       ? { nama: existing.nama, tingkat: String(existing.tingkat), aktif: existing.aktif }
       : { nama: "", tingkat: "", aktif: true },
   });
 
-  if (id && !existing) return <NotFound text="Kelas tidak ditemukan" to="/data-master/kelas" back="Kembali ke Daftar Kelas" />;
+  if (id && !existing) {
+    return <NotFound text="Kelas tidak ditemukan" to="/data-master/kelas" back="Daftar Kelas" />;
+  }
+
+  const aktifVal = watch("aktif");
 
   const onSubmit = (v: FormVal) => {
     if (sim === "stale") return;
@@ -225,108 +397,246 @@ export function KelasForm() {
   };
 
   return (
-    <>
-      <BackLink to="/data-master/kelas">Kembali ke Daftar Kelas</BackLink>
-      <PageHeader
-        title={existing ? "Ubah Kelas" : "Tambah Kelas"}
-        action={existing ? <SimSwitch options={["stale"]} /> : undefined}
-      />
-      <Card>
-        {sim === "stale" && <StaleBanner onReload={() => setSim("")} />}
-        <form onSubmit={handleSubmit(onSubmit)} style={{ maxWidth: 520 }} noValidate>
-          <Input label="Nama Kelas" placeholder="Contoh: XI RPL 1" error={errors.nama?.message} {...register("nama")} />
-          <Select
-            label="Tingkat"
-            placeholder="Pilih tingkat"
-            error={errors.tingkat?.message}
-            options={["10", "11", "12"].map((t) => ({ value: t, label: `Tingkat ${t}` }))}
-            {...register("tingkat")}
+    <FormPageShell
+      backTo="/data-master/kelas"
+      title={existing ? "Ubah Kelas" : "Tambah Kelas"}
+    >
+      {sim === "stale" && (
+        <div className="mb-3">
+          <StaleBanner onReload={() => setSim("")} />
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit(onSubmit)} noValidate>
+        <div className="md-field">
+          <label className="md-field__label">
+            Nama Kelas <span className="md-field__req">*</span>
+          </label>
+          <input
+            type="text"
+            placeholder="Contoh : X RPL 1"
+            className={`md-field__input${errors.nama ? " md-field__input--error" : ""}`}
+            {...register("nama")}
           />
-          <div className="form-check form-switch mb-3">
-            <input className="form-check-input" type="checkbox" id="kelas-aktif" {...register("aktif")} />
-            <label className="form-check-label small" htmlFor="kelas-aktif">Status Aktif</label>
+          {errors.nama && <div className="md-field__error">{errors.nama.message}</div>}
+        </div>
+
+        <div className="md-field">
+          <label className="md-field__label">
+            Tingkat <span className="md-field__req">*</span>
+          </label>
+          <select
+            className={`md-field__select${errors.tingkat ? " md-field__select--error" : ""}`}
+            {...register("tingkat")}
+          >
+            <option value="">Pilih Tingkat</option>
+            {["10", "11", "12"].map((t) => (
+              <option key={t} value={t}>
+                Tingkat {t}
+              </option>
+            ))}
+          </select>
+          {errors.tingkat && <div className="md-field__error">{errors.tingkat.message}</div>}
+        </div>
+
+        <div className="md-field">
+          <label className="md-field__label">
+            Tahun Ajaran <span className="md-field__req">*</span>
+          </label>
+          <div className="md-field__locked-wrap">
+            <input
+              type="text"
+              readOnly
+              value={(existing?.tahun ?? TAHUN_AKTIF).replace("/", " / ")}
+              className="md-field__input md-field__input--locked"
+            />
+            <Lock size={14} className="md-field__lock-icon" />
           </div>
-          <div className="d-flex gap-2" style={{ maxWidth: 280 }}>
-            <Button type="button" variant="outline" onClick={() => nav("/data-master/kelas")}>Batal</Button>
-            <Button type="submit" disabled={sim === "stale"}>Simpan</Button>
+          <div className="md-field__hint">
+            <Info size={13} /> Otomatis mengikuti tahun ajaran yang aktif
           </div>
-        </form>
-      </Card>
-    </>
+        </div>
+
+        <ToggleSwitch
+          label="Status Aktif"
+          checked={aktifVal}
+          onChange={(next) => setValue("aktif", next)}
+        />
+
+        <div className="md-form-actions">
+          <button
+            type="button"
+            className="md-btn md-btn--outline"
+            onClick={() => nav("/data-master/kelas")}
+          >
+            Batal
+          </button>
+          <button type="submit" className="md-btn md-btn--primary" disabled={sim === "stale"}>
+            Simpan
+          </button>
+        </div>
+      </form>
+    </FormPageShell>
   );
 }
 
 // ---------- Peran terbatas: Guru Mapel, Wali Kelas, Siswa ----------
 export function KelasDiajar() {
-  const { kelas, siswa } = useMaster();
+  const { kelas } = useMaster();
   const [sim] = useSim();
   const [q, setQ] = useState("");
-  const rows = kelas.filter((k) => KELAS_DIAJAR_SAYA.includes(k.id) && (!q || norm(k.nama).includes(norm(q))));
+  const [tf, setTf] = useState("");
+
+  const rows = kelas.filter(
+    (k) =>
+      KELAS_DIAJAR_SAYA.includes(k.id) &&
+      (!q || norm(k.nama).includes(norm(q))) &&
+      (!tf || String(k.tingkat) === tf),
+  );
+
   const cols: Column<Kelas>[] = [
     { header: "Nama Kelas", primary: true, render: (k) => k.nama },
-    { header: "Tingkat", render: (k) => k.tingkat },
-    { header: "Tahun Ajaran", render: (k) => k.tahun },
-    { header: "Wali Kelas", render: (k) => k.waliKelas ?? "—" },
-    { header: "Jumlah Siswa", render: (k) => `${siswa.filter((s) => s.kelasId === k.id).length} Siswa` },
-    { header: "Status", badge: true, render: (k) => <StatusBadge aktif={k.aktif} /> },
-    { header: "Aksi", render: (k) => <Link to={`/kelas-diajar/${k.id}`} className="btn btn-sm btn-outline-secondary">Detail</Link> },
+    { header: "Tingkat", align: "center", render: (k) => k.tingkat },
+    { header: "Tahun Ajaran", align: "center", render: (k) => k.tahun },
+    { header: "Wali Kelas", align: "center", render: (k) => k.waliKelas ?? "—" },
+    {
+      header: "Aksi",
+      render: (k) => (
+        <Link to={`/kelas-diajar/${k.id}`} className="md-btn md-btn--outline md-btn--sm">
+          Detail <ChevronRight size={14} />
+        </Link>
+      ),
+    },
   ];
+
   return (
-    <>
-      <PageHeader title="Kelas yang Diajar" action={<SimSwitch options={["loading", "empty", "error"]} />} />
+    <div className="md-page">
+      <PageHeader title="Kelas yang Diajar" />
+      <FilterBar>
+        <SearchBox value={q} onChange={setQ} placeholder="Cari nama kelas..." />
+        <FilterSelect
+          label="Tingkat"
+          value={tf}
+          onChange={setTf}
+          options={["10", "11", "12"].map((v) => ({ value: v, label: `Tingkat ${v}` }))}
+        />
+      </FilterBar>
       <Card>
-        <FilterBar><SearchBox value={q} onChange={setQ} placeholder="Cari nama kelas..." /></FilterBar>
         <ListState sim={sim} entity="kelas" emptyText="Belum ada kelas yang diajar">
           <DataTable columns={cols} rows={rows} empty="Kelas tidak ditemukan" />
         </ListState>
       </Card>
-    </>
+    </div>
   );
 }
 
 export function KelasSaya() {
   const { kelas, siswa } = useMaster();
   const [sim] = useSim();
-  const isWali = useDummySession((s) => s.hasRole("wali_kelas"));
+  const isWali = useHasRole("wali_kelas");
   const k = kelas.find((x) => x.id === KELAS_SAYA_ID);
   const anggota = siswa.filter((s) => s.kelasId === KELAS_SAYA_ID);
+  const pg = usePaged(anggota, KELAS_SAYA_ID);
+
   const cols: Column<Siswa>[] = [
-    { header: "NO", render: () => null },
+    { header: "No", render: () => null },
     { header: "Nama", primary: true, render: (s) => s.nama },
-    ...(isWali ? [{ header: "NISN", render: (s: Siswa) => s.nisn }, { header: "Status", badge: true, render: (s: Siswa) => <StatusBadge aktif={s.aktif} /> }] : []),
+    ...(isWali
+      ? [
+          { header: "NISN", align: "center" as const, render: (s: Siswa) => s.nisn },
+          {
+            header: "Status",
+            align: "center" as const,
+            badge: true,
+            render: (s: Siswa) => <StatusBadge aktif={s.aktif} />,
+          },
+        ]
+      : []),
   ];
 
   return (
-    <>
-      <PageHeader title="Kelas Saya" action={<SimSwitch options={["loading", "empty", "error"]} />} />
+    <div className="md-page">
+      <PageHeader title={k?.nama ?? "Kelas Saya"} />
       <ListState
         sim={sim}
         entity="kelas"
-        emptyText={isWali ? "Anda belum ditugaskan sebagai wali kelas" : "Anda belum terdaftar di kelas manapun"}
+        emptyText={
+          isWali
+            ? "Anda belum ditugaskan sebagai wali kelas"
+            : "Anda belum terdaftar di kelas manapun"
+        }
       >
         {!k ? (
           <EmptyBox title="Kelas tidak ditemukan" />
         ) : (
           <>
-            <Card className="mb-3">
-              <div className="d-flex justify-content-between align-items-center mb-3">
-                <h2 className="h6 fw-bold mb-0">{k.nama} — Informasi Kelas</h2>
-                <StatusBadge aktif={k.aktif} />
-              </div>
-              <div className="row">
-                <div className="col-sm-4"><InfoRow label="Tingkat">{k.tingkat}</InfoRow></div>
-                <div className="col-sm-4"><InfoRow label="Tahun Ajaran">{k.tahun}</InfoRow></div>
-                <div className="col-sm-4"><InfoRow label="Wali Kelas" hint="Diatur di Manajemen Wali Kelas">{k.waliKelas ?? "—"}</InfoRow></div>
-              </div>
-            </Card>
+            <div className="md-info-grid">
+              <Card padded>
+                <div className="md-card-section-head">
+                  <div className="md-card-section-head__left">
+                    <span className="md-icon-box">
+                      <Building2 size={18} />
+                    </span>
+                    <span className="fw-bold" style={{ fontSize: "0.9375rem", color: "#282333" }}>
+                      Informasi Kelas
+                    </span>
+                  </div>
+                </div>
+                <div className="md-kv-row">
+                  <span className="md-kv-row__k">Tingkat</span>
+                  <span className="md-kv-row__v">{k.tingkat}</span>
+                </div>
+                <div className="md-kv-row">
+                  <span className="md-kv-row__k">Tahun Ajaran</span>
+                  <span className="md-kv-row__v">{k.tahun.replace("/", " / ")}</span>
+                </div>
+              </Card>
+
+              <Card padded>
+                <div className="md-card-section-head">
+                  <div className="md-card-section-head__left">
+                    <span className="md-icon-box">
+                      <UserCheck size={18} />
+                    </span>
+                    <span className="fw-bold" style={{ fontSize: "0.9375rem", color: "#282333" }}>
+                      Wali Kelas
+                    </span>
+                  </div>
+                  <Lock size={15} className="text-secondary" />
+                </div>
+                <div className="fw-bold mb-1" style={{ fontSize: "0.9375rem", color: "#282333" }}>
+                  {k.waliKelas ?? "—"}
+                </div>
+                <div className="text-secondary" style={{ fontSize: "0.8125rem" }}>
+                  Diatur di Manajemen Wali Kelas
+                </div>
+              </Card>
+            </div>
+
             <Card>
-              <h2 className="h6 fw-bold mb-3">{isWali ? `Anggota Kelas (${anggota.length})` : `Teman Sekelas (${anggota.length})`}</h2>
-              <DataTable columns={cols} rows={anggota} empty="Belum ada siswa di kelas ini" />
+              <div
+                className="d-flex align-items-center justify-content-between px-4 py-3"
+                style={{ borderBottom: "1px solid #f0ebf0" }}
+              >
+                <div className="d-flex align-items-center gap-3">
+                  <span className="md-icon-box">
+                    <Users size={18} />
+                  </span>
+                  <span className="fw-bold" style={{ fontSize: "0.9375rem", color: "#282333" }}>
+                    {isWali ? `Anggota kelas (${anggota.length} siswa)` : "Teman Sekelas"}
+                  </span>
+                </div>
+                <span className="fw-bold" style={{ fontSize: "0.875rem", color: "#282333" }}>
+                  {k.tahun}
+                </span>
+              </div>
+              <DataTable columns={cols} rows={pg.slice} offset={pg.offset} empty="Belum ada siswa di kelas ini" />
+              <Pagination {...pg} total={anggota.length} shown={pg.slice.length} unit="siswa" onPage={pg.setPage} />
             </Card>
           </>
         )}
       </ListState>
-    </>
+    </div>
   );
 }
 
@@ -335,27 +645,32 @@ export function SiswaKelasSaya() {
   const [sim] = useSim();
   const [q, setQ] = useState("");
   const k = kelas.find((x) => x.id === KELAS_SAYA_ID);
-  const rows = siswa.filter((s) => s.kelasId === KELAS_SAYA_ID && (!q || norm(s.nama).includes(norm(q)) || s.nisn.includes(q)));
+  const rows = siswa.filter(
+    (s) =>
+      s.kelasId === KELAS_SAYA_ID &&
+      (!q || norm(s.nama).includes(norm(q)) || s.nisn.includes(q)),
+  );
   const pg = usePaged(rows, q);
   const cols: Column<Siswa>[] = [
     { header: "NO", render: () => null },
     { header: "Nama", primary: true, render: (s) => s.nama },
-    { header: "NISN", render: (s) => s.nisn },
-    { header: "Status", badge: true, render: (s) => <StatusBadge aktif={s.aktif} /> },
+    { header: "NISN", align: "center", render: (s) => s.nisn },
+    { header: "Status", align: "center", badge: true, render: (s) => <StatusBadge aktif={s.aktif} /> },
   ];
+
   return (
-    <>
-      <PageHeader title={`Siswa Kelas ${k?.nama ?? ""}`} action={<SimSwitch options={["loading", "empty", "error"]} />} />
-      <Alert variant="info" icon={<Info size={16} />} className="small">
-        Akses lihat-saja untuk daftar siswa di kelas perwalian Anda.
-      </Alert>
+    <div className="md-page">
+      <PageHeader title={`Siswa Kelas ${k?.nama ?? ""}`} />
+      <InfoCallout>Akses lihat-saja untuk daftar siswa di kelas perwalian Anda.</InfoCallout>
+      <FilterBar>
+        <SearchBox value={q} onChange={setQ} placeholder="Cari nama atau NISN..." />
+      </FilterBar>
       <Card>
-        <FilterBar><SearchBox value={q} onChange={setQ} placeholder="Cari nama atau NISN..." /></FilterBar>
         <ListState sim={sim} entity="siswa" emptyText="Belum ada siswa di kelas Anda">
           <DataTable columns={cols} rows={pg.slice} offset={pg.offset} empty="Siswa tidak ditemukan" />
           <Pagination {...pg} total={rows.length} shown={pg.slice.length} unit="siswa" onPage={pg.setPage} />
         </ListState>
       </Card>
-    </>
+    </div>
   );
 }

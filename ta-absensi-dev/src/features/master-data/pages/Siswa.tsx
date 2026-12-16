@@ -3,27 +3,40 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Info, TriangleAlert } from "lucide-react";
-import { Alert } from "@/components/ui/Alert";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { Select } from "@/components/ui/select";
+import { ChevronRight, Info, Lock, Pencil, User } from "lucide-react";
 import { useToast } from "@/components/ui/Toast";
-import { useDummySession } from "@/core/dummy/session";
+import { useHasRole } from "@/core/dummy/session";
 import { kelasNama, useMaster } from "../data/store";
 import {
-  BackLink, Card, DataTable, FilterBar, FilterSelect, ListState, NotFound, PageHeader, Pagination, SearchBox,
-  SimSwitch, StaleBanner, StatusBadge, norm, useSim, usePaged, type Column,
+  BackLink,
+  Card,
+  DataTable,
+  FilterBar,
+  FilterSelect,
+  InfoCallout,
+  ListState,
+  NotFound,
+  PageHeader,
+  Pagination,
+  SearchBox,
+  StaleBanner,
+  StatusBadge,
+  TagPill,
+  norm,
+  usePaged,
+  useSim,
+  type Column,
 } from "../components/common";
 import type { Siswa } from "../data/store";
 
 export function SiswaList() {
   const { siswa, kelas } = useMaster();
-  const canWrite = useDummySession((s) => s.hasRole("admin", "waka_kurikulum"));
+  const canWrite = useHasRole("admin", "waka_kurikulum");
   const [sim] = useSim();
   const [q, setQ] = useState("");
   const [kf, setKf] = useState("");
   const [sf, setSf] = useState("");
+
   const rows = siswa.filter(
     (s) =>
       (!q || norm(s.nama).includes(norm(q)) || s.nisn.includes(q)) &&
@@ -31,39 +44,75 @@ export function SiswaList() {
       (!sf || String(s.aktif) === sf),
   );
   const pg = usePaged(rows, `${q}|${kf}|${sf}`);
+
   const cols: Column<Siswa>[] = [
     { header: "NO", render: () => null },
     { header: "Nama", primary: true, render: (s) => s.nama },
-    { header: "NISN", render: (s) => s.nisn },
-    { header: "Kelas", render: (s) => kelasNama(kelas, s.kelasId) },
-    { header: "Status", badge: true, render: (s) => <StatusBadge aktif={s.aktif} /> },
-    { header: "Aksi", render: (s) => <Link to={`/data-master/siswa/${s.id}`} className="btn btn-sm btn-outline-secondary">Detail</Link> },
+    { header: "NISN", align: "center", render: (s) => s.nisn },
+    {
+      header: "Kelas",
+      align: "center",
+      render: (s) => <TagPill>{kelasNama(kelas, s.kelasId)}</TagPill>,
+    },
+    { header: "Status", align: "center", badge: true, render: (s) => <StatusBadge aktif={s.aktif} /> },
+    {
+      header: "Aksi",
+      render: (s) => (
+        <Link to={`/data-master/siswa/${s.id}`} className="md-btn md-btn--outline md-btn--sm">
+          Detail <ChevronRight size={14} />
+        </Link>
+      ),
+    },
   ];
+
   return (
-    <>
+    <div className="md-page">
       <PageHeader
         title="Daftar Siswa"
-        subtitle={canWrite ? "Data siswa baru muncul otomatis saat siswa mendaftar" : "Mode lihat saja"}
-        action={<SimSwitch options={["loading", "empty", "error"]} />}
+        subtitle={
+          canWrite
+            ? "Data siswa baru muncul otomatis saat siswa mendaftar"
+            : "Mode lihat saja"
+        }
       />
+      <FilterBar>
+        <SearchBox value={q} onChange={setQ} placeholder="Cari nama atau NISN..." />
+        <FilterSelect
+          label="Kelas"
+          value={kf}
+          onChange={setKf}
+          options={[
+            { value: "none", label: "Tanpa Kelas" },
+            ...kelas.map((k) => ({ value: k.id, label: k.nama })),
+          ]}
+        />
+        <FilterSelect
+          label="Status"
+          value={sf}
+          onChange={setSf}
+          options={[
+            { value: "true", label: "Aktif" },
+            { value: "false", label: "Tidak Aktif" },
+          ]}
+        />
+      </FilterBar>
       <Card>
-        <FilterBar>
-          <SearchBox value={q} onChange={setQ} placeholder="Cari nama atau NISN..." />
-          <FilterSelect label="Kelas" value={kf} onChange={setKf} options={[{ value: "none", label: "Tanpa Kelas" }, ...kelas.map((k) => ({ value: k.id, label: k.nama }))]} />
-          <FilterSelect label="Status" value={sf} onChange={setSf} options={[{ value: "true", label: "Aktif" }, { value: "false", label: "Tidak Aktif" }]} />
-        </FilterBar>
         <ListState sim={sim} entity="siswa">
           <DataTable columns={cols} rows={pg.slice} offset={pg.offset} empty="Siswa tidak ditemukan" />
           <Pagination {...pg} total={rows.length} shown={pg.slice.length} unit="siswa" onPage={pg.setPage} />
         </ListState>
       </Card>
-    </>
+    </div>
   );
 }
 
 const schema = z.object({
   nama: z.string().trim().min(1, "Nama lengkap wajib diisi"),
-  nisn: z.string().trim().min(1, "NISN wajib diisi").regex(/^\d{10}$/, "NISN harus 10 digit angka"),
+  nisn: z
+    .string()
+    .trim()
+    .min(1, "NISN wajib diisi")
+    .regex(/^\d{10}$/, "NISN harus 10 digit angka"),
   kelasId: z.string(),
 });
 type FormValues = z.infer<typeof schema>;
@@ -71,68 +120,203 @@ type FormValues = z.infer<typeof schema>;
 export function SiswaDetail({ edit }: { edit: boolean }) {
   const { id } = useParams();
   const { siswa, kelas, upsert } = useMaster();
-  const canWrite = useDummySession((s) => s.hasRole("admin", "waka_kurikulum"));
+  const canWrite = useHasRole("admin", "waka_kurikulum");
   const [sim, setSim] = useSim();
   const toast = useToast();
   const nav = useNavigate();
   const data = siswa.find((s) => s.id === id);
   const editing = edit && canWrite;
-  const { register, handleSubmit, setError, watch, formState: { errors } } = useForm<FormValues>({
+
+  const {
+    register,
+    handleSubmit,
+    setError,
+    watch,
+    formState: { errors },
+  } = useForm<FormValues>({
     resolver: zodResolver(schema),
     values: data && { nama: data.nama, nisn: data.nisn, kelasId: data.kelasId ?? "" },
   });
-  if (sim === "loading") return <ListState sim="loading" entity="siswa"><></></ListState>;
-  if (!data || sim === "empty") return <NotFound text="Data siswa tidak ditemukan" to="/data-master/siswa" back="Daftar Siswa" />;
+
+  if (sim === "loading") {
+    return (
+      <Card>
+        <ListState sim="loading" entity="siswa">
+          <></>
+        </ListState>
+      </Card>
+    );
+  }
+  if (!data || sim === "empty") {
+    return <NotFound text="Data siswa tidak ditemukan" to="/data-master/siswa" back="Daftar Siswa" />;
+  }
+
   const kelasId = watch("kelasId");
   const kelasChanged = (kelasId || null) !== data.kelasId;
-  const options = [{ value: "", label: "Tanpa Kelas" }, ...kelas.filter((k) => k.aktif || k.id === data.kelasId).map((k) => ({ value: k.id, label: k.nama }))];
+  const options = [
+    { value: "", label: "Tanpa Kelas" },
+    ...kelas
+      .filter((k) => k.aktif || k.id === data.kelasId)
+      .map((k) => ({ value: k.id, label: k.nama })),
+  ];
 
   const onSubmit = (v: FormValues) => {
     if (sim === "stale") return;
-    if (siswa.some((s) => s.id !== data.id && s.nisn === v.nisn)) return setError("nisn", { message: "NISN sudah terdaftar" });
-    upsert("siswa", { ...data, nama: v.nama.trim(), nisn: v.nisn, kelasId: v.kelasId || null, siswaInti: kelasChanged ? false : data.siswaInti });
+    if (siswa.some((s) => s.id !== data.id && s.nisn === v.nisn)) {
+      return setError("nisn", { message: "NISN sudah terdaftar" });
+    }
+    upsert("siswa", {
+      ...data,
+      nama: v.nama.trim(),
+      nisn: v.nisn,
+      kelasId: v.kelasId || null,
+      siswaInti: kelasChanged ? false : data.siswaInti,
+    });
     toast.show("Data siswa berhasil diperbarui");
     nav("/data-master/siswa");
   };
 
   return (
-    <>
-      <BackLink to="/data-master/siswa">Daftar Siswa</BackLink>
-      <PageHeader
-        title={data.nama}
-        action={
-          <>
-            <StatusBadge aktif={data.aktif} />
-            <span className="small text-secondary">(Diatur di Manajemen akun)</span>
-            {canWrite && !editing && <Link to={`/data-master/siswa/${data.id}/ubah`} className="btn btn-dark btn-sm">Edit Data Siswa</Link>}
-            {editing && <SimSwitch options={["stale"]} />}
-          </>
-        }
-      />
-      {sim === "stale" && editing && <StaleBanner onReload={() => setSim("")} />}
-      <Card>
-        <h2 className="h6 fw-bold mb-0">Data Siswa</h2>
-        <p className="small text-secondary">Informasi identitas dan penempatan rombel kelas vokasi · Semester Ganjil 2026/2027</p>
-        <form onSubmit={handleSubmit(onSubmit)} noValidate style={{ maxWidth: 560 }}>
-          <Input label={editing ? "Nama Lengkap *" : "Nama Lengkap"} disabled={!editing} error={errors.nama?.message} helperText="Perubahan nama akan tersinkron ke akun dan tampil di seluruh sistem" {...register("nama")} />
-          <Input label={editing ? "NISN *" : "NISN"} disabled={!editing} inputMode="numeric" error={errors.nisn?.message} {...register("nisn")} />
-          <Select label={editing ? "Kelas / Rombongan Belajar *" : "Kelas"} disabled={!editing} options={options} {...register("kelasId")} />
-          <Input label="Surel Akun Institusi" locked value={data.email} readOnly onChange={() => undefined} helperText="Tidak dapat diubah di sini" />
+    <div className="md-detail-shell">
+      <BackLink to="/data-master/siswa" current={data.nama}>
+        Daftar Siswa
+      </BackLink>
+
+      <div className="md-detail-head">
+        <div className="md-detail-head__left">
+          <h1 className="md-header__title">{data.nama}</h1>
+          <StatusBadge aktif={data.aktif} />
+          <span className="small text-secondary d-inline-flex align-items-center gap-1">
+            <Lock size={13} /> (Diatur di Manajemen akun)
+          </span>
+        </div>
+        {canWrite && !editing && (
+          <Link to={`/data-master/siswa/${data.id}/ubah`} className="md-btn md-btn--primary">
+            <Pencil size={14} /> Edit Data Siswa
+          </Link>
+        )}
+      </div>
+
+      {sim === "stale" && editing && (
+        <div className="mb-3">
+          <StaleBanner onReload={() => setSim("")} />
+        </div>
+      )}
+
+      <div className="md-form-card">
+        <div className="md-card-section-head">
+          <div className="md-card-section-head__left">
+            <span className="md-icon-box">
+              <User size={18} />
+            </span>
+            <div>
+              <div className="fw-bold" style={{ fontSize: "0.9375rem", color: "#282333" }}>
+                Data Siswa
+              </div>
+              <div className="text-secondary" style={{ fontSize: "0.78125rem" }}>
+                Informasi identitas dan penempatan rombel kelas vokasi
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit(onSubmit)} noValidate>
+          <div className="md-field">
+            <label className="md-field__label">
+              Nama Lengkap {editing && <span className="md-field__req">*</span>}
+            </label>
+            <input
+              type="text"
+              disabled={!editing}
+              className={`md-field__input${errors.nama ? " md-field__input--error" : ""}`}
+              {...register("nama")}
+            />
+            {errors.nama ? (
+              <div className="md-field__error">{errors.nama.message}</div>
+            ) : (
+              <div className="md-field__hint">
+                <Info size={13} /> Perubahan nama akan tersinkron ke akun dan tampil di seluruh sistem
+              </div>
+            )}
+          </div>
+
+          <div className="md-field">
+            <label className="md-field__label">
+              NISN {editing && <span className="md-field__req">*</span>}
+            </label>
+            <input
+              type="text"
+              inputMode="numeric"
+              disabled={!editing}
+              className={`md-field__input${errors.nisn ? " md-field__input--error" : ""}`}
+              {...register("nisn")}
+            />
+            {errors.nisn && <div className="md-field__error">{errors.nisn.message}</div>}
+          </div>
+
+          <div className="md-field">
+            <label className="md-field__label">
+              Kelas / Rombongan Belajar {editing && <span className="md-field__req">*</span>}
+            </label>
+            <select
+              disabled={!editing}
+              className="md-field__select"
+              {...register("kelasId")}
+            >
+              {options.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="md-field">
+            <label className="md-field__label">
+              Surel Akun Institusi <Lock size={13} className="text-secondary" />
+            </label>
+            <input
+              type="text"
+              readOnly
+              value={data.email}
+              className="md-field__input md-field__input--locked"
+            />
+            <div className="md-field__hint">Tidak dapat diubah di sini</div>
+          </div>
+
           {data.kelasId === null && !kelasId && (
-            <Alert variant="info" icon={<Info size={18} />}>Siswa tanpa kelas akan dinonaktifkan otomatis oleh sistem jika tetap tanpa kelas selama 1 bulan.</Alert>
+            <div className="mb-3">
+              <InfoCallout>
+                Siswa tanpa kelas akan dinonaktifkan otomatis oleh sistem jika tetap tanpa kelas selama 1 bulan.
+              </InfoCallout>
+            </div>
           )}
+
           {editing && data.siswaInti && kelasChanged && (
-            <Alert variant="warning" icon={<TriangleAlert size={18} />}>Mengubah atau mengosongkan kelas siswa ini akan otomatis mencabut posisi & peran Siswa Inti (Pengurus Kelas) yang sedang dipegang.</Alert>
+            <div className="mb-3">
+              <InfoCallout>
+                Mengubah atau mengosongkan kelas siswa ini akan otomatis mencabut posisi &amp; peran Siswa Inti
+                (Pengurus Kelas) yang sedang dipegang.
+              </InfoCallout>
+            </div>
           )}
-          <p className="small text-secondary">Terakhir diperbarui: {data.updatedAt}</p>
+
           {editing && (
-            <div className="d-flex gap-2 justify-content-end">
-              <div style={{ width: 120 }}><Button type="button" variant="outline" onClick={() => nav(`/data-master/siswa/${data.id}`)}>Batal</Button></div>
-              <div style={{ width: 120 }}><Button type="submit">Simpan</Button></div>
+            <div className="md-form-actions">
+              <button
+                type="button"
+                className="md-btn md-btn--outline"
+                onClick={() => nav(`/data-master/siswa/${data.id}`)}
+              >
+                Batal
+              </button>
+              <button type="submit" className="md-btn md-btn--primary">
+                Simpan
+              </button>
             </div>
           )}
         </form>
-      </Card>
-    </>
+      </div>
+    </div>
   );
 }

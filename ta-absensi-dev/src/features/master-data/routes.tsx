@@ -24,6 +24,9 @@ const routes: RouteObject[] = [
       { path: "/data-master/guru/:id/ubah", element: <GuruForm /> },
       { path: "/data-master/kelas/tambah", element: <KelasForm /> },
       { path: "/data-master/kelas/:id/ubah", element: <KelasForm /> },
+      { path: "/data-master/mata-pelajaran", element: <MapelList /> },
+      { path: "/data-master/mata-pelajaran/tambah", element: <MapelForm /> },
+      { path: "/data-master/mata-pelajaran/:id/ubah", element: <MapelForm /> },
       { path: "/data-master/mapel", element: <MapelList /> },
       { path: "/data-master/mapel/tambah", element: <MapelForm /> },
       { path: "/data-master/mapel/:id/ubah", element: <MapelForm /> },
@@ -55,6 +58,7 @@ const routes: RouteObject[] = [
     children: [
       { path: "/kelas-diajar", element: <KelasDiajar /> },
       { path: "/kelas-diajar/:id", element: <KelasDetail hideStudents backTo="/kelas-diajar" /> },
+      { path: "/mata-pelajaran", element: <MapelSaya /> },
       { path: "/mapel-saya", element: <MapelSaya /> },
     ],
   },
@@ -65,7 +69,10 @@ const routes: RouteObject[] = [
   },
   {
     element: <Guard allow={["wali_kelas", "siswa_inti", "siswa"]} />,
-    children: [{ path: "/kelas-saya", element: <KelasSaya /> }],
+    children: [
+      { path: "/kelas", element: <KelasSaya /> },
+      { path: "/kelas-saya", element: <KelasSaya /> },
+    ],
   },
 ];
 
