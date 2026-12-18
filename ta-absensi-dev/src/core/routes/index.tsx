@@ -19,6 +19,12 @@ const LoginPage = lazyWithRetry(
 const DashboardPage = lazyWithRetry(
   () => import("@/features/dashboard/pages/DashboardPage"),
 );
+const ScheduleListPage = lazyWithRetry(
+  () => import("@/features/schedule-import/pages/ScheduleListPage"),
+);
+const ImportSchedulePage = lazyWithRetry(
+  () => import("@/features/schedule-import/pages/ImportSchedulePage"),
+);
 const ForgotPasswordPage = lazyWithRetry(
   () => import("@/features/password/pages/ForgotPasswordPage"),
 );
@@ -54,6 +60,14 @@ const router = createBrowserRouter([
             element: <MainLayout />,
             children: [
               { index: true, element: withSuspense(<DashboardPage />) },
+              {
+                path: "jadwal/daftar",
+                element: withSuspense(<ScheduleListPage />),
+              },
+              {
+                path: "jadwal/daftar/import",
+                element: withSuspense(<ImportSchedulePage />),
+              },
             ],
           },
         ],

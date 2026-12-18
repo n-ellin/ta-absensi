@@ -230,8 +230,8 @@
 }
 
 .app-sidebar__subitem.is-active {
-  background-color: rgba(232, 227, 232, 0.14);
-  color: var(--color-text-light);
+  background-color: #e8e3e8;
+  color: var(--color-brand-primary);
   font-weight: 500;
 }
 
