@@ -3,6 +3,7 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "bootstrap/dist/css/bootstrap.min.css" layer(bootstrap);
 @import "tailwindcss/utilities.css" layer(utilities);
+@import "../components/ui/Dropdown/Dropdown.css";
 
 /* =========================================================
    Design tokens E-Absensi
@@ -301,6 +302,10 @@ input:-webkit-autofill:active {
 .form-select,
 .form-check-input:not(:checked) {
   background-color: var(--color-bg-card);
+}
+
+.form-select.ui-dropdown__control {
+  padding-right: 2.25rem;
 }
 
 /* Fokus tetap memakai token kartu; bawaan Bootstrap memakai --bs-body-bg
