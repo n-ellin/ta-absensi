@@ -92,7 +92,7 @@ export function HistoryPage() {
               value={from}
               onChange={(e) => setFrom(e.target.value)}
             />
-            <span className="text-secondary">—</span>
+            <span className="text-secondary">-</span>
             <input
               type="date"
               aria-label="Tanggal selesai"
@@ -187,7 +187,7 @@ export function HistoryPage() {
                     {r.date} · {r.time}
                   </div>
                   <div className="mt-1">{r.role}</div>
-                  {r.note !== "—" && <div className="text-secondary mt-1">Ket: {r.note}</div>}
+                  {r.note !== "-" && <div className="text-secondary mt-1">Ket: {r.note}</div>}
                 </div>
               ))}
             </div>

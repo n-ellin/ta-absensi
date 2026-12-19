@@ -124,13 +124,13 @@ export default function AdminAttendancePage() {
       )}
       {exp === "empty" && (
         <Banner variant="warning" onClose={() => setExp("")}>
-          <b>Tidak ada data pada rentang ini untuk diekspor</b> — Ubah rentang tanggal atau filter,
+          <b>Tidak ada data pada rentang ini untuk diekspor.</b> Ubah rentang tanggal atau filter,
           lalu coba lagi.
         </Banner>
       )}
       {exp === "background" && (
         <Banner variant="info" onClose={() => setExp("")}>
-          <b>Sedang memproses export</b> — Anda akan menerima notifikasi begitu selesai.
+          <b>Sedang memproses export.</b> Anda akan menerima notifikasi begitu selesai.
         </Banner>
       )}
 
@@ -144,7 +144,7 @@ export default function AdminAttendancePage() {
               onChange={(e) => setFrom(e.target.value)}
               aria-label="Dari tanggal"
             />
-            <span className="text-secondary">—</span>
+            <span className="text-secondary">-</span>
             <input
               type="date"
               value={to}
@@ -325,7 +325,7 @@ export default function AdminAttendancePage() {
                             className="ta-note-btn"
                             title="Tambah keterangan"
                             onClick={() => {
-                              setDraft(notes[r.id] ?? (r.note === "—" ? "" : r.note));
+                              setDraft(notes[r.id] ?? (r.note === "-" ? "" : r.note));
                               setEditing(r.id);
                             }}
                           >

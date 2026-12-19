@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AlertTriangle, History, Lock, X } from "lucide-react";
 import { SUBSTITUTE_TEACHERS, type AttRow } from "../data/dummy";
 import { StatusBadge } from "./parts";
+import { usePresence } from "@/hooks/usePresence";
 
 export type ModalVariant =
   | "default"
@@ -69,6 +70,14 @@ export function CorrectionModal({
   const [sub, setSub] = useState(init.sub);
   const [reason, setReason] = useState(init.reason);
   const [touched, setTouched] = useState(variant === "error");
+  const [visible, setVisible] = useState(true);
+  const { mounted, state } = usePresence(visible);
+  const dismiss = (fn: () => void) => {
+    setVisible(false);
+    window.setTimeout(fn, 180);
+  };
+  if (!mounted) return null;
+  const cls = state === "entering" ? "is-entering" : "is-leaving";
   const manual = variant.startsWith("manual") || row.status === "Belum Tercatat";
   const loading = variant === "loading";
   const reasonErr = touched && !reason.trim();
@@ -82,20 +91,20 @@ export function CorrectionModal({
   const submit = () => {
     setTouched(true);
     if (!reason.trim() || (status === "Pengganti" && !sub) || !status) return;
-    onSave(status, reason);
+    dismiss(() => onSave(status, reason));
   };
 
   if (variant === "notfound") {
     return (
-      <Shell onClose={onClose} title="Data tidak ditemukan">
+      <Shell onClose={() => dismiss(onClose)} cls={cls} title="Data tidak ditemukan">
         <p className="text-secondary small">
           Baris kehadiran ini mungkin sudah dihapus. Muat ulang halaman untuk melihat data terbaru.
         </p>
         <div className="d-flex gap-2 justify-content-end mt-3">
-          <button type="button" className="ta-btn ta-btn--outline-dark" onClick={onClose}>
+          <button type="button" className="ta-btn ta-btn--outline-dark" onClick={() => dismiss(onClose)}>
             Tutup
           </button>
-          <button type="button" className="ta-btn ta-btn--primary" onClick={onReload}>
+          <button type="button" className="ta-btn ta-btn--primary" onClick={() => dismiss(onReload)}>
             Muat ulang
           </button>
         </div>
@@ -104,7 +113,7 @@ export function CorrectionModal({
   }
 
   return (
-    <Shell onClose={onClose} title={title} subtitle={subtitle}>
+    <Shell onClose={() => dismiss(onClose)} cls={cls} title={title} subtitle={subtitle}>
       {variant === "stale" && (
         <div className="alert alert-warning py-2 small mb-3">
           Data telah diubah pihak lain, muat ulang halaman
@@ -246,7 +255,7 @@ export function CorrectionModal({
           <button
             type="button"
             className="ta-btn ta-btn--outline-dark"
-            onClick={onClose}
+            onClick={() => dismiss(onClose)}
             disabled={loading}
           >
             Batal
@@ -270,18 +279,20 @@ function Shell({
   title,
   subtitle,
   onClose,
+  cls,
   children,
 }: {
   title: string;
   subtitle?: string;
   onClose: () => void;
+  cls: string;
   children: React.ReactNode;
 }) {
   return (
     <>
-      <div className="ta-backdrop" onClick={onClose} />
+      <div className={`ta-backdrop presence-backdrop ${cls}`} onClick={onClose} />
       <div
-        className="ta-modal-wrap"
+        className={`ta-modal-wrap presence-dialog ${cls}`}
         role="dialog"
         aria-modal="true"
         onClick={onClose}
@@ -327,21 +338,29 @@ export function DetailDrawer({
   onClose: () => void;
   onCorrect: () => void;
 }) {
+  const [visible, setVisible] = useState(true);
+  const { mounted, state } = usePresence(visible);
+  const dismiss = (fn: () => void) => {
+    setVisible(false);
+    window.setTimeout(fn, 180);
+  };
+  if (!mounted) return null;
+  const cls = state === "entering" ? "is-entering" : "is-leaving";
   const items: [string, React.ReactNode][] = [
     ["Guru terjadwal", row.scheduled],
     ["Guru terkonfirmasi", row.confirmed],
-    ["Metode konfirmasi", row.method ?? "—"],
-    ["Konfirmasi mandiri", row.selfConfirm ? "Ya — guru mengonfirmasi dirinya sendiri" : "Tidak"],
-    ["Waktu konfirmasi", row.confirmedAt ?? "—"],
-    ["Pembangkit QR", row.qrBy ?? "—"],
+    ["Metode konfirmasi", row.method ?? "-"],
+    ["Konfirmasi mandiri", row.selfConfirm ? "Ya, guru mengonfirmasi dirinya sendiri" : "Tidak"],
+    ["Waktu konfirmasi", row.confirmedAt ?? "-"],
+    ["Pembangkit QR", row.qrBy ?? "-"],
     ["Keterangan", row.note],
-    ["Alasan koreksi", "—"],
+    ["Alasan koreksi", "-"],
   ];
 
   return (
     <>
-      <div className="ta-backdrop" onClick={onClose} />
-      <aside className="ta-drawer" aria-label="Detail Kehadiran Guru">
+      <div className={`ta-backdrop presence-backdrop ${cls}`} onClick={() => dismiss(onClose)} />
+      <aside className={`ta-drawer presence-drawer ${cls}`} aria-label="Detail Kehadiran Guru">
         <div className="d-flex justify-content-between align-items-start mb-3">
           <div>
             <h2 className="fw-bold mb-1" style={{ fontSize: "1.0625rem", color: "#282333" }}>
@@ -355,7 +374,7 @@ export function DetailDrawer({
             type="button"
             className="btn btn-sm p-1 border-0 text-secondary"
             aria-label="Tutup"
-            onClick={onClose}
+            onClick={() => dismiss(onClose)}
           >
             <X size={18} />
           </button>
@@ -388,7 +407,7 @@ export function DetailDrawer({
         </div>
 
         <div className="d-flex justify-content-end">
-          <button type="button" className="ta-btn ta-btn--amber" onClick={onCorrect}>
+          <button type="button" className="ta-btn ta-btn--amber" onClick={() => dismiss(onCorrect)}>
             <Lock size={14} /> Koreksi Status
           </button>
         </div>

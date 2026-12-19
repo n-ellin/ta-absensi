@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   AlertCircle,
@@ -24,14 +24,6 @@ import {
   useStateParam,
 } from "../components/parts";
 
-interface BarcodeResult {
-  rawValue?: string;
-}
-interface BarcodeDetectorLike {
-  detect: (source: HTMLVideoElement) => Promise<BarcodeResult[]>;
-}
-type BarcodeDetectorCtor = new (opts: { formats: string[] }) => BarcodeDetectorLike;
-
 function CameraScanner({
   onDetected,
   simulateTo,
@@ -39,125 +31,92 @@ function CameraScanner({
   onDetected: (raw: string) => void;
   simulateTo: string;
 }) {
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
+  const readerId = useId();
+  const queue = useRef(Promise.resolve());
   const [facing, setFacing] = useState<"environment" | "user">("environment");
-  const [status, setStatus] = useState<"starting" | "active" | "denied" | "error">("starting");
+  const [status, setStatus] = useState<
+    "starting" | "active" | "denied" | "error"
+  >("starting");
   const [errorMsg, setErrorMsg] = useState("");
   const [retryKey, setRetryKey] = useState(0);
 
-  const stopStream = useCallback(() => {
-    streamRef.current?.getTracks().forEach((t) => t.stop());
-    streamRef.current = null;
-  }, []);
-
   useEffect(() => {
     let cancelled = false;
-    let rafId = 0;
+    let finish!: (value?: string) => void;
+    const result = new Promise<string | undefined>((resolve) => {
+      finish = resolve;
+    });
 
-    async function start() {
-      stopStream();
+    // Tunggu sesi sebelumnya berhenti sebelum memakai container yang sama.
+    queue.current = queue.current.then(async () => {
+      if (cancelled) return;
       setStatus("starting");
       setErrorMsg("");
 
       if (!navigator.mediaDevices?.getUserMedia) {
         setStatus("error");
-        setErrorMsg("Browser tidak mendukung akses kamera atau halaman tidak dibuka lewat HTTPS/localhost.");
+        setErrorMsg(
+          "Browser tidak mendukung akses kamera atau halaman tidak dibuka lewat HTTPS/localhost.",
+        );
         return;
       }
 
-      let stream: MediaStream;
+      const container = document.getElementById(readerId);
       try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: facing } },
-          audio: false,
+        const { Html5Qrcode, Html5QrcodeSupportedFormats } =
+          await import("html5-qrcode");
+        if (cancelled) return;
+        const scanner = new Html5Qrcode(readerId, {
+          formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+          verbose: false,
         });
-      } catch (err) {
-        const name = (err as DOMException)?.name;
-        if (name === "NotAllowedError" || name === "PermissionDeniedError") {
-          if (!cancelled) setStatus("denied");
-          return;
-        }
-        try {
-          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-        } catch (err2) {
-          if (cancelled) return;
-          const name2 = (err2 as DOMException)?.name;
-          if (name2 === "NotAllowedError" || name2 === "PermissionDeniedError") {
-            setStatus("denied");
-          } else {
-            setStatus("error");
-            setErrorMsg("Kamera tidak ditemukan atau sedang dipakai aplikasi lain.");
-          }
-          return;
-        }
-      }
-
-      if (cancelled) {
-        stream.getTracks().forEach((t) => t.stop());
-        return;
-      }
-
-      streamRef.current = stream;
-      const video = videoRef.current;
-      if (video) {
-        video.srcObject = stream;
-        try {
-          await video.play();
-        } catch {
-          // autoplay mungkin tertunda
+        await scanner.start(
+          { facingMode: facing },
+          { fps: 10, qrbox: { width: 250, height: 250 }, aspectRatio: 1 },
+          (decodedText) => {
+            if (!cancelled && decodedText) finish(decodedText);
+          },
+          // Frame tanpa QR adalah kondisi normal.
+          () => {},
+        );
+        if (!cancelled) setStatus("active");
+        const decodedText = await result;
+        await scanner.stop();
+        if (!cancelled && decodedText) onDetected(decodedText);
+      } catch (error) {
+        const stream = container?.querySelector("video")?.srcObject;
+        if (stream instanceof MediaStream)
+          stream.getTracks().forEach((track) => track.stop());
+        if (cancelled) return;
+        if (
+          /NotAllowedError|PermissionDeniedError|permission denied/i.test(
+            String(error),
+          )
+        ) {
+          setStatus("denied");
+        } else {
+          setStatus("error");
+          setErrorMsg(
+            "Periksa koneksi dan pastikan kamera tersedia serta tidak dipakai aplikasi lain.",
+          );
         }
       }
-      setStatus("active");
-
-      const Ctor = (window as unknown as { BarcodeDetector?: BarcodeDetectorCtor }).BarcodeDetector;
-      if (Ctor && video) {
-        const detector = new Ctor({ formats: ["qr_code"] });
-        const scanLoop = async () => {
-          if (cancelled || !videoRef.current) return;
-          if (videoRef.current.readyState >= 2) {
-            try {
-              const codes = await detector.detect(videoRef.current);
-              const val = codes[0]?.rawValue;
-              if (val) {
-                stopStream();
-                onDetected(val);
-                return;
-              }
-            } catch {
-              // abaikan error per frame
-            }
-          }
-          rafId = window.setTimeout(scanLoop, 250);
-        };
-        rafId = window.setTimeout(scanLoop, 400);
-      }
-    }
-
-    void start();
+    });
 
     return () => {
       cancelled = true;
-      window.clearTimeout(rafId);
-      stopStream();
+      finish();
     };
-  }, [facing, retryKey, onDetected, stopStream]);
+  }, [facing, retryKey, onDetected, readerId]);
 
   return (
     <>
       <div className="ta-scan-box mb-3">
-        <video
-          ref={videoRef}
-          autoPlay
-          playsInline
-          muted
-          className="w-100 h-100"
-          style={{
-            objectFit: "cover",
-            display: status === "active" ? "block" : "none",
-          }}
+        <div
+          id={readerId}
+          className="w-100 h-100 position-absolute top-0 start-0"
+          style={{ visibility: status === "active" ? "visible" : "hidden" }}
         />
-
         {status === "active" && (
           <>
             <div className="ta-scan-corners">
@@ -166,13 +125,18 @@ function CameraScanner({
               <span className="ta-scan-corner ta-scan-corner--bl" />
               <span className="ta-scan-corner ta-scan-corner--br" />
             </div>
+            <span className="ta-scan-line" />
             <button
               type="button"
-              onClick={() => setFacing((f) => (f === "environment" ? "user" : "environment"))}
-              className="btn btn-dark btn-sm position-absolute top-0 end-0 m-3 d-inline-flex align-items-center gap-1 opacity-75"
+              onClick={() =>
+                setFacing((f) => (f === "environment" ? "user" : "environment"))
+              }
+              className="btn btn-dark position-absolute top-0 end-0 m-3 p-0 d-inline-flex align-items-center justify-content-center"
+              style={{ width: 40, height: 40 }}
               title="Ganti kamera"
+              aria-label="Ganti kamera"
             >
-              <RefreshCw size={14} /> Balik
+              <RefreshCw size={22} />
             </button>
             <div
               className="position-absolute bottom-0 start-0 end-0 py-2 px-3 small text-center"
@@ -195,7 +159,8 @@ function CameraScanner({
             <CameraOff size={40} className="mb-2" />
             <div className="fw-semibold mb-1">Akses kamera belum diizinkan</div>
             <p className="small opacity-75">
-              Izinkan akses kamera di browser/HP Anda untuk memindai QR. Anda tetap bisa memakai kode cadangan.
+              Izinkan akses kamera di browser/HP Anda untuk memindai QR. Anda
+              tetap bisa memakai kode cadangan.
             </p>
             <button
               type="button"
@@ -225,11 +190,17 @@ function CameraScanner({
 
       <div className="ta-info-strip mb-3">
         <Clock size={16} className="flex-shrink-0" />
-        <span>QR dan kode hanya berlaku 30 detik. Jika kedaluwarsa, minta dibuat ulang.</span>
+        <span>
+          QR dan kode hanya berlaku 30 detik. Jika kedaluwarsa, minta dibuat
+          ulang.
+        </span>
       </div>
 
       <div className="text-center mb-2">
-        <Link to={simulateTo} className="small text-secondary text-decoration-underline">
+        <Link
+          to={simulateTo}
+          className="small text-secondary text-decoration-underline"
+        >
           Simulasikan pindai QR
         </Link>
       </div>
@@ -272,7 +243,10 @@ export default function ScanPage() {
             text="Buka E-Absensi lewat browser di HP Anda untuk memindai QR atau memasukkan kode cadangan dari Siswa Inti atau Wali Kelas."
           />
           <div className="text-center mt-3">
-            <Link to="/kehadiran-guru/riwayat" className="ta-btn ta-btn--outline-dark">
+            <Link
+              to="/kehadiran-guru/riwayat"
+              className="ta-btn ta-btn--outline-dark"
+            >
               Lihat Riwayat Kehadiran
             </Link>
           </div>
@@ -300,7 +274,10 @@ export default function ScanPage() {
     </Link>
   );
   const codeBtn = (
-    <Link to={`/kehadiran-guru/kode-cadangan${q}`} className="ta-btn ta-btn--outline-dark w-100 mt-2">
+    <Link
+      to={`/kehadiran-guru/kode-cadangan${q}`}
+      className="ta-btn ta-btn--outline-dark w-100 mt-2"
+    >
       <Keyboard size={16} /> Input Kode Cadangan?
     </Link>
   );
@@ -343,7 +320,11 @@ export default function ScanPage() {
               <div className="col-6">
                 <div className="text-secondary mb-1">Status</div>
                 <StatusBadge
-                  status={effectiveState === "success-pengganti" ? "Guru Pengganti" : "Hadir"}
+                  status={
+                    effectiveState === "success-pengganti"
+                      ? "Guru Pengganti"
+                      : "Hadir"
+                  }
                 />
               </div>
             </div>
@@ -355,9 +336,17 @@ export default function ScanPage() {
           </div>
 
           <div>
-            <div className="small text-secondary mb-2">Membuka absensi siswa...</div>
-            <div className="progress" style={{ height: 5, background: "#ece8ee" }}>
-              <div className="progress-bar" style={{ width: "58%", background: "#2e7d4f" }} />
+            <div className="small text-secondary mb-2">
+              Membuka absensi siswa...
+            </div>
+            <div
+              className="progress"
+              style={{ height: 5, background: "#ece8ee" }}
+            >
+              <div
+                className="progress-bar"
+                style={{ width: "58%", background: "#2e7d4f" }}
+              />
             </div>
           </div>
 
@@ -419,7 +408,11 @@ export default function ScanPage() {
           title="Terlalu banyak percobaan"
           text="Tunggu sebentar sebelum memindai atau memasukkan kode lagi."
         >
-          <button type="button" className="ta-btn ta-btn--primary w-100" disabled>
+          <button
+            type="button"
+            className="ta-btn ta-btn--primary w-100"
+            disabled
+          >
             Pindai Lagi (tunggu 45 detik)
           </button>
         </ResultCard>
@@ -433,7 +426,7 @@ export default function ScanPage() {
           title="Akun Anda sedang nonaktif"
           text="Anda tidak dapat mengonfirmasi kehadiran saat ini."
         >
-          <Link to="/" className="ta-btn ta-btn--outline-dark w-100">
+          <Link to="/dashboard" className="ta-btn ta-btn--outline-dark w-100">
             Keluar
           </Link>
         </ResultCard>
@@ -469,11 +462,17 @@ export default function ScanPage() {
           {state === "camera-denied" ? (
             <div className="ta-scan-box p-4 text-center mb-3">
               <CameraOff size={40} className="mb-2" />
-              <div className="fw-semibold mb-1">Akses kamera belum diizinkan</div>
+              <div className="fw-semibold mb-1">
+                Akses kamera belum diizinkan
+              </div>
               <p className="small opacity-75">
-                Izinkan akses kamera di pengaturan HP untuk memindai QR. Anda tetap bisa memakai kode cadangan.
+                Izinkan akses kamera di pengaturan HP untuk memindai QR. Anda
+                tetap bisa memakai kode cadangan.
               </p>
-              <Link to={`/kehadiran-guru/scan${q}`} className="btn btn-light btn-sm">
+              <Link
+                to={`/kehadiran-guru/scan${q}`}
+                className="btn btn-light btn-sm"
+              >
                 Coba Lagi
               </Link>
             </div>
@@ -500,7 +499,10 @@ export default function ScanPage() {
         subtitle="Pindai QR dari HP Siswa Inti atau Wali Kelas"
       />
       {body}
-      <ScenarioPicker options={Object.keys(SCAN_STATE_LABEL)} current={effectiveState} />
+      <ScenarioPicker
+        options={Object.keys(SCAN_STATE_LABEL)}
+        current={effectiveState}
+      />
     </div>
   );
 }
