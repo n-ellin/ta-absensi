@@ -1,8 +1,9 @@
+import { DatePicker } from "@/components/ui/DatePicker";
+import { inAttendanceRange } from "../data/dateRange";
+import { Dropdown } from "@/components/ui/Dropdown";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  Calendar,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Download,
@@ -22,12 +23,16 @@ export function HistoryPage() {
   const state = useStateParam<(typeof HIST_STATES)[number]>("default");
   const toast = useToast();
   const [status, setStatus] = useState<string>("Semua");
-  const [from, setFrom] = useState("2026-12-01");
-  const [to, setTo] = useState("2026-12-08");
+  const [period, setPeriod] = useState({
+    start: "2026-12-01",
+    end: "2026-12-08",
+  });
   const [dlState, setDlState] = useState<"idle" | "loading" | "empty" | "done">("idle");
 
-  const invalidRange = Boolean(from && to && to < from);
-  const rows = HISTORY_ROWS.filter((r) => status === "Semua" || r.status === status);
+  const invalidRange = Boolean(period.start && period.end && period.start > period.end);
+  const rows = HISTORY_ROWS.filter(
+    (r) => inAttendanceRange(r.date, period) && (status === "Semua" || r.status === status),
+  );
 
   const handleDownload = () => {
     if (invalidRange) return;
@@ -84,40 +89,20 @@ export function HistoryPage() {
 
       <div className="ta-filter-card">
         <div className="ta-filter-row">
-          <div className={`ta-date-pill${invalidRange ? " is-invalid" : ""}`}>
-            <Calendar size={15} className="text-secondary flex-shrink-0" />
-            <input
-              type="date"
-              aria-label="Tanggal mulai"
-              value={from}
-              onChange={(e) => setFrom(e.target.value)}
-            />
-            <span className="text-secondary">-</span>
-            <input
-              type="date"
-              aria-label="Tanggal selesai"
-              value={to}
-              onChange={(e) => setTo(e.target.value)}
-            />
-          </div>
+          <DatePicker
+            className="ta-period"
+            mode="range"
+            value={period}
+            onChange={setPeriod}
+          />
 
-          <div className="ta-select-pill">
-            <span className="ta-select-pill__label">Status :</span>
-            <span className="ta-select-pill__val">{status}</span>
-            <ChevronDown size={15} className="ta-select-pill__chev" />
-            <select
-              className="ta-select-pill__native"
-              aria-label="Filter status"
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-            >
-              {STATUS_FILTER.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </div>
+          <Dropdown
+            variant="filter"
+            filterLabel="Status"
+            value={status}
+            onChange={setStatus}
+            options={STATUS_FILTER.map((value) => ({ value, label: value }))}
+          />
         </div>
         {invalidRange && (
           <div className="px-3 pb-3">

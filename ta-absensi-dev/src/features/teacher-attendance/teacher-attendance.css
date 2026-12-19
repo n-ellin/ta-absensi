@@ -175,7 +175,8 @@
   background-color: var(--color-bg-card);
   border: 1px solid var(--color-border-soft);
   border-radius: var(--radius-xl);
-  overflow: hidden;
+  position: relative;
+  z-index: 1;
 }
 
 .ta-filter-row {
@@ -196,44 +197,12 @@
   font-size: 0.8125rem;
 }
 
-.ta-date-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: var(--control-height);
-  padding: 0 14px;
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-md);
-  background-color: var(--color-bg-card);
-  font-size: 0.8125rem;
-  color: var(--color-brand-primary);
-}
-
-.ta-date-pill.is-invalid {
-  border-color: var(--color-danger-alert);
-}
-
-.ta-date-pill input[type="date"] {
-  border: 0;
-  background: transparent;
-  font-size: 0.8125rem;
-  color: var(--color-brand-primary);
-  outline: none;
-  padding: 0;
-  width: 118px;
+.ta-period {
+  flex: 0 1 312px;
+  max-width: 100%;
 }
 
 .ta-select-pill {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: var(--control-height);
-  padding: 0 34px 0 14px;
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-md);
-  background-color: var(--color-bg-card);
-  font-size: 0.8125rem;
   min-width: 170px;
 }
 
@@ -251,7 +220,6 @@
   right: 12px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--color-text-faint);
   pointer-events: none;
 }
 

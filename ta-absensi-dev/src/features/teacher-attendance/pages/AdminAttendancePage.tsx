@@ -1,9 +1,10 @@
+import { DatePicker } from "@/components/ui/DatePicker";
+import { inAttendanceRange } from "../data/dateRange";
+import { Dropdown } from "@/components/ui/Dropdown";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   AlertTriangle,
-  Calendar,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Download,
@@ -25,8 +26,10 @@ export default function AdminAttendancePage() {
   const [params, setParams] = useSearchParams();
   const toast = useToast((s) => s.show);
   const listState = (params.get("state") ?? "default") as ListState;
-  const [from, setFrom] = useState(params.get("range") === "invalid" ? "2026-12-08" : "2026-12-01");
-  const [to, setTo] = useState(params.get("range") === "invalid" ? "2026-12-01" : "2026-12-08");
+  const [period, setPeriod] = useState({
+    start: params.get("range") === "invalid" ? "2026-12-08" : "2026-12-01",
+    end: params.get("range") === "invalid" ? "2026-12-01" : "2026-12-08",
+  });
   const [teacher, setTeacher] = useState("Semua");
   const [cls, setCls] = useState("Semua");
   const [status, setStatus] = useState("Semua");
@@ -52,7 +55,7 @@ export default function AdminAttendancePage() {
   const [rows, setRows] = useState<AttRow[]>(ATT_ROWS);
   const [tick, setTick] = useState(0);
 
-  const invalidRange = from > to;
+  const invalidRange = Boolean(period.start && period.end && period.start > period.end);
   const teacherOptions = useMemo(
     () => ["Semua", ...Array.from(new Set(rows.map((r) => r.scheduled)))],
     [rows],
@@ -66,12 +69,13 @@ export default function AdminAttendancePage() {
     () =>
       rows.filter(
         (r) =>
+          inAttendanceRange(r.date, period) &&
           (teacher === "Semua" || r.scheduled === teacher) &&
           (cls === "Semua" || r.cls === cls) &&
           (status === "Semua" || r.status === status) &&
           (!selfOnly || r.selfConfirm),
       ),
-    [rows, teacher, cls, status, selfOnly],
+    [rows, period, teacher, cls, status, selfOnly],
   );
   const shown = listState === "empty" ? [] : visible;
   const drawerRow = rows.find((r) => r.id === drawerId);
@@ -136,76 +140,36 @@ export default function AdminAttendancePage() {
 
       <div className="ta-filter-card">
         <div className="ta-filter-row">
-          <div className={`ta-date-pill${invalidRange ? " is-invalid" : ""}`}>
-            <Calendar size={15} className="text-secondary flex-shrink-0" />
-            <input
-              type="date"
-              value={from}
-              onChange={(e) => setFrom(e.target.value)}
-              aria-label="Dari tanggal"
-            />
-            <span className="text-secondary">-</span>
-            <input
-              type="date"
-              value={to}
-              onChange={(e) => setTo(e.target.value)}
-              aria-label="Sampai tanggal"
-            />
-          </div>
+          <DatePicker
+            className="ta-period"
+            mode="range"
+            value={period}
+            onChange={setPeriod}
+          />
 
-          <div className="ta-select-pill">
-            <span className="ta-select-pill__label">Guru :</span>
-            <span className="ta-select-pill__val">{teacher}</span>
-            <ChevronDown size={15} className="ta-select-pill__chev" />
-            <select
-              className="ta-select-pill__native"
-              aria-label="Guru"
-              value={teacher}
-              onChange={(e) => setTeacher(e.target.value)}
-            >
-              {teacherOptions.map((o) => (
-                <option key={o} value={o}>
-                  {o}
-                </option>
-              ))}
-            </select>
-          </div>
+          <Dropdown
+            variant="filter"
+            filterLabel="Guru"
+            value={teacher}
+            onChange={setTeacher}
+            options={teacherOptions.map((value) => ({ value, label: value }))}
+          />
 
-          <div className="ta-select-pill">
-            <span className="ta-select-pill__label">Kelas :</span>
-            <span className="ta-select-pill__val">{cls}</span>
-            <ChevronDown size={15} className="ta-select-pill__chev" />
-            <select
-              className="ta-select-pill__native"
-              aria-label="Kelas"
-              value={cls}
-              onChange={(e) => setCls(e.target.value)}
-            >
-              {classOptions.map((o) => (
-                <option key={o} value={o}>
-                  {o}
-                </option>
-              ))}
-            </select>
-          </div>
+          <Dropdown
+            variant="filter"
+            filterLabel="Kelas"
+            value={cls}
+            onChange={setCls}
+            options={classOptions.map((value) => ({ value, label: value }))}
+          />
 
-          <div className="ta-select-pill">
-            <span className="ta-select-pill__label">Status :</span>
-            <span className="ta-select-pill__val">{status}</span>
-            <ChevronDown size={15} className="ta-select-pill__chev" />
-            <select
-              className="ta-select-pill__native"
-              aria-label="Status"
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-            >
-              {STATUS_OPTIONS.map((o) => (
-                <option key={o} value={o}>
-                  {o}
-                </option>
-              ))}
-            </select>
-          </div>
+          <Dropdown
+            variant="filter"
+            filterLabel="Status"
+            value={status}
+            onChange={setStatus}
+            options={STATUS_OPTIONS.map((value) => ({ value, label: value }))}
+          />
         </div>
 
         {invalidRange && (

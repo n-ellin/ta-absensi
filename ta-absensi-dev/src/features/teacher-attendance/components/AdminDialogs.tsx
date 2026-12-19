@@ -1,3 +1,4 @@
+import { Dropdown } from "@/components/ui/Dropdown";
 import { useState } from "react";
 import { AlertTriangle, History, Lock, X } from "lucide-react";
 import { SUBSTITUTE_TEACHERS, type AttRow } from "../data/dummy";
@@ -163,21 +164,18 @@ export function CorrectionModal({
         <label className="form-label small fw-semibold mb-1" htmlFor="st-new">
           Status baru
         </label>
-        <select
+        <Dropdown
           id="st-new"
-          className="form-select"
-          style={{ borderRadius: 10, height: 42, fontSize: "0.8125rem" }}
           value={status}
           disabled={loading}
-          onChange={(e) => setStatus(e.target.value)}
-        >
-          <option value="" disabled>
-            Pilih status baru
-          </option>
-          <option value="Hadir">Hadir</option>
-          <option value="Pengganti">Guru Pengganti</option>
-          <option value="Tidak Hadir">Tidak Hadir</option>
-        </select>
+          onChange={setStatus}
+          placeholder="Pilih status baru"
+          options={[
+            { value: "Hadir", label: "Hadir" },
+            { value: "Pengganti", label: "Guru Pengganti" },
+            { value: "Tidak Hadir", label: "Tidak Hadir" },
+          ]}
+        />
       </div>
 
       {status === "Pengganti" && (
@@ -185,26 +183,15 @@ export function CorrectionModal({
           <label className="form-label small fw-semibold mb-1" htmlFor="st-sub">
             Guru terkonfirmasi
           </label>
-          <select
+          <Dropdown
             id="st-sub"
-            className={`form-select${subErr ? " is-invalid" : ""}`}
-            style={{ borderRadius: 10, height: 42, fontSize: "0.8125rem" }}
             value={sub}
             disabled={loading}
-            onChange={(e) => setSub(e.target.value)}
-          >
-            <option value="" disabled>
-              Pilih guru
-            </option>
-            {SUBSTITUTE_TEACHERS.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
-          {subErr && (
-            <div className="invalid-feedback">
-              Pilih guru pengganti yang berbeda dari guru terjadwal
-            </div>
-          )}
+            onChange={setSub}
+            placeholder="Pilih guru"
+            options={SUBSTITUTE_TEACHERS.map((value) => ({ value, label: value }))}
+            error={subErr ? "Pilih guru pengganti yang berbeda dari guru terjadwal" : undefined}
+          />
         </div>
       )}
 
