@@ -1,81 +1,93 @@
-import { Link } from "react-router-dom";
-import { KeyRound, ShieldCheck, UserRound } from "lucide-react";
-import { useAuth } from "@/features/auth/hooks/useAuth";
-import { useLogout } from "@/features/auth/hooks/useLogout";
+﻿import { Fragment } from "react";
+import { UserRound } from "lucide-react";
+import { ROLE_LABEL, type Role } from "@/core/dummy/session";
+import { useDashboard, isStaff } from "../hooks/useDashboard";
+import { DashboardHeader } from "../components/DashboardHeader";
+import { StaffDashboard } from "../components/StaffDashboard";
+import {
+  TeacherDashboard,
+  StudentDashboard,
+  HomeroomDashboard,
+} from "../components/ClassDashboard";
+import { Badge, Empty, Shortcuts } from "../components/Widgets";
+import { teacherLinks, homeroomLinks, studentLinks, upload } from "../data";
+import "../dashboard.css";
 
+const titles: Partial<Record<Role, string>> = {
+  admin: "Administrasi Sekolah",
+  waka_kurikulum: "Kurikulum",
+  waka_kesiswaan: "Kesiswaan",
+  wali_kelas: "Kelas Wali",
+  guru_mapel: "Aktivitas Mengajar",
+};
 export function DashboardPage() {
-  const { user } = useAuth();
-  const { handleLogoutAll, isLoggingOut } = useLogout();
-
+  const dashboard = useDashboard();
+  const { roles, card } = dashboard;
+  const multi = roles.length > 1;
+  const personalRoles = roles.filter((role) => !isStaff(role));
+  const shortcuts = [
+    ...(roles.includes("wali_kelas") && card.className ? homeroomLinks : []),
+    ...(roles.includes("guru_mapel") ? teacherLinks : []),
+    ...(roles.some((r) => r === "siswa" || r === "siswa_inti")
+      ? studentLinks
+      : []),
+    ...(roles.includes("siswa_inti") ? [upload] : []),
+  ];
   return (
-    <div className="row g-4">
-      {/* Kartu sapaan */}
-      <div className="col-12 col-lg-8">
-        <div className="card border-0 shadow-sm rounded-4">
-          <div className="card-body p-4">
-            <h1 className="h4 fw-bold mb-1">
-              Halo, {user?.name ?? "Pengguna"}!
-            </h1>
-            <p className="text-secondary small mb-3">
-              Selamat datang di dasbor E-Absensi. Pilih menu di sidebar sesuai peran Anda.
-            </p>
-
-                <div className="d-flex flex-wrap gap-2 mb-3">
-                  {user?.roles?.length ? (
-                    user.roles.map((role) => (
-                      <span
-                        key={role}
-                        className="badge rounded-pill text-bg-dark text-capitalize"
-                      >
-                        {role.replace(/_/g, " ")}
-                      </span>
-                    ))
-                  ) : (
-                    <span className="badge rounded-pill text-bg-secondary">
-                      tanpa peran
-                    </span>
-                  )}
-                </div>
-
-                <ul className="list-unstyled small text-secondary mb-0">
-                  <li className="d-flex align-items-center gap-2 mb-1">
-                    <UserRound size={14} />
-                    {user?.email}
-                    {user?.nisn ? ` · NISN ${user.nisn}` : ""}
-                  </li>
-                  <li className="d-flex align-items-center gap-2">
-                    <ShieldCheck size={14} />
-                    Status: {user?.is_active ? "Aktif" : "Nonaktif"}
-                  </li>
-                </ul>
-              </div>
+    <div
+      className={
+        "db db-stack" +
+        (personalRoles.length ? " db-has-personal" : "")
+      }
+    >
+      <DashboardHeader dashboard={dashboard} />
+      {!roles.length && (
+        <section className="db-card">
+          <Empty icon={UserRound}>
+            Akun belum memiliki peran. Hubungi admin sekolah untuk mendapatkan
+            akses.
+          </Empty>
+        </section>
+      )}
+      {roles.map((role) => {
+        const heading = multi && (
+          <div className={personalRoles.length === 1 ? "db-section-title db-desktop" : "db-section-title"}>
+            <h2>
+              {titles[role] ?? ROLE_LABEL[role]}
+              {role === "wali_kelas" && card.className
+                ? ": " + card.className
+                : ""}
+            </h2>
+            <Badge>
+              {role === "guru_mapel" ? "Guru Mapel" : ROLE_LABEL[role]}
+            </Badge>
+          </div>
+        );
+        if (isStaff(role))
+          return (
+            <div className="db-stack db-staff" key={role}>
+              {heading}
+              <StaffDashboard state={card} role={role} />
             </div>
-          </div>
-
-          {/* Kartu pengaturan akun */}
-          <div className="col-12 col-lg-4">
-            <div className="card border-0 shadow-sm rounded-4">
-              <div className="card-body p-4 d-grid gap-2">
-                <h2 className="h6 fw-bold mb-1">Pengaturan akun</h2>
-                <Link
-                  to="/change-password"
-                  className="btn btn-outline-secondary d-flex align-items-center justify-content-center gap-2"
-                >
-                  <KeyRound size={15} /> Ganti Kata Sandi
-                </Link>
-                <button
-                  type="button"
-                  className="btn btn-outline-secondary d-flex align-items-center justify-content-center gap-2"
-                  onClick={handleLogoutAll}
-                  disabled={isLoggingOut}
-                >
-                  Keluar dari Semua Perangkat
-            </button>
-          </div>
-        </div>
-      </div>
+          );
+        return (
+          <Fragment key={role}>
+            {heading}
+            {role === "wali_kelas" ? (
+              <HomeroomDashboard state={card} />
+            ) : role === "guru_mapel" ? (
+              <TeacherDashboard state={card} />
+            ) : (
+              <StudentDashboard state={card} core={role === "siswa_inti"} />
+            )}
+          </Fragment>
+        );
+      })}
+      <Shortcuts items={shortcuts} />
+      <small className="db-note">
+        Data simulasi untuk pratinjau tampilan per peran.
+      </small>
     </div>
   );
 }
-
 export default DashboardPage;
