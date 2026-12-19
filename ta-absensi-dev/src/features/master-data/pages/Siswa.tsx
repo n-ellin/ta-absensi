@@ -1,6 +1,7 @@
+import { Dropdown } from "@/components/ui/Dropdown";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { ChevronRight, Info, Lock, Pencil, User } from "lucide-react";
@@ -128,6 +129,7 @@ export function SiswaDetail({ edit }: { edit: boolean }) {
   const editing = edit && canWrite;
 
   const {
+    control,
     register,
     handleSubmit,
     setError,
@@ -266,13 +268,21 @@ export function SiswaDetail({ edit }: { edit: boolean }) {
               Kelas / Rombongan Belajar {editing && <span className="md-field__req">*</span>}
             </label>
             {editing ? (
-              <select className="md-field__select" {...register("kelasId")}>
-                {options.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
+              <Controller
+                name="kelasId"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <Dropdown
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    triggerRef={field.ref}
+                    placeholder="Pilih kelas"
+                    error={fieldState.error?.message}
+                    options={options}
+                  />
+                )}
+              />
             ) : (
               <div className="md-field__input md-field__input--static">
                 {kelasNama(kelas, data.kelasId)}

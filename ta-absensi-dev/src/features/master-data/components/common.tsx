@@ -1,8 +1,8 @@
+import { Dropdown } from "@/components/ui/Dropdown";
 import { useMemo, useState, type ReactNode } from "react";
 import { Link, Outlet, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Info,
@@ -523,26 +523,14 @@ export function FilterSelect({
   onChange: (v: string) => void;
   options: { value: string; label: string }[];
 }) {
-  const currentLabel = options.find((o) => o.value === value)?.label ?? "Semua";
   return (
-    <div className="md-select-pill">
-      <span className="md-select-pill__label">{label} :</span>
-      <span className="md-select-pill__value">{currentLabel}</span>
-      <ChevronDown size={15} className="md-select-pill__chevron" />
-      <select
-        className="md-select-pill__native"
-        aria-label={label}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      >
-        <option value="">Semua</option>
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </div>
+    <Dropdown
+      variant="filter"
+      filterLabel={label}
+      options={[{ value: "", label: "Semua" }, ...options]}
+      value={value}
+      onChange={onChange}
+    />
   );
 }
 
