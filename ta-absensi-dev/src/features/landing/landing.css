@@ -18,6 +18,12 @@ html:has(.lp) {
   --ok: #4f7a64;
   --warn: #a47745;
   --bad: #a05252;
+  --qr-ink: #282333;
+  --qr-bg: #ffffff;
+  --qr-radius: 16px;
+  --qr-pad: 16px;
+  --qr-size: 184px;
+  --qr-urgent: #f0a35c;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --font: "Poppins", ui-sans-serif, system-ui, -apple-system, sans-serif;
 
@@ -650,51 +656,136 @@ html:has(.lp) {
 
 /* QR countdown */
 .lp .lp-qr {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 28px;
-}
-.lp .lp-qr-ring {
-  position: relative;
-  width: 132px;
-  height: 132px;
-}
-.lp .lp-qr-ring svg {
-  display: block;
+  gap: clamp(20px, 4vw, 40px);
   width: 100%;
-  height: 100%;
 }
-.lp .lp-qr-ring > svg:first-child {
-  transform: rotate(-90deg);
+.lp .lp-qr-info {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  min-width: 0;
 }
-.lp .lp-qr-track {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.16);
-  stroke-width: 5;
-}
-.lp .lp-qr-progress {
-  fill: none;
-  stroke: var(--soft);
-  stroke-width: 5;
-  stroke-linecap: round;
-}
-.lp .lp-qr-ring > svg.lp-qr-code {
-  position: absolute;
-  inset: 32px;
-  width: calc(100% - 64px);
-  height: calc(100% - 64px);
-  fill: var(--soft);
-}
-.lp .lp-qr-meta strong {
-  display: block;
-  font-size: clamp(28px, 3vw, 36px);
+.lp .lp-qr-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border: 1px solid rgba(249, 245, 245, 0.22);
+  border-radius: 999px;
+  background: rgba(249, 245, 245, 0.08);
+  color: var(--soft);
+  font-size: 14px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: #fff;
 }
-.lp .lp-qr-meta span {
+.lp .lp-qr-timer--urgent {
+  border-color: var(--qr-urgent);
+  color: var(--qr-urgent);
+}
+.lp .lp-qr-status {
   font-size: 13px;
+  line-height: 1.5;
   color: rgba(249, 245, 245, 0.78);
+}
+.lp .lp-qr-code-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.lp .lp-qr-code-text {
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--soft);
+}
+.lp .lp-qr-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid rgba(249, 245, 245, 0.32);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease);
+}
+.lp .lp-qr-action:hover {
+  background: rgba(249, 245, 245, 0.12);
+}
+.lp .lp-qr-action--solid {
+  border-color: var(--qr-urgent);
+  background: var(--qr-urgent);
+  color: var(--ink);
+}
+.lp .lp-qr-box {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: var(--qr-pad);
+  border-radius: var(--qr-radius);
+  background: var(--qr-bg);
+}
+.lp .lp-qr-track {
+  position: absolute;
+  top: var(--qr-pad);
+  bottom: var(--qr-pad);
+  left: 5px;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--tint);
+  overflow: hidden;
+}
+.lp .lp-qr-track span {
+  display: block;
+  width: 100%;
+  border-radius: inherit;
+  background: var(--ok);
+  transition: height 0.25s linear;
+}
+.lp .lp-qr[data-expired="true"] .lp-qr-track span {
+  background: var(--qr-urgent);
+}
+.lp .lp-qr-svg {
+  display: block;
+  width: var(--qr-size);
+  height: var(--qr-size);
+  fill: var(--qr-ink);
+}
+.lp .lp-qr[data-expired="true"] .lp-qr-svg {
+  filter: blur(6px);
+  opacity: 0.45;
+}
+.lp .lp-qr-overlay {
+  position: absolute;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(40, 35, 51, 0.88);
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 639.98px) {
+  .lp .lp-qr {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .lp .lp-qr-info {
+    justify-items: center;
+    text-align: center;
+  }
+  .lp .lp-qr-box {
+    order: -1;
+  }
 }
 
 /* Alpha */
@@ -1251,11 +1342,6 @@ html:has(.lp) {
     padding: 0 12px;
   }
 
-  .lp .lp-qr {
-    flex-direction: column;
-    gap: 16px;
-    text-align: center;
-  }
   .lp .lp-flow-track {
     padding-left: 48px;
   }
