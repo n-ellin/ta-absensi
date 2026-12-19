@@ -1,3 +1,4 @@
+import { Dropdown } from "@/components/ui/Dropdown";
 import { Shield, Trash2, UserMinus, UserCheck, UserX } from "lucide-react";
 import {
   InfoCallout,
@@ -188,23 +189,18 @@ export function AccountDialogs({
           ) : (
             a.active && (
               <>
-                <label className="d-block">
-                  Alasan Menonaktifkan *
-                  <select
-                    className="md-field__select mt-1"
-                    required
-                    value={f.reason}
-                    onChange={(e) => {
-                      f.setReason(e.target.value);
-                      f.setError("");
-                    }}
-                  >
-                    <option value="">Pilih alasan</option>
-                    <option>Lulus</option>
-                    <option>Keluar / Mutasi</option>
-                    <option>Lainnya / Manual Admin</option>
-                  </select>
-                </label>
+                <Dropdown
+                  label="Alasan Menonaktifkan *"
+                  placeholder="Pilih alasan"
+                  value={f.reason}
+                  onChange={(value) => {
+                    f.setReason(value);
+                    f.setError("");
+                  }}
+                  options={["Lulus", "Keluar / Mutasi", "Lainnya / Manual Admin"].map(
+                    (value) => ({ value, label: value }),
+                  )}
+                />
                 {!!a.scheduled && (
                   <WarnCallout>
                     Guru ini masih memiliki {a.scheduled} jadwal mengajar aktif
