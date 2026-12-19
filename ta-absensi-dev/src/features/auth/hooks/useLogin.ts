@@ -22,7 +22,6 @@ interface LoginLocationState {
   sessionExpired?: boolean;
   passwordResetSuccess?: boolean;
   registerSuccess?: boolean;
-  from?: { pathname?: string; search?: string };
 }
 
 function resolveInitialAlert(state: LoginLocationState | null): LoginAlert | null {
@@ -84,17 +83,12 @@ export function useLogin() {
     defaultValues: { email: "", password: "" },
   });
 
-  const fromPath =
-    locationState?.from?.pathname && locationState.from.pathname !== "/login"
-      ? `${locationState.from.pathname}${locationState.from.search ?? ""}`
-      : "/";
-
   const finishLogin = useCallback(
     (data: AuthData) => {
       setAuth(data.user, data.access_token, data.refresh_token, data.expires_in);
-      navigate(fromPath, { replace: true });
+      navigate("/dashboard", { replace: true });
     },
-    [setAuth, navigate, fromPath],
+    [setAuth, navigate],
   );
 
   const onSubmit = form.handleSubmit(async (values) => {

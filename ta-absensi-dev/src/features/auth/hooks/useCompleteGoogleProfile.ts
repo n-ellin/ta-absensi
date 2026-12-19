@@ -69,7 +69,7 @@ export function useCompleteGoogleProfile() {
           res.data.refresh_token,
           res.data.expires_in,
         );
-        navigate("/", { replace: true });
+        navigate("/dashboard", { replace: true });
       }
     } catch (error) {
       const code = getErrorCode(error);
