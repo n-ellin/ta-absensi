@@ -29,7 +29,7 @@ const S: Role = "siswa";
 
 // Menu hanya untuk Epic 3, 6, 10 (epic lain menyusul).
 export const NAV_ITEMS: NavItem[] = [
-  { label: "Beranda", to: "/", icon: LayoutDashboard, roles: ALL_ROLES },
+  { label: "Beranda", to: "/dashboard", icon: LayoutDashboard, roles: ALL_ROLES },
   // Epic 3
   { label: "Siswa", to: "/data-master/siswa", icon: GraduationCap, roles: [A, WKU, WKS] },
   { label: "Guru", to: "/data-master/guru", icon: Users, roles: [A, WKU] },

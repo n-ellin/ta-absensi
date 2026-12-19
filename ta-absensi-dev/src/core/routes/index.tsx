@@ -5,6 +5,9 @@ import ProtectedRoute from "./ProtectedRoute";
 import PageLoader from "@/components/ui/PageLoader";
 import appRoutes from "./appRoutes";
 
+const LandingPage = lazyWithRetry(
+  () => import("@/features/landing/LandingPage"),
+);
 const ErrorPage = lazyWithRetry(() =>
   import("@/features/errors/pages/ErrorPage").then((m) => ({
     default: m.ErrorPage,
@@ -45,6 +48,11 @@ const router = createBrowserRouter([
     // Menangkap error runtime/loader di semua child route sebagai 500
     errorElement: withSuspense(<ErrorPage code="500" />),
     children: [
+      // Halaman landing publik
+      {
+        path: "/",
+        element: withSuspense(<LandingPage />),
+      },
       // Halaman yang butuh login (Dashboard + Epic 3/6/10)
       appRoutes,
       // Halaman auth tanpa login

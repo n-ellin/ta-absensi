@@ -7,7 +7,6 @@ import {
 } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import {
-  Bell,
   ChevronDown,
   KeyRound,
   LogOut,
@@ -26,25 +25,39 @@ import {
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useLogout } from "@/features/auth/hooks/useLogout";
 import { Toaster } from "@/components/ui/Toast";
+import { usePresence } from "@/hooks/usePresence";
 import "./MainLayout.css";
+import NotificationBell from "@/features/notifications/components/NotificationBell";
+import { NotificationContext, useNotificationFeed } from "@/features/notifications/hooks/useNotifications";
 
 export interface MainLayoutProps {
   children?: ReactNode;
   breadcrumb?: string[];
-  notificationCount?: number;
   pendingLeaveCount?: number;
-  onNotificationClick?: () => void;
 }
 
-const MainLayout = ({
+const MainLayout = (props: MainLayoutProps) => {
+  const { user, token } = useAuth();
+  const scope = [user?.id, token?.startsWith("dummy-token-"), ...user?.roles ?? []].join(":");
+  return <LayoutSession key={scope} {...props} />;
+};
+
+const LayoutSession = (props: MainLayoutProps) => {
+  const notifications = useNotificationFeed();
+  return (
+    <NotificationContext.Provider value={notifications}>
+      <LayoutContent {...props} />
+    </NotificationContext.Provider>
+  );
+};
+
+const LayoutContent = ({
   children,
   breadcrumb,
-  notificationCount = 0,
   pendingLeaveCount = 0,
-  onNotificationClick,
 }: MainLayoutProps) => {
   const { user } = useAuth();
-  const { handleLogout, handleLogoutAll, isLoggingOut } = useLogout();
+  const { handleLogout, isLoggingOut } = useLogout();
   const location = useLocation();
 
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -55,6 +68,8 @@ const MainLayout = ({
   );
 
   const profileRef = useRef<HTMLDivElement>(null);
+  const backdropPresence = usePresence(mobileOpen);
+  const dropdownPresence = usePresence(profileOpen);
 
   const navGroups = useMemo(
     () => getNavigationForRoles(user?.roles),
@@ -127,10 +142,12 @@ const MainLayout = ({
   return (
     <div className="app-shell">
       {/* Backdrop mobile drawer */}
-      {mobileOpen && (
+      {backdropPresence.mounted && (
         <button
           type="button"
-          className="app-sidebar__backdrop"
+          className={`app-sidebar__backdrop presence-backdrop ${
+            backdropPresence.state === "entering" ? "is-entering" : "is-leaving"
+          }`}
           aria-label="Tutup menu navigasi"
           onClick={() => setMobileOpen(false)}
         />
@@ -145,7 +162,7 @@ const MainLayout = ({
       >
         <div className="app-sidebar__brand">
           <Link
-            to="/"
+            to="/dashboard"
             className="app-sidebar__brand-link"
             onClick={() => setMobileOpen(false)}
           >
@@ -239,8 +256,8 @@ const MainLayout = ({
                 return (
                   <NavLink
                     key={item.id}
-                    to={item.path ?? "/"}
-                    end={item.path === "/"}
+                    to={item.path ?? "/dashboard"}
+                    end={item.path === "/dashboard"}
                     onClick={() => setMobileOpen(false)}
                     title={collapsed ? item.label : undefined}
                     className={({ isActive }) =>
@@ -321,19 +338,7 @@ const MainLayout = ({
           </div>
 
           <div className="app-header__right">
-            <button
-              type="button"
-              className="app-header__bell"
-              aria-label="Notifikasi"
-              onClick={onNotificationClick}
-            >
-              <Bell size={20} />
-              {notificationCount > 0 && (
-                <span className="app-header__bell-badge">
-                  {notificationCount > 99 ? "99+" : notificationCount}
-                </span>
-              )}
-            </button>
+            <NotificationBell key={location.key} />
 
             <div className="app-header__vdivider" aria-hidden="true" />
 
@@ -364,8 +369,13 @@ const MainLayout = ({
                 />
               </button>
 
-              {profileOpen && (
-                <div className="app-header__dropdown" role="menu">
+              {dropdownPresence.mounted && (
+                <div
+                  className={`app-header__dropdown presence-dropdown ${
+                    dropdownPresence.state === "entering" ? "is-entering" : "is-leaving"
+                  }`}
+                  role="menu"
+                >
                   <div className="app-header__dropdown-header">
                     <div className="fw-semibold small text-truncate">
                       {user?.name ?? "Pengguna"}
@@ -390,17 +400,6 @@ const MainLayout = ({
 
                   <button
                     type="button"
-                    className="app-header__dropdown-item"
-                    role="menuitem"
-                    onClick={handleLogoutAll}
-                    disabled={isLoggingOut}
-                  >
-                    <LogOut size={15} />
-                    <span>Keluar Semua Perangkat</span>
-                  </button>
-
-                  <button
-                    type="button"
                     className="app-header__dropdown-item app-header__dropdown-item--danger"
                     role="menuitem"
                     onClick={handleLogout}
@@ -415,7 +414,11 @@ const MainLayout = ({
           </div>
         </header>
 
-        <main className="app-content">{children ?? <Outlet />}</main>
+        <main className="app-content">
+          <div key={location.pathname} className="route-fade">
+            {children ?? <Outlet />}
+          </div>
+        </main>
       </div>
       <Toaster />
     </div>

@@ -10,7 +10,7 @@ export function AccessDenied({ message }: { message?: string }) {
       <p className="text-secondary small">
         {message ?? "Anda tidak memiliki izin untuk membuka halaman ini."}
       </p>
-      <Link to="/" className="btn btn-outline-secondary btn-sm">
+      <Link to="/dashboard" className="btn btn-outline-secondary btn-sm">
         Kembali ke Beranda
       </Link>
     </div>
