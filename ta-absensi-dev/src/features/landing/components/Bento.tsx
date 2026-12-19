@@ -1,6 +1,14 @@
-import { useEffect, useState, type PointerEvent, type ReactNode } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
+import { motion } from "framer-motion";
+import { Check, Clock, Copy, RotateCcw } from "lucide-react";
 import { features, headings, rekapDomains } from "../content";
+import { useCountdown } from "../hooks/useCountdown";
 import { getShot } from "../screens";
 import { Screen, SectionHeading, useTicker } from "./shared";
 
@@ -32,36 +40,114 @@ function isOn(x: number, y: number) {
   return modules[y % 7][x % 7] === "1";
 }
 
-const RING = 2 * Math.PI * 54;
+const BACKUP_CODE = "482 193";
+const QR_DURATION_MS = 30_000;
 
-function QrCountdown() {
-  const reduce = useReducedMotion();
-  const [sec, setSec] = useState(30);
+type QrCountdownProps = {
+  expiresAt?: number;
+  onExpire?: () => void;
+  backupCode?: string;
+};
+
+function QrCountdown({
+  expiresAt,
+  onExpire,
+  backupCode = BACKUP_CODE,
+}: QrCountdownProps) {
+  const [deadline, setDeadline] = useState(
+    () => expiresAt ?? Date.now() + QR_DURATION_MS,
+  );
+  const [code, setCode] = useState(backupCode);
+  const [copied, setCopied] = useState(false);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { seconds, expired, remainingMs } = useCountdown(deadline, onExpire);
 
   useEffect(() => {
-    if (reduce) return;
-    const id = setInterval(() => setSec((s) => (s <= 1 ? 30 : s - 1)), 1000);
-    return () => clearInterval(id);
-  }, [reduce]);
+    return () => {
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+    };
+  }, []);
+
+  const copyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+    } catch {
+      const field = document.createElement("textarea");
+      field.value = code;
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.appendChild(field);
+      field.select();
+      document.execCommand("copy");
+      field.remove();
+    }
+    setCopied(true);
+    if (copyTimer.current) clearTimeout(copyTimer.current);
+    copyTimer.current = setTimeout(() => setCopied(false), 2000);
+  };
+
+  const renew = () => {
+    setCode(String(Math.floor(100000 + Math.random() * 900000)));
+    setDeadline(Date.now() + QR_DURATION_MS);
+  };
+
+  const clock = `00:${String(seconds).padStart(2, "0")}`;
+  const progress = Math.max(
+    0,
+    Math.min(100, (remainingMs / QR_DURATION_MS) * 100),
+  );
 
   return (
-    <div className="lp-qr" aria-hidden="true">
-      <div className="lp-qr-ring">
-        <svg viewBox="0 0 120 120">
-          <circle cx="60" cy="60" r="54" className="lp-qr-track" />
-          <circle
-            cx="60"
-            cy="60"
-            r="54"
-            className="lp-qr-progress"
-            strokeDasharray={RING}
-            strokeDashoffset={RING * (1 - sec / 30)}
-            style={{
-              transition: sec === 30 ? "none" : "stroke-dashoffset 1s linear",
-            }}
-          />
-        </svg>
-        <svg viewBox={`0 0 ${N} ${N}`} className="lp-qr-code">
+    <div className="lp-qr" data-expired={expired}>
+      <div className="lp-qr-info">
+        <div
+          className={`lp-qr-timer${seconds <= 10 ? " lp-qr-timer--urgent" : ""}`}
+          role="timer"
+          aria-label={`Sisa waktu ${clock}`}
+        >
+          <Clock size={15} aria-hidden="true" />
+          <span>{clock}</span>
+        </div>
+        <p className="lp-qr-status" aria-live="polite">
+          {expired ? "QR kedaluwarsa" : "Pindai QR atau gunakan kode cadangan"}
+        </p>
+        <div className="lp-qr-code-row">
+          <code className="lp-qr-code-text">{code}</code>
+          <button
+            type="button"
+            className="lp-qr-action"
+            onClick={copyCode}
+            aria-label="Salin kode cadangan"
+          >
+            {copied ? (
+              <Check size={14} aria-hidden="true" />
+            ) : (
+              <Copy size={14} aria-hidden="true" />
+            )}
+            {copied ? "Tersalin" : "Salin"}
+          </button>
+        </div>
+        {expired && (
+          <button
+            type="button"
+            className="lp-qr-action lp-qr-action--solid"
+            onClick={renew}
+          >
+            <RotateCcw size={14} aria-hidden="true" />
+            Buat QR baru
+          </button>
+        )}
+      </div>
+      <div className="lp-qr-box">
+        <div className="lp-qr-track" aria-hidden="true">
+          <span style={{ height: `${progress}%` }} />
+        </div>
+        <svg
+          viewBox={`0 0 ${N} ${N}`}
+          className="lp-qr-svg"
+          role="img"
+          aria-label="Kode QR contoh untuk validasi kehadiran"
+        >
           {Array.from({ length: N * N }, (_, i) => {
             const x = i % N;
             const y = Math.floor(i / N);
@@ -70,10 +156,7 @@ function QrCountdown() {
             ) : null;
           })}
         </svg>
-      </div>
-      <div className="lp-qr-meta">
-        <strong>00:{String(sec).padStart(2, "0")}</strong>
-        <span>Kode cadangan tersedia</span>
+        {expired && <span className="lp-qr-overlay">QR kedaluwarsa</span>}
       </div>
     </div>
   );
