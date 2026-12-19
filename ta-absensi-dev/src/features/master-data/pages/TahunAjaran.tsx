@@ -1,6 +1,8 @@
+import { DatePicker } from "@/components/ui/DatePicker";
+import { Dropdown } from "@/components/ui/Dropdown";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Pencil, Trash2, TriangleAlert } from "lucide-react";
@@ -177,6 +179,7 @@ export function TahunAjaranForm() {
   const existing = id ? tahun.find((t) => t.id === id) : undefined;
 
   const {
+    control,
     register,
     handleSubmit,
     setError,
@@ -260,40 +263,65 @@ export function TahunAjaranForm() {
           <label className="md-field__label">
             Semester <span className="md-field__req">*</span>
           </label>
-          <select
-            className={`md-field__select${errors.semester ? " md-field__select--error" : ""}`}
-            {...register("semester")}
-          >
-            <option value="">Pilih semester</option>
-            <option value="Semester 1">Semester 1</option>
-            <option value="Semester 2">Semester 2</option>
-          </select>
-          {errors.semester && <div className="md-field__error">{errors.semester.message}</div>}
+          <Controller
+            name="semester"
+            control={control}
+            render={({ field, fieldState }) => (
+              <Dropdown
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                triggerRef={field.ref}
+                placeholder="Pilih semester"
+                error={fieldState.error?.message}
+                options={["Semester 1", "Semester 2"].map((value) => ({ value, label: value }))}
+              />
+            )}
+          />
         </div>
 
         <div className="row g-3">
           <div className="col-sm-6">
             <div className="md-field">
-              <label className="md-field__label">
+              <label className="md-field__label" htmlFor="tahun-mulai">
                 Tanggal Mulai <span className="md-field__req">*</span>
               </label>
-              <input
-                type="date"
-                className={`md-field__input${errors.mulai ? " md-field__input--error" : ""}`}
-                {...register("mulai")}
+              <Controller
+                control={control}
+                name="mulai"
+                render={({ field, fieldState }) => (
+                  <DatePicker
+                    id="tahun-mulai"
+                    mode="single"
+                    value={field.value ?? ""}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    triggerRef={field.ref}
+                    error={fieldState.error?.message}
+                  />
+                )}
               />
-              {errors.mulai && <div className="md-field__error">{errors.mulai.message}</div>}
             </div>
           </div>
           <div className="col-sm-6">
             <div className="md-field">
-              <label className="md-field__label">Tanggal Selesai (opsional)</label>
-              <input
-                type="date"
-                className={`md-field__input${errors.selesai ? " md-field__input--error" : ""}`}
-                {...register("selesai")}
+              <label className="md-field__label" htmlFor="tahun-selesai">Tanggal Selesai (opsional)</label>
+              <Controller
+                control={control}
+                name="selesai"
+                render={({ field, fieldState }) => (
+                  <DatePicker
+                    id="tahun-selesai"
+                    mode="single"
+                    clearable
+                    value={field.value ?? ""}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    triggerRef={field.ref}
+                    error={fieldState.error?.message}
+                  />
+                )}
               />
-              {errors.selesai && <div className="md-field__error">{errors.selesai.message}</div>}
             </div>
           </div>
         </div>

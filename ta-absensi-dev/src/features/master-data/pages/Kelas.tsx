@@ -1,6 +1,7 @@
+import { Dropdown } from "@/components/ui/Dropdown";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
@@ -359,6 +360,7 @@ export function KelasForm() {
   const existing = id ? kelas.find((k) => k.id === id) : undefined;
 
   const {
+    control,
     register,
     handleSubmit,
     setError,
@@ -425,18 +427,21 @@ export function KelasForm() {
           <label className="md-field__label">
             Tingkat <span className="md-field__req">*</span>
           </label>
-          <select
-            className={`md-field__select${errors.tingkat ? " md-field__select--error" : ""}`}
-            {...register("tingkat")}
-          >
-            <option value="">Pilih Tingkat</option>
-            {["10", "11", "12"].map((t) => (
-              <option key={t} value={t}>
-                Tingkat {t}
-              </option>
-            ))}
-          </select>
-          {errors.tingkat && <div className="md-field__error">{errors.tingkat.message}</div>}
+          <Controller
+            name="tingkat"
+            control={control}
+            render={({ field, fieldState }) => (
+              <Dropdown
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                triggerRef={field.ref}
+                placeholder="Pilih Tingkat"
+                error={fieldState.error?.message}
+                options={["10", "11", "12"].map((value) => ({ value, label: "Tingkat " + value }))}
+              />
+            )}
+          />
         </div>
 
         <div className="md-field">

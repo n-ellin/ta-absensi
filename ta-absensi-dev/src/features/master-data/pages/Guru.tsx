@@ -1,9 +1,10 @@
+import { Dropdown } from "@/components/ui/Dropdown";
 import { useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Lock, Pencil, Plus, X } from "lucide-react";
+import { Lock, Pencil, X } from "lucide-react";
 import { useToast } from "@/components/ui/Toast";
 import { AKUN_GURU, newId, useMaster, type Guru, type Mapel } from "../data/store";
 import {
@@ -116,6 +117,7 @@ export function GuruForm() {
   const data = guru.find((g) => g.id === id);
 
   const {
+    control,
     register,
     handleSubmit,
     setError,
@@ -211,19 +213,22 @@ export function GuruForm() {
             <label className="md-field__label">
               Pilih Akun Guru <span className="md-field__req">*</span>
             </label>
-            <select
-              disabled={noAccount}
-              className={`md-field__select${errors.akunId ? " md-field__select--error" : ""}`}
-              {...register("akunId")}
-            >
-              <option value="">Pilih akun guru</option>
-              {akun.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.nama}
-                </option>
-              ))}
-            </select>
-            {errors.akunId && <div className="md-field__error">{errors.akunId.message}</div>}
+            <Controller
+              name="akunId"
+              control={control}
+              render={({ field, fieldState }) => (
+                <Dropdown
+                  value={field.value}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  triggerRef={field.ref}
+                  placeholder="Pilih akun guru"
+                  error={fieldState.error?.message}
+                  disabled={noAccount}
+                  options={akun.map((a) => ({ value: a.id, label: a.nama }))}
+                />
+              )}
+            />
           </div>
         )}
 
@@ -245,27 +250,18 @@ export function GuruForm() {
           <label className="md-field__label">
             Mata Pelajaran <span className="md-field__req">*</span>
           </label>
-          <div className="md-mapel-add">
-            <Plus size={15} className="md-mapel-add__icon" aria-hidden="true" />
-            <select
-              value=""
-              onChange={(e) => add(e.target.value)}
-              aria-label="Tambah mata pelajaran"
-              className={`md-field__select md-mapel-add__select${
-                errors.mapelIds ? " md-field__select--error" : ""
-              }`}
-            >
-              <option value="">Tambah mata pelajaran</option>
-              {mapel
-                .filter((m: Mapel) => !selected.includes(m.id))
-                .map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.aktif ? m.nama : `${m.nama} (tidak aktif)`}
-                  </option>
-                ))}
-            </select>
-          </div>
-          {errors.mapelIds && <div className="md-field__error">{errors.mapelIds.message}</div>}
+          <Dropdown
+            value=""
+            onChange={add}
+            placeholder="Tambah mata pelajaran"
+            error={errors.mapelIds?.message}
+            options={mapel
+              .filter((m: Mapel) => !selected.includes(m.id))
+              .map((m) => ({
+                value: m.id,
+                label: m.aktif ? m.nama : m.nama + " (tidak aktif)",
+              }))}
+          />
 
           {selected.length === 0 ? (
             <p className="md-mapel-chips__empty">
