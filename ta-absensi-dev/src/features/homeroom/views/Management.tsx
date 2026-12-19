@@ -1,3 +1,4 @@
+import { Dropdown } from "@/components/ui/Dropdown";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { LockKeyhole, Pencil, UserPlus } from "lucide-react";
@@ -57,16 +58,21 @@ export function Management() {
     </div>
     <div className="hr-box hr-filters">
       <SearchBox value={query} onChange={setQuery} placeholder="Cari kelas atau wali kelas" />
-      <select aria-label="Tahun ajaran" value={year} onChange={e => setYear(e.target.value)}>
-        {tahun.map(t => <option key={t.id} value={t.nama}>TA · {t.nama}{t.aktif && " (Aktif)"}</option>)}
-      </select>
-      <select aria-label="Penugasan" value={assigned} onChange={e => setAssigned(e.target.value)}>
-        <option value="">Penugasan · Semua</option><option value="yes">Sudah Ditugaskan</option><option value="no">Belum Ditugaskan</option>
-      </select>
-      <select aria-label="Siswa Inti" value={filled} onChange={e => setFilled(e.target.value)}>
-        <option value="">Siswa Inti · Semua</option><option value="full">Lengkap</option>
-        <option value="partial">Belum lengkap</option><option value="empty">Kosong</option>
-      </select>
+      <Dropdown variant="filter" filterLabel="TA" value={year} onChange={setYear}
+        options={tahun.map(t => ({ value: t.nama, label: t.nama + (t.aktif ? " (Aktif)" : "") }))} />
+      <Dropdown variant="filter" filterLabel="Penugasan" value={assigned} onChange={setAssigned}
+        options={[
+          { value: "", label: "Semua" },
+          { value: "yes", label: "Sudah Ditugaskan" },
+          { value: "no", label: "Belum Ditugaskan" },
+        ]} />
+      <Dropdown variant="filter" filterLabel="Siswa Inti" value={filled} onChange={setFilled}
+        options={[
+          { value: "", label: "Semua" },
+          { value: "full", label: "Lengkap" },
+          { value: "partial", label: "Belum lengkap" },
+          { value: "empty", label: "Kosong" },
+        ]} />
     </div>
     <ListState sim={sim} entity="wali kelas">
       <Table rows={rows} columns={columns} query={[year, query, assigned, filled].join("|")} unit="kelas" empty="Kelas tidak ditemukan" />

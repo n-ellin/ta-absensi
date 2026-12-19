@@ -26,16 +26,11 @@
 
 .hr-box { padding: 18px; }
 .hr-grid, .hr-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.hr-filters { grid-template-columns: 1.35fr 1fr 1fr 1fr; padding: 14px; gap: 12px; }
-.hr-filters select {
+.hr-filters { position: relative; z-index: 1; grid-template-columns: 1.35fr 1fr 1fr 1fr; padding: 14px; gap: 12px; }
+.hr-filters .ui-dropdown,
+.hr-filters .ui-dropdown__control {
   width: 100%;
   min-width: 0;
-  padding: 0 10px;
-  height: var(--control-height);
-  background: white;
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-md);
-  color: inherit;
 }
 
 .hr-search, .hr-officer { display: grid; gap: 10px; }
