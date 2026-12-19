@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { StateBox } from "@/components/ui/StateBox";
+import { usePresence } from "@/hooks/usePresence";
 import { HISTORY, HISTORY_DETAIL } from "./data/migration";
 import "./migration.css";
 
@@ -14,6 +15,17 @@ export function HistorySection({ isAdminPage = false }: { isAdminPage?: boolean 
   const [attempt, setAttempt] = useState(0);
   const [detail, setDetail] = useState(false);
   const [detailErr, setDetailErr] = useState(false);
+  const [closingDetail, setClosingDetail] = useState(false);
+  const detailPresence = usePresence(detail && !closingDetail);
+  const detailCls =
+    detailPresence.state === "entering" ? "is-entering" : "is-leaving";
+  const dismissDetail = () => {
+    setClosingDetail(true);
+    window.setTimeout(() => {
+      setDetail(false);
+      setClosingDetail(false);
+    }, 180);
+  };
 
   useEffect(() => {
     if (hist === "loading") return;
@@ -166,14 +178,17 @@ export function HistorySection({ isAdminPage = false }: { isAdminPage?: boolean 
         )}
       </section>
 
-      {detail && (
+      {detailPresence.mounted && (
         <div
-          className="mg-backdrop"
+          className={`mg-backdrop presence-backdrop ${detailCls}`}
           role="dialog"
           aria-modal="true"
-          onClick={() => setDetail(false)}
+          onClick={dismissDetail}
         >
-          <div className="mg-modal" onClick={(e) => e.stopPropagation()}>
+          <div
+            className={`mg-modal presence-dialog ${detailCls}`}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="d-flex align-items-center justify-content-between mb-3">
               <h3 className="fw-bold mb-0" style={{ fontSize: "1rem", color: "#282333" }}>
                 Detail riwayat migrasi
@@ -182,7 +197,7 @@ export function HistorySection({ isAdminPage = false }: { isAdminPage?: boolean 
                 type="button"
                 className="btn btn-sm p-1 border-0 text-secondary"
                 aria-label="Tutup"
-                onClick={() => setDetail(false)}
+                onClick={dismissDetail}
               >
                 <X size={18} />
               </button>
@@ -209,7 +224,7 @@ export function HistorySection({ isAdminPage = false }: { isAdminPage?: boolean 
               <button
                 type="button"
                 className="mg-btn mg-btn--outline"
-                onClick={() => setDetail(false)}
+                onClick={dismissDetail}
               >
                 Tutup
               </button>

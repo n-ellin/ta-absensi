@@ -5,29 +5,14 @@
 .mg-page {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-}
-
-.mg-header__title {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #282333;
-  letter-spacing: -0.015em;
-  margin: 0;
-  line-height: 1.25;
-}
-
-.mg-header__subtitle {
-  font-size: 0.8125rem;
-  color: #786f7c;
-  margin: 4px 0 0;
+  gap: 16px;
 }
 
 /* White Card */
 .mg-card {
-  background-color: #ffffff;
-  border: 1px solid #e5dfe5;
-  border-radius: 16px;
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-xl);
   overflow: hidden;
 }
 
@@ -36,18 +21,18 @@
   align-items: center;
   gap: 10px;
   padding: 16px 22px;
-  border-bottom: 1px solid #f0ebf0;
+  border-bottom: 1px solid var(--color-line);
   font-size: 0.875rem;
   font-weight: 700;
-  color: #282333;
+  color: var(--color-brand-primary);
 }
 
 .mg-icon-box {
   width: 32px;
   height: 32px;
-  border-radius: 9px;
-  background-color: #f4eff5;
-  color: #4b4257;
+  border-radius: var(--radius-md);
+  background-color: var(--color-icon-mg-bg);
+  color: var(--color-text-icon);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -69,14 +54,14 @@
 
 .mg-status-item__label {
   font-size: 0.75rem;
-  color: #786f7c;
+  color: var(--color-text-subtle);
   margin-bottom: 6px;
 }
 
 .mg-status-item__val {
   font-size: 0.9375rem;
   font-weight: 700;
-  color: #282333;
+  color: var(--color-brand-primary);
 }
 
 .mg-card__foot {
@@ -84,10 +69,10 @@
   align-items: center;
   gap: 8px;
   padding: 12px 22px;
-  background-color: #faf8fa;
-  border-top: 1px solid #f0ebf0;
+  background-color: var(--color-surface-soft);
+  border-top: 1px solid var(--color-line);
   font-size: 0.78125rem;
-  color: #5a5161;
+  color: var(--color-text-tag);
 }
 
 /* Semester Pills */
@@ -103,36 +88,36 @@
 }
 
 .mg-pill--s1 {
-  background-color: #e8eef6;
-  border-color: #c5d5ea;
-  color: #2f5e9a;
+  background-color: var(--color-info-bg-soft);
+  border-color: var(--color-info-border-soft);
+  color: var(--color-info-strong);
 }
 
 .mg-pill--s2 {
-  background-color: #fbf2de;
-  border-color: #e5c789;
-  color: #8a6525;
+  background-color: var(--color-amber-bg);
+  border-color: var(--color-amber-border);
+  color: var(--color-amber);
 }
 
 .mg-pill--neutral {
-  background-color: #ece8ee;
-  border-color: #ddd6df;
-  color: #4b4257;
+  background-color: var(--color-neutral-bg);
+  border-color: var(--color-neutral-border);
+  color: var(--color-text-icon);
 }
 
 .mg-pill--note {
-  background-color: #fbf2de;
-  border-color: #e5c789;
-  color: #8a6525;
+  background-color: var(--color-amber-bg);
+  border-color: var(--color-amber-border);
+  color: var(--color-amber);
   cursor: pointer;
 }
 
 /* Dark Hero Action Card (E10-13 / E10-14) */
 .mg-hero {
-  background-color: #282333;
-  border-radius: 20px;
+  background-color: var(--color-brand-primary);
+  border-radius: var(--radius-2xl);
   padding: 28px 30px;
-  color: #ffffff;
+  color: var(--color-bg-card);
 }
 
 .mg-hero__tag {
@@ -140,16 +125,16 @@
   align-items: center;
   gap: 10px;
   font-size: 0.78125rem;
-  color: #d3cbd6;
+  color: var(--color-hero-muted);
   margin-bottom: 14px;
 }
 
 .mg-hero__tag-icon {
   width: 30px;
   height: 30px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background-color: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
+  color: var(--color-bg-card);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -158,13 +143,13 @@
 .mg-hero__title {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--color-bg-card);
   margin: 0 0 12px;
 }
 
 .mg-hero__desc {
   font-size: 0.8125rem;
-  color: #d3cbd6;
+  color: var(--color-hero-muted);
   line-height: 1.55;
   margin: 0 0 10px;
 }
@@ -175,7 +160,7 @@
   gap: 8px;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--color-bg-card);
   margin-bottom: 12px;
 }
 
@@ -187,7 +172,7 @@
   flex-direction: column;
   gap: 7px;
   font-size: 0.8125rem;
-  color: #d3cbd6;
+  color: var(--color-hero-muted);
 }
 
 .mg-hero__list li {
@@ -202,9 +187,9 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 40px;
+  height: var(--control-height);
   padding: 0 18px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   font-size: 0.8125rem;
   font-weight: 600;
   text-decoration: none;
@@ -215,47 +200,47 @@
 }
 
 .mg-btn--light {
-  background-color: #ece8ee;
-  border-color: #ece8ee;
-  color: #282333;
+  background-color: var(--color-neutral-bg);
+  border-color: var(--color-neutral-bg);
+  color: var(--color-brand-primary);
 }
 
 .mg-btn--light:hover {
-  background-color: #ffffff;
-  color: #282333;
+  background-color: var(--color-bg-card);
+  color: var(--color-brand-primary);
 }
 
 .mg-btn--danger {
-  background-color: #9b4d4d;
-  border-color: #b56464;
-  color: #ffffff;
+  background-color: var(--color-danger-btn-bg);
+  border-color: var(--color-danger-btn-border);
+  color: var(--color-bg-card);
 }
 
 .mg-btn--danger:hover {
-  background-color: #873f3f;
-  color: #ffffff;
+  background-color: var(--color-danger-btn-hover);
+  color: var(--color-bg-card);
 }
 
 .mg-btn--primary {
-  background-color: #282333;
-  border-color: #282333;
-  color: #ffffff;
+  background-color: var(--color-brand-primary);
+  border-color: var(--color-brand-primary);
+  color: var(--color-bg-card);
 }
 
 .mg-btn--primary:hover {
-  background-color: #3a3348;
-  color: #ffffff;
+  background-color: var(--color-text-hover-ink);
+  color: var(--color-bg-card);
 }
 
 .mg-btn--outline {
-  background-color: #ffffff;
-  border-color: #282333;
-  color: #282333;
+  background-color: var(--color-bg-card);
+  border-color: var(--color-brand-primary);
+  color: var(--color-brand-primary);
 }
 
 .mg-btn--outline:hover {
-  background-color: #f6f3f6;
-  color: #282333;
+  background-color: var(--color-surface-muted);
+  color: var(--color-brand-primary);
 }
 
 /* Stat Cards Row (5 cols on preview, 4 cols on success) */
@@ -277,23 +262,23 @@
 }
 
 .mg-stat-card {
-  background-color: #ffffff;
-  border: 1px solid #e5dfe5;
-  border-radius: 14px;
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-xl);
   padding: 16px 18px;
 }
 
 .mg-stat-card__num {
   font-size: 1.375rem;
   font-weight: 700;
-  color: #282333;
+  color: var(--color-brand-primary);
   line-height: 1.2;
   margin-bottom: 4px;
 }
 
 .mg-stat-card__label {
   font-size: 0.75rem;
-  color: #786f7c;
+  color: var(--color-text-subtle);
 }
 
 /* Banners */
@@ -302,39 +287,39 @@
   align-items: flex-start;
   gap: 10px;
   padding: 14px 18px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   font-size: 0.8125rem;
   line-height: 1.5;
 }
 
 .mg-banner--info {
-  background-color: #e8eef4;
-  border: 1px solid #cbd6e2;
-  color: #2f435a;
+  background-color: var(--color-info-alt-bg);
+  border: 1px solid var(--color-info-alt-border);
+  color: var(--color-info-alt-text);
 }
 
 .mg-banner--success {
-  background-color: #e6f4ea;
-  border: 1px solid #c5e4ce;
-  color: #235d3b;
+  background-color: var(--color-success-bg-soft);
+  border: 1px solid var(--color-success-border-soft);
+  color: var(--color-success-banner-text);
 }
 
 .mg-banner--warn {
-  background-color: #f5ece1;
-  border: 1px solid #dec6a4;
-  color: #7c5425;
+  background-color: var(--color-amber-callout-bg);
+  border: 1px solid var(--color-amber-banner-border);
+  color: var(--color-amber-banner-text);
 }
 
 .mg-banner--neutral {
-  background-color: #ece8ee;
-  border: 1px solid #dcd5e0;
-  color: #4b4257;
+  background-color: var(--color-neutral-bg);
+  border: 1px solid var(--color-neutral-border-alt);
+  color: var(--color-text-icon);
 }
 
 .mg-banner--danger {
-  background-color: #fbeaea;
-  border: 1px solid #f0c9c9;
-  color: #9e3535;
+  background-color: var(--color-danger-bg-soft);
+  border: 1px solid var(--color-danger-border-soft);
+  color: var(--color-danger-deep);
 }
 
 /* Table */
@@ -349,22 +334,23 @@
 }
 
 .mg-table thead th {
-  background-color: #faf8fa;
-  color: #786f7c;
+  background-color: var(--color-surface-soft);
+  color: var(--color-text-subtle);
   font-size: 0.78125rem;
   font-weight: 500;
-  padding: 13px 18px;
-  border-bottom: 1px solid #eae4ea;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--color-line-alt);
   text-align: left;
   white-space: nowrap;
 }
 
 .mg-table tbody td {
-  padding: 15px 18px;
-  border-bottom: 1px solid #f0ebf0;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--color-line);
   font-size: 0.8125rem;
-  color: #282333;
+  color: var(--color-brand-primary);
   vertical-align: middle;
+  transition: background-color var(--dur-fast) var(--ease-out);
 }
 
 .mg-table tbody tr:last-child td {
@@ -373,16 +359,16 @@
 
 /* Quick Follow-up Card (Admin Riwayat E10-01) */
 .mg-followup-card {
-  background-color: #ffffff;
-  border: 1px solid #e5dfe5;
-  border-radius: 16px;
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-xl);
   padding: 18px 20px;
 }
 
 .mg-followup-card__title {
   font-size: 0.875rem;
   font-weight: 700;
-  color: #282333;
+  color: var(--color-brand-primary);
   margin-bottom: 12px;
 }
 
@@ -390,7 +376,7 @@
 .mg-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 1055;
+  z-index: var(--z-backdrop);
   background-color: rgba(40, 35, 51, 0.48);
   display: flex;
   align-items: center;
@@ -401,17 +387,17 @@
 .mg-modal {
   width: 100%;
   max-width: 480px;
-  background-color: #ffffff;
-  border-radius: 16px;
-  padding: 24px 26px;
+  background-color: var(--color-bg-card);
+  border-radius: var(--radius-xl);
+  padding: 24px;
   box-shadow: 0 20px 50px rgba(40, 35, 51, 0.22);
 }
 
 /* Bottom Action Bar (Tinjau Kenaikan Kelas E10-23) */
 .mg-action-bar {
-  background-color: #ffffff;
-  border: 1px solid #e5dfe5;
-  border-radius: 14px;
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-xl);
   padding: 14px 20px;
   display: flex;
   justify-content: flex-end;

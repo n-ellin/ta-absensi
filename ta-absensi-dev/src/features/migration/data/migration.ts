@@ -14,8 +14,8 @@ export const SEMESTER_STATUS = {
 };
 
 export const LAST_MIGRATION = {
-  s1: "1 Juli 2026 — Kenaikan Kelas",
-  s2: "5 Januari 2027 — Transisi Semester",
+  s1: "1 Juli 2026: Kenaikan Kelas",
+  s2: "5 Januari 2027: Transisi Semester",
 };
 
 export const COOLDOWN_TEXT = {

@@ -70,7 +70,7 @@ export function PromotionForm({
 
   return (
     <div className="mg-page">
-      <h1 className="mg-header__title">Tinjau kenaikan kelas</h1>
+      <h1 className="page-header__title">Tinjau kenaikan kelas</h1>
 
       {cooldown && (
         <div className="mg-banner mg-banner--warn flex-column">

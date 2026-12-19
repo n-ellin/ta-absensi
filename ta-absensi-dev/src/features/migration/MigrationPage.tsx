@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { StateBox } from "@/components/ui/StateBox";
 import { useToast } from "@/components/ui/Toast";
+import { usePresence } from "@/hooks/usePresence";
 import { HistorySection } from "./HistorySection";
 import { PromotionForm, type FormResult } from "./PromotionForm";
 import {
@@ -40,8 +41,8 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="mg-page">
       <div>
-        <h1 className="mg-header__title">Migrasi Tahun Ajaran</h1>
-        <p className="mg-header__subtitle">
+        <h1 className="page-header__title">Migrasi Tahun Ajaran</h1>
+        <p className="page-header__subtitle">
           Pindahkan semester atau naikkan kelas seluruh sekolah.
         </p>
       </div>
@@ -70,6 +71,29 @@ export function MigrationPage() {
   const [runSem, setRunSem] = useState<1 | 2>(1);
   const [attempts, setAttempts] = useState(0);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [closingDlg, setClosingDlg] = useState(false);
+  const [closingConfirm, setClosingConfirm] = useState(false);
+  const dlgPresence = usePresence(closeDlg && !closingDlg);
+  const confirmPresence = usePresence(
+    stage === "confirm" && semester === 1 && !closingConfirm,
+  );
+  const dlgCls = dlgPresence.state === "entering" ? "is-entering" : "is-leaving";
+  const confirmCls =
+    confirmPresence.state === "entering" ? "is-entering" : "is-leaving";
+  const dismissDlg = () => {
+    setClosingDlg(true);
+    window.setTimeout(() => {
+      setCloseDlg(false);
+      setClosingDlg(false);
+    }, 180);
+  };
+  const dismissConfirm = (fn: () => void) => {
+    setClosingConfirm(true);
+    window.setTimeout(() => {
+      setClosingConfirm(false);
+      fn();
+    }, 180);
+  };
 
   useEffect(() => {
     if (scenario === "loading") return;
@@ -161,9 +185,16 @@ export function MigrationPage() {
             Simulasi: tutup jendela
           </button>
         </div>
-        {closeDlg && (
-          <div className="mg-backdrop" role="dialog" aria-modal="true">
-            <div className="mg-modal text-center" style={{ maxWidth: 400 }}>
+        {dlgPresence.mounted && (
+          <div
+            className={`mg-backdrop presence-backdrop ${dlgCls}`}
+            role="dialog"
+            aria-modal="true"
+          >
+            <div
+              className={`mg-modal text-center presence-dialog ${dlgCls}`}
+              style={{ maxWidth: 400 }}
+            >
               <h2 className="h6 fw-bold mb-2">Migrasi sedang diproses</h2>
               <p className="small text-secondary mb-4">
                 Menutup jendela tidak akan membatalkan proses di server, mohon tunggu hingga selesai.
@@ -172,14 +203,14 @@ export function MigrationPage() {
                 <button
                   type="button"
                   className="mg-btn mg-btn--outline flex-fill"
-                  onClick={() => setCloseDlg(false)}
+                  onClick={dismissDlg}
                 >
                   Tutup jendela
                 </button>
                 <button
                   type="button"
                   className="mg-btn mg-btn--primary flex-fill"
-                  onClick={() => setCloseDlg(false)}
+                  onClick={dismissDlg}
                 >
                   Tetap menunggu
                 </button>
@@ -436,9 +467,17 @@ export function MigrationPage() {
         </>
       )}
 
-      {stage === "confirm" && semester === 1 && (
-        <div className="mg-backdrop" role="dialog" aria-modal="true" onClick={back}>
-          <div className="mg-modal" onClick={(e) => e.stopPropagation()}>
+      {confirmPresence.mounted && (
+        <div
+          className={`mg-backdrop presence-backdrop ${confirmCls}`}
+          role="dialog"
+          aria-modal="true"
+          onClick={() => dismissConfirm(back)}
+        >
+          <div
+            className={`mg-modal presence-dialog ${confirmCls}`}
+            onClick={(e) => e.stopPropagation()}
+          >
             <h2 className="fw-bold mb-2" style={{ fontSize: "1.0625rem", color: "#282333" }}>
               Pindahkan ke Semester 2
             </h2>
@@ -471,10 +510,10 @@ export function MigrationPage() {
               </div>
             )}
             <div className="d-flex gap-2 justify-content-end mt-4">
-              <button type="button" className="mg-btn mg-btn--outline" onClick={back}>
+              <button type="button" className="mg-btn mg-btn--outline" onClick={() => dismissConfirm(back)}>
                 Batal
               </button>
-              <button type="button" className="mg-btn mg-btn--danger" onClick={runS1}>
+              <button type="button" className="mg-btn mg-btn--danger" onClick={() => dismissConfirm(runS1)}>
                 Jalankan
               </button>
             </div>

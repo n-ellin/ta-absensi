@@ -9,8 +9,8 @@ function MigrationHistoryOnly() {
   return (
     <div className="mg-page">
       <div>
-        <h1 className="mg-header__title">Riwayat Migrasi Tahun Ajaran</h1>
-        <p className="mg-header__subtitle">
+        <h1 className="page-header__title">Riwayat Migrasi Tahun Ajaran</h1>
+        <p className="page-header__subtitle">
           Catatan seluruh migrasi, hanya untuk dibaca.
         </p>
       </div>
