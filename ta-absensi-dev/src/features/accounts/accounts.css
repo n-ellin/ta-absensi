@@ -22,42 +22,8 @@
   flex: 1 1 160px;
   max-width: 224px;
 }
-.ac-filter .md-select-pill,
-.ac-menu button {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--color-bg-card);
-  padding-inline: 12px;
-}
-.ac-menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  min-width: min(215px, 100%);
-  width: max-content;
-  max-width: 100vw;
-  z-index: 10;
-  background: var(--color-bg-card);
-  box-shadow: 0 8px 22px #28233320;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
-  padding: 4px;
-}
 .ac-menu .ac-options {
   gap: 0;
-}
-.ac-menu button,
-.ac-menu label {
-  padding: 10px 12px;
-  border: 0;
-  border-radius: 6px;
-  cursor: pointer;
-}
-.ac-menu :is(button, label):hover,
-.ac-menu button[aria-pressed="true"] {
-  background: var(--color-surface-muted);
 }
 .ac-tags,
 .ac-between,

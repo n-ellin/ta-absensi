@@ -35,7 +35,7 @@ export function RoleOptions({
   return (
     <div className="ac-options">
       {options.map((r) => (
-        <label key={r}>
+        <label key={r} className="ui-dropdown__option">
           <input
             type="checkbox"
             checked={value.includes(r)}
