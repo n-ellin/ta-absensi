@@ -184,7 +184,7 @@ export function SiswaDetail({ edit }: { edit: boolean }) {
 
       <div className="md-detail-head">
         <div className="md-detail-head__left">
-          <h1 className="md-header__title">{data.nama}</h1>
+          <h1 className="page-header__title">{data.nama}</h1>
           <StatusBadge aktif={data.aktif} />
           <span className="small text-secondary d-inline-flex align-items-center gap-1">
             <Lock size={13} /> (Diatur di Manajemen akun)
@@ -225,62 +225,68 @@ export function SiswaDetail({ edit }: { edit: boolean }) {
             <label className="md-field__label">
               Nama Lengkap {editing && <span className="md-field__req">*</span>}
             </label>
-            <input
-              type="text"
-              disabled={!editing}
-              className={`md-field__input${errors.nama ? " md-field__input--error" : ""}`}
-              {...register("nama")}
-            />
-            {errors.nama ? (
-              <div className="md-field__error">{errors.nama.message}</div>
+            {editing ? (
+              <input
+                type="text"
+                className={`md-field__input${errors.nama ? " md-field__input--error" : ""}`}
+                {...register("nama")}
+              />
             ) : (
-              <div className="md-field__hint">
-                <Info size={13} /> Perubahan nama akan tersinkron ke akun dan tampil di seluruh sistem
-              </div>
+              <div className="md-field__input md-field__input--static">{data.nama}</div>
             )}
+            {editing &&
+              (errors.nama ? (
+                <div className="md-field__error">{errors.nama.message}</div>
+              ) : (
+                <div className="md-field__hint">
+                  <Info size={13} /> Perubahan nama akan tersinkron ke akun dan tampil di seluruh sistem
+                </div>
+              ))}
           </div>
 
           <div className="md-field">
             <label className="md-field__label">
               NISN {editing && <span className="md-field__req">*</span>}
             </label>
-            <input
-              type="text"
-              inputMode="numeric"
-              disabled={!editing}
-              className={`md-field__input${errors.nisn ? " md-field__input--error" : ""}`}
-              {...register("nisn")}
-            />
-            {errors.nisn && <div className="md-field__error">{errors.nisn.message}</div>}
+            {editing ? (
+              <input
+                type="text"
+                inputMode="numeric"
+                className={`md-field__input${errors.nisn ? " md-field__input--error" : ""}`}
+                {...register("nisn")}
+              />
+            ) : (
+              <div className="md-field__input md-field__input--static">{data.nisn}</div>
+            )}
+            {editing && errors.nisn && <div className="md-field__error">{errors.nisn.message}</div>}
           </div>
 
           <div className="md-field">
             <label className="md-field__label">
               Kelas / Rombongan Belajar {editing && <span className="md-field__req">*</span>}
             </label>
-            <select
-              disabled={!editing}
-              className="md-field__select"
-              {...register("kelasId")}
-            >
-              {options.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
+            {editing ? (
+              <select className="md-field__select" {...register("kelasId")}>
+                {options.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <div className="md-field__input md-field__input--static">
+                {kelasNama(kelas, data.kelasId)}
+              </div>
+            )}
           </div>
 
           <div className="md-field">
             <label className="md-field__label">
               Surel Akun Institusi <Lock size={13} className="text-secondary" />
             </label>
-            <input
-              type="text"
-              readOnly
-              value={data.email}
-              className="md-field__input md-field__input--locked"
-            />
+            <div className="md-field__input md-field__input--locked md-field__input--static">
+              {data.email}
+            </div>
             <div className="md-field__hint">Tidak dapat diubah di sini</div>
           </div>
 

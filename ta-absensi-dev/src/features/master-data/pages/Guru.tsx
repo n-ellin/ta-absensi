@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Lock, Pencil, X } from "lucide-react";
+import { Lock, Pencil, Plus, X } from "lucide-react";
 import { useToast } from "@/components/ui/Toast";
 import { AKUN_GURU, newId, useMaster, type Guru, type Mapel } from "../data/store";
 import {
@@ -188,12 +188,9 @@ export function GuruForm() {
             <div className="md-field">
               <label className="md-field__label">Nama</label>
               <div className="md-field__locked-wrap">
-                <input
-                  type="text"
-                  readOnly
-                  value={data?.nama ?? ""}
-                  className="md-field__input md-field__input--locked"
-                />
+                <div className="md-field__input md-field__input--locked md-field__input--static">
+                  {data?.nama ?? ""}
+                </div>
                 <Lock size={14} className="md-field__lock-icon" />
               </div>
               <div className="md-field__hint">Diubah lewat Manajemen Akun</div>
@@ -201,12 +198,9 @@ export function GuruForm() {
             <div className="md-field">
               <label className="md-field__label">Email</label>
               <div className="md-field__locked-wrap">
-                <input
-                  type="text"
-                  readOnly
-                  value={data?.email ?? ""}
-                  className="md-field__input md-field__input--locked"
-                />
+                <div className="md-field__input md-field__input--locked md-field__input--static">
+                  {data?.email ?? ""}
+                </div>
                 <Lock size={14} className="md-field__lock-icon" />
               </div>
               <div className="md-field__hint">Diubah lewat Manajemen Akun</div>
@@ -251,44 +245,63 @@ export function GuruForm() {
           <label className="md-field__label">
             Mata Pelajaran <span className="md-field__req">*</span>
           </label>
-          <select
-            value=""
-            onChange={(e) => add(e.target.value)}
-            className={`md-field__select${errors.mapelIds ? " md-field__select--error" : ""}`}
-          >
-            <option value="">Pilih mata pelajaran</option>
-            {mapel
-              .filter((m: Mapel) => !selected.includes(m.id))
-              .map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.aktif ? m.nama : `${m.nama} (tidak aktif)`}
-                </option>
-              ))}
-          </select>
+          <div className="md-mapel-add">
+            <Plus size={15} className="md-mapel-add__icon" aria-hidden="true" />
+            <select
+              value=""
+              onChange={(e) => add(e.target.value)}
+              aria-label="Tambah mata pelajaran"
+              className={`md-field__select md-mapel-add__select${
+                errors.mapelIds ? " md-field__select--error" : ""
+              }`}
+            >
+              <option value="">Tambah mata pelajaran</option>
+              {mapel
+                .filter((m: Mapel) => !selected.includes(m.id))
+                .map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.aktif ? m.nama : `${m.nama} (tidak aktif)`}
+                  </option>
+                ))}
+            </select>
+          </div>
           {errors.mapelIds && <div className="md-field__error">{errors.mapelIds.message}</div>}
 
-          {selected.length > 0 && (
-            <div className="d-flex flex-wrap gap-2 mt-2">
-              {selected.map((m) => (
-                <TagPill key={m}>
-                  {mapel.find((x) => x.id === m)?.nama}
-                  <button
-                    type="button"
-                    className="btn p-0 border-0 d-inline-flex text-secondary"
-                    aria-label="Hapus mata pelajaran"
-                    onClick={() =>
-                      setValue(
-                        "mapelIds",
-                        selected.filter((x) => x !== m),
-                        { shouldValidate: true },
-                      )
-                    }
-                  >
-                    <X size={12} />
-                  </button>
-                </TagPill>
-              ))}
+          {selected.length === 0 ? (
+            <p className="md-mapel-chips__empty">
+              Belum ada mata pelajaran dipilih. Pilih dari daftar di atas.
+            </p>
+          ) : (
+            <div className="md-mapel-chips">
+              {selected.map((m) => {
+                const nama = mapel.find((x) => x.id === m)?.nama ?? m;
+                return (
+                  <span className="md-mapel-chip" key={m}>
+                    <span className="md-mapel-chip__label">{nama}</span>
+                    <button
+                      type="button"
+                      className="md-mapel-chip__remove"
+                      aria-label={`Hapus ${nama}`}
+                      title={`Hapus ${nama}`}
+                      onClick={() =>
+                        setValue(
+                          "mapelIds",
+                          selected.filter((x) => x !== m),
+                          { shouldValidate: true },
+                        )
+                      }
+                    >
+                      <X size={13} />
+                    </button>
+                  </span>
+                );
+              })}
             </div>
+          )}
+          {selected.length > 0 && (
+            <p className="md-mapel-chips__count">
+              {selected.length} mata pelajaran dipilih
+            </p>
           )}
         </div>
 

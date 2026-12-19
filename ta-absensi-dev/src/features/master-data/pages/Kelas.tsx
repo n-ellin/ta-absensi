@@ -197,11 +197,11 @@ export function KelasDetail({
         </BackLink>
         <div className="md-detail-head mb-0">
           <div className="md-detail-head__left">
-            <h1 className="md-header__title">{k.nama}</h1>
+            <h1 className="page-header__title">{k.nama}</h1>
             <StatusBadge aktif={k.aktif} />
           </div>
           {canEdit && (
-            <div className="md-header__action-row">
+            <div className="page-header__action-row">
               <Link to={`/data-master/kelas/${k.id}/ubah`} className="md-btn md-btn--outline">
                 <Pencil size={14} /> Ubah
               </Link>
@@ -444,12 +444,9 @@ export function KelasForm() {
             Tahun Ajaran <span className="md-field__req">*</span>
           </label>
           <div className="md-field__locked-wrap">
-            <input
-              type="text"
-              readOnly
-              value={(existing?.tahun ?? TAHUN_AKTIF).replace("/", " / ")}
-              className="md-field__input md-field__input--locked"
-            />
+            <div className="md-field__input md-field__input--locked md-field__input--static">
+              {(existing?.tahun ?? TAHUN_AKTIF).replace("/", " / ")}
+            </div>
             <Lock size={14} className="md-field__lock-icon" />
           </div>
           <div className="md-field__hint">
@@ -498,7 +495,7 @@ export function KelasDiajar() {
     { header: "Nama Kelas", primary: true, render: (k) => k.nama },
     { header: "Tingkat", align: "center", render: (k) => k.tingkat },
     { header: "Tahun Ajaran", align: "center", render: (k) => k.tahun },
-    { header: "Wali Kelas", align: "center", render: (k) => k.waliKelas ?? "—" },
+    { header: "Wali Kelas", align: "center", render: (k) => k.waliKelas ?? "-" },
     {
       header: "Aksi",
       render: (k) => (
@@ -605,7 +602,7 @@ export function KelasSaya() {
                   <Lock size={15} className="text-secondary" />
                 </div>
                 <div className="fw-bold mb-1" style={{ fontSize: "0.9375rem", color: "#282333" }}>
-                  {k.waliKelas ?? "—"}
+                  {k.waliKelas ?? "-"}
                 </div>
                 <div className="text-secondary" style={{ fontSize: "0.8125rem" }}>
                   Diatur di Manajemen Wali Kelas

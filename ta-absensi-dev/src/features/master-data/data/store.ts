@@ -3,7 +3,7 @@ import { create } from "zustand";
 // Data DUMMY Epic 3 (tanpa API). Perubahan hanya bertahan selama sesi browser.
 export interface Mapel { id: string; kode: string; nama: string; aktif: boolean; dipakai: boolean }
 export interface Kelas { id: string; nama: string; tingkat: number; tahun: string; waliKelas: string | null; aktif: boolean }
-export interface Siswa { id: string; nama: string; nisn: string; kelasId: string | null; aktif: boolean; email: string; siswaInti: boolean; updatedAt: string }
+export interface Siswa { id: string; nama: string; nisn: string; kelasId: string | null; aktif: boolean; email: string; siswaInti: boolean; posisi?: import("@/features/homeroom/types/homeroom").Position; updatedAt: string }
 export interface Guru { id: string; nama: string; nip: string; email: string; mapelIds: string[]; aktif: boolean }
 export interface AkunGuru { id: string; nama: string; email: string }
 export interface TahunAjaran { id: string; nama: string; semester: string; mulai: string; selesai: string; aktif: boolean; terkait: boolean }
@@ -39,6 +39,7 @@ const siswa: Siswa[] = Array.from({ length: 120 }, (_, i) => ({
   aktif: i % 11 !== 2,
   email: `siswa${i + 1}@sekolah.sch.id`,
   siswaInti: i === 1 || i === 3,
+  posisi: i === 1 ? "Ketua Kelas" : i === 3 ? "Sekretaris 1" : undefined,
   updatedAt: "14 Jan 2025, 10:24 WIB oleh Bu Sari",
 }));
 

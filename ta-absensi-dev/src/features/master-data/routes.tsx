@@ -2,7 +2,7 @@ import type { RouteObject } from "react-router-dom";
 import { Guard } from "./components/common";
 import { SiswaDetail, SiswaList } from "./pages/Siswa";
 import { GuruForm, GuruList } from "./pages/Guru";
-import { KelasDetail, KelasDiajar, KelasForm, KelasList, KelasSaya, SiswaKelasSaya } from "./pages/Kelas";
+import { KelasDetail, KelasDiajar, KelasForm, KelasList, SiswaKelasSaya } from "./pages/Kelas";
 import { MapelForm, MapelList, MapelSaya } from "./pages/Mapel";
 import { TahunAjaranForm, TahunAjaranList } from "./pages/TahunAjaran";
 
@@ -66,13 +66,6 @@ const routes: RouteObject[] = [
   {
     element: <Guard allow={["wali_kelas"]} />,
     children: [{ path: "/kelas-saya/siswa", element: <SiswaKelasSaya /> }],
-  },
-  {
-    element: <Guard allow={["wali_kelas", "siswa_inti", "siswa"]} />,
-    children: [
-      { path: "/kelas", element: <KelasSaya /> },
-      { path: "/kelas-saya", element: <KelasSaya /> },
-    ],
   },
 ];
 

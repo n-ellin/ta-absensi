@@ -15,6 +15,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { AccessDenied } from "@/core/routes/RoleGuard";
 import { ROLE_LABEL, useSessionRoles, type Role } from "@/core/dummy/session";
+import { usePresence } from "@/hooks/usePresence";
 import "../master-data.css";
 
 // ---------- Akses ----------
@@ -70,15 +71,15 @@ export function PageHeader({
   actionHint?: string;
 }) {
   return (
-    <div className="md-header">
+    <div className="page-header">
       <div className="min-w-0">
-        <h1 className="md-header__title">{title}</h1>
-        {subtitle && <p className="md-header__subtitle">{subtitle}</p>}
+        <h1 className="page-header__title">{title}</h1>
+        {subtitle && <p className="page-header__subtitle">{subtitle}</p>}
       </div>
       {(action || actionHint) && (
-        <div className="md-header__actions">
-          {action && <div className="md-header__action-row">{action}</div>}
-          {actionHint && <p className="md-header__hint">{actionHint}</p>}
+        <div className="page-header__actions">
+          {action && <div className="page-header__action-row">{action}</div>}
+          {actionHint && <p className="page-header__hint">{actionHint}</p>}
         </div>
       )}
     </div>
@@ -165,7 +166,7 @@ export function FormPageShell({
     <div className="md-form-shell">
       <div className="md-form-shell__top">
         {showBack && <BackLink to={backTo}>Kembali</BackLink>}
-        <h1 className="md-header__title">{title}</h1>
+        <h1 className="page-header__title">{title}</h1>
       </div>
       <div className="md-form-card">{children}</div>
     </div>
@@ -571,10 +572,22 @@ export function ConfirmModal({
   onClose: () => void;
   cancelLabel?: string;
 }) {
-  if (!open) return null;
+  const [visible, setVisible] = useState(open);
+  const { mounted, state } = usePresence(visible);
+  const dismiss = (fn: () => void) => {
+    setVisible(false);
+    window.setTimeout(fn, 180);
+  };
+  if (!mounted) return null;
+  const cls = state === "entering" ? "is-entering" : "is-leaving";
   return (
-    <div className="md-modal-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
-      <div className="md-modal" onClick={(e) => e.stopPropagation()}>
+    <div
+      className={`md-modal-backdrop presence-backdrop ${cls}`}
+      role="dialog"
+      aria-modal="true"
+      onClick={() => dismiss(onClose)}
+    >
+      <div className={`md-modal presence-dialog ${cls}`} onClick={(e) => e.stopPropagation()}>
         <div className="md-modal__head">
           <span
             className={`md-modal__icon${
@@ -594,7 +607,7 @@ export function ConfirmModal({
         <WarnCallout>{description}</WarnCallout>
 
         <div className="md-modal__footer">
-          <button type="button" className="md-btn md-btn--outline" onClick={onClose}>
+          <button type="button" className="md-btn md-btn--outline" onClick={() => dismiss(onClose)}>
             {cancelLabel}
           </button>
           <button
@@ -602,7 +615,7 @@ export function ConfirmModal({
             className={`md-btn ${
               confirmTone === "success" ? "md-btn--soft-success" : "md-btn--soft-danger"
             }`}
-            onClick={onConfirm}
+            onClick={() => dismiss(onConfirm)}
           >
             {confirmIcon}
             {confirmLabel}
