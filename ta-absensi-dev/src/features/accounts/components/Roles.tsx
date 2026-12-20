@@ -15,7 +15,7 @@ export function RoleTags({
       {roles.map((role) => (
         <span className={"md-tag-pill ac-" + role} key={role}>
           {detail && !staffRoles.includes(role) && <LockKeyhole size={12} />}
-          {labels[role]}
+          {labels[role] ?? role}
         </span>
       ))}
     </div>

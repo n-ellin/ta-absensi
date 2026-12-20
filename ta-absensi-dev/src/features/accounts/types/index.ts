@@ -19,6 +19,7 @@ export type Account = {
   nisn?: string;
   history?: boolean;
   scheduled?: number;
+  updatedAt?: string;
 };
 export type AccountAction = "roles" | "status" | "delete";
 export const isStudent = (a: Account) =>

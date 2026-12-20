@@ -1,4 +1,5 @@
 import { Dropdown } from "@/components/ui/Dropdown";
+import { Input } from "@/components/ui/Input";
 import { Shield, Trash2, UserMinus, UserCheck, UserX } from "lucide-react";
 import {
   InfoCallout,
@@ -179,8 +180,9 @@ export function AccountDialogs({
           {deleting ? (
             <label className="d-block">
               Ketik ulang surel akun untuk konfirmasi
-              <input
-                className="md-field__input mt-1"
+              <Input
+                className="mt-1"
+                containerClassName="mb-0"
                 placeholder={"contoh: " + a.email}
                 value={f.email}
                 onChange={(e) => f.setEmail(e.target.value)}
