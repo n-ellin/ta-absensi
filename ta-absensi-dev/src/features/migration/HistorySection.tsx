@@ -1,4 +1,8 @@
+import { useAuthStore } from "@/core/store/authStore";
+import { migrationService, type MigrationRecord } from "./services/migrationService";
+import { usePaged } from "@/features/master-data/components/common";
 import { useEffect, useState } from "react";
+import { Pagination } from "@/components/ui/Pagination";
 import { Link, useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { StateBox } from "@/components/ui/StateBox";
@@ -10,8 +14,15 @@ type Phase = "loading" | "error" | "ready";
 
 export function HistorySection({ isAdminPage = false }: { isAdminPage?: boolean }) {
   const [params] = useSearchParams();
-  const hist = params.get("hist"); // loading | error | empty | derr
+  const token = useAuthStore(s => s.token);
+  const demo = !token || token.startsWith("dummy-token-");
+  const hist = demo ? params.get("hist") : null; // loading | error | empty | derr
   const [phase, setPhase] = useState<Phase>("loading");
+  const [records, setRecords] = useState<MigrationRecord[]>([]);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [selected,setSelected] = useState<string | null>(null);
+  const [remoteDetail,setRemoteDetail] = useState<typeof HISTORY_DETAIL | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [detail, setDetail] = useState(false);
   const [detailErr, setDetailErr] = useState(false);
@@ -28,22 +39,67 @@ export function HistorySection({ isAdminPage = false }: { isAdminPage?: boolean 
   };
 
   useEffect(() => {
+    if (!demo) {
+      let active = true;
+      setPhase("loading");
+      migrationService
+        .history({ page, limit: 10 })
+        .then((data) => {
+          if (!active) return;
+          setRecords(data.items ?? []);
+          setTotalPages(Math.max(1, data.meta?.total_pages ?? 1));
+          setPhase("ready");
+        })
+        .catch(() => {
+          if (active) setPhase("error");
+        });
+      return () => { active = false; };
+    }
     if (hist === "loading") return;
     const t = setTimeout(
       () => setPhase(hist === "error" && attempt === 0 ? "error" : "ready"),
       400,
     );
     return () => clearTimeout(t);
-  }, [hist, attempt]);
+  }, [hist, attempt, token, demo, page]);
 
-  const rows = hist === "empty" ? [] : HISTORY;
+  const rows: typeof HISTORY = !demo ? records.map(r => ({
+    id: String(r.id), at: new Date(r.executed_at).toLocaleString("id-ID"), actor: r.executed_by.name,
+    type: r.type === "grade_promotion" ? "Kenaikan Kelas" : "Transisi Semester",
+    period: r.from_academic_year.name + " (Sem " + r.from_semester + ") → " + (r.to_academic_year?.name ?? r.from_academic_year.name) + " (Sem " + r.to_semester + ")",
+    promoted: r.promoted_students_count, graduated: r.graduated_students_count, newClasses: r.created_classes_count, note: !!r.notes,
+  })) : hist === "empty" ? [] : HISTORY;
+  const demoPg = usePaged(rows, JSON.stringify([hist]));
+  const pg = demo
+    ? demoPg
+    : {
+        slice: rows,
+        page,
+        pages: totalPages,
+        offset: (page - 1) * 10,
+        setPage,
+      };
 
   const retry = () => {
     setPhase("loading");
     setAttempt((a) => a + 1);
   };
 
-  const openDetail = () => {
+  const detailData = demo ? HISTORY_DETAIL : remoteDetail;
+  useEffect(() => {
+    if (demo || !selected || !detail) return;
+    let active = true;
+    migrationService.historyDetail(selected).then(r => {
+      if (active) setRemoteDetail({
+        title: new Date(r.executed_at).toLocaleString("id-ID") + " · " + r.executed_by.name,
+        stats: ["Siswa naik kelas: " + r.promoted_students_count, "Siswa lulus: " + r.graduated_students_count, "Kelas baru: " + r.created_classes_count],
+        notes: Object.entries(r.notes ?? {}).map(([key,value]) => key.replace(/_/g," ") + ": " + JSON.stringify(value)),
+      });
+    }).catch(() => { if (active) setDetailErr(true); });
+    return () => { active = false; };
+  }, [selected, detail, demo]);
+  const openDetail = (id: string) => {
+    setSelected(id); setRemoteDetail(null);
     setDetailErr(hist === "derr");
     setDetail(true);
   };
@@ -114,7 +170,7 @@ export function HistorySection({ isAdminPage = false }: { isAdminPage?: boolean 
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((r) => (
+                  {pg.slice.map((r) => (
                     <tr key={r.id}>
                       <td className="text-nowrap">{r.at}</td>
                       <td>
@@ -131,7 +187,7 @@ export function HistorySection({ isAdminPage = false }: { isAdminPage?: boolean 
                             <button
                               type="button"
                               className="mg-pill mg-pill--note"
-                              onClick={openDetail}
+                              onClick={() => openDetail(r.id)}
                             >
                               Ada Catatan
                             </button>
@@ -144,36 +200,16 @@ export function HistorySection({ isAdminPage = false }: { isAdminPage?: boolean 
               </table>
             </div>
 
-            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 px-4 py-3 border-top">
-              <span className="small text-secondary">
-                Menampilkan 1 sampai {rows.length} dari {rows.length} item
-              </span>
-              <div className="d-flex align-items-center gap-1">
-                <button
-                  type="button"
-                  className="btn btn-sm btn-outline-secondary"
-                  style={{ borderRadius: 8 }}
-                  disabled
-                >
-                  <ChevronLeft size={13} /> Sebelumnya
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-sm btn-dark"
-                  style={{ borderRadius: 8, background: "#282333", borderColor: "#282333" }}
-                >
-                  1
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-sm btn-outline-secondary"
-                  style={{ borderRadius: 8 }}
-                  disabled
-                >
-                  Berikutnya <ChevronRight size={13} />
-                </button>
-              </div>
-            </div>
+            <Pagination
+              page={pg.page}
+              pages={pg.pages}
+              total={rows.length}
+              offset={pg.offset}
+              shown={pg.slice.length}
+              unit="item"
+              onPage={pg.setPage}
+              className="border-top px-4 py-3"
+            />
           </>
         )}
       </section>
@@ -204,17 +240,17 @@ export function HistorySection({ isAdminPage = false }: { isAdminPage?: boolean 
             </div>
             {detailErr ? (
               <StateBox kind="error" text="Detail riwayat migrasi tidak dapat dimuat" />
-            ) : (
+            ) : !detailData ? <StateBox kind="loading" /> : (
               <>
-                <p className="small text-secondary mb-3">{HISTORY_DETAIL.title}</p>
+                <p className="small text-secondary mb-3">{detailData.title}</p>
                 <ul className="small ps-3 mb-3">
-                  {HISTORY_DETAIL.stats.map((s) => (
+                  {detailData.stats.map((s) => (
                     <li key={s}>{s}</li>
                   ))}
                 </ul>
                 <div className="fw-bold small mb-1">Catatan Khusus</div>
                 <ul className="small ps-3 mb-0">
-                  {HISTORY_DETAIL.notes.map((s) => (
+                  {detailData.notes.map((s) => (
                     <li key={s}>{s}</li>
                   ))}
                 </ul>

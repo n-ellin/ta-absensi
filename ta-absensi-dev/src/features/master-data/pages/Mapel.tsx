@@ -1,4 +1,7 @@
+import { useHasRole } from "@/core/dummy/session";
+import { useAuthStore } from "@/core/store/authStore";
 import { useState } from "react";
+import { Input } from "@/components/ui/Input";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -23,27 +26,49 @@ import {
   StatusBadge,
   ToggleSwitch,
   norm,
+  useDebouncedValue,
   usePaged,
+  useServerList,
   useSim,
   type Column,
 } from "../components/common";
 
+import { masterDataService } from "../services/masterDataService";
+
 type Action = { kind: "off" | "on" | "del" | "fail"; m: Mapel } | null;
 
 export function MapelList() {
-  const { mapel, upsert, remove } = useMaster();
+  const { mapel, save, remove } = useMaster();
+  const canWrite = useHasRole("admin", "waka_kurikulum");
+  const token = useAuthStore((s) => s.token);
+  const demo = !token || token.startsWith("dummy-token-");
   const [sim] = useSim();
   const toast = useToast();
   const [q, setQ] = useState("");
+  const dq = useDebouncedValue(q.trim(), 300);
   const [sf, setSf] = useState("");
   const [act, setAct] = useState<Action>(null);
 
-  const rows = mapel.filter(
-    (m) =>
-      (!q || norm(m.nama).includes(norm(q)) || norm(m.kode).includes(norm(q))) &&
-      (!sf || String(m.aktif) === sf),
+  const rows = demo
+    ? mapel.filter(
+        (m) =>
+          (!q || norm(m.nama).includes(norm(q)) || norm(m.kode).includes(norm(q))) &&
+          (!sf || String(m.aktif) === sf),
+      )
+    : [];
+  const demoPg = usePaged(rows, `${q}|${sf}`);
+  const srvPg = useServerList(
+    !demo,
+    (page, limit) =>
+      masterDataService.listSubjectsPage({
+        page,
+        limit,
+        q: dq || undefined,
+        status: sf === "true" ? "active" : sf === "false" ? "inactive" : undefined,
+      }),
+    `${token ?? ""}|${dq}|${sf}|${mapel.length}`,
   );
-  const pg = usePaged(rows, `${q}|${sf}`);
+  const pg = demo ? demoPg : srvPg;
   const done = (msg: string) => {
     toast.show(msg);
     setAct(null);
@@ -54,7 +79,7 @@ export function MapelList() {
     { header: "Kode", primary: true, render: (m) => m.kode },
     { header: "Nama", primary: true, render: (m) => m.nama },
     { header: "Status", align: "center", badge: true, render: (m) => <StatusBadge aktif={m.aktif} /> },
-    {
+    ...(canWrite ? [{
       header: "Aksi",
       render: (m) => (
         <div className="md-aksi-group">
@@ -84,7 +109,7 @@ export function MapelList() {
           )}
         </div>
       ),
-    },
+    }] : []),
   ];
 
   return (
@@ -92,9 +117,11 @@ export function MapelList() {
       <PageHeader
         title="Daftar Mata Pelajaran"
         action={
-          <ButtonLink to="/data-master/mata-pelajaran/tambah" plus>
-            Tambah Mata Pelajaran
-          </ButtonLink>
+          canWrite ? (
+            <ButtonLink to="/data-master/mata-pelajaran/tambah" plus>
+              Tambah Mata Pelajaran
+            </ButtonLink>
+          ) : undefined
         }
       />
 
@@ -164,12 +191,12 @@ export function MapelList() {
               fail: "Nonaktifkan",
             }[act.kind]
           }
-          onConfirm={() => {
+          onConfirm={async () => {
             if (act.kind === "del") {
-              remove("mapel", act.m.id);
+              if (!await remove("mapel", act.m.id)) return;
               return done("Mata pelajaran berhasil dihapus");
             }
-            upsert("mapel", { ...act.m, aktif: act.kind === "on" });
+            if (!await save("mapel", { ...act.m, aktif: act.kind === "on" })) return;
             done("Mata pelajaran berhasil disimpan");
           }}
         />
@@ -188,7 +215,7 @@ type FormValues = z.infer<typeof schema>;
 export function MapelForm() {
   const { id } = useParams();
   const isEdit = !!id;
-  const { mapel, upsert } = useMaster();
+  const { mapel, save } = useMaster();
   const [sim, setSim] = useSim();
   const toast = useToast();
   const nav = useNavigate();
@@ -200,7 +227,7 @@ export function MapelForm() {
     setError,
     watch,
     setValue,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     values: { kode: data?.kode ?? "", nama: data?.nama ?? "", aktif: data?.aktif ?? true },
@@ -218,18 +245,18 @@ export function MapelForm() {
 
   const aktifVal = watch("aktif");
 
-  const onSubmit = (v: FormValues) => {
+  const onSubmit = async (v: FormValues) => {
     if (sim === "stale") return;
     if (mapel.some((m) => m.id !== data?.id && norm(m.kode) === norm(v.kode))) {
       return setError("kode", { message: "Kode sudah terdaftar" });
     }
-    upsert("mapel", {
+    if (!await save("mapel", {
       id: data?.id ?? newId("m"),
       dipakai: data?.dipakai ?? false,
       kode: v.kode.trim(),
       nama: v.nama.trim(),
       aktif: v.aktif,
-    });
+    })) return;
     toast.show("Mata pelajaran berhasil disimpan");
     nav("/data-master/mata-pelajaran");
   };
@@ -250,10 +277,11 @@ export function MapelForm() {
           <label className="md-field__label">
             Kode Mata Pelajaran <span className="md-field__req">*</span>
           </label>
-          <input
+          <Input
             type="text"
             placeholder="Contoh: MTK-10"
-            className={`md-field__input${errors.kode ? " md-field__input--error" : ""}`}
+            containerClassName="mb-0"
+            className={errors.kode ? "is-invalid" : ""}
             {...register("kode")}
           />
           {errors.kode ? (
@@ -269,10 +297,11 @@ export function MapelForm() {
           <label className="md-field__label">
             Nama Mata Pelajaran <span className="md-field__req">*</span>
           </label>
-          <input
+          <Input
             type="text"
             placeholder="Contoh: Matematika"
-            className={`md-field__input${errors.nama ? " md-field__input--error" : ""}`}
+            containerClassName="mb-0"
+            className={errors.nama ? "is-invalid" : ""}
             {...register("nama")}
           />
           {errors.nama && <div className="md-field__error">{errors.nama.message}</div>}
@@ -292,8 +321,8 @@ export function MapelForm() {
           >
             Batal
           </button>
-          <button type="submit" className="md-btn md-btn--primary">
-            Simpan
+          <button type="submit" className="md-btn md-btn--primary" disabled={isSubmitting}>
+            {isSubmitting ? "Menyimpan..." : "Simpan"}
           </button>
         </div>
       </form>
@@ -303,12 +332,16 @@ export function MapelForm() {
 
 // Guru mapel: mata pelajaran saya (hanya lihat)
 export function MapelSaya() {
+  const token = useAuthStore(s => s.token);
+  const demo = !token || token.startsWith("dummy-token-");
+  const uid = useAuthStore(s => s.user?.id);
+  const ownSubjects = useMaster(s => s.guru.find(g => g.userId === String(uid))?.mapelIds);
   const { mapel } = useMaster();
   const [sim] = useSim();
   const [q, setQ] = useState("");
   const rows = mapel.filter(
     (m) =>
-      GURU_MAPEL_SAYA.includes(m.id) &&
+      (demo ? GURU_MAPEL_SAYA : ownSubjects ?? []).includes(m.id) &&
       (!q || norm(m.nama).includes(norm(q)) || norm(m.kode).includes(norm(q))),
   );
   const cols: Column<Mapel>[] = [
