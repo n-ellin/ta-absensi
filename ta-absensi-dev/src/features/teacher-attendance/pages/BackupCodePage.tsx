@@ -1,3 +1,7 @@
+import { useAuthStore } from "@/core/store/authStore";
+import { teacherAttendanceService } from "../services/teacherAttendanceService";
+import { isAxiosError } from "axios";
+import { Input } from "@/components/ui/Input";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,14 +12,14 @@ import { BACKUP_CODE } from "../data/dummy";
 import { useIsMobileDevice } from "../hooks/useIsMobileDevice";
 import { PageHeader, ResultCard, ScenarioPicker, useStateParam } from "../components/parts";
 
-const schema = z.object({
+const demoSchema = z.object({
   code: z
     .string()
     .trim()
     .toUpperCase()
     .regex(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/, "Format kode: XXXX-XXXX"),
 });
-type Form = z.infer<typeof schema>;
+type Form = z.infer<typeof demoSchema>;
 
 type CodeState =
   | "default"
@@ -50,7 +54,11 @@ const MESSAGE: Partial<Record<CodeState, string>> = {
 
 export default function BackupCodePage() {
   const isMobile = useIsMobileDevice();
-  const state = useStateParam<CodeState>("default");
+  const token = useAuthStore(s => s.token);
+  const demo = !token || token.startsWith("dummy-token-");
+  const [error,setError] = useState("");
+  const scenario = useStateParam<CodeState>("default");
+  const state = demo ? scenario : "default";
   const navigate = useNavigate();
   const dev = new URLSearchParams(window.location.search).get("device");
   const q = dev ? `?device=${dev}` : "";
@@ -62,7 +70,7 @@ export default function BackupCodePage() {
     handleSubmit,
     formState: { errors },
   } = useForm<Form>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(demo ? demoSchema : z.object({code: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{6}$/, "Masukkan 6 karakter kode cadangan")})),
     defaultValues: {
       code:
         state === "default"
@@ -97,8 +105,20 @@ export default function BackupCodePage() {
 
   const shown = localMsg ?? state;
   const loading = busy || shown === "loading";
-  const onSubmit = ({ code }: Form) => {
+  const onSubmit = async ({ code }: Form) => {
     setBusy(true);
+    if (!demo) {
+      setError("");
+      try {
+        await teacherAttendanceService.confirm({ backup_code: code });
+        navigate("/kehadiran-guru/riwayat");
+      } catch (err) {
+        setError((isAxiosError(err) && err.response?.data?.message) || "Gagal mengonfirmasi kehadiran.");
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     setTimeout(() => {
       setBusy(false);
       if (code === BACKUP_CODE) {
@@ -108,7 +128,7 @@ export default function BackupCodePage() {
       }
     }, 700);
   };
-  const msg = MESSAGE[shown];
+  const msg = error || MESSAGE[shown];
 
   return (
     <div className="mx-auto w-100 ta-page" style={{ maxWidth: 420 }}>
@@ -141,16 +161,17 @@ export default function BackupCodePage() {
         <label htmlFor="code" className="form-label small fw-semibold mb-1">
           Kode cadangan
         </label>
-        <input
+        <Input
+          containerClassName="mb-0"
           id="code"
           autoComplete="off"
-          placeholder="Contoh: K7MQ-4X2P"
+          placeholder={demo ? "Contoh: K7MQ-4X2P" : "Contoh: K7MQ4X"}
           disabled={loading}
           style={{ height: 44, borderRadius: 10, fontSize: "0.875rem" }}
-          className={`form-control text-uppercase${errors.code || msg ? " is-invalid" : ""}`}
+          className="text-uppercase"
+          error={errors.code?.message ?? msg ?? undefined}
           {...register("code")}
         />
-        <div className="invalid-feedback">{errors.code?.message ?? msg}</div>
 
         <div className="d-flex gap-2 mt-4">
           <Link to={`/kehadiran-guru/scan${q}`} className="ta-btn ta-btn--outline-dark flex-fill">
