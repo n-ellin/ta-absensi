@@ -6,7 +6,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { DashboardState, CardKey, Shortcut, Tone } from "../types";
 
@@ -164,19 +164,21 @@ export function Destination({
   label,
   description,
   className,
+  style,
   children,
 }: {
   to?: string;
   label?: string;
   description?: string;
   className: string;
+  style?: CSSProperties;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
 
   if (to) {
     return (
-      <Link to={to} className={className}>
+      <Link to={to} className={className} style={style}>
         {children}
       </Link>
     );
@@ -187,6 +189,7 @@ export function Destination({
       <button
         type="button"
         className={className + " db-btn-dest"}
+        style={style}
         onClick={() => setOpen(true)}
       >
         {children}
@@ -205,22 +208,25 @@ export function Destination({
 export function Shortcuts({
   items,
   staff = false,
+  staggerOffset = 0,
 }: {
   items: Shortcut[];
   staff?: boolean;
+  staggerOffset?: number;
 }) {
   if (!items.length) return null;
   return (
     <section className="db-stack">
       <h2>{staff ? "Menu akses cepat" : "Pintasan"}</h2>
       <div className={"db-links db-count-" + Math.min(items.length, 5)}>
-        {items.map((item) => (
+        {items.map((item, index) => (
           <Destination
             key={item.label}
             to={item.to}
             label={item.label}
             description={item.hint}
             className="db-card db-shortcut"
+            style={{ "--stagger-index": staggerOffset + index } as CSSProperties}
           >
             <SymbolBox icon={item.icon} />
             <div>

@@ -1,5 +1,7 @@
 ﻿import { Fragment } from "react";
 import { UserRound } from "lucide-react";
+import { useAuth } from "@/features/auth/hooks/useAuth";
+import { DashboardSummary } from "../components/DashboardSummary";
 import { ROLE_LABEL, type Role } from "@/core/dummy/session";
 import { useDashboard, isStaff } from "../hooks/useDashboard";
 import { DashboardHeader } from "../components/DashboardHeader";
@@ -21,6 +23,13 @@ const titles: Partial<Record<Role, string>> = {
   guru_mapel: "Aktivitas Mengajar",
 };
 export function DashboardPage() {
+  const { token, user } = useAuth();
+  return token?.startsWith("dummy-token-")
+    ? <DemoDashboard />
+    : <DashboardSummary key={user?.id} />;
+}
+
+function DemoDashboard() {
   const dashboard = useDashboard();
   const { roles, card } = dashboard;
   const multi = roles.length > 1;

@@ -43,7 +43,7 @@ const events = {
   hint: "Jadwal kegiatan",
   icon: Flag,
 };
-const recap = { label: "Rekap Terpadu", hint: "4 domain", icon: LayoutGrid };
+const recap = { label: "Rekap Terpadu", to: "/rekap-terpadu", hint: "4 domain", icon: LayoutGrid };
 export const staffLinks: Record<StaffRole, Shortcut[]> = {
   admin: [
     {
@@ -56,7 +56,7 @@ export const staffLinks: Record<StaffRole, Shortcut[]> = {
     schedule,
     attendance,
     teachers,
-    { label: "Kelola Jurnal", hint: "Jurnal mengajar", icon: BookOpen },
+    { label: "Kelola Jurnal", to: "/kelola-jurnal", hint: "Jurnal mengajar", icon: BookOpen },
     events,
     {
       label: "Manajemen Wali Kelas",
@@ -77,7 +77,7 @@ export const staffLinks: Record<StaffRole, Shortcut[]> = {
     schedule,
     attendance,
     teachers,
-    { label: "Rekap Jurnal", hint: "Jurnal mengajar", icon: BookOpen },
+    { label: "Rekap Jurnal", to: "/rekap-jurnal", hint: "Jurnal mengajar", icon: BookOpen },
     events,
     {
       label: "Migrasi Tahun Ajaran",
@@ -97,7 +97,7 @@ export const staffLinks: Record<StaffRole, Shortcut[]> = {
     .concat([{ ...recap, hint: "2 domain" }]),
 };
 export const teacherLinks: Shortcut[] = [
-  { label: "Rekap", hint: "Rekap mengajar", icon: ChartColumn },
+  { label: "Rekap", to: "/rekap", hint: "Rekap mengajar", icon: ChartColumn },
   {
     label: "Riwayat Kehadiran",
     hint: "Konfirmasi kehadiran",
@@ -124,7 +124,7 @@ export const homeroomLinks: Shortcut[] = [
     icon: GraduationCap,
     to: "/kelas",
   },
-  { label: "Rekap Kelas", hint: "Rekap kehadiran", icon: ChartColumn },
+  { label: "Rekap Kelas", to: "/rekap-kelas", hint: "Rekap kehadiran", icon: ChartColumn },
 ];
 export const studentLinks: Shortcut[] = [
   {
