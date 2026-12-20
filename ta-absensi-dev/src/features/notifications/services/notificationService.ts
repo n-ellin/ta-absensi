@@ -23,14 +23,15 @@ export async function listNotifications(userId: number, roles: Role[], demo: boo
       const response = await api.get<{ data: FeedPage }>("/notifications", {
         params: { page, per_page: 100 }, signal,
       });
-      const batch = response.data.data;
+      const batch = response.data?.data;
+      if (!batch?.items?.length) break;
       for (const row of batch.items) {
         items.set(row.id, {
           id: row.id, title: row.title, message: row.message, kind: kinds[row.type] ?? "activity",
           read: row.is_read, time: new Date(row.created_at).toLocaleString("id-ID"),
         });
       }
-      if (!batch.items.length || page * batch.pagination.per_page >= batch.pagination.total) break;
+      if (page * batch.pagination.per_page >= batch.pagination.total) break;
     }
     return [...items.values()];
   }

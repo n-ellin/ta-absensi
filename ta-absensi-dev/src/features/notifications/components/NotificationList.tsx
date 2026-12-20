@@ -40,7 +40,7 @@ export function NotificationList({ items, unreadOnly }: {
       <button aria-label="Tutup pesan" onClick={dismiss}><X size={16} /></button>
     </div>}
     {!items.length && <div className="nt-empty" role="status">
-      <BellOff />{unreadOnly ? "Semua notifikasi sudah dibaca" : "Belum ada notifikasi untuk Anda"}
+      <BellOff />{unreadOnly ? "Semua notifikasi sudah dibaca" : "Tidak ada notifikasi"}
     </div>}
     {items.map(item => {
       const Icon = icons[item.kind];

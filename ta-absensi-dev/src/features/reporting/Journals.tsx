@@ -1,17 +1,31 @@
 import { Dropdown } from "@/components/ui/Dropdown";
-import { Input } from "@/components/ui/Input";
-import { TextareaField } from "@/components/ui/TextareaField";
 import { StateBox } from "@/components/ui/StateBox";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Pagination } from "@/components/ui/Pagination";
-import { useCallback, useState, type FormEvent } from "react";
+import {
+  ArrowLeftRight,
+  CheckCircle2,
+  Clock,
+  Download,
+  FilePlus2,
+  MinusCircle,
+  Pencil,
+} from "lucide-react";
+import { useCallback, useState } from "react";
 import { useLocation, NavLink } from "react-router-dom";
 import api from "@/core/api/api";
 import { useHasRole } from "@/core/dummy/session";
 import { useAuthStore } from "@/core/store/authStore";
 import { Dates, csv, dateString, exportFile, useData, useDemo } from "./shared";
 import { sampleJournals, type Entry, type JournalList } from "./journalData";
+import {
+  formatJournalDate,
+  JournalDetailModal,
+  JournalExportModal,
+  JournalFormModal,
+  JournalTeacherDrawer,
+} from "./JournalModals";
 
 export default function Journals() {
   const path = useLocation().pathname,
@@ -27,8 +41,10 @@ export default function Journals() {
     [page, setPage] = useState(1);
   const [detail, setDetail] = useState<Entry>(),
     [editing, edit] = useState(false),
+    [exportOpen, setExportOpen] = useState(false),
     [busy, setBusy] = useState(false),
-    [message, say] = useState("");
+    [message, say] = useState(""),
+    [modalError, setModalError] = useState("");
   const valid = !!start && !!end && start <= end;
   const [filters, setFilters] = useState({
     teacher: "",
@@ -37,7 +53,7 @@ export default function Journals() {
   });
   const [drill, setDrill] = useState<number>();
   type Field = keyof typeof filters;
-  const recap = path === "/rekap-jurnal" && drill === undefined;
+  const recap = path === "/rekap-jurnal";
   const params = {
     date_from: start,
     date_to: end,
@@ -116,37 +132,31 @@ export default function Journals() {
   const draft = draftKey
     ? JSON.parse(sessionStorage.getItem(draftKey) || "{}")
     : {};
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  async function handleModalSubmit(values: {
+    materi: string;
+    deskripsi: string;
+    alasan?: string;
+  }) {
     if (!detail || busy) return;
-    const fields = new FormData(e.currentTarget);
     const body = {
-      materi: String(fields.get("materi")).trim(),
-      deskripsi_kegiatan: String(fields.get("deskripsi")).trim(),
-      correction_reason: admin
-        ? String(fields.get("alasan")).trim()
-        : undefined,
+      materi: values.materi,
+      deskripsi_kegiatan: values.deskripsi,
+      correction_reason: admin ? values.alasan : undefined,
       updated_at: detail.journal?.updated_at,
     };
-    if (
-      !body.materi ||
-      !body.deskripsi_kegiatan ||
-      (admin && !body.correction_reason)
-    ) {
-      say("Lengkapi semua kolom wajib.");
-      return;
-    }
     setBusy(true);
+    setModalError("");
     try {
       if (demo) {
         const key = "demo-journals-" + user,
-          records = JSON.parse(localStorage.getItem(key) || "{}");
-        records[detail.date + "/" + detail.schedule_id] = {
+          saved = JSON.parse(localStorage.getItem(key) || "{}");
+        saved[detail.date + "/" + detail.schedule_id] = {
           ...body,
           id: detail.journal?.id || detail.schedule_id,
+          is_manual: admin && !detail.journal,
           updated_at: new Date().toISOString(),
         };
-        localStorage.setItem(key, JSON.stringify(records));
+        localStorage.setItem(key, JSON.stringify(saved));
       } else if (detail.journal)
         await api.patch(
           "/journals/" + detail.journal.id + (admin ? "/correct" : ""),
@@ -165,7 +175,7 @@ export default function Journals() {
       retry();
       say("Jurnal berhasil disimpan.");
     } catch (e) {
-      say(
+      setModalError(
         (e as { response?: { data?: { message: string } } }).response?.data
           ?.message || "Gagal menyimpan jurnal.",
       );
@@ -173,11 +183,13 @@ export default function Journals() {
       setBusy(false);
     }
   }
-  async function download() {
+  async function download(exportStart = start, exportEnd = end) {
     setBusy(true);
     try {
       if (demo && data) {
-        const rows = filtered;
+        const rows = filtered.filter(
+          (r) => r.date >= exportStart && r.date <= exportEnd,
+        );
         csv(
           [
             ["Tanggal", "Guru", "Kelas", "Materi"],
@@ -190,7 +202,17 @@ export default function Journals() {
           ],
           "Jurnal",
         );
-      } else say(await exportFile("/journals/export", params));
+        setExportOpen(false);
+      } else {
+        say(
+          await exportFile("/journals/export", {
+            ...params,
+            date_from: exportStart,
+            date_to: exportEnd,
+          }),
+        );
+        setExportOpen(false);
+      }
     } catch {
       say("Gagal mengunduh jurnal.");
     } finally {
@@ -211,19 +233,24 @@ export default function Journals() {
           <p>
             {teacher
               ? "Jurnal mengajar pada jadwal pelajaran hari efektif milik Anda"
-              : "Pantau kelengkapan pengisian jurnal mengajar seluruh guru"}
+              : path === "/kelola-jurnal"
+                ? "Koreksi jurnal terisi dan isi manual jurnal kosong"
+                : "Pantau kelengkapan pengisian jurnal mengajar seluruh guru"}
           </p>
         </div>
-        <Button
-          variant="outline"
-          disabled={!data?.meta.total || busy}
-          onClick={download}
-        >
-          Export {demo ? "CSV" : "Excel"}
-        </Button>
+        {path !== "/kelola-jurnal" && (
+          <Button
+            variant="primary"
+            disabled={!data?.meta.total || busy}
+            onClick={() => setExportOpen(true)}
+          >
+            <Download size={15} />{" "}
+            {teacher ? "Export Rekap" : "Export Excel"}
+          </Button>
+        )}
       </header>
       {admin && (
-        <nav>
+        <nav className="journal-tabs">
           <NavLink to="/kelola-jurnal">Kelola Jurnal</NavLink>
           <NavLink to="/rekap-jurnal">Rekap Jurnal Mengajar</NavLink>
         </nav>
@@ -287,81 +314,62 @@ export default function Journals() {
         />
       </div>
       {message && <Alert variant="info">{message}</Alert>}
-      {detail && (
-        <section className="panel">
-          <h2>
-            {editing
-              ? detail.journal
-                ? "Ubah jurnal"
-                : "Isi jurnal"
-              : "Detail jurnal"}
-          </h2>
-          <p>
-            {detail.date} · {detail.class?.name} · {detail.subject?.name}
-          </p>
-          {editing ? (
-            <form
-              key={detail.schedule_id}
-              onSubmit={submit}
-              onChange={(event) => {
-                if (draftKey) {
-                  const values = new FormData(event.currentTarget);
-                  sessionStorage.setItem(
-                    draftKey,
-                    JSON.stringify(Object.fromEntries(values)),
-                  );
-                }
-              }}
-            >
-              <Input
-                containerClassName="mb-0"
-                label="Materi"
-                name="materi"
-                required
-                defaultValue={draft.materi ?? detail.journal?.materi}
-              />
-              <TextareaField
-                containerClassName="mb-0"
-                label="Deskripsi kegiatan"
-                name="deskripsi"
-                required
-                defaultValue={
-                  draft.deskripsi ?? detail.journal?.deskripsi_kegiatan
-                }
-              />
-              {admin && (
-                <TextareaField
-                  containerClassName="mb-0"
-                  label="Alasan koreksi"
-                  name="alasan"
-                  required
-                />
-              )}
-              <footer>
-                <Button
-                  variant="outline"
-                  type="button"
-                  disabled={busy}
-                  onClick={() => setDetail(undefined)}
-                >
-                  Batal
-                </Button>
-                <Button variant="primary" disabled={busy}>
-                  Simpan jurnal
-                </Button>
-              </footer>
-            </form>
-          ) : (
-            <>
-              <h3>{detail.journal?.materi || detail.status_label}</h3>
-              <p>{detail.journal?.deskripsi_kegiatan}</p>
-              <p>{detail.journal?.correction_reason}</p>
-              <Button variant="outline" onClick={() => setDetail(undefined)}>
-                Tutup
-              </Button>
-            </>
-          )}
-        </section>
+      {detail && editing && (
+        <JournalFormModal
+          key={`${detail.schedule_id}-${detail.date}-edit`}
+          entry={detail}
+          admin={admin}
+          busy={busy}
+          serverError={modalError}
+          draft={draft}
+          onDraftChange={(values) => {
+            if (draftKey) {
+              sessionStorage.setItem(draftKey, JSON.stringify(values));
+            }
+          }}
+          onSubmit={handleModalSubmit}
+          onClose={() => {
+            setDetail(undefined);
+            setModalError("");
+          }}
+        />
+      )}
+      {detail && !editing && (
+        <JournalDetailModal
+          entry={detail}
+          today={today}
+          teacher={teacher}
+          onDownload={() => download()}
+          onClose={() => setDetail(undefined)}
+        />
+      )}
+      {exportOpen && (
+        <JournalExportModal
+          open={exportOpen}
+          teacher={teacher}
+          initialStart={start}
+          initialEnd={end}
+          busy={busy}
+          onExport={(s, e) => download(s, e)}
+          onClose={() => setExportOpen(false)}
+        />
+      )}
+      {drill !== undefined && (
+        <JournalTeacherDrawer
+          open={drill !== undefined}
+          teacherName={
+            filtered.find((r) => r.teacher?.id === drill)?.teacher?.name ||
+            "Guru"
+          }
+          start={start}
+          end={end}
+          entries={filtered.filter((r) => r.teacher?.id === drill)}
+          onDownload={() => download()}
+          onClose={() => {
+            setDrill(undefined);
+            setDetail(undefined);
+          }}
+        />
       )}
       {!valid ? (
         <Alert variant="warning">Pilih rentang tanggal yang valid.</Alert>
@@ -371,37 +379,64 @@ export default function Journals() {
         <StateBox kind="loading" />
       ) : (
         <>
-          {!teacher && (
-            <div className="metrics">
-              {[
-                [
-                  data.summary.completion_rate_percent + "%",
-                  "Kelengkapan jurnal",
-                ],
-                [data.summary.total_filled, "Terisi"],
-                [data.summary.total_unfilled, "Belum terisi"],
-              ].map(([v, k]) => (
-                <div key={k}>
-                  <strong className="metric">{v}</strong>
-                  {k}
+          {path === "/rekap-jurnal" && (
+            <div className="journal-summary-card">
+              <div className="journal-summary-row">
+                <div className="journal-summary-big">
+                  <strong>{data.summary.completion_rate_percent}%</strong>
+                  <span>kelengkapan jurnal</span>
                 </div>
-              ))}
+                <div className="journal-summary-mid">
+                  <span>
+                    {data.summary.completion_rate_percent}% jurnal terisi dari{" "}
+                    {filtered.length} jadwal pelajaran efektif
+                  </span>
+                  <div className="journal-progress">
+                    <div
+                      className={`journal-progress-bar ${data.summary.completion_rate_percent >= 85 ? "journal-progress-bar--good" : "journal-progress-bar--warn"}`}
+                      style={{
+                        width: `${Math.min(100, Math.max(0, data.summary.completion_rate_percent))}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+                <div className="journal-summary-stats">
+                  <div className="journal-stat-item">
+                    <span className="journal-badge journal-badge--filled">
+                      <CheckCircle2 size={13} /> Terisi
+                    </span>
+                    <span>{data.summary.total_filled}</span>
+                  </div>
+                  <div className="journal-stat-item">
+                    <span className="journal-badge journal-badge--pending">
+                      <Clock size={13} /> Belum Diisi
+                    </span>
+                    <span>{data.summary.total_unfilled}</span>
+                  </div>
+                  <div className="journal-stat-item">
+                    <span className="journal-badge journal-badge--missed">
+                      <MinusCircle size={13} /> Tidak Mengisi Jurnal
+                    </span>
+                    <span>
+                      {Math.max(
+                        0,
+                        filtered.filter(
+                          (r) =>
+                            !r.journal && r.status_label !== "Belum Diisi",
+                        ).length,
+                      )}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <p className="journal-summary-note">
+                Kalkulasi hanya mencakup jadwal pelajaran hari efektif (jadwal
+                kegiatan sekolah dan hari libur dikecualikan otomatis).
+              </p>
             </div>
           )}
-          {drill !== undefined && (
-            <Button
-              variant="outline"
-              onClick={() => {
-                setDrill(undefined);
-                setPage(1);
-                setDetail(undefined);
-              }}
-            >
-              Kembali ke rekap guru
-            </Button>
-          )}
           <div className="panel">
-            {recap && groups.length > 0 ? (
+            {path === "/rekap-jurnal" && groups.length > 0 ? (
               <div className="scroll">
                 <table>
                   <thead>
@@ -419,26 +454,38 @@ export default function Journals() {
                     </tr>
                   </thead>
                   <tbody>
-                    {groups.slice((page - 1) * 10, page * 10).map((g) => (
-                      <tr key={g.id}>
-                        <td>{g.name}</td>
-                        <td>{Math.round((100 * g.filled) / g.total)}%</td>
-                        <td>{g.filled}</td>
-                        <td>{g.pending}</td>
-                        <td>{g.total - g.filled - g.pending}</td>
-                        <td>
-                          <Button
-                            variant="outline"
-                            onClick={() => {
-                              setDrill(g.id);
-                              setPage(1);
-                            }}
-                          >
-                            Detail
-                          </Button>
-                        </td>
-                      </tr>
-                    ))}
+                    {groups.slice((page - 1) * 10, page * 10).map((g) => {
+                      const pct = Math.round((100 * g.filled) / g.total);
+                      return (
+                        <tr key={g.id}>
+                          <td>{g.name}</td>
+                          <td>
+                            <div className="journal-pb">
+                              <div className="journal-progress">
+                                <div
+                                  className={`journal-progress-bar ${pct >= 85 ? "journal-progress-bar--good" : "journal-progress-bar--warn"}`}
+                                  style={{ width: `${pct}%` }}
+                                />
+                              </div>
+                              <span>{pct}%</span>
+                            </div>
+                          </td>
+                          <td>{g.filled}</td>
+                          <td>{g.pending}</td>
+                          <td>{g.total - g.filled - g.pending}</td>
+                          <td>
+                            <Button
+                              variant="outline"
+                              onClick={() => {
+                                setDrill(g.id);
+                              }}
+                            >
+                              Detail
+                            </Button>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -452,16 +499,27 @@ export default function Journals() {
                 <table>
                   <thead>
                     <tr>
-                      {[
-                        "Tanggal",
-                        "Jam",
-                        "Guru",
-                        "Kelas",
-                        "Mata pelajaran",
-                        "Materi",
-                        "Status",
-                        "Aksi",
-                      ].map((h) => (
+                      {(teacher
+                        ? [
+                            "Tanggal",
+                            "Jam",
+                            "Kelas",
+                            "Mata pelajaran",
+                            "Materi",
+                            "Status",
+                            "Keterangan",
+                            "Aksi",
+                          ]
+                        : [
+                            "Tanggal",
+                            "Guru (terjadwal / pengganti)",
+                            "Kelas",
+                            "Mata pelajaran",
+                            "Materi",
+                            "Status",
+                            "Aksi",
+                          ]
+                      ).map((h) => (
                         <th key={h}>{h}</th>
                       ))}
                     </tr>
@@ -469,41 +527,120 @@ export default function Journals() {
                   <tbody>
                     {data.items.map((r) => (
                       <tr key={r.schedule_id}>
-                        <td>{r.date}</td>
-                        <td>
-                          {r.start_time}–{r.end_time}
-                        </td>
-                        <td>{r.teacher?.name}</td>
+                        <td>{formatJournalDate(r.date)}</td>
+                        {teacher ? (
+                          <td>
+                            {r.start_time}–{r.end_time}
+                          </td>
+                        ) : (
+                          <td>
+                            <div>{r.teacher?.name}</div>
+                            {r.substitute_teacher && (
+                              <div className="journal-sub-teacher">
+                                <ArrowLeftRight size={12} />
+                                <span>
+                                  Pengganti: {r.substitute_teacher.name}
+                                </span>
+                              </div>
+                            )}
+                          </td>
+                        )}
                         <td>{r.class?.name}</td>
                         <td>{r.subject?.name}</td>
                         <td>{r.journal?.materi || "—"}</td>
-                        <td>{r.status_label}</td>
                         <td>
-                          <Button
-                            variant="outline"
-                            onClick={() => {
-                              setDetail(r);
-                              edit(false);
-                              say("");
-                            }}
-                          >
-                            Detail
-                          </Button>{" "}
-                          {(path === "/kelola-jurnal" ||
-                            (teacher &&
-                              !r.is_read_only &&
-                              r.date === today)) && (
+                          <div className="d-flex flex-column align-items-start gap-1">
+                            {r.journal ? (
+                              <span className="journal-badge journal-badge--filled">
+                                <CheckCircle2 size={13} /> Terisi
+                              </span>
+                            ) : r.status_label === "Belum Diisi" ? (
+                              <span className="journal-badge journal-badge--pending">
+                                <Clock size={13} /> Belum Diisi
+                              </span>
+                            ) : (
+                              <span className="journal-badge journal-badge--missed">
+                                <MinusCircle size={13} /> {r.status_label}
+                              </span>
+                            )}
+                            {!teacher && r.journal?.correction_reason && (
+                              <span className="journal-badge journal-badge--corrected">
+                                <Pencil size={12} />{" "}
+                                {r.journal.is_manual
+                                  ? "Diisi Manual oleh Admin"
+                                  : "Dikoreksi oleh Admin"}
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                        {teacher && (
+                          <td>
+                            {r.journal?.correction_reason ? (
+                              <span className="journal-badge journal-badge--corrected">
+                                <Pencil size={12} />{" "}
+                                {r.journal.is_manual
+                                  ? "Diisi Manual oleh Admin"
+                                  : "Dikoreksi oleh Admin"}
+                              </span>
+                            ) : r.substitute_teacher ? (
+                              <span className="journal-badge journal-badge--sub">
+                                <ArrowLeftRight size={12} /> Diisi oleh Guru
+                                Pengganti: {r.substitute_teacher.name}
+                              </span>
+                            ) : (
+                              "—"
+                            )}
+                          </td>
+                        )}
+                        <td>
+                          <div className="journal-actions">
                             <Button
                               variant="outline"
                               onClick={() => {
                                 setDetail(r);
-                                edit(true);
+                                edit(false);
                                 say("");
+                                setModalError("");
                               }}
                             >
-                              {r.journal ? "Ubah" : "Isi jurnal"}
+                              Detail
                             </Button>
-                          )}
+                            {(path === "/kelola-jurnal" ||
+                              (teacher &&
+                                !r.is_read_only &&
+                                r.date === today)) && (
+                              <Button
+                                variant="outline"
+                                onClick={() => {
+                                  setDetail(r);
+                                  edit(true);
+                                  say("");
+                                  setModalError("");
+                                }}
+                              >
+                                {r.journal ? (
+                                  <>
+                                    <Pencil size={13} />{" "}
+                                    {admin ? "Koreksi" : "Ubah"}
+                                  </>
+                                ) : (
+                                  <>
+                                    <FilePlus2 size={13} />{" "}
+                                    {admin ? "Isi Manual" : "Isi Jurnal"}
+                                  </>
+                                )}
+                              </Button>
+                            )}
+                            {r.journal && (
+                              <Button
+                                variant="outline"
+                                aria-label="Unduh jurnal"
+                                onClick={() => download()}
+                              >
+                                <Download size={14} />
+                              </Button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -518,7 +655,7 @@ export default function Journals() {
             total={data.meta.total}
             offset={(page - 1) * data.items.length}
             shown={data.items.length}
-            unit="data"
+            unit={recap ? "guru" : "data"}
             onPage={setPage}
           />
         </>

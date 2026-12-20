@@ -9,8 +9,9 @@ import {
   type MouseEvent,
 } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Check, ChevronDown, Search, X } from "lucide-react";
+import { Check, ChevronDown, X } from "lucide-react";
 import { ErrorText } from "../ErrorText";
+import { SearchField } from "../SearchField";
 import "./Dropdown.css";
 
 export interface DropdownOption {
@@ -543,28 +544,23 @@ export function Dropdown(props: DropdownProps) {
               .join(" ")}
           >
             {searchable && (
-              <div className="ui-dropdown__search">
-                <Search size={15} aria-hidden="true" />
-                <input
-                  ref={searchRef}
-                  type="text"
-                  role="combobox"
-                  aria-label={filterLabel ? "Cari " + filterLabel : "Cari pilihan"}
-                  aria-controls={menuId}
-                  aria-expanded={open}
-                  aria-autocomplete="list"
-                  aria-activedescendant={options[activeIndex] ? menuId + "-" + activeIndex : undefined}
-                  placeholder="Cari..."
-                  autoComplete="off"
-                  value={query}
-                  onChange={(event) => {
-                    const next = event.target.value;
-                    setQuery(next);
-                    setActiveIndex(filterOptions(allOptions, next).findIndex((item) => !item.disabled));
-                  }}
-                  onKeyDown={handleKeyDown}
-                />
-              </div>
+              <SearchField
+                className="ui-dropdown__search"
+                ref={searchRef}
+                role="combobox"
+                ariaLabel={filterLabel ? "Cari " + filterLabel : "Cari pilihan"}
+                aria-controls={menuId}
+                aria-expanded={open}
+                aria-autocomplete="list"
+                aria-activedescendant={options[activeIndex] ? menuId + "-" + activeIndex : undefined}
+                autoComplete="off"
+                value={query}
+                onChange={(next) => {
+                  setQuery(next);
+                  setActiveIndex(filterOptions(allOptions, next).findIndex((item) => !item.disabled));
+                }}
+                onKeyDown={handleKeyDown}
+              />
             )}
             <ul
               id={menuId}

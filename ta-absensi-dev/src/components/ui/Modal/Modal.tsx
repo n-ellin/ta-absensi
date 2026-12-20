@@ -1,4 +1,7 @@
+import { X } from "lucide-react";
 import { useEffect, useId, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import "./Modal.css";
 
 export interface ModalProps {
   open: boolean;
@@ -6,7 +9,9 @@ export interface ModalProps {
   icon?: ReactNode;
   title: string;
   description?: string;
-  children?: ReactNode; // area tombol
+  size?: "sm" | "md" | "lg";
+  variant?: "confirm" | "dialog";
+  children?: ReactNode;
 }
 
 export function Modal({
@@ -15,6 +20,8 @@ export function Modal({
   icon,
   title,
   description,
+  size = "sm",
+  variant = "confirm",
   children,
 }: ModalProps) {
   const titleId = useId();
@@ -28,11 +35,62 @@ export function Modal({
 
   if (!open) return null;
 
-  return (
+  const sizeClass =
+    size === "lg"
+      ? "ui-modal__dialog--lg"
+      : size === "md"
+        ? "ui-modal__dialog--md"
+        : "ui-modal__dialog--sm";
+
+  if (variant === "dialog") {
+    return createPortal(
+      <>
+        <div className="modal-backdrop fade show ui-modal-backdrop" />
+        <div
+          className="modal fade show d-block ui-modal"
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          onClick={onClose}
+        >
+          <div
+            className={`modal-dialog modal-dialog-centered ui-modal__dialog ${sizeClass}`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-content ui-modal__content">
+              <div className="ui-modal__header">
+                <div className="min-w-0">
+                  <h2 id={titleId} className="ui-modal__title">
+                    {title}
+                  </h2>
+                  {description && (
+                    <p className="ui-modal__desc">{description}</p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  className="ui-modal__close"
+                  aria-label="Tutup modal"
+                  onClick={onClose}
+                >
+                  <X size={18} />
+                </button>
+              </div>
+              <div className="ui-modal__body">{children}</div>
+            </div>
+          </div>
+        </div>
+      </>,
+      document.body,
+    );
+  }
+
+  return createPortal(
     <>
-      <div className="modal-backdrop fade show" />
+      <div className="modal-backdrop fade show ui-modal-backdrop" />
       <div
-        className="modal fade show d-block"
+        className="modal fade show d-block ui-modal"
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
@@ -40,10 +98,10 @@ export function Modal({
         onClick={onClose}
       >
         <div
-          className="modal-dialog modal-dialog-centered modal-sm"
+          className={`modal-dialog modal-dialog-centered ui-modal__dialog ${sizeClass}`}
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="modal-content border-0 shadow text-center p-4">
+          <div className="modal-content ui-modal__content text-center p-4">
             {icon && (
               <div className="d-flex justify-content-center mb-2">{icon}</div>
             )}
@@ -57,6 +115,7 @@ export function Modal({
           </div>
         </div>
       </div>
-    </>
+    </>,
+    document.body,
   );
 }

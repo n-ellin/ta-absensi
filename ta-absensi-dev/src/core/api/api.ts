@@ -101,7 +101,8 @@ api.interceptors.response.use(
     }
 
     // Server mati / gangguan jaringan / 5xx → halaman error
-    if (!error.response || (status ?? 0) >= 500) {
+    const isNotificationFeed = original?.method === "get" && original.url === "/notifications";
+    if (!isNotificationFeed && (!error.response || (status ?? 0) >= 500)) {
       redirectTo(status === 503 ? "/error/503" : "/error/500");
     }
 

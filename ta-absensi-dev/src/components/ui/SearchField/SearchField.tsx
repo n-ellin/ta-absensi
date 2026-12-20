@@ -1,6 +1,7 @@
+import type { ComponentPropsWithRef } from "react";
 import { Search, X } from "lucide-react";
 
-export interface SearchFieldProps {
+export interface SearchFieldProps extends Omit<ComponentPropsWithRef<"input">, "onChange" | "value"> {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
@@ -20,12 +21,14 @@ export function SearchField({
   disabled = false,
   clearable = false,
   autoFocus,
+  ...inputProps
 }: SearchFieldProps) {
   return (
     <div className={`ui-search ${className}`.trim()}>
       <Search size={16} className="ui-search__icon" aria-hidden="true" />
       <input
         type="search"
+        {...inputProps}
         className="ui-search__input"
         placeholder={placeholder}
         aria-label={ariaLabel ?? placeholder}
