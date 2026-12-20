@@ -1,0 +1,122 @@
+﻿<!doctype html>
+<html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checklist Figma • Absensi</title>
+<style>
+body{font:15px/1.55 system-ui;color:#193349;background:#f3f6f8;margin:auto;max-width:1120px;padding:20px}
+nav,article{display:flex;gap:10px;align-items:center;background:white;padding:12px;border-bottom:1px solid #dae4ea;flex-wrap:wrap}
+nav{position:sticky;top:0;background:#193349;color:white}input,select{padding:8px;border:1px solid #abc;border-radius:5px;font:inherit;min-width:0}
+article div{flex:1 1 390px;overflow-wrap:anywhere}a{color:#006755}small{display:block;color:#546879}article[data-s="Berbeda"]{background:#fff1df}article[data-s="Sesuai"]{background:#e5f6ef}h2{font-size:18px;margin-top:28px}
+</style>
+<h1>Checklist Figma · Absensi</h1>
+<p>Jalankan <code>npm run dev</code> lalu buka <code>/cek-figma.html</code> di alamat Vite. Klik tautan untuk membuka aplikasi di tab lain. Mulai dari halaman publik saat logout. Untuk halaman internal, <a href="/login" target="_blank">login</a> dengan nama akun di judul bagian ditambah <b>@smk.sch.id</b> dan sandi dummy <b>password123</b>. Logout saat berganti akun.</p>
+<p>Samakan ukuran viewport dengan frame Figma dan zoom browser 100%. Uji desktop dan HP. Parameter device hanya memilih tampilan aplikasi. Bandingkan teks, font, jarak, warna, ikon, posisi tombol, scroll dan elemen terpotong. Cek hover, fokus Tab, klik, disabled dan pesan validasi. Catat nama frame, lebar layar dan selisih. Hasil tersimpan di browser pada alamat ini.</p>
+<nav><input id="find" placeholder="Cari halaman atau state" aria-label="Cari"><select id="filter"><option>Semua</option><option>Belum</option><option>Berbeda</option><option>Sesuai</option><option>Terhalang</option></select><b id="count"></b></nav>
+<main></main>
+<script>
+const main=document.querySelector('main'),rows=[],groups=[]
+let group,title
+function section(t){
+ title=t
+ group=document.createElement('section')
+ group.innerHTML='<h2>'+t+'</h2>'
+ main.append(group);groups.push(group)
+}
+function add(url,label){
+ const key='figma1/'+title+'/'+url+'/'+label
+ const [s,n]=JSON.parse(localStorage.getItem(key)||'["Belum",""]')
+ const el=document.createElement('article')
+ el.innerHTML='<div><a target="_blank" rel="noopener"></a><small></small></div><select aria-label="Hasil"><option>Belum</option><option>Sesuai</option><option>Berbeda</option><option>Terhalang</option></select><input placeholder="Frame · ukuran · catatan" aria-label="Catatan">'
+ const [a,b,c,d]=el.querySelectorAll('a,small,select,input')
+ a.href=url;a.textContent=url;b.textContent=label;c.value=el.dataset.s=s;d.value=n
+ c.onchange=d.oninput=()=>{localStorage.setItem(key,JSON.stringify([c.value,d.value]));el.dataset.s=c.value;update()}
+ group.append(el);rows.push([el,(title+' '+url+' '+label).toLowerCase()])
+}
+function states(path,values='default loading empty error',param='state',hint=''){
+ for(const v of values.split(' '))add(path+(v==='default'?'':(path.includes('?')?'&':'?')+param+'='+v),hint+' '+({default:'Tampilan awal',loading:'Memuat',empty:'Data kosong',error:'Gagal memuat',stale:'Data berubah',noaccount:'Akun tidak tersedia'}[v]||v))
+}
+section('Publik · tanpa login')
+add('/','Landing • navigasi, menu HP, contoh layar dan tombol masuk')
+for(const p of ['/login','/register','/forgot-password']){
+ add(p,'Awal, fokus dan input terisi')
+ add(p,'Kirim kosong, lalu coba format email salah dan periksa pesan tiap kolom')
+}
+add('/login','Tampilkan dan sembunyikan sandi, cek opsi ingat saya jika tersedia')
+add('/register','Ketik sandi lemah lalu kuat, coba konfirmasi berbeda')
+add('/register/google','Lanjutkan lewat Google dengan profil belum lengkap. Akses langsung bisa dialihkan.')
+for(const code of [400,401,403,404,500,503])add('/error/'+code,'Ilustrasi, judul, keterangan dan aksi pemulihan')
+add('/uji-404','URL tidak terdaftar')
+add('/dashboard','Tanpa sesi • cek pengalihan')
+section('Pemulihan akun · gunakan email uji dan layanan autentikasi aktif')
+for(const p of ['/forgot-password','/change-password']){
+ add(p,p.includes('change')?'Login dahulu, mulai ganti sandi':'Mulai permintaan OTP')
+ add(p,'Lanjut ke /verify • OTP sebagian, lengkap, salah, hitung mundur dan kirim ulang')
+ add(p,'Setelah OTP valid, cek /new-password • syarat sandi, konfirmasi dan sukses pada akun uji')
+}
+for(const [role,cards,extra] of [['admin','students teachers activities','zero'],['wakakur','','zero'],['wakasis','','zero'],['guru','teaching journal','complete'],['walikelas','schedule review events',''],['siswainti','schedule requests','no-qr'],['siswa','schedule requests',''],['guruwali','','']]){
+ section('Dashboard · '+role)
+ states('/dashboard',('default loading empty holiday '+extra).trim())
+ for(const card of cards.split(' ').filter(Boolean))add('/dashboard?state=error&card='+card,'Cek kartu gagal dan coba lagi')
+}
+section('Navigasi dan notifikasi · admin')
+add('/dashboard','Sidebar buka/tutup, submenu aktif, menu profil dan logout')
+add('/dashboard','Buka lonceng • cek badge, daftar dan klik notifikasi')
+add('/notifikasi','Bandingkan item sudah dan belum dibaca, aksi baca dan kembali')
+section('Data master dan akun · admin')
+for(const name of ['siswa','guru','kelas','mata-pelajaran','tahun-ajaran','akun']){
+ const p=name==='akun'?'/manajemen-akun':'/data-master/'+name
+ states(p)
+ add(p,'Cari zzz999 hingga tanpa hasil, hapus pencarian dan cek filter serta paginasi bila tersedia')
+ if(name!=='siswa')add(p+'/tambah','Form awal, validasi kosong, isian valid dan batal')
+ add(p,'Pilih baris, buka Ubah. Tambahkan ?state=stale ke URL formulir lalu muat ulang')
+ if(['siswa','kelas','akun'].includes(name))add(p,'Buka detail dari baris lalu kembali')
+}
+states('/data-master/guru/tambah','noaccount')
+add('/manajemen-akun','Buka detail akun, tambahkan ?state=noaccount lalu muat ulang')
+add('/manajemen-akun','Buka konfirmasi ubah status, cek Batal dan konfirmasi pada data dummy')
+section('Akses terbatas · wakasis')
+add('/data-master/kelas','Cek aksi yang tersedia untuk Waka Kesiswaan')
+add('/data-master/kelas/tambah','Cek penolakan akses')
+section('Wali kelas · admin')
+states('/manajemen-wali-kelas')
+add('/manajemen-wali-kelas','Buka dialog penugasan, pilih guru, cek batal dan simpan')
+for(const [role,paths] of [['guru',['/kelas-diajar','/mata-pelajaran']],['walikelas',['/kelas','/kelas-saya/siswa']],['siswa',['/kelas']],['siswainti',['/kelas']]]){
+ section('Kelas dan mapel · '+role)
+ for(const p of paths)states(p)
+ add(paths[0],role==='guru'?'Buka detail kelas dan cek informasi yang terlihat':'Cek tab, daftar anggota dan pengurus sesuai hak akses')
+}
+section('Kehadiran guru · admin')
+const p='/kehadiran-guru'
+states(p)
+for(const q of ['range=invalid','inline=1','drawer=1'])add(p+'?'+q,'Cek rentang tanggal, edit baris atau panel detail sesuai parameter')
+states(p,'filled error loading stale notfound locked absent invalid-combo manual manual-recorded','modal','Dialog • cek isi dan tombol untuk')
+add(p+'?modal=default','Dialog awal')
+states(p,'preparing empty background saved','export','Ekspor •')
+section('Scan dan riwayat · guru')
+for(const page of ['scan','kode-cadangan'])add(p+'/'+page+'?device=desktop','Cek pesan akses dari desktop')
+states(p+'/scan?device=mobile','camera verifying camera-denied success-hadir success-pengganti expired invalid already-recorded rate-limited inactive window-closed already-absent')
+states(p+'/kode-cadangan?device=mobile','default filled invalid expired loading rate-limited window-closed already-recorded already-absent')
+add(p+'/kode-cadangan?device=mobile','Coba kode dummy K7MQ-4X2P')
+states(p+'/riwayat')
+section('Konfirmasi QR · walikelas atau siswainti')
+states('/generate-qr','default loading active30 active24 active05 expired recorded-hadir recorded-pengganti recorded-absent not-active activity rate-limited forbidden error')
+section('Migrasi · wakakur')
+const m='/migrasi-tahun-ajaran'
+states(m,'default loading error busy s2 first')
+for(const [q,h] of [['cooldown=1','Cek masa tunggu'],['manualYear=1','Cek tahun ajaran manual'],['preview=error','Lanjut hingga pratinjau gagal'],['run=fail','Lanjut hingga simulasi proses gagal']])add(m+'?'+q,h)
+section('Riwayat migrasi · admin')
+states('/riwayat-migrasi','default loading empty error derr','hist','Untuk derr buka detail •')
+function update(){
+ let shown=0,done=0,diff=0
+ const query=document.querySelector('#find').value.toLowerCase(),f=document.querySelector('#filter').value
+ for(const [el,t] of rows){
+ const s=el.dataset.s,show=t.includes(query)&&(f==='Semua'||s===f)
+ el.style.display=show?'flex':'none'
+ if(show)shown++
+ if(['Sesuai','Berbeda'].includes(s))done++
+ if(s==='Berbeda')diff++
+ }
+ for(const g of groups)g.hidden=![...g.querySelectorAll('article')].some(e=>e.style.display==='flex')
+ document.querySelector('#count').textContent=shown+' tampil · '+done+'/'+rows.length+' diperiksa · '+diff+' berbeda'
+}
+document.querySelector('nav').oninput=update;update()
+</script></html>
