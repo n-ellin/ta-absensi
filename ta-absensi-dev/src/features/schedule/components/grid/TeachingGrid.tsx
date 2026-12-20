@@ -1,0 +1,152 @@
+import type { ReactNode } from "react";
+import type { CSSProperties } from "react";
+import type {
+  TeachingCell,
+  TeachingDay,
+  TeachingWeek,
+} from "../../interface/schedule";
+
+export interface TeachingGridProps {
+  week: TeachingWeek | null;
+  /** "harian" menampilkan satu kolom (Senin pada minggu terpilih). */
+  view: "harian" | "mingguan";
+  loading: boolean;
+  onIsiJurnal: () => void;
+}
+
+// Border sel memakai inline style: reboot bootstrap (unlayered)
+// memaksa border-width 0 + border-color inherit pada th/td sehingga
+// kelas border Tailwind tidak pernah menang.
+const CELL_BORDER: CSSProperties = { border: "1px solid #E8E3E8" };
+
+const TH =
+  "px-3 py-3.5 text-start align-middle text-xs font-medium text-[#514857]";
+const TD_BASE = "px-2.5 py-2.5 align-top";
+
+const JURNAL_BTN_STYLE: CSSProperties = {
+  fontSize: "12px",
+  fontWeight: 500,
+  padding: "0 10px",
+  borderRadius: "10px",
+  border: "0",
+  backgroundColor: "#282333",
+  color: "#fff",
+  "--bs-btn-hover-bg": "#3A3447",
+} as CSSProperties;
+
+function cellBg(cell: TeachingCell, day: TeachingDay): string {
+  if (cell.kind === "kegiatan") return "bg-[#E9EEF2]";
+  if (day.holiday) return "bg-[#F4EDE3]";
+  return "bg-white";
+}
+
+function renderCellContent(
+  cell: TeachingCell,
+  onIsiJurnal: () => void,
+): ReactNode {
+  if (cell.kind === "pelajaran") {
+    return (
+      <div className="d-flex flex-column">
+        <span className="text-[13px] font-medium text-[#282333]">
+          {cell.subject}
+        </span>
+        <span className="mt-0.5 text-xs text-[#514857]">{cell.className}</span>
+        {cell.jurnal && (
+          <button
+            type="button"
+            className="btn mt-2 h-8 w-100"
+            style={JURNAL_BTN_STYLE}
+            onClick={onIsiJurnal}
+          >
+            Isi Jurnal
+          </button>
+        )}
+      </div>
+    );
+  }
+  if (cell.kind === "kegiatan") {
+    return (
+      <div className="d-flex flex-column">
+        <span className="text-[13px] font-medium text-[#282333]">
+          {cell.subject}
+        </span>
+        <span className="mt-0.5 text-xs text-[#5C718A]">Kegiatan</span>
+      </div>
+    );
+  }
+  if (cell.kind === "libur") {
+    return <span className="text-[13px] font-medium text-[#282333]">Hari Libur</span>;
+  }
+  return <span className="text-[13px] text-[#282333]">–</span>;
+}
+
+export function TeachingGrid({
+  week,
+  view,
+  loading,
+  onIsiJurnal,
+}: TeachingGridProps) {
+  if (loading || !week) {
+    return (
+      <div className="rounded-[16px] border border-[#D1C7D1] bg-white px-4 py-10 text-center text-sm text-secondary">
+        Memuat data…
+      </div>
+    );
+  }
+
+  const isMingguan = view === "mingguan";
+  const days = isMingguan ? week.days : week.days.slice(0, 1);
+
+  return (
+    <div className="overflow-hidden rounded-[16px] border border-[#D1C7D1] bg-white">
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse">
+          <colgroup>
+            <col style={{ width: "110px" }} />
+            {days.map((day) => (
+              <col key={day.date} />
+            ))}
+          </colgroup>
+          <thead>
+            <tr className="bg-[#F9F5F5]">
+              <th scope="col" className={TH} style={CELL_BORDER}>
+                Jam
+              </th>
+              {days.map((day) => (
+                <th key={day.date} scope="col" className={TH} style={CELL_BORDER}>
+                  {isMingguan ? day.shortLabel : day.longLabel}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {week.slots.map((slot, slotIndex) => (
+              <tr key={slot.timeLabel}>
+                <td
+                  className={`${TD_BASE} h-[107px] text-[13px] font-semibold text-[#282333]`}
+                  style={CELL_BORDER}
+                >
+                  {slot.timeLabel}
+                </td>
+                {days.map((day, dayIndex) => {
+                  const cell = week.cells[slotIndex]?.[dayIndex] ?? {
+                    kind: "kosong",
+                  };
+                  return (
+                    <td
+                      key={day.date}
+                      className={`${TD_BASE} h-[107px] ${cellBg(cell, day)}`}
+                      style={CELL_BORDER}
+                    >
+                      {renderCellContent(cell, onIsiJurnal)}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
