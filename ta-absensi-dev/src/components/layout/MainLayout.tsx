@@ -303,7 +303,7 @@ const MainLayout = ({
               aria-label="Breadcrumb"
               className="app-header__breadcrumb"
             >
-              {activeBreadcrumb.map((crumb, idx) => (
+              {activeBreadcrumb.slice(0, 1).map((crumb, idx) => (
                 <span
                   key={`${crumb}-${idx}`}
                   className="d-inline-flex align-items-center gap-2"

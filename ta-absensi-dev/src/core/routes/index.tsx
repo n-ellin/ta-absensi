@@ -2,6 +2,7 @@ import { Suspense, type ReactElement } from "react";
 import { createBrowserRouter, Outlet } from "react-router-dom";
 import lazyWithRetry from "./lazyWithRetry";
 import ProtectedRoute from "./ProtectedRoute";
+import { RoleRoute } from "./RoleRoute";
 import MainLayout from "@/components/layout/MainLayout";
 import PageLoader from "@/components/ui/PageLoader";
 
@@ -20,10 +21,22 @@ const DashboardPage = lazyWithRetry(
   () => import("@/features/dashboard/pages/DashboardPage"),
 );
 const ScheduleListPage = lazyWithRetry(
-  () => import("@/features/schedule-import/pages/ScheduleListPage"),
+  () => import("@/features/schedule/pages/ScheduleListPage"),
 );
 const ImportSchedulePage = lazyWithRetry(
   () => import("@/features/schedule-import/pages/ImportSchedulePage"),
+);
+const WeeklyPatternPage = lazyWithRetry(
+  () => import("@/features/schedule/pages/WeeklyPatternPage"),
+);
+const HolidayPage = lazyWithRetry(
+  () => import("@/features/schedule/pages/HolidayPage"),
+);
+const TeachingSchedulePage = lazyWithRetry(
+  () => import("@/features/schedule/pages/TeachingSchedulePage"),
+);
+const ActivityLogPage = lazyWithRetry(
+  () => import("@/features/activity-log/pages/ActivityLogPage"),
 );
 const ForgotPasswordPage = lazyWithRetry(
   () => import("@/features/password/pages/ForgotPasswordPage"),
@@ -61,12 +74,58 @@ const router = createBrowserRouter([
             children: [
               { index: true, element: withSuspense(<DashboardPage />) },
               {
-                path: "jadwal/daftar",
-                element: withSuspense(<ScheduleListPage />),
+                element: <RoleRoute permission="page.schedule.list" />,
+                children: [
+                  {
+                    path: "jadwal/daftar",
+                    element: withSuspense(<ScheduleListPage />),
+                  },
+                ],
               },
               {
-                path: "jadwal/daftar/import",
-                element: withSuspense(<ImportSchedulePage />),
+                element: <RoleRoute permission="page.schedule.import" />,
+                children: [
+                  {
+                    path: "jadwal/daftar/import",
+                    element: withSuspense(<ImportSchedulePage />),
+                  },
+                ],
+              },
+              {
+                element: <RoleRoute permission="page.schedule.pattern" />,
+                children: [
+                  {
+                    path: "jadwal/pola-mingguan",
+                    element: withSuspense(<WeeklyPatternPage />),
+                  },
+                ],
+              },
+              {
+                element: <RoleRoute permission="page.schedule.holiday" />,
+                children: [
+                  {
+                    path: "jadwal/hari-libur",
+                    element: withSuspense(<HolidayPage />),
+                  },
+                ],
+              },
+              {
+                element: <RoleRoute permission="page.schedule.teaching" />,
+                children: [
+                  {
+                    path: "jadwal-mengajar",
+                    element: withSuspense(<TeachingSchedulePage />),
+                  },
+                ],
+              },
+              {
+                element: <RoleRoute permission="page.activityLog" />,
+                children: [
+                  {
+                    path: "log-aktivitas",
+                    element: withSuspense(<ActivityLogPage />),
+                  },
+                ],
               },
             ],
           },

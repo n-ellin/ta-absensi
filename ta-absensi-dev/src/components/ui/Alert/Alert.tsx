@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 export interface AlertProps {
-  variant?: "danger" | "warning" | "success";
+  variant?: "danger" | "warning" | "success" | "info";
   icon?: ReactNode;
   children: ReactNode;
 }
@@ -10,6 +10,7 @@ const VARIANT_CLASS = {
   danger: "alert-danger",
   warning: "alert-warning",
   success: "alert-success",
+  info: "alert-info",
 } as const;
 
 export function Alert({ variant = "danger", icon, children }: AlertProps) {

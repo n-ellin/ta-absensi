@@ -6,7 +6,9 @@ export interface ModalProps {
   icon?: ReactNode;
   title: string;
   description?: string;
-  children?: ReactNode; // area tombol
+  children?: ReactNode; // area isi / tombol konfirmasi
+  footer?: ReactNode; // area tombol aksi (saat children = isi form)
+  size?: "sm" | "md";
 }
 
 export function Modal({
@@ -16,6 +18,8 @@ export function Modal({
   title,
   description,
   children,
+  footer,
+  size = "sm",
 }: ModalProps) {
   const titleId = useId();
 
@@ -40,7 +44,8 @@ export function Modal({
         onClick={onClose}
       >
         <div
-          className="modal-dialog modal-dialog-centered modal-sm"
+          className={`modal-dialog modal-dialog-centered ${size === "md" ? "" : "modal-sm"}`}
+          style={size === "md" ? { maxWidth: "520px" } : undefined}
           onClick={(e) => e.stopPropagation()}
         >
           <div className="modal-content border-0 shadow text-center p-4">
@@ -53,7 +58,12 @@ export function Modal({
             {description && (
               <p className="text-secondary small mb-3">{description}</p>
             )}
-            {children && <div className="d-flex gap-2">{children}</div>}
+            {children && (
+              <div className={footer ? "text-start" : "d-flex gap-2"}>
+                {children}
+              </div>
+            )}
+            {footer && <div className="d-flex gap-2 mt-3">{footer}</div>}
           </div>
         </div>
       </div>

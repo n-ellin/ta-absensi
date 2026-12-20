@@ -26,6 +26,9 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
   ) => {
     const autoId = useId();
     const selectId = id ?? autoId;
+    // Hanya kirim defaultValue saat uncontrolled; mengirim keduanya memicu
+    // warning React "controlled or uncontrolled".
+    const isControlled = props.value !== undefined;
 
     const classes = [
       "form-select",
@@ -58,9 +61,9 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             ref={ref}
             id={selectId}
             className={classes}
-            defaultValue=""
             aria-invalid={!!error}
             {...props}
+            {...(isControlled ? {} : { defaultValue: props.defaultValue ?? "" })}
           >
             {placeholder && (
               <option value="" disabled>

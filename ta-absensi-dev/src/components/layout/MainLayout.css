@@ -307,9 +307,9 @@
   display: none;
   align-items: center;
   gap: 6px;
-  font-size: 0.8125rem; /* 13px */
+  font-size: 0.75rem; /* 12px — mengikuti frame Figma (satu segmen) */
   font-weight: 500;
-  color: var(--color-text-secondary);
+  color: #282333;
 }
 
 .app-header__breadcrumb-sep {
@@ -317,7 +317,7 @@
 }
 
 .app-header__breadcrumb-current {
-  color: var(--color-text-secondary);
+  color: #282333;
 }
 
 .app-header__right {

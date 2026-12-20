@@ -11,10 +11,23 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   icon?: ReactNode;
   rightElement?: ReactNode;
   error?: string;
+  wrapperClassName?: string;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ label, icon, rightElement, error, id, className = "", ...props }, ref) => {
+  (
+    {
+      label,
+      icon,
+      rightElement,
+      error,
+      id,
+      className = "",
+      wrapperClassName = "mb-3",
+      ...props
+    },
+    ref,
+  ) => {
     const autoId = useId();
     const inputId = id ?? autoId;
 
@@ -29,7 +42,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       .join(" ");
 
     return (
-      <div className="mb-3">
+      <div className={wrapperClassName}>
         {label && (
           <label
             htmlFor={inputId}

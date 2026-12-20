@@ -1,0 +1,127 @@
+import type { CSSProperties } from "react";
+import { Badge } from "@/components/ui/Badge";
+import type { TeachingWeek } from "../../interface/schedule";
+import { toDate } from "../../utils/date";
+
+// Inline style: bootstrap (unlayered) menimpa bg/text/radius/padding
+// kelas Tailwind pada elemen <button class="btn">.
+const JURNAL_BTN_STYLE: CSSProperties = {
+  fontSize: "14px",
+  fontWeight: 500,
+  padding: "12px 10px",
+  borderRadius: "10px",
+  border: "0",
+  backgroundColor: "#282333",
+  color: "#fff",
+  "--bs-btn-hover-bg": "#3A3447",
+} as CSSProperties;
+
+export interface TeachingDayListProps {
+  week: TeachingWeek | null;
+  loading: boolean;
+  /** ISO yyyy-mm-dd — tanggal yang ditampilkan (navigasi ‹ › mobile). */
+  selectedDate: string;
+  onIsiJurnal: () => void;
+}
+
+/** Selisih hari antara dua tanggal ISO (dibulatkan, tahan DST). */
+function diffDays(fromIso: string, toIso: string): number {
+  return Math.round((toDate(toIso).getTime() - toDate(fromIso).getTime()) / 86400000);
+}
+
+/**
+ * Daftar jadwal satu hari untuk layar kecil (Figma E4-Mobile Guru —
+ * `3223:159672`): baris jam di kiri, isi di kanan, tombol Isi Jurnal penuh.
+ */
+export function TeachingDayList({
+  week,
+  loading,
+  selectedDate,
+  onIsiJurnal,
+}: TeachingDayListProps) {
+  if (loading || !week) {
+    return (
+      <div className="rounded-[16px] border border-[#D1C7D1] bg-white px-4 py-10 text-center text-sm text-secondary">
+        Memuat data…
+      </div>
+    );
+  }
+
+  const dayIndex = diffDays(week.startDate, selectedDate);
+  const rows = week.slots
+    .map((slot, index) => ({
+      slot,
+      cell: dayIndex >= 0 ? week.cells[index]?.[dayIndex] : undefined,
+    }))
+    .filter((row) => row.cell && row.cell.kind !== "kosong");
+
+  if (rows.length === 0) {
+    return (
+      <div className="rounded-[16px] border border-[#D1C7D1] bg-white px-4 py-10 text-center text-sm text-secondary">
+        Tidak ada jadwal pada tanggal ini.
+      </div>
+    );
+  }
+
+  return (
+    <div className="overflow-hidden rounded-[16px] border border-[#D1C7D1] bg-white">
+      {rows.map(({ slot, cell }, index) => {
+        const kind = cell?.kind ?? "kosong";
+        return (
+          <div
+            key={slot.timeLabel}
+            className={`d-flex gap-3 px-3.5 py-4 ${
+              index > 0 ? "border-top border-[#E8E3E8]" : ""
+            }`}
+          >
+            <span
+              className="w-[44px] shrink-0 text-[13px] font-semibold text-[#282333]"
+              style={{ lineHeight: "20px" }}
+            >
+              {slot.timeStart}
+              <br />
+              {slot.timeEnd}
+            </span>
+            <div className="d-flex flex-column gap-1.5 flex-grow-1 min-w-0">
+              {kind === "pelajaran" && (
+                <>
+                  <span className="text-sm font-medium text-[#282333]">
+                    {cell?.subject}
+                  </span>
+                  <span className="text-base font-semibold text-[#282333]">
+                    {cell?.className}
+                  </span>
+                  {cell?.jurnal && (
+                    <button
+                      type="button"
+                      className="btn mt-1 w-100"
+                      style={JURNAL_BTN_STYLE}
+                      onClick={onIsiJurnal}
+                    >
+                      Isi Jurnal
+                    </button>
+                  )}
+                </>
+              )}
+              {kind === "kegiatan" && (
+                <>
+                  <span className="text-sm font-medium text-[#282333]">
+                    {cell?.subject}
+                  </span>
+                  <Badge variant="info" className="align-self-start border-[#C9D5DF]">
+                    Kegiatan
+                  </Badge>
+                </>
+              )}
+              {kind === "libur" && (
+                <span className="text-sm font-medium text-[#282333]">
+                  Hari Libur
+                </span>
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
