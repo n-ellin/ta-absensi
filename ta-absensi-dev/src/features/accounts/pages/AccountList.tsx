@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
+import { useHasRole } from "@/core/dummy/session";
 import {
   ButtonLink,
   Card,
@@ -18,6 +19,7 @@ import { base, type Account } from "../types";
 
 export function AccountList() {
   const list = useAccountList();
+  const isAdmin = useHasRole("admin");
   const [sim] = useSim();
   const p = list.paging;
   return (
@@ -25,14 +27,20 @@ export function AccountList() {
       <PageHeader
         title="Daftar Akun"
         action={
-          <ButtonLink plus to={base + "/tambah"}>
-            Tambah Akun Staf
-          </ButtonLink>
+          isAdmin ? (
+            <ButtonLink plus to={base + "/tambah"}>
+              Tambah Akun Staf
+            </ButtonLink>
+          ) : undefined
         }
       />
       <AccountFilters list={list} />
       <Card>
-        <ListState sim={sim === "empty" ? "" : sim} entity="akun">
+        <ListState
+          sim={list.loading ? "loading" : list.error ? "error" : sim === "empty" ? "" : sim}
+          entity="akun"
+          onRetry={list.retry}
+        >
           {!list.total || sim === "empty" ? (
             <>
               <EmptyBox title="Akun tidak ditemukan" />

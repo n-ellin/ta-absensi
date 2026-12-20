@@ -8,13 +8,15 @@ export interface ApiErrorBody {
 
 export interface RequestOtpOptions {
   /** Kirim ulang dari layar verifikasi: cooldown dihitung backend. */
+  change?: boolean;
   isResend?: boolean;
 }
 
 /** Kode OTP yang menunggu verifikasi untuk satu surel (disimpan di memori). */
 export interface PendingOtp {
   email: string;
-  code: string;
+  change: boolean;
+  token: string;
 }
 
 export type ForgotPasswordStatus =
@@ -25,6 +27,7 @@ export type ForgotPasswordStatus =
 
 export type VerifyOtpStatus =
   | { type: "idle" }
+  | { type: "resent" }
   | { type: "verified" }
   | { type: "invalid" }
   | { type: "expired" }

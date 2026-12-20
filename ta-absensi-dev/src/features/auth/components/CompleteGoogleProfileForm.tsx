@@ -1,10 +1,18 @@
+import { useSyncExternalStore } from "react";
 import { Contact, Mail, TriangleAlert, User } from "lucide-react";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
 import { useCompleteGoogleProfile } from "../hooks/useCompleteGoogleProfile";
 
+const compact = window.matchMedia("(max-width: 575px)");
+function subscribe(update: () => void) {
+  compact.addEventListener("change", update);
+  return () => compact.removeEventListener("change", update);
+}
+
 export function CompleteGoogleProfileForm() {
+  const mobile = useSyncExternalStore(subscribe, () => compact.matches);
   const {
     form: {
       register,
@@ -19,7 +27,7 @@ export function CompleteGoogleProfileForm() {
   } = useCompleteGoogleProfile();
 
   return (
-    <form onSubmit={onSubmit} noValidate className="auth-card-form">
+    <form onSubmit={onSubmit} noValidate className="auth-card-form google-profile">
       {serverError && (
         <Alert variant="danger" icon={<TriangleAlert size={16} />}>
           {serverError}
@@ -53,12 +61,12 @@ export function CompleteGoogleProfileForm() {
       <Input
         label="NISN"
         icon={<Contact size={16} />}
-        placeholder="Masukkan nomor induk siswa nasional"
+        placeholder={mobile || isSessionExpired ? "Masukkan NISN" : "Masukkan nomor induk siswa nasional"}
         inputMode="numeric"
         maxLength={10}
         containerClassName="mb-0"
         disabled={isSubmitting || isSessionExpired}
-        helperText="Masukkan tepat 10 digit angka NISN"
+        helperText={mobile || isSessionExpired ? "Masukkan tepat 10 digit angka NISN" : undefined}
         error={errors.nisn?.message}
         {...register("nisn")}
       />
@@ -81,7 +89,7 @@ export function CompleteGoogleProfileForm() {
         >
           Kembali
         </Button>
-      ) : (
+      ) : (mobile || serverError) && (
         <div className="text-center">
           <button
             type="button"

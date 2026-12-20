@@ -1,4 +1,5 @@
 import { Info, Mail, TriangleAlert } from "lucide-react";
+import { Input } from "@/components/ui/Input";
 import {
   BackLink,
   ButtonLink,
@@ -52,10 +53,12 @@ export function AccountForm() {
               <label className="md-field__label" htmlFor={key}>
                 {key === "name" ? "Nama Lengkap" : "Surel"}
               </label>
-              <input
+              <Input
                 id={key}
                 type={key === "name" ? "text" : "email"}
                 required
+                aria-invalid={!!f.errors?.[key]}
+                aria-describedby={key + "-error"}
                 placeholder={
                   key === "name"
                     ? "Masukkan nama lengkap"
@@ -65,12 +68,8 @@ export function AccountForm() {
                 onChange={(e) =>
                   (key === "name" ? f.setName : f.setEmail)(e.target.value)
                 }
-                aria-invalid={!!f.errors?.[key]}
-                aria-describedby={key + "-error"}
-                className={
-                  "md-field__input " +
-                  (f.errors?.[key] ? "md-field__input--error" : "")
-                }
+                containerClassName="mb-0"
+                className={f.errors?.[key] ? "is-invalid" : ""}
               />
               <div id={key + "-error"} className="md-field__error" role="alert">
                 {f.errors?.[key]}

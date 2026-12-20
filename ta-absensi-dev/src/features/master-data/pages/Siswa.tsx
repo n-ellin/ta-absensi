@@ -1,3 +1,4 @@
+import { Input } from "@/components/ui/Input";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -24,27 +25,50 @@ import {
   StatusBadge,
   TagPill,
   norm,
+  useDebouncedValue,
   usePaged,
+  useServerList,
   useSim,
   type Column,
 } from "../components/common";
+import { useAuthStore } from "@/core/store/authStore";
+import { masterDataService } from "../services/masterDataService";
 import type { Siswa } from "../data/store";
 
 export function SiswaList() {
   const { siswa, kelas } = useMaster();
+  const token = useAuthStore((s) => s.token);
+  const demo = !token || token.startsWith("dummy-token-");
   const canWrite = useHasRole("admin", "waka_kurikulum");
   const [sim] = useSim();
   const [q, setQ] = useState("");
+  const dq = useDebouncedValue(q.trim(), 300);
   const [kf, setKf] = useState("");
   const [sf, setSf] = useState("");
 
-  const rows = siswa.filter(
-    (s) =>
-      (!q || norm(s.nama).includes(norm(q)) || s.nisn.includes(q)) &&
-      (!kf || (kf === "none" ? s.kelasId === null : s.kelasId === kf)) &&
-      (!sf || String(s.aktif) === sf),
+  const rows = demo
+    ? siswa.filter(
+        (s) =>
+          (!q || norm(s.nama).includes(norm(q)) || s.nisn.includes(q)) &&
+          (!kf || (kf === "none" ? s.kelasId === null : s.kelasId === kf)) &&
+          (!sf || String(s.aktif) === sf),
+      )
+    : [];
+  const demoPg = usePaged(rows, `${q}|${kf}|${sf}`);
+  const srvPg = useServerList(
+    !demo,
+    (page, limit) =>
+      masterDataService.listStudentsPage({
+        page,
+        limit,
+        q: dq || undefined,
+        class_id: kf && kf !== "none" ? Number(kf) : undefined,
+        unassigned: kf === "none" ? true : undefined,
+        status: sf === "true" ? "active" : sf === "false" ? "inactive" : undefined,
+      }),
+    `${token ?? ""}|${dq}|${kf}|${sf}|${siswa.length}`,
   );
-  const pg = usePaged(rows, `${q}|${kf}|${sf}`);
+  const pg = demo ? demoPg : srvPg;
 
   const cols: Column<Siswa>[] = [
     { header: "NO", render: () => null },
@@ -120,7 +144,7 @@ type FormValues = z.infer<typeof schema>;
 
 export function SiswaDetail({ edit }: { edit: boolean }) {
   const { id } = useParams();
-  const { siswa, kelas, upsert } = useMaster();
+  const { siswa, kelas, save } = useMaster();
   const canWrite = useHasRole("admin", "waka_kurikulum");
   const [sim, setSim] = useSim();
   const toast = useToast();
@@ -134,7 +158,7 @@ export function SiswaDetail({ edit }: { edit: boolean }) {
     handleSubmit,
     setError,
     watch,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     values: data && { nama: data.nama, nisn: data.nisn, kelasId: data.kelasId ?? "" },
@@ -162,18 +186,18 @@ export function SiswaDetail({ edit }: { edit: boolean }) {
       .map((k) => ({ value: k.id, label: k.nama })),
   ];
 
-  const onSubmit = (v: FormValues) => {
+  const onSubmit = async (v: FormValues) => {
     if (sim === "stale") return;
     if (siswa.some((s) => s.id !== data.id && s.nisn === v.nisn)) {
       return setError("nisn", { message: "NISN sudah terdaftar" });
     }
-    upsert("siswa", {
+    if (!await save("siswa", {
       ...data,
       nama: v.nama.trim(),
       nisn: v.nisn,
       kelasId: v.kelasId || null,
       siswaInti: kelasChanged ? false : data.siswaInti,
-    });
+    })) return;
     toast.show("Data siswa berhasil diperbarui");
     nav("/data-master/siswa");
   };
@@ -228,22 +252,20 @@ export function SiswaDetail({ edit }: { edit: boolean }) {
               Nama Lengkap {editing && <span className="md-field__req">*</span>}
             </label>
             {editing ? (
-              <input
+              <Input
+                containerClassName="mb-0"
                 type="text"
-                className={`md-field__input${errors.nama ? " md-field__input--error" : ""}`}
+                error={errors.nama?.message}
                 {...register("nama")}
               />
             ) : (
               <div className="md-field__input md-field__input--static">{data.nama}</div>
             )}
-            {editing &&
-              (errors.nama ? (
-                <div className="md-field__error">{errors.nama.message}</div>
-              ) : (
+            {editing && !errors.nama && (
                 <div className="md-field__hint">
                   <Info size={13} /> Perubahan nama akan tersinkron ke akun dan tampil di seluruh sistem
                 </div>
-              ))}
+              )}
           </div>
 
           <div className="md-field">
@@ -251,16 +273,16 @@ export function SiswaDetail({ edit }: { edit: boolean }) {
               NISN {editing && <span className="md-field__req">*</span>}
             </label>
             {editing ? (
-              <input
+              <Input
+                containerClassName="mb-0"
                 type="text"
                 inputMode="numeric"
-                className={`md-field__input${errors.nisn ? " md-field__input--error" : ""}`}
+                error={errors.nisn?.message}
                 {...register("nisn")}
               />
             ) : (
               <div className="md-field__input md-field__input--static">{data.nisn}</div>
             )}
-            {editing && errors.nisn && <div className="md-field__error">{errors.nisn.message}</div>}
           </div>
 
           <div className="md-field">
@@ -326,8 +348,8 @@ export function SiswaDetail({ edit }: { edit: boolean }) {
               >
                 Batal
               </button>
-              <button type="submit" className="md-btn md-btn--primary">
-                Simpan
+              <button type="submit" className="md-btn md-btn--primary" disabled={isSubmitting}>
+                {isSubmitting ? "Menyimpan..." : "Simpan"}
               </button>
             </div>
           )}

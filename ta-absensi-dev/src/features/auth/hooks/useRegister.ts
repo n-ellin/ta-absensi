@@ -1,3 +1,4 @@
+import { demo, pause, takenNisn } from "../utils/demo";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -38,17 +39,30 @@ export function useRegister() {
     },
   });
 
+  function checkDuplicates(values: RegisterFormValues) {
+    const taken = values.email.trim().toLowerCase() === "vava@gmail.com";
+    const duplicateNisn = takenNisn(values.nisn);
+    if (taken) form.setError("email", { message: CODE_MESSAGE_MAP.EMAIL_TAKEN });
+    if (duplicateNisn) form.setError("nisn", { message: CODE_MESSAGE_MAP.NISN_TAKEN });
+    return taken || duplicateNisn;
+  }
+
   const onSubmit = form.handleSubmit(async (values) => {
     setServerError(null);
 
     try {
-      await AuthServices.register({
-        name: values.name,
-        email: values.email,
-        nisn: values.nisn,
-        password: values.password,
-        confirm_password: values.confirmPassword,
-      });
+      if (demo) {
+        await pause();
+        if (checkDuplicates(values)) return;
+      } else {
+        await AuthServices.register({
+          name: values.name,
+          email: values.email,
+          nisn: values.nisn,
+          password: values.password,
+          confirm_password: values.confirmPassword,
+        });
+      }
       navigate("/login", {
         replace: true,
         state: { registerSuccess: true },
@@ -74,6 +88,8 @@ export function useRegister() {
         );
       }
     }
+  }, () => {
+    if (demo) checkDuplicates(form.getValues());
   });
 
   return {

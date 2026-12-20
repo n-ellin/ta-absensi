@@ -5,12 +5,16 @@ import type { Assignment } from "../types/homeroom";
 export function useAssignment() {
   const [dialog, setDialog] = useState<Assignment | null>(null);
   const show = useToast(s => s.show);
-  function save(id: string | null) {
+  async function save(id: string | null) {
     if (!dialog) return;
-    dialog.save(id);
-    const action = !id ? "dicabut" : dialog.current ? "diubah" : "ditetapkan";
-    show((dialog.position ?? "Wali Kelas") + " berhasil " + action + ".");
-    setDialog(null);
+    try {
+      await dialog.save(id);
+      const action = !id ? "dicabut" : dialog.current ? "diubah" : "ditetapkan";
+      show((dialog.position ?? "Wali Kelas") + " berhasil " + action + ".");
+      setDialog(null);
+    } catch (err) {
+      show(err instanceof Error ? err.message : "Gagal menyimpan penugasan.", "danger");
+    }
   }
   return { dialog, open: setDialog, close: () => setDialog(null), save };
 }

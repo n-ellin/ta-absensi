@@ -2,9 +2,16 @@
    Mobile-first: full-bleed white layout on small screens, elevated floating
    card on tablet+, and 2-column split panel on desktop (>= 992px). */
 
+html:has(.auth-split),
+body:has(.auth-split) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 .auth-split {
-  min-height: 100vh;
-  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   background-color: #ffffff;
@@ -17,12 +24,20 @@
 .auth-split__main {
   flex: 1 1 0%;
   min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
   padding: 3rem 1.5rem 2rem;
   background-color: #ffffff;
+}
+
+.auth-split__main::-webkit-scrollbar {
+  display: none;
 }
 
 .auth-split__mobile-brand {
@@ -286,4 +301,25 @@
   font-size: 0.75rem;
   color: var(--color-text-muted);
   margin: 0;
+}
+
+.auth-split__main:has(.registration, .google-profile) { justify-content: safe center; }
+.auth-split__card:has(.registration, .google-profile) { flex-shrink: 0; padding-inline: 36px; }
+.registration .auth-card-form__title { line-height: 36px; }
+.registration .auth-card-form__header { margin-bottom: 8px; }
+.registration .auth-card-form__note { margin-top: 3px; }
+.registration [aria-live="polite"] { padding-block: 4px; }
+.auth-split__card:has(.google-profile) { padding-block: 37px; }
+.google-profile :is(.form-control, .input-group-text) { min-height: 47px; }
+.google-profile .auth-card-form__header { margin-bottom: 2px; }
+
+@media (max-width: 575px) {
+  .auth-split__main:has(.registration, .google-profile) {
+    justify-content: flex-start;
+    padding: 46px 20px 32px;
+  }
+  .auth-split__card:has(.registration, .google-profile) { max-width: 327px; padding: 0; }
+  :is(.registration, .google-profile) .auth-card-form__title { font-size: 22px; line-height: 33px; }
+  .registration .auth-card-form__btn { margin-top: 24px; }
+  .google-profile .auth-card-form__header { margin-bottom: 12px; }
 }

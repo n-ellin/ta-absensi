@@ -16,7 +16,11 @@ import { SESSION_EXPIRED_STORAGE_KEY } from "./useSessionBootstrap";
 import type { AuthData, GoogleProfileData } from "../interface/auth";
 import type { LoginAlert } from "../interface/hooks";
 import { getDeviceInfo } from "../utils/deviceInfo";
+import { demo } from "../utils/demo";
 import { matchDummyAccount } from "@/core/dummy/accounts";
+
+const accountNotFoundMessage =
+  "Email belum terdaftar. Siswa silakan registrasi, Staf/Guru hubungi Admin.";
 
 interface LoginLocationState {
   sessionExpired?: boolean;
@@ -95,7 +99,7 @@ export function useLogin() {
     setAlert(null);
     setHasCredentialError(false);
 
-    const dummyAuth = matchDummyAccount(values.email, values.password);
+    const dummyAuth = demo && matchDummyAccount(values.email, values.password);
     if (dummyAuth) {
       finishLogin(dummyAuth);
       return;
@@ -112,6 +116,10 @@ export function useLogin() {
       }
     } catch (error) {
       switch (getLoginErrorType(error)) {
+        case "account_not_found":
+          setHasCredentialError(true);
+          setAlert({ variant: "danger", message: accountNotFoundMessage });
+          break;
         case "invalid_credentials":
           setHasCredentialError(true);
           setAlert({
@@ -182,8 +190,7 @@ export function useLogin() {
           }
           setAlert({
             variant: "danger",
-            message:
-              "Email belum terdaftar. Siswa silakan registrasi, Staf/Guru hubungi Admin.",
+            message: accountNotFoundMessage,
           });
         } else if (code === "AUTH_ACCOUNT_INACTIVE") {
           setAlert({

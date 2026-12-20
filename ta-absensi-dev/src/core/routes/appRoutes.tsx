@@ -1,7 +1,7 @@
 import { Suspense, type ReactElement } from "react";
 import type { RouteObject } from "react-router-dom";
 import MainLayout from "@/components/layout/MainLayout";
-import PageLoader from "@/components/ui/PageLoader";
+import { PageSkeleton } from "@/components/ui/PageLoader";
 import ProtectedRoute from "./ProtectedRoute";
 import lazyWithRetry from "./lazyWithRetry";
 import masterData from "@/features/master-data/routes";
@@ -9,7 +9,11 @@ import teacherAttendance from "@/features/teacher-attendance/routes";
 import migration from "@/features/migration/routes";
 import accounts from "@/features/accounts/routes";
 import homeroom from "@/features/homeroom/routes";
+<<<<<<< HEAD
 import studentAttendance from "@/features/student-attendance/routes";
+=======
+import reporting from "@/features/reporting/routes";
+>>>>>>> origin/enjellina
 
 const NotificationsView = lazyWithRetry(
   () => import("@/features/notifications/views/NotificationsView"),
@@ -20,7 +24,7 @@ const DashboardPage = lazyWithRetry(
 );
 
 const withSuspense = (element: ReactElement) => (
-  <Suspense fallback={<PageLoader />}>{element}</Suspense>
+  <Suspense fallback={<PageSkeleton />}>{element}</Suspense>
 );
 
 // Semua halaman aplikasi berlayout sidebar, wajib login & dicek sesuai role user.
@@ -34,6 +38,7 @@ const appRoutes: RouteObject = {
         { path: "notifikasi", element: withSuspense(<NotificationsView />) },
         ...masterData,
         ...homeroom,
+        ...reporting,
         ...accounts,
         ...teacherAttendance,
         ...studentAttendance,

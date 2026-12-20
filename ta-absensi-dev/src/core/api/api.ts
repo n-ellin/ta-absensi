@@ -56,6 +56,7 @@ function redirectTo(path: string, state?: Record<string, unknown>) {
 api.interceptors.response.use(
   (response) => response,
   async (error: AxiosError<ApiResponse<unknown>>) => {
+    if (axios.isCancel(error)) return Promise.reject(error);
     const original = error.config as RequestConfig | undefined;
     const status = error.response?.status;
     const code = error.response?.data?.code;

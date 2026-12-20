@@ -2,7 +2,6 @@ import { useEffect, useRef } from "react";
 import { Controller } from "react-hook-form";
 import {
   ArrowLeft,
-  ArrowRight,
   CircleCheck,
   Info,
   MailCheck,
@@ -10,14 +9,15 @@ import {
 import { Button } from "@/components/ui/Button";
 import { OtpInput } from "@/components/ui/OtpInput";
 import { useVerifyOtp } from "../hooks/useVerifyOtp";
+import { demo } from "@/features/auth/utils/demo";
 import { OTP_LENGTH } from "../schemas/verifyOtpSchema";
 import { formatCountdown, maskEmail } from "../utils/otpFormat";
 import { AuthFormHeader } from "./AuthFormHeader";
-import { SecurityNote } from "./SecurityNote";
 
 const FEEDBACK_ID = "otp-feedback";
 
 interface VerifyOtpFormProps {
+  change: boolean;
   email: string;
   /** Tombol "Kembali": tujuan ditentukan alur pemakai (Reset Password / Ganti Password). */
   onBack: () => void;
@@ -26,13 +26,14 @@ interface VerifyOtpFormProps {
 }
 
 // Layar OTP universal (PRD: dipakai bersama untuk Reset Password dan Ganti Password).
-export function VerifyOtpForm({ email, onBack, onVerified }: VerifyOtpFormProps) {
+export function VerifyOtpForm({ email, change, onBack, onVerified }: VerifyOtpFormProps) {
   const resendRef = useRef<HTMLButtonElement>(null);
   const {
     form: { control },
     onSubmit,
     onCodeEdited,
     resend,
+    validFor,
     attemptsLeft,
     secondsLeft,
     isSubmitting,
@@ -44,7 +45,7 @@ export function VerifyOtpForm({ email, onBack, onVerified }: VerifyOtpFormProps)
     isCodeInvalid,
     isCodeMuted,
     isCodeLocked,
-  } = useVerifyOtp(email, { onVerified });
+  } = useVerifyOtp(email, { onVerified, change });
 
   // PRD: kode kedaluwarsa -> fokus pindah ke tautan "Kirim ulang".
   // Menunggu isSubmitting selesai karena tautan masih disabled selama submit.
@@ -54,8 +55,8 @@ export function VerifyOtpForm({ email, onBack, onVerified }: VerifyOtpFormProps)
 
   return (
     <form onSubmit={onSubmit} noValidate className="auth-form">
-      <AuthFormHeader icon={<MailCheck size={26} />} title="Verifikasi Kode">
-        Kode {OTP_LENGTH} digit telah dikirimkan ke {maskEmail(email)}
+      <AuthFormHeader icon={<MailCheck size={26} />} title="Masukkan Kode Verifikasi">
+        Masukkan {OTP_LENGTH} karakter kode yang dikirim ke <span className="d-none d-md-inline">{maskEmail(email)}</span><span className="d-md-none">surel Anda</span>
       </AuthFormHeader>
 
       <Controller
@@ -68,6 +69,7 @@ export function VerifyOtpForm({ email, onBack, onVerified }: VerifyOtpFormProps)
               field.onChange(value);
               onCodeEdited();
             }}
+            alphanumeric={!demo}
             length={OTP_LENGTH}
             autoFocus
             invalid={isCodeInvalid}
@@ -95,8 +97,9 @@ export function VerifyOtpForm({ email, onBack, onVerified }: VerifyOtpFormProps)
       )}
 
       <div className="auth-form__meta">
+        <span>Kode berlaku selama {formatCountdown(validFor)}</span>
         <span className={isExhausted ? "text-danger" : undefined}>
-          Sisa percobaan: {attemptsLeft} kali
+          Sisa percobaan: {attemptsLeft} dari 3
         </span>
 
         {secondsLeft > 0 ? (
@@ -123,18 +126,9 @@ export function VerifyOtpForm({ email, onBack, onVerified }: VerifyOtpFormProps)
         type="submit"
         className={`auth-form__btn ${isExhausted ? "is-cooldown" : ""}`}
         isLoading={isSubmitting || isVerified}
-        disabled={isExhausted}
+        disabled={!attemptsLeft || !validFor || isResending}
       >
-        {isSubmitting || isVerified ? (
-          "Memproses..."
-        ) : isExhausted ? (
-          "Verifikasi"
-        ) : (
-          <>
-            Verifikasi
-            <ArrowRight size={16} />
-          </>
-        )}
+        {isSubmitting || isVerified ? "Memproses..." : "Verifikasi"}
       </Button>
 
       <Button
@@ -146,8 +140,6 @@ export function VerifyOtpForm({ email, onBack, onVerified }: VerifyOtpFormProps)
         <ArrowLeft size={16} />
         Kembali
       </Button>
-
-      <SecurityNote />
     </form>
   );
 }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Pagination } from "@/components/ui/Pagination";
 import { ArrowLeft } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { MarkAll, NotificationList } from "../components/NotificationList";
@@ -34,14 +35,15 @@ export default function NotificationsView() {
     <div className="nt-panel">
       <NotificationList key={String(unreadOnly) + current}
         items={filtered.slice(start, start + pageSize)} unreadOnly={unreadOnly} />
-      {total > 0 && <footer className="nt-footer">
-        <span>Menampilkan {start + 1} sampai {Math.min(start + pageSize, total)} dari {total} item</span>
-        <nav aria-label="Halaman notifikasi">
-          <button className="nt-button" disabled={current === 1} onClick={() => setPage(current - 1)}>‹ Sebelumnya</button>
-          <span aria-current="page">{current}</span>
-          <button className="nt-button" disabled={current === pages} onClick={() => setPage(current + 1)}>Berikutnya ›</button>
-        </nav>
-      </footer>}
+      <Pagination
+        page={current}
+        pages={pages}
+        total={total}
+        offset={start}
+        shown={Math.min(pageSize, total - start)}
+        unit="item"
+        onPage={setPage}
+      />
     </div>
   </section>;
 }

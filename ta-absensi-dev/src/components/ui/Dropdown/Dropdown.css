@@ -262,7 +262,7 @@
 
 .ui-dropdown__search:focus-within {
   border-color: var(--color-border-focus, #514857);
-  box-shadow: 0 0 0 3px rgba(128, 117, 131, 0.2);
+  box-shadow: none;
 }
 
 .ui-dropdown__search svg {
@@ -302,6 +302,8 @@
   gap: 2px;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -312,23 +314,9 @@
   right: 0;
 }
 
-/* Thin scrollbar for long lists */
+/* Scrollbar disembunyikan; daftar tetap bisa di-scroll */
 .ui-dropdown__list::-webkit-scrollbar {
-  width: 6px;
-}
-
-.ui-dropdown__list::-webkit-scrollbar-track {
-  background: transparent;
-  margin: 6px 0;
-}
-
-.ui-dropdown__list::-webkit-scrollbar-thumb {
-  background-color: var(--color-border, #d1c7d1);
-  border-radius: 999px;
-}
-
-.ui-dropdown__list::-webkit-scrollbar-thumb:hover {
-  background-color: var(--color-border-strong, #b1a8b2);
+  display: none;
 }
 
 /* Menu Item */

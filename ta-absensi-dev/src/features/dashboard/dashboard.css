@@ -173,6 +173,7 @@
   height: 34px;
   border-radius: 8px;
   flex-shrink: 0;
+  transition: background-color 200ms ease-out, color 200ms ease-out;
 }
 .db-badge {
   display: inline-flex;
@@ -204,6 +205,8 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  animation: db-fade-up 300ms ease-out backwards;
+  animation-delay: calc(var(--stagger-index, 0) * 50ms);
 }
 .db-metric header,
 .db-line,
@@ -271,13 +274,29 @@
   gap: 10px 6px;
   align-items: center;
   align-content: start;
+  animation: db-fade-up 300ms ease-out backwards;
+  animation-delay: calc(var(--stagger-index, 0) * 50ms);
   transition:
-    background-color 0.16s ease,
-    border-color 0.16s ease;
+    transform 200ms ease-out,
+    box-shadow 200ms ease-out,
+    background-color 200ms ease-out,
+    border-color 200ms ease-out;
 }
-.db-shortcut:hover {
+.db-shortcut:hover,
+.db-shortcut:focus-visible {
   background: #faf8fb;
   border-color: var(--ink);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px -4px rgba(32, 24, 38, 0.08), 0 2px 6px -2px rgba(32, 24, 38, 0.04);
+}
+.db-shortcut:active {
+  transform: scale(0.98);
+  transition-duration: 100ms;
+}
+.db-shortcut:hover .db-symbol,
+.db-shortcut:focus-visible .db-symbol {
+  background-color: #e4dce8;
+  color: var(--ink);
 }
 .db-shortcut > div {
   grid-column: 1/-1;
@@ -286,6 +305,12 @@
 .db-shortcut > svg {
   justify-self: end;
   color: var(--muted);
+  transition: transform 200ms ease-out, color 200ms ease-out;
+}
+.db-shortcut:hover > svg,
+.db-shortcut:focus-visible > svg {
+  transform: translateX(4px);
+  color: var(--ink);
 }
 .db-split {
   grid-template-columns: 2fr 1fr;
@@ -432,7 +457,13 @@
   display: block;
   height: 16px;
   border-radius: 6px;
-  background: #eeeaf0;
+  background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
+  background-size: 200% 100%;
+  animation: db-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes db-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }
 .db-skeleton i:first-child {
   width: 55%;
@@ -625,5 +656,35 @@
 @media (max-width: 767px) {
   .db {
     padding: 0 0 20px;
+  }
+}
+
+@keyframes db-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .db-metric,
+  .db-shortcut {
+    animation: none;
+    transition: none;
+  }
+  .db-shortcut .db-symbol,
+  .db-shortcut > svg {
+    transition: none;
+  }
+  .db-shortcut:hover,
+  .db-shortcut:focus-visible,
+  .db-shortcut:active,
+  .db-shortcut:hover > svg,
+  .db-shortcut:focus-visible > svg {
+    transform: none;
   }
 }

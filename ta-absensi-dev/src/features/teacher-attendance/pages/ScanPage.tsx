@@ -1,5 +1,8 @@
+import { useAuthStore } from "@/core/store/authStore";
+import { teacherAttendanceService } from "../services/teacherAttendanceService";
+import { isAxiosError } from "axios";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   AlertCircle,
   Camera,
@@ -25,11 +28,10 @@ import {
 } from "../components/parts";
 
 function CameraScanner({
-  onDetected,
-  simulateTo,
+  onDetected, demo,
 }: {
+  demo: boolean;
   onDetected: (raw: string) => void;
-  simulateTo: string;
 }) {
   const readerId = useId();
   const queue = useRef(Promise.resolve());
@@ -196,28 +198,71 @@ function CameraScanner({
         </span>
       </div>
 
-      <div className="text-center mb-2">
+      {demo && <div className="text-center mb-2">
         <Link
-          to={simulateTo}
+          to="."
+          onClick={event => { event.preventDefault(); onDetected("DEMO:HADIR"); }}
           className="small text-secondary text-decoration-underline"
         >
           Simulasikan pindai QR
         </Link>
-      </div>
+      </div>}
     </>
   );
 }
 
+// Local demo responses only. Unknown camera payloads must never imply attendance.
+function verifyDemoScan(raw: string): ScanState {
+  switch (raw.trim()) {
+    case "DEMO:HADIR": return "success-hadir";
+    case "DEMO:PENGGANTI": return "success-pengganti";
+    case "DEMO:EXPIRED": return "expired";
+    case "DEMO:RECORDED": return "already-recorded";
+    case "DEMO:LIMIT": return "rate-limited";
+    case "DEMO:INACTIVE": return "inactive";
+    case "DEMO:CLOSED": return "window-closed";
+    case "DEMO:ABSENT": return "already-absent";
+    default: return "invalid";
+  }
+}
+
 export default function ScanPage() {
+  const location = useLocation();
+  return <ScanSession key={location.key} />;
+}
+
+function ScanSession() {
   const isMobile = useIsMobileDevice();
-  const state = useStateParam<ScanState>("camera");
+  const token = useAuthStore(s => s.token);
+  const demo = !token || token.startsWith("dummy-token-");
+  const navigate = useNavigate();
+  const [error,setError] = useState("");
+  const scenario = useStateParam<ScanState>("camera");
+  const state = demo ? scenario : "camera";
   const [scannedValue, setScannedValue] = useState<string | null>(null);
   const dev = new URLSearchParams(window.location.search).get("device");
   const q = dev ? `?device=${dev}` : "";
 
-  const handleDetected = useCallback((raw: string) => {
+  const [result, setResult] = useState<ScanState | null>(null);
+  useEffect(() => {
+    if (!demo || !scannedValue) return;
+    const timer = window.setTimeout(() => setResult(verifyDemoScan(scannedValue)), 600);
+    return () => window.clearTimeout(timer);
+  }, [scannedValue, demo]);
+
+  const handleDetected = useCallback(async (raw: string) => {
+    setResult(null);
     setScannedValue(raw);
-  }, []);
+    if (!demo) {
+      try {
+        await teacherAttendanceService.confirm({ qr_token: raw });
+        navigate("/kehadiran-guru/riwayat");
+      } catch (err) {
+        setError((isAxiosError(err) && err.response?.data?.message) || "Gagal mengonfirmasi kehadiran.");
+        setResult("invalid");
+      }
+    }
+  }, [demo, navigate]);
 
   // E6-71: scan hanya di HP (Desktop guard sesuai Figma)
   if (!isMobile) {
@@ -282,7 +327,7 @@ export default function ScanPage() {
     </Link>
   );
 
-  const effectiveState: ScanState = scannedValue ? "success-hadir" : state;
+  const effectiveState: ScanState = scannedValue ? (result ?? "verifying") : state;
 
   let body;
   switch (effectiveState) {
@@ -381,7 +426,7 @@ export default function ScanPage() {
           tone="danger"
           icon={<XCircle size={24} />}
           title="QR atau kode tidak dikenali"
-          text="Pastikan Anda memindai QR dari E-Absensi atau periksa huruf dan angka pada kode."
+          text={error || "Pastikan Anda memindai QR dari E-Absensi atau periksa huruf dan angka pada kode."}
         >
           {retry}
           {codeBtn}
@@ -476,16 +521,13 @@ export default function ScanPage() {
                 Coba Lagi
               </Link>
             </div>
-          ) : state === "verifying" ? (
+          ) : effectiveState === "verifying" ? (
             <div className="ta-scan-box p-4 text-center mb-3">
               <Loader2 size={36} className="spinner-border border-0 mb-2" />
               <div className="small">Memverifikasi kode…</div>
             </div>
           ) : (
-            <CameraScanner
-              onDetected={handleDetected}
-              simulateTo={`/kehadiran-guru/scan?state=success-hadir${dev ? `&device=${dev}` : ""}`}
-            />
+            <CameraScanner demo={demo} onDetected={handleDetected} />
           )}
           {codeBtn}
         </div>

@@ -622,11 +622,7 @@ html:has(.lp) {
   color: var(--soft);
 }
 .lp .lp-tile--qr::before {
-  background: radial-gradient(
-    320px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(255, 255, 255, 0.09),
-    transparent 70%
-  );
+  display: none;
 }
 .lp .lp-tile-text {
   position: relative;

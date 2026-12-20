@@ -1,0 +1,52 @@
+.ui-action-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ui-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid #e2e0e7;
+  background: #ffffff;
+  color: #1e1b2e;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.ui-action-btn--sm {
+  height: 28px;
+  min-width: 28px;
+  padding: 0 6px;
+  font-size: 12px;
+}
+
+.ui-action-btn:hover:not(:disabled) {
+  background: #f8f7fa;
+  border-color: #d4d1dc;
+}
+
+.ui-action-btn--edit:hover:not(:disabled) {
+  color: #1d4ed8;
+  border-color: #bfdbfe;
+  background: #eff6ff;
+}
+
+.ui-action-btn--detail:hover:not(:disabled) {
+  color: #1e1b2e;
+  border-color: #d4d1dc;
+  background: #f4f4f5;
+}
+
+.ui-action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

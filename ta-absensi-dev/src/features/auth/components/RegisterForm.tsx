@@ -27,7 +27,7 @@ export function RegisterForm() {
   const password = useWatch({ control, name: "password" }) ?? "";
 
   return (
-    <form onSubmit={onSubmit} noValidate className="auth-card-form">
+    <form onSubmit={onSubmit} noValidate className="auth-card-form registration">
       <div className="auth-card-form__header">
         <h1 className="auth-card-form__title">Daftar Akun Siswa</h1>
         <p className="auth-card-form__subtitle">

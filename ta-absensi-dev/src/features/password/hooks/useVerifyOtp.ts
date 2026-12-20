@@ -1,3 +1,4 @@
+import { demo, pause, requestLimit } from "@/features/auth/utils/demo";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -23,9 +24,9 @@ import type {
 
 const MESSAGES = {
   verified: "Kode berhasil diverifikasi",
-  invalid: "Kode OTP tidak valid. Silakan periksa kembali",
-  expired: "Kode OTP telah kedaluwarsa. Silakan minta kode baru",
-  exhausted: "Batas percobaan habis. Silakan kirim ulang kode baru",
+  invalid: "Kode verifikasi tidak valid.",
+  expired: "Kode verifikasi telah kedaluwarsa. Silakan kirim ulang kode.",
+  exhausted: "Batas percobaan untuk kode ini telah habis. Silakan minta kode verifikasi baru.",
   rateLimited: "Terlalu sering meminta kode. Tunggu 1 menit sebelum mencoba lagi.",
   verifyFailed: "Gagal memverifikasi kode, coba lagi beberapa saat.",
   resendFailed: "Gagal mengirim ulang kode, coba lagi beberapa saat.",
@@ -33,15 +34,18 @@ const MESSAGES = {
 
 function getFeedback(
   status: VerifyOtpStatus,
+  attempts: number,
   validationMessage?: string,
 ): VerifyOtpFeedback | null {
   if (validationMessage) return { tone: "error", message: validationMessage };
 
   switch (status.type) {
+    case "resent":
+      return { tone: "success", message: "Kode baru dikirim. Kode verifikasi sebelumnya otomatis dibatalkan" };
     case "verified":
       return { tone: "success", message: MESSAGES.verified };
     case "invalid":
-      return { tone: "error", message: MESSAGES.invalid };
+      return { tone: "error", message: MESSAGES.invalid + " Sisa percobaan: " + attempts + " kali." };
     case "expired":
       return { tone: "error", message: MESSAGES.expired };
     case "exhausted":
@@ -57,11 +61,13 @@ function getFeedback(
 
 export function useVerifyOtp(
   email: string,
-  { onVerified }: UseVerifyOtpOptions = {},
+  { onVerified, change = false }: UseVerifyOtpOptions = {},
 ) {
   const [status, setStatus] = useState<VerifyOtpStatus>({ type: "idle" });
   const [attemptsLeft, setAttemptsLeft] = useState(OTP_MAX_ATTEMPTS);
   const [secondsLeft, setSecondsLeft] = useState(OTP_COOLDOWN_SECONDS);
+  const [validFor, setValidFor] = useState(300);
+  const [resends, setResends] = useState(0);
   const [isResending, setIsResending] = useState(false);
 
   const form = useForm<VerifyOtpFormValues>({
@@ -71,6 +77,20 @@ export function useVerifyOtp(
     // (sama seperti error dari server), bukan menyala-mati saat mengetik.
     reValidateMode: "onSubmit",
   });
+
+  const quotaBlocked = secondsLeft > 60;
+  const stopped = validFor <= 0 || attemptsLeft <= 0 || ["verified", "expired", "exhausted"].includes(status.type);
+  useEffect(() => {
+    if (stopped) return;
+    const timer = window.setTimeout(() => {
+      setValidFor(Math.max(0, validFor - 1));
+      if (validFor <= 1 && !quotaBlocked) {
+        setStatus({ type: "expired" });
+        setSecondsLeft(0);
+      }
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [validFor, stopped, quotaBlocked]);
 
   // Hitung mundur sebelum "Kirim ulang" aktif.
   useEffect(() => {
@@ -84,13 +104,18 @@ export function useVerifyOtp(
     setStatus({ type: "idle" });
 
     try {
-      await verifyPasswordResetOtp(email, code);
+      if (demo) {
+        await pause();
+        if (code === "000000" || validFor <= 0) throw new OtpExpiredError();
+        if (code !== String(123456 + resends)) throw new OtpInvalidError();
+      } else await verifyPasswordResetOtp(email, code, change);
       setStatus({ type: "verified" });
       onVerified?.();
     } catch (error) {
       if (error instanceof OtpExpiredError) {
         // Kedaluwarsa tidak mengurangi percobaan; kirim ulang langsung tersedia.
         setStatus({ type: "expired" });
+        setValidFor(0);
         setSecondsLeft(0);
         return;
       }
@@ -129,10 +154,19 @@ export function useVerifyOtp(
   const resend = async () => {
     setIsResending(true);
     try {
-      await requestPasswordResetOtp(email, { isResend: true });
+      if (demo) {
+        await pause();
+        if (resends >= 3 || email.startsWith("resend@")) {
+          setStatus({ type: "failed", message: requestLimit });
+          setSecondsLeft(3600);
+          return;
+        }
+        setResends(count => count + 1);
+      } else await requestPasswordResetOtp(email, { isResend: true, change });
+      setValidFor(300);
       form.reset({ code: "" });
       setAttemptsLeft(OTP_MAX_ATTEMPTS);
-      setStatus({ type: "idle" });
+      setStatus({ type: "resent" });
       setSecondsLeft(OTP_COOLDOWN_SECONDS);
     } catch (error) {
       if (error instanceof OtpRateLimitError) {
@@ -160,6 +194,7 @@ export function useVerifyOtp(
     onSubmit,
     onCodeEdited,
     resend,
+    validFor,
     attemptsLeft,
     secondsLeft,
     isSubmitting,
@@ -167,7 +202,7 @@ export function useVerifyOtp(
     isVerified,
     isExhausted,
     isExpired,
-    feedback: getFeedback(status, validationMessage),
+    feedback: getFeedback(status, attemptsLeft, validationMessage),
     // Kotak merah: belum lengkap, kode salah, atau kedaluwarsa.
     isCodeInvalid:
       Boolean(validationMessage) ||
@@ -179,6 +214,6 @@ export function useVerifyOtp(
       status.type === "expired" ||
       status.type === "verified",
     // Kotak tidak bisa diisi saat memproses, sukses, atau percobaan habis.
-    isCodeLocked: isSubmitting || isResending || isVerified || isExhausted,
+    isCodeLocked: isSubmitting || isResending || isVerified || isExhausted || isExpired || !validFor || !attemptsLeft,
   };
 }
