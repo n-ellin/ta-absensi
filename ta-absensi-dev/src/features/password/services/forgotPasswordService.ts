@@ -86,10 +86,10 @@ export async function requestPasswordResetOtp(
 ): Promise<void> {
   try {
     await api.post(
-      options.isResend
-        ? "/auth/forgot-password/resend"
-        : "/auth/forgot-password",
-      { email },
+      options.change
+        ? `/auth/change-password/${options.isResend ? "resend" : "request"}`
+        : `/auth/forgot-password${options.isResend ? "/resend" : ""}`,
+      options.change ? {} : { email },
     );
   } catch (error) {
     if (isCooldownRateLimit(error)) {
@@ -102,7 +102,7 @@ export async function requestPasswordResetOtp(
   }
 
   // Kode lama sudah di-invalidate backend saat kirim ulang berhasil.
-  if (options.isResend) clearPendingOtp();
+  clearPendingOtp();
 }
 
 // Backend memvalidasi OTP bersamaan dengan penyimpanan kata sandi baru
@@ -111,8 +111,8 @@ export async function requestPasswordResetOtp(
 let pendingOtp: PendingOtp | null = null;
 
 /** Kode OTP tersimpan untuk surel terkait; null bila belum ada atau surel berbeda. */
-export function getPendingOtpCode(email: string): string | null {
-  return pendingOtp?.email === email ? pendingOtp.code : null;
+export function getResetToken(email: string, change: boolean): string | null {
+  return pendingOtp?.email === email && pendingOtp.change === change ? pendingOtp.token : null;
 }
 
 /** Buang kode OTP tersimpan (setelah reset sukses atau kirim ulang berhasil). */
@@ -123,6 +123,11 @@ export function clearPendingOtp(): void {
 export async function verifyPasswordResetOtp(
   email: string,
   code: string,
+  change: boolean,
 ): Promise<void> {
-  pendingOtp = { email, code };
+  const { data } = await api.post<{ data: { reset_token: string } }>(
+    change ? "/auth/change-password/verify-otp" : "/auth/forgot-password/verify-otp",
+    change ? { code } : { email, code },
+  );
+  pendingOtp = { email, change, token: data.data.reset_token };
 }

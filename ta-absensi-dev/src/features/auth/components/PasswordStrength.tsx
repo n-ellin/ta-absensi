@@ -46,7 +46,7 @@ export function PasswordStrength({
         </span>
         {hasValue && (
           <span className="fw-medium" style={{ color: meta.color }}>
-            {level === "strong" ? meta.label : `${meta.label} · ${passed}/${total}`}
+            {`${meta.label} · ${passed}/${total}`}
           </span>
         )}
       </div>

@@ -1,0 +1,62 @@
+.web-only {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  gap: 24px;
+  text-align: center;
+  color: var(--color-brand-primary);
+  background: white;
+}
+
+.web-only__brand {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.web-only__icon {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: #f9f5f5;
+}
+
+.web-only section {
+  width: min(100%, 327px);
+}
+
+.web-only h1 {
+  font-size: 22px;
+  line-height: 1.5;
+  font-weight: 700;
+  margin: 0 0 12px;
+}
+
+.web-only p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  margin: 0 0 24px;
+}
+
+.web-only .btn {
+  min-height: 49px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.web-only .btn + .btn {
+  margin-top: 12px;
+}
+
+.web-only--app section { width: min(100%, 358px); }
+.web-only--app h1 { line-height: 30px; margin-bottom: 8px; }
+.web-only--app p { font-size: 14px; }
+.web-only--app .btn { min-height: 44px; border-radius: 12px; }

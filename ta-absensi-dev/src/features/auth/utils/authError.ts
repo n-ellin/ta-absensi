@@ -4,6 +4,7 @@ import type { LoginErrorType } from "../interface/loginError";
 
 // Utama: "code" dari envelope BE
 const CODE_TO_TYPE: Record<string, LoginErrorType> = {
+  AUTH_ACCOUNT_NOT_FOUND: "account_not_found",
   AUTH_INVALID_CREDENTIALS: "invalid_credentials",
   AUTH_ACCOUNT_LOCKED: "locked",
   AUTH_ACCOUNT_INACTIVE: "disabled",

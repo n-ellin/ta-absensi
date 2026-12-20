@@ -108,6 +108,12 @@ export function LoginForm() {
         />
       )}
 
+      {errors.email?.type === "invalid_format" && (
+        <p className="auth-card-form__note d-none d-lg-block">
+          Baru dibuatkan akun staf oleh Admin? Gunakan Lupa Kata Sandi atau
+          Login dengan Google.
+        </p>
+      )}
       <p className="auth-card-form__footer">
         Siswa baru?{" "}
         <Link to="/register" className="auth-card-form__link">

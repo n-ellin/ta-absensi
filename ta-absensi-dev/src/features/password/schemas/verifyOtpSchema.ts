@@ -1,13 +1,15 @@
 import { z } from "zod";
 
-export const OTP_LENGTH = 6;
+import { demo } from "@/features/auth/utils/demo";
+
+export const OTP_LENGTH = demo ? 6 : Number(import.meta.env.VITE_OTP_LENGTH || 8);
 
 export const verifyOtpSchema = z.object({
   code: z
     .string()
     .regex(
-      new RegExp(`^\\d{${OTP_LENGTH}}$`),
-      `Masukkan ${OTP_LENGTH} digit kode OTP secara lengkap`,
+      new RegExp(`^${demo ? "[0-9]" : "[A-Z0-9]"}{${OTP_LENGTH}}$`),
+      `Masukkan ${OTP_LENGTH} karakter kode verifikasi secara lengkap`,
     ),
 });
 
