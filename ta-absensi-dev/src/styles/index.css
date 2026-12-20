@@ -4,6 +4,7 @@
 @import "bootstrap/dist/css/bootstrap.min.css" layer(bootstrap);
 @import "tailwindcss/utilities.css" layer(utilities);
 @import "../components/ui/Dropdown/Dropdown.css";
+@import "../components/ui/fields.css";
 
 /* =========================================================
    Design tokens E-Absensi
@@ -804,10 +805,10 @@ input:-webkit-autofill:active {
   outline: 2px solid var(--color-border-focus);
   outline-offset: 1px;
 }
-input:focus-visible,
+input:not(.ui-search__input):focus-visible,
 select:focus-visible,
 textarea:focus-visible,
-[type="search"]:focus-visible {
+[type="search"]:not(.ui-search__input):focus-visible {
   outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
 }

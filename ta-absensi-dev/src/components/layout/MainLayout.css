@@ -133,7 +133,7 @@ body:has(.app-shell) {
 .app-sidebar__group {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 8px;
 }
 
 .app-sidebar__divider {
@@ -227,8 +227,8 @@ body:has(.app-shell) {
 .app-sidebar__submenu {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 2px 0 6px;
+  gap: 6px;
+  padding: 4px 0 8px;
 }
 
 .app-sidebar__subitem {

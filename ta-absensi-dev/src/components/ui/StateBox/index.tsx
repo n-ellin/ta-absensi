@@ -14,7 +14,11 @@ export function StateBox({
     return (
       <div className="placeholder-glow" aria-busy="true">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="placeholder col-12 rounded mb-2 py-3" />
+          <div
+            key={i}
+            className="placeholder col-12 rounded mb-2 py-3"
+            style={{ backgroundColor: "#e5e7eb" }}
+          />
         ))}
       </div>
     );

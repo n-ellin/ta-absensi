@@ -13,9 +13,13 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   rightElement?: ReactNode;
   error?: string;
   helperText?: string;
+  successText?: string;
+  active?: boolean;
   locked?: boolean;
   containerClassName?: string;
 }
+
+type FieldState = "default" | "active" | "error" | "success" | "disabled" | "locked";
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   (
@@ -25,17 +29,33 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       rightElement,
       error,
       helperText,
+      successText,
+      active = false,
       locked = false,
       id,
       className = "",
       containerClassName = "mb-3",
       readOnly,
+      required,
+      disabled,
       ...props
     },
     ref,
   ) => {
     const autoId = useId();
     const inputId = id ?? autoId;
+    const hintId = `${inputId}-hint`;
+    const state: FieldState = error
+      ? "error"
+      : disabled
+        ? "disabled"
+        : locked || readOnly
+          ? "locked"
+          : active
+            ? "active"
+            : successText
+              ? "success"
+              : "default";
 
     const resolvedRightElement =
       rightElement ??
@@ -47,23 +67,22 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 
     const classes = [
       "form-control",
+      "ui-field__control",
       icon ? "border-start-0" : "",
       resolvedRightElement ? "border-end-0" : "",
-      error ? "is-invalid" : "",
-      locked ? "auth-input--locked" : "",
       className,
     ]
       .filter(Boolean)
       .join(" ");
 
+    const hint = error ?? successText ?? helperText;
+
     return (
-      <div className={containerClassName}>
+      <div className={`ui-field ui-field--${state} ${containerClassName}`.trim()}>
         {label && (
-          <label
-            htmlFor={inputId}
-            className="form-label small fw-semibold mb-1"
-          >
+          <label htmlFor={inputId} className="ui-field__label">
             {label}
+            {required && <span className="ui-field__required" aria-hidden="true">*</span>}
           </label>
         )}
 
@@ -79,7 +98,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             id={inputId}
             className={classes}
             aria-invalid={!!error}
+            aria-describedby={hint ? hintId : undefined}
             readOnly={readOnly ?? locked}
+            disabled={disabled}
+            required={required}
             {...props}
           />
 
@@ -91,11 +113,14 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         </div>
 
         {error ? (
-          <ErrorText message={error} />
+          <ErrorText id={hintId} message={error} />
         ) : (
-          helperText && (
-            <p className="text-muted small mt-1 mb-0" style={{ fontSize: "0.75rem" }}>
-              {helperText}
+          hint && (
+            <p
+              id={hintId}
+              className={`ui-field__${successText ? "success" : "help"}`}
+            >
+              {hint}
             </p>
           )
         )}
