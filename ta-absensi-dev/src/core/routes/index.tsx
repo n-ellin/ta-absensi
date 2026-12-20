@@ -3,6 +3,7 @@ import { createBrowserRouter, Outlet } from "react-router-dom";
 import lazyWithRetry from "./lazyWithRetry";
 import ProtectedRoute from "./ProtectedRoute";
 import RoleRoute from "./RoleRoute";
+import MainLayout from "@/components/layout/MainLayout";
 import PageLoader from "@/components/ui/PageLoader";
 
 const ErrorPage = lazyWithRetry(() =>
@@ -31,28 +32,28 @@ const ResetPasswordPage = lazyWithRetry(
   () => import("@/features/password/pages/ResetPasswordPage"),
 );
 const AttendanceChecklistPage = lazyWithRetry(
-  () => import("@/features/student-attendance/pages/AttendanceChecklistPage").then((m)=>({default:(m as any).default ?? Object.values(m)[0] as any})),
+  () => import("@/features/student-attendance/pages/AttendanceChecklistPage").then((m) => ({ default: (m as any).default ?? Object.values(m)[0] as any })),
 );
 const AttendanceListPage = lazyWithRetry(
-  () => import("@/features/student-attendance/pages/AttendanceListPage").then((m)=>({default:(m as any).default ?? Object.values(m)[0] as any})),
+  () => import("@/features/student-attendance/pages/AttendanceListPage").then((m) => ({ default: (m as any).default ?? Object.values(m)[0] as any })),
 );
 const AttendanceRecapPage = lazyWithRetry(
-  () => import("@/features/student-attendance/pages/AttendanceRecapPage").then((m)=>({default:(m as any).default ?? Object.values(m)[0] as any})),
+  () => import("@/features/student-attendance/pages/AttendanceRecapPage").then((m) => ({ default: (m as any).default ?? Object.values(m)[0] as any })),
 );
 const MyAttendancePage = lazyWithRetry(
-  () => import("@/features/student-attendance/pages/MyAttendancePage").then((m)=>({default:(m as any).default ?? Object.values(m)[0] as any})),
+  () => import("@/features/student-attendance/pages/MyAttendancePage").then((m) => ({ default: (m as any).default ?? Object.values(m)[0] as any })),
 );
 const LeaveRequestSubmitPage = lazyWithRetry(
-  () => import("@/features/student-attendance/pages/LeaveRequestSubmitPage").then((m)=>({default:(m as any).default ?? Object.values(m)[0] as any})),
+  () => import("@/features/student-attendance/pages/LeaveRequestSubmitPage").then((m) => ({ default: (m as any).default ?? Object.values(m)[0] as any })),
 );
 const LeaveRequestStatusPage = lazyWithRetry(
-  () => import("@/features/student-attendance/pages/LeaveRequestStatusPage").then((m)=>({default:(m as any).default ?? Object.values(m)[0] as any})),
+  () => import("@/features/student-attendance/pages/LeaveRequestStatusPage").then((m) => ({ default: (m as any).default ?? Object.values(m)[0] as any })),
 );
 const LeaveRequestReviewPage = lazyWithRetry(
-  () => import("@/features/student-attendance/pages/LeaveRequestReviewPage").then((m)=>({default:(m as any).default ?? Object.values(m)[0] as any})),
+  () => import("@/features/student-attendance/pages/LeaveRequestReviewPage").then((m) => ({ default: (m as any).default ?? Object.values(m)[0] as any })),
 );
 const PermissionLetterPage = lazyWithRetry(
-  () => import("@/features/student-attendance/pages/PermissionLetterPage").then((m)=>({default:(m as any).default ?? Object.values(m)[0] as any})),
+  () => import("@/features/student-attendance/pages/PermissionLetterPage").then((m) => ({ default: (m as any).default ?? Object.values(m)[0] as any })),
 );
 
 // Ganti Kata Sandi hanya untuk pengguna yang sudah login. Namun LoginForm
@@ -116,6 +117,12 @@ const router = createBrowserRouter([
             path: "permission-letters",
             element: <RoleRoute roles={["admin", "waka_kurikulum", "waka_kesiswaan", "guru_mapel", "wali_kelas", "siswa_inti"]} />,
             children: [{ index: true, element: withSuspense(<PermissionLetterPage />) }],
+          },
+          {
+            element: <MainLayout />,
+            children: [
+              { index: true, element: withSuspense(<DashboardPage />) },
+            ],
           },
         ],
       },
