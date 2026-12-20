@@ -1,3 +1,4 @@
+import { demo, pause, takenNisn } from "../utils/demo";
 import { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -22,7 +23,10 @@ export function useCompleteGoogleProfile() {
   const { setAuth } = useAuth();
 
   const googleState =
-    (location.state as GoogleRegistrationState | null) ?? null;
+    (location.state as GoogleRegistrationState | null) ??
+    (demo && !new URLSearchParams(location.search).has("expired")
+      ? { idToken: "demo", name: "Violitta", email: "violitta@example.org" }
+      : null);
   const hasValidSession = Boolean(
     googleState?.idToken && googleState?.email,
   );
@@ -55,6 +59,19 @@ export function useCompleteGoogleProfile() {
     setServerError(null);
 
     try {
+      if (demo) {
+        await pause();
+        if (takenNisn(values.nisn)) {
+          form.setError("nisn", { message: "NISN sudah terdaftar" });
+        } else if (values.nisn === "1111111111") {
+          setServerError("Akun Google ini sudah terhubung ke akun lain");
+        } else if (values.nisn === "2222222222") {
+          setServerError("Autentikasi Google gagal, silakan coba lagi");
+        } else {
+          navigate("/login", { replace: true, state: { registerSuccess: true } });
+        }
+        return;
+      }
       const res = await AuthServices.googleLogin({
         id_token: googleState.idToken,
         nisn: values.nisn,

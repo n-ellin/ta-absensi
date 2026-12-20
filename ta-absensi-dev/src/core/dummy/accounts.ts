@@ -1,5 +1,5 @@
 import type { AuthData, User } from "@/features/auth/interface/auth";
-import type { Role } from "./session";
+import { ALL_ROLES, type Role } from "./session";
 
 export interface DummyAccount {
   email: string;
@@ -98,6 +98,17 @@ export const DUMMY_ACCOUNTS: DummyAccount[] = [
       nisn: "0079876543",
       is_active: true,
       roles: ["siswa"],
+    },
+  },
+  {
+    email: "gabungan@smk.sch.id",
+    password: DUMMY_PASSWORD,
+    user: {
+      id: 9,
+      name: "Akun Gabungan (Semua Role)",
+      email: "gabungan@smk.sch.id",
+      is_active: true,
+      roles: [...ALL_ROLES],
     },
   },
 ];

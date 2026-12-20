@@ -3,7 +3,7 @@ import api from "@/core/api/api";
 import type { ApiErrorBody } from "../interface";
 import {
   clearPendingOtp,
-  getPendingOtpCode,
+  getResetToken,
   getRetryAfterSeconds,
   OtpRateLimitError,
 } from "./forgotPasswordService";
@@ -46,18 +46,19 @@ function mapResetError(error: unknown): unknown {
 export async function resetPassword(
   email: string,
   newPassword: string,
+  change: boolean,
 ): Promise<void> {
-  const code = getPendingOtpCode(email);
-  if (!code) {
+  const token = getResetToken(email, change);
+  if (!token) {
     throw new Error(
       "Kode OTP belum diverifikasi. Silakan minta kode baru dan ulangi verifikasi.",
     );
   }
 
   try {
-    await api.post("/auth/forgot-password/verify", {
-      email,
-      code,
+    await api.post(change ? "/auth/change-password/confirm" : "/auth/forgot-password/reset", {
+      reset_token: token,
+      confirm_password: newPassword,
       new_password: newPassword,
     });
   } catch (error) {

@@ -23,6 +23,7 @@ export const registerSchema = z
     password: z
       .string()
       .min(1, "Kata sandi wajib diisi")
+      .min(8, "Kata sandi minimal 8 karakter")
       .max(72, "Kata sandi maksimal 72 karakter")
       .refine((v) => !/\s/.test(v), "Kata sandi tidak boleh mengandung spasi")
       .refine(

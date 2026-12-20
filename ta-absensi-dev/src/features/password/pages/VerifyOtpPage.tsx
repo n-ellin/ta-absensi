@@ -1,18 +1,10 @@
 import { useEffect, useRef } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
-import { AuthCenteredLayout } from "@/components/layout/AuthCenteredLayout";
-import { Stepper } from "@/components/ui/Stepper";
+import { PasswordLayout } from "../components/PasswordLayout";
+import { demo } from "@/features/auth/utils/demo";
 import { VerifyOtpForm } from "../components/VerifyOtpForm";
-import {
-  PASSWORD_FLOWS,
-  PASSWORD_FLOW_STEPS,
-} from "../config/passwordFlow";
+import { PASSWORD_FLOWS } from "../config/passwordFlow";
 import type { PasswordFlow } from "../interface";
-import {
-  IS_OTP_SIMULATED,
-  SIMULATED_EXPIRED_CODE,
-  SIMULATED_VALID_CODE,
-} from "../services/forgotPasswordService";
 
 // Hanya dev: agar halaman ini bisa dibuka langsung lewat URL tanpa lewat langkah 1.
 const DEV_FALLBACK_EMAIL = "k@gmail.com";
@@ -31,7 +23,7 @@ export default function VerifyOtpPage({ flow = "forgot" }: VerifyOtpPageProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const stateEmail = (location.state as { email?: string } | null)?.email;
-  const email = stateEmail ?? (IS_OTP_SIMULATED ? DEV_FALLBACK_EMAIL : undefined);
+  const email = stateEmail ?? (demo ? DEV_FALLBACK_EMAIL : undefined);
   const timerRef = useRef<number | undefined>(undefined);
 
   useEffect(() => () => window.clearTimeout(timerRef.current), []);
@@ -40,24 +32,9 @@ export default function VerifyOtpPage({ flow = "forgot" }: VerifyOtpPageProps) {
   if (!email) return <Navigate to={config.paths.start} replace />;
 
   return (
-    <AuthCenteredLayout
-      header={<Stepper steps={PASSWORD_FLOW_STEPS} currentStep={1} />}
-      footer={
-        IS_OTP_SIMULATED && (
-          <p className="text-secondary small mb-0">
-            Mode simulasi: belum terhubung ke backend, jadi tidak ada kode yang
-            benar-benar dikirim atau diverifikasi. Kode{" "}
-            <code>{SIMULATED_VALID_CODE}</code> dianggap benar,{" "}
-            <code>{SIMULATED_EXPIRED_CODE}</code> kedaluwarsa, kode lain tidak
-            valid. Tambahkan <code>?simulate=error</code>,{" "}
-            <code>?simulate=limit</code>, <code>?simulate=invalid</code>,{" "}
-            <code>?simulate=expired</code>, atau <code>?simulate=valid</code> di
-            URL untuk memaksa hasil.
-          </p>
-        )
-      }
-    >
+    <PasswordLayout flow={flow} step={1}>
       <VerifyOtpForm
+        change={flow === "change"}
         email={email}
         onBack={() => navigate(config.paths.start)}
         onVerified={() => {
@@ -71,6 +48,6 @@ export default function VerifyOtpPage({ flow = "forgot" }: VerifyOtpPageProps) {
           );
         }}
       />
-    </AuthCenteredLayout>
+    </PasswordLayout>
   );
 }
