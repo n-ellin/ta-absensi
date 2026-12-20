@@ -1,0 +1,180 @@
+.school-report {
+  color: var(--color-text-primary);
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  font-size: 14px;
+}
+.school-report header,
+.school-report nav,
+.school-report .filters,
+.school-report .metrics,
+.school-report footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.school-report header {
+  justify-content: space-between;
+}
+.school-report h1 {
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 700;
+  margin: 0;
+}
+.school-report h2 {
+  font-size: 18px;
+  font-weight: 650;
+}
+.school-report p {
+  margin: 4px 0;
+  color: var(--color-text-secondary);
+}
+.school-report .panel,
+.school-report .filters,
+.school-report .metrics > div {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border-light);
+  border-radius: 12px;
+  padding: 20px;
+}
+.school-report .filters label {
+  display: grid;
+  gap: 5px;
+  font-weight: 550;
+}
+.school-report .metrics > div {
+  flex: 1;
+  min-width: 130px;
+}
+.school-report strong.metric {
+  font-size: 26px;
+  display: block;
+}
+.school-report .scroll {
+  overflow-x: auto;
+}
+.school-report table {
+  width: 100%;
+  white-space: nowrap;
+  border-collapse: collapse;
+}
+.school-report td,
+.school-report th {
+  padding: 12px;
+  border-bottom: 1px solid var(--color-border-light);
+  text-align: left;
+}
+.school-report th {
+  background: var(--color-surface-muted);
+}
+.school-report form {
+  display: grid;
+  gap: 12px;
+}
+.school-report footer {
+  justify-content: flex-end;
+}
+.school-report .empty {
+  text-align: center;
+  padding: 48px 16px;
+}
+
+@media (max-width: 600px) {
+  .school-report .filters label {
+    flex: 1;
+    min-width: 125px;
+  }
+  .school-report .panel,
+  .school-report .filters {
+    padding: 12px;
+  }
+  .school-report header {
+    align-items: flex-start;
+  }
+  .school-report .btn {
+    min-height: 40px;
+  }
+}
+
+.school-report {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.school-report .filters {
+  align-items: flex-end;
+}
+.school-report .filters label,
+.school-report .report-period {
+  display: grid;
+  gap: 6px;
+}
+.school-report .btn.w-100 {
+  width: auto !important;
+  display: inline-flex !important;
+  border-radius: var(--radius-md);
+  font-size: 0.8125rem;
+}
+.school-report .btn-dark,
+.school-report .btn[aria-pressed="true"],
+.school-report nav a.active {
+  background: var(--color-brand-primary);
+  color: white;
+  border-color: var(--color-brand-primary);
+}
+.school-report nav a {
+  text-decoration: none;
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-light);
+  color: var(--color-text-primary);
+}
+.school-report .metrics {
+  align-items: stretch;
+}
+.school-report .metric {
+  font-variant-numeric: tabular-nums;
+}
+.school-report td .btn + .btn {
+  margin-left: 4px;
+}
+.school-report .panel {
+  min-width: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .school-report,
+  .school-report .panel,
+  .school-report .metrics {
+    animation: report-enter 0.18s ease-out both;
+  }
+  .school-report .btn,
+  .school-report nav a {
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
+  }
+  @keyframes report-enter {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .school-report .placeholder-glow .placeholder,
+  .school-report .spinner-border {
+    animation: none;
+  }
+}
+@media (max-width: 600px) {
+  .school-report .filters > * {
+    flex: 1 1 145px;
+    min-width: 0;
+  }
+}
