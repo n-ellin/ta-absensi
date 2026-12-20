@@ -51,10 +51,10 @@ export function LoginForm() {
 
         <Input
           label="Surel"
-          type="email"
+          type="text"
           icon={<Mail size={16} />}
-          placeholder="Masukkan surel"
-          autoComplete="email"
+          placeholder="Masukkan surel / username"
+          autoComplete="username"
           spellCheck={false}
           error={errors.email?.message}
           {...register("email")}
@@ -128,3 +128,4 @@ export function LoginForm() {
     </>
   );
 }
+

@@ -2,6 +2,7 @@ import { Suspense, type ReactElement } from "react";
 import { createBrowserRouter, Outlet } from "react-router-dom";
 import lazyWithRetry from "./lazyWithRetry";
 import ProtectedRoute from "./ProtectedRoute";
+import RoleRoute from "./RoleRoute";
 import PageLoader from "@/components/ui/PageLoader";
 
 const ErrorPage = lazyWithRetry(() =>
@@ -15,8 +16,10 @@ const RegisterPage = lazyWithRetry(
 const LoginPage = lazyWithRetry(
   () => import("@/features/auth/pages/LoginPage"),
 );
-const DashboardPage = lazyWithRetry(
-  () => import("@/features/dashboard/pages/DashboardPage"),
+const DashboardPage = lazyWithRetry(() =>
+  import("@/features/dashboard/pages/DashboardPage").then((m) => ({
+    default: (m as any).default ?? (m as any).DashboardPage,
+  })),
 );
 const ForgotPasswordPage = lazyWithRetry(
   () => import("@/features/password/pages/ForgotPasswordPage"),
@@ -26,6 +29,30 @@ const VerifyOtpPage = lazyWithRetry(
 );
 const ResetPasswordPage = lazyWithRetry(
   () => import("@/features/password/pages/ResetPasswordPage"),
+);
+const AttendanceChecklistPage = lazyWithRetry(
+  () => import("@/features/student-attendance/pages/AttendanceChecklistPage").then((m)=>({default:(m as any).default ?? Object.values(m)[0] as any})),
+);
+const AttendanceListPage = lazyWithRetry(
+  () => import("@/features/student-attendance/pages/AttendanceListPage").then((m)=>({default:(m as any).default ?? Object.values(m)[0] as any})),
+);
+const AttendanceRecapPage = lazyWithRetry(
+  () => import("@/features/student-attendance/pages/AttendanceRecapPage").then((m)=>({default:(m as any).default ?? Object.values(m)[0] as any})),
+);
+const MyAttendancePage = lazyWithRetry(
+  () => import("@/features/student-attendance/pages/MyAttendancePage").then((m)=>({default:(m as any).default ?? Object.values(m)[0] as any})),
+);
+const LeaveRequestSubmitPage = lazyWithRetry(
+  () => import("@/features/student-attendance/pages/LeaveRequestSubmitPage").then((m)=>({default:(m as any).default ?? Object.values(m)[0] as any})),
+);
+const LeaveRequestStatusPage = lazyWithRetry(
+  () => import("@/features/student-attendance/pages/LeaveRequestStatusPage").then((m)=>({default:(m as any).default ?? Object.values(m)[0] as any})),
+);
+const LeaveRequestReviewPage = lazyWithRetry(
+  () => import("@/features/student-attendance/pages/LeaveRequestReviewPage").then((m)=>({default:(m as any).default ?? Object.values(m)[0] as any})),
+);
+const PermissionLetterPage = lazyWithRetry(
+  () => import("@/features/student-attendance/pages/PermissionLetterPage").then((m)=>({default:(m as any).default ?? Object.values(m)[0] as any})),
 );
 
 // Ganti Kata Sandi hanya untuk pengguna yang sudah login. Namun LoginForm
@@ -50,6 +77,46 @@ const router = createBrowserRouter([
         element: <ProtectedRoute />,
         children: [
           { index: true, element: withSuspense(<DashboardPage />) },
+          {
+            path: "attendance/checklist/:scheduleId",
+            element: <RoleRoute roles={["guru_mapel", "wali_kelas"]} />,
+            children: [{ index: true, element: withSuspense(<AttendanceChecklistPage />) }],
+          },
+          {
+            path: "attendance",
+            element: <RoleRoute roles={["admin", "waka_kurikulum", "waka_kesiswaan", "guru_mapel", "wali_kelas"]} />,
+            children: [{ index: true, element: withSuspense(<AttendanceListPage />) }],
+          },
+          {
+            path: "attendance/recap",
+            element: <RoleRoute roles={["admin", "waka_kurikulum", "waka_kesiswaan", "guru_mapel", "wali_kelas"]} />,
+            children: [{ index: true, element: withSuspense(<AttendanceRecapPage />) }],
+          },
+          {
+            path: "my-attendance",
+            element: <RoleRoute roles={["siswa", "siswa_inti"]} />,
+            children: [{ index: true, element: withSuspense(<MyAttendancePage />) }],
+          },
+          {
+            path: "leave-requests/new",
+            element: <RoleRoute roles={["siswa", "siswa_inti"]} />,
+            children: [{ index: true, element: withSuspense(<LeaveRequestSubmitPage />) }],
+          },
+          {
+            path: "leave-requests/status",
+            element: <RoleRoute roles={["siswa", "siswa_inti"]} />,
+            children: [{ index: true, element: withSuspense(<LeaveRequestStatusPage />) }],
+          },
+          {
+            path: "leave-requests/review",
+            element: <RoleRoute roles={["wali_kelas"]} />,
+            children: [{ index: true, element: withSuspense(<LeaveRequestReviewPage />) }],
+          },
+          {
+            path: "permission-letters",
+            element: <RoleRoute roles={["admin", "waka_kurikulum", "waka_kesiswaan", "guru_mapel", "wali_kelas", "siswa_inti"]} />,
+            children: [{ index: true, element: withSuspense(<PermissionLetterPage />) }],
+          },
         ],
       },
       // Halaman auth tanpa login
@@ -107,3 +174,5 @@ const router = createBrowserRouter([
 ]);
 
 export default router;
+
+
