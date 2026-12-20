@@ -1,4 +1,5 @@
 import { Dropdown } from "@/components/ui/Dropdown";
+import { Input } from "@/components/ui/Input";
 import { useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { Controller, useForm } from "react-hook-form";
@@ -6,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Lock, Pencil, X } from "lucide-react";
 import { useToast } from "@/components/ui/Toast";
-import { AKUN_GURU, newId, useMaster, type Guru, type Mapel } from "../data/store";
+import { newId, useMaster, type Guru, type Mapel } from "../data/store";
 import {
   ButtonLink,
   Card,
@@ -24,23 +25,47 @@ import {
   StatusBadge,
   TagPill,
   norm,
+  useDebouncedValue,
   usePaged,
+  useServerList,
   useSim,
   type Column,
 } from "../components/common";
 
+import { useHasRole } from "@/core/dummy/session";
+import { useAuthStore } from "@/core/store/authStore";
+import { masterDataService } from "../services/masterDataService";
+
 export function GuruList() {
   const { guru, mapel } = useMaster();
+  const canWrite = useHasRole("admin", "waka_kurikulum");
+  const token = useAuthStore((s) => s.token);
+  const demo = !token || token.startsWith("dummy-token-");
   const [sim] = useSim();
   const [q, setQ] = useState("");
+  const dq = useDebouncedValue(q.trim(), 300);
   const [mf, setMf] = useState("");
 
-  const rows = guru.filter(
-    (g) =>
-      (!q || norm(g.nama).includes(norm(q)) || g.nip.includes(q)) &&
-      (!mf || g.mapelIds.includes(mf)),
+  const rows = demo
+    ? guru.filter(
+        (g) =>
+          (!q || norm(g.nama).includes(norm(q)) || g.nip.includes(q)) &&
+          (!mf || g.mapelIds.includes(mf)),
+      )
+    : [];
+  const demoPg = usePaged(rows, `${q}|${mf}`);
+  const srvPg = useServerList(
+    !demo,
+    (page, limit) =>
+      masterDataService.listTeachersPage({
+        page,
+        limit,
+        q: dq || undefined,
+        subject_id: mf ? Number(mf) : undefined,
+      }),
+    `${token ?? ""}|${dq}|${mf}|${guru.length}`,
   );
-  const pg = usePaged(rows, `${q}|${mf}`);
+  const pg = demo ? demoPg : srvPg;
 
   const cols: Column<Guru>[] = [
     { header: "NO", render: () => null },
@@ -61,14 +86,14 @@ export function GuruList() {
       ),
     },
     { header: "Status", align: "center", badge: true, render: (g) => <StatusBadge aktif={g.aktif} /> },
-    {
+    ...(canWrite ? [{
       header: "Aksi",
       render: (g) => (
         <Link to={`/data-master/guru/${g.id}/ubah`} className="md-btn md-btn--outline md-btn--sm">
           <Pencil size={13} /> Ubah
         </Link>
       ),
-    },
+    }] : []),
   ];
 
   return (
@@ -76,9 +101,11 @@ export function GuruList() {
       <PageHeader
         title="Daftar Guru"
         action={
-          <ButtonLink to="/data-master/guru/tambah" plus>
-            Tambah Data Guru
-          </ButtonLink>
+          canWrite ? (
+            <ButtonLink to="/data-master/guru/tambah" plus>
+              Tambah Data Guru
+            </ButtonLink>
+          ) : undefined
         }
       />
       <FilterBar>
@@ -110,7 +137,7 @@ type FormValues = z.infer<typeof schema>;
 export function GuruForm() {
   const { id } = useParams();
   const isEdit = !!id;
-  const { guru, mapel, upsert } = useMaster();
+  const { guru, mapel, save, candidates } = useMaster();
   const [sim, setSim] = useSim();
   const toast = useToast();
   const nav = useNavigate();
@@ -123,20 +150,20 @@ export function GuruForm() {
     setError,
     setValue,
     watch,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     values: { akunId: "", nip: data?.nip ?? "", mapelIds: data?.mapelIds ?? [] },
   });
 
   const selected = watch("mapelIds");
-  const akun = AKUN_GURU.filter((a) => !guru.some((g) => g.email === a.email));
+  const akun = candidates.filter((a) => !guru.some((g) => g.email === a.email));
   if (isEdit && !data) {
     return <NotFound text="Data guru tidak ditemukan" to="/data-master/guru" back="Daftar Guru" />;
   }
   const noAccount = !isEdit && (sim === "noaccount" || akun.length === 0);
 
-  const onSubmit = (v: FormValues) => {
+  const onSubmit = async (v: FormValues) => {
     if (sim === "stale") return;
     if (!isEdit && !v.akunId) return setError("akunId", { message: "Pilih akun guru terlebih dahulu" });
     if (guru.some((g) => g.id !== data?.id && g.nip === v.nip)) {
@@ -145,20 +172,20 @@ export function GuruForm() {
     if (v.mapelIds.some((m) => !mapel.find((x) => x.id === m)?.aktif)) {
       return setError("mapelIds", { message: "Mata pelajaran tidak aktif, tidak dapat dipilih" });
     }
-    const a = AKUN_GURU.find((x) => x.id === v.akunId);
-    upsert(
+    const a = candidates.find((x) => x.id === v.akunId);
+    if (!await save(
       "guru",
       data
         ? { ...data, nip: v.nip, mapelIds: v.mapelIds }
         : {
-            id: newId("g"),
+            id: newId("g"), userId: a?.id,
             nama: a?.nama ?? "",
             email: a?.email ?? "",
             nip: v.nip,
             mapelIds: v.mapelIds,
             aktif: true,
           },
-    );
+    )) return;
     toast.show("Data guru berhasil disimpan");
     nav("/data-master/guru");
   };
@@ -236,14 +263,14 @@ export function GuruForm() {
           <label className="md-field__label">
             NIP <span className="md-field__req">*</span>
           </label>
-          <input
+          <Input
             type="text"
             inputMode="numeric"
             placeholder="Masukkan NIP"
-            className={`md-field__input${errors.nip ? " md-field__input--error" : ""}`}
+            containerClassName="mb-0"
+            error={errors.nip?.message}
             {...register("nip")}
           />
-          {errors.nip && <div className="md-field__error">{errors.nip.message}</div>}
         </div>
 
         <div className="md-field">
@@ -309,8 +336,8 @@ export function GuruForm() {
           >
             Batal
           </button>
-          <button type="submit" className="md-btn md-btn--primary" disabled={noAccount}>
-            Simpan
+          <button type="submit" className="md-btn md-btn--primary" disabled={noAccount || isSubmitting}>
+            {isSubmitting ? "Menyimpan..." : "Simpan"}
           </button>
         </div>
       </form>

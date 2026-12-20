@@ -1,12 +1,17 @@
+import { useToast } from "@/components/ui/Toast";
+import { isAxiosError } from "axios";
+import { useEffect } from "react";
 import { create } from "zustand";
+import { useAuthStore } from "@/core/store/authStore";
+import { masterDataService } from "../services/masterDataService";
 
 // Data DUMMY Epic 3 (tanpa API). Perubahan hanya bertahan selama sesi browser.
-export interface Mapel { id: string; kode: string; nama: string; aktif: boolean; dipakai: boolean }
-export interface Kelas { id: string; nama: string; tingkat: number; tahun: string; waliKelas: string | null; aktif: boolean }
-export interface Siswa { id: string; nama: string; nisn: string; kelasId: string | null; aktif: boolean; email: string; siswaInti: boolean; posisi?: import("@/features/homeroom/types/homeroom").Position; updatedAt: string }
-export interface Guru { id: string; nama: string; nip: string; email: string; mapelIds: string[]; aktif: boolean }
+export interface Mapel { updatedAt?: string; id: string; kode: string; nama: string; aktif: boolean; dipakai: boolean }
+export interface Kelas { waliUserId?: string; yearId?: number; updatedAt?: string; id: string; nama: string; tingkat: number; tahun: string; waliKelas: string | null; aktif: boolean }
+export interface Siswa { userId?: string; id: string; nama: string; nisn: string; kelasId: string | null; aktif: boolean; email: string; siswaInti: boolean; posisi?: import("@/features/homeroom/types/homeroom").Position; updatedAt: string }
+export interface Guru { userId?: string; updatedAt?: string; id: string; nama: string; nip: string; email: string; mapelIds: string[]; aktif: boolean }
 export interface AkunGuru { id: string; nama: string; email: string }
-export interface TahunAjaran { id: string; nama: string; semester: string; mulai: string; selesai: string; aktif: boolean; terkait: boolean }
+export interface TahunAjaran { updatedAt?: string; id: string; nama: string; semester: string; mulai: string; selesai: string; aktif: boolean; terkait: boolean }
 
 export const TAHUN_AKTIF = "2026/2027";
 export const KELAS_SAYA_ID = "k1"; // kelas dummy untuk wali kelas / siswa
@@ -66,13 +71,68 @@ const tahun: TahunAjaran[] = [
 
 interface MasterStore {
   mapel: Mapel[]; kelas: Kelas[]; siswa: Siswa[]; guru: Guru[]; tahun: TahunAjaran[];
+  candidates: AkunGuru[]; taughtIds: string[];
+  loading: boolean;
+  error: string | null;
+  loadedForToken: string | null;
+  fetchAll: (token: string | null) => Promise<void>;
   upsert: <K extends Collection>(key: K, item: MasterStore[K][number]) => void;
-  remove: (key: Collection, id: string) => void;
+  save: <K extends Collection>(key: K, item: MasterStore[K][number]) => Promise<boolean>;
+  remove: (key: Collection, id: string) => Promise<boolean>;
 }
 type Collection = "mapel" | "kelas" | "siswa" | "guru" | "tahun";
 
-export const useMaster = create<MasterStore>((set) => ({
+const paths = {mapel: "/subjects", kelas: "/classes", tahun: "/academic-years", guru: "/teachers", siswa: "/students"};
+function mutationError(err: unknown) {
+  useToast.getState().show((isAxiosError(err) && err.response?.data?.message) || "Gagal menyimpan perubahan", "danger");
+  return false;
+}
+
+export const useMaster = create<MasterStore>((set, get) => ({
   mapel, kelas, siswa, guru, tahun,
+  candidates: AKUN_GURU, taughtIds: [],
+  loading: false,
+  error: null,
+  loadedForToken: null,
+  fetchAll: async (token) => {
+    const demo = !token || token.startsWith("dummy-token-");
+    if (demo) {
+      set({
+        mapel, kelas, siswa, guru, tahun,
+        candidates: AKUN_GURU,
+        loading: false,
+        error: null,
+        loadedForToken: token,
+      });
+      return;
+    }
+    if (get().loading && get().loadedForToken === token) return;
+    set({ loading: true, error: null, loadedForToken: token, mapel: [], kelas: [], siswa: [], guru: [], tahun: [], candidates: [] });
+    const [ayRes, subRes, clsRes, tchRes, candRes, stuRes, scheduleRes] = await Promise.allSettled([
+      masterDataService.listAcademicYears(),
+      masterDataService.listSubjects(),
+      masterDataService.listClasses(),
+      masterDataService.listTeachers(),
+      masterDataService.listTeacherCandidates(),
+      masterDataService.listStudents(),
+      useAuthStore.getState().user?.roles?.includes("guru_mapel") ? masterDataService.taughtClasses() : Promise.resolve([]),
+    ]);
+    if (useAuthStore.getState().token !== token) return;
+    set({
+      taughtIds: scheduleRes.status === "fulfilled" ? scheduleRes.value : [],
+      tahun: ayRes.status === "fulfilled" ? ayRes.value : get().tahun,
+      mapel: subRes.status === "fulfilled" ? subRes.value : get().mapel,
+      kelas: clsRes.status === "fulfilled" ? clsRes.value : get().kelas,
+      guru: tchRes.status === "fulfilled" ? tchRes.value : get().guru,
+      candidates: candRes.status === "fulfilled" ? candRes.value : get().candidates,
+      siswa: stuRes.status === "fulfilled" ? stuRes.value : get().siswa,
+      loading: false,
+      error: [ayRes, subRes, clsRes, tchRes, stuRes].every((r) => r.status === "rejected")
+        ? "Gagal memuat master data"
+        : null,
+      loadedForToken: token,
+    });
+  },
   upsert: (key, item) =>
     set((s) => {
       const list = s[key] as { id: string }[];
@@ -84,9 +144,51 @@ export const useMaster = create<MasterStore>((set) => ({
         return { tahun: (next as TahunAjaran[]).map((t) => (t.id === item.id ? t : { ...t, aktif: false })) };
       return { [key]: next } as Partial<MasterStore>;
     }),
-  remove: (key, id) =>
-    set((s) => ({ [key]: (s[key] as { id: string }[]).filter((x) => x.id !== id) }) as Partial<MasterStore>),
+  save: async (key, item) => {
+    const token = useAuthStore.getState().token;
+    if (!token || token.startsWith("dummy-token-")) { get().upsert(key,item); return true; }
+    const previous = get()[key].find(row => row.id === item.id);
+    const version = previous?.updatedAt;
+    let body: object;
+    if ("kode" in item) body = {code: item.kode, name: item.nama, is_active: item.aktif};
+    else if ("semester" in item) body = {name: item.nama, semester: Number(item.semester.slice(-1)), start_date: item.mulai, end_date: item.selesai || null, clear_end_date: !item.selesai, is_active: item.aktif};
+    else if ("tingkat" in item) body = {name: item.nama, grade_level: item.tingkat, academic_year_id: item.yearId ?? Number(get().tahun.find(t => t.aktif)?.id), is_active: item.aktif};
+    else if ("nip" in item) body = {user_id: previous ? undefined : Number(item.userId), nip: item.nip, subject_ids: item.mapelIds.map(Number)};
+    else body = {name: item.nama, nisn: item.nisn, class_id: item.kelasId ? Number(item.kelasId) : null, unassign_class: !item.kelasId};
+    try {
+      await masterDataService.save(paths[key], previous?.id, {...body, updated_at: version});
+      await get().fetchAll(token);
+      return true;
+    } catch (err) { return mutationError(err); }
+  },
+  remove: async (key, id) => {
+    const token = useAuthStore.getState().token;
+    if (token && !token.startsWith("dummy-token-")) {
+      try { await masterDataService.remove(paths[key], id); } catch (err) { return mutationError(err); }
+    }
+    set((s) => ({ [key]: (s[key] as { id: string }[]).filter((x) => x.id !== id) }) as Partial<MasterStore>);
+    return true;
+  },
 }));
+
+export function useMasterSync() {
+  const token = useAuthStore((s) => s.token);
+  const loadedForToken = useMaster((s) => s.loadedForToken);
+  const fetchAll = useMaster((s) => s.fetchAll);
+  useEffect(() => {
+    if (loadedForToken !== token) {
+      void fetchAll(token);
+    }
+  }, [token, loadedForToken, fetchAll]);
+}
 
 export const newId = (p: string) => `${p}${Date.now().toString(36)}${Math.floor(Math.random() * 99)}`;
 export const kelasNama = (list: Kelas[], id: string | null) => list.find((k) => k.id === id)?.nama ?? "Tanpa Kelas";
+
+export function currentClassId(state: Pick<MasterStore, "kelas" | "siswa">) {
+  const {user,token} = useAuthStore.getState();
+  if (!token || token.startsWith("dummy-token-")) return KELAS_SAYA_ID;
+  const userId = String(user?.id);
+  return state.kelas.find(k => k.aktif && k.waliUserId === userId)?.id ??
+    state.siswa.find(s => s.userId === userId)?.kelasId ?? "";
+}

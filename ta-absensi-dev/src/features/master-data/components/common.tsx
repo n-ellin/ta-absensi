@@ -1,5 +1,6 @@
+import { useAuthStore } from "@/core/store/authStore";
 import { Dropdown } from "@/components/ui/Dropdown";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, Outlet, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -7,11 +8,11 @@ import {
   ChevronRight,
   Info,
   Plus,
-  Search,
   SearchX,
   TriangleAlert,
 } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
+import { SearchField } from "@/components/ui/SearchField";
 import { Button } from "@/components/ui/Button";
 import { AccessDenied } from "@/core/routes/RoleGuard";
 import { ROLE_LABEL, useSessionRoles, type Role } from "@/core/dummy/session";
@@ -35,12 +36,21 @@ export function Guard({ allow, message }: { allow: Role[]; message?: string }) {
   return <AccessDenied message={msg ?? `Peran ${ROLE_LABEL[roles[0]] ?? ""} tidak punya akses.`} />;
 }
 
+import { useMaster, useMasterSync } from "../data/store";
+
 // ---------- State simulasi (?state=loading|empty|error|stale|noaccount) ----------
 export type Sim = "" | "loading" | "empty" | "error" | "stale" | "noaccount";
 export function useSim() {
+  useMasterSync();
+  const loading = useMaster((s) => s.loading);
+  const error = useMaster((s) => s.error);
   const [params, setParams] = useSearchParams();
-  const sim = (params.get("state") ?? "") as Sim;
-  const set = (v: Sim) =>
+  const token = useAuthStore(s => s.token);
+  const demo = !token || token.startsWith("dummy-token-");
+  const rawSim = (params.get("state") ?? "") as Sim;
+  const sim: Sim = (demo && rawSim) || (loading ? "loading" : error ? "error" : "");
+  const set = (v: Sim) => {
+    if (!demo) { void useMaster.getState().fetchAll(token); return; }
     setParams(
       (p) => {
         const n = new URLSearchParams(p);
@@ -50,6 +60,7 @@ export function useSim() {
       },
       { replace: true },
     );
+  };
   return [sim, set] as const;
 }
 
@@ -230,14 +241,13 @@ export function NotFound({ text, to, back }: { text: string; to: string; back: s
 
 export function StaleBanner({ onReload }: { onReload: () => void }) {
   return (
-    <WarnCallout>
-      <span className="d-flex flex-wrap align-items-center gap-2">
-        Data telah diubah pihak lain, muat ulang halaman
-        <button type="button" className="md-btn md-btn--outline md-btn--sm" onClick={onReload}>
-          Muat Ulang
-        </button>
-      </span>
-    </WarnCallout>
+    <Alert
+      variant="warning"
+      icon={<TriangleAlert size={18} />}
+      action={{ label: "Muat Ulang", onClick: onReload }}
+    >
+      Data telah diubah pihak lain. Muat ulang halaman untuk melihat versi terbaru.
+    </Alert>
   );
 }
 
@@ -413,6 +423,68 @@ export function usePaged<T>(rows: T[], resetKey: string) {
   };
 }
 
+export function useDebouncedValue<T>(value: T, delay = 300): T {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(value), delay);
+    return () => clearTimeout(timer);
+  }, [value, delay]);
+  return debounced;
+}
+
+export function useServerList<T>(
+  enabled: boolean,
+  fetcher: (page: number, limit: number) => Promise<{ items: T[]; total: number; totalPages: number }>,
+  depsKey: string,
+) {
+  const [page, setPage] = useState(1);
+  const [rows, setRows] = useState<T[]>([]);
+  const [total, setTotal] = useState(0);
+  const [pages, setPages] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    setPage(1);
+  }, [depsKey]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    let cancelled = false;
+    setLoading(true);
+    setError(false);
+    fetcher(page, PER_PAGE)
+      .then((res) => {
+        if (cancelled) return;
+        setRows(res.items);
+        setTotal(res.total);
+        setPages(Math.max(1, res.totalPages));
+        setLoading(false);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setLoading(false);
+        setError(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled, page, depsKey, reloadKey]);
+
+  return {
+    slice: rows,
+    total,
+    pages,
+    page,
+    offset: (page - 1) * PER_PAGE,
+    setPage,
+    loading,
+    error,
+    retry: () => setReloadKey((k) => k + 1),
+  };
+}
+
 function buildPageList(page: number, pages: number): (number | "dots")[] {
   if (pages <= 6) return Array.from({ length: pages }, (_, i) => i + 1);
   if (page <= 4) return [1, 2, 3, 4, 5, "dots", pages];
@@ -420,69 +492,7 @@ function buildPageList(page: number, pages: number): (number | "dots")[] {
   return [1, "dots", page - 1, page, page + 1, "dots", pages];
 }
 
-export function Pagination({
-  page,
-  pages,
-  total,
-  offset,
-  shown,
-  unit,
-  onPage,
-  separate = false,
-}: {
-  page: number;
-  pages: number;
-  total: number;
-  offset: number;
-  shown: number;
-  unit: string;
-  onPage: (p: number) => void;
-  separate?: boolean;
-}) {
-  if (!total) return null;
-  const list = buildPageList(page, pages);
-  return (
-    <div className={`md-pagination${separate ? " md-pagination--separate" : ""}`}>
-      <span className="md-pagination__info">
-        Menampilkan {offset + 1} sampai {offset + shown} dari {total} {unit}
-      </span>
-      <div className="md-pagination__controls">
-        <button
-          type="button"
-          className="md-page-btn"
-          disabled={page <= 1}
-          onClick={() => onPage(page - 1)}
-        >
-          <ChevronLeft size={14} /> Sebelumnya
-        </button>
-        {list.map((item, idx) =>
-          item === "dots" ? (
-            <span key={`d-${idx}`} className="md-page-dots">
-              ...
-            </span>
-          ) : (
-            <button
-              key={item}
-              type="button"
-              className={`md-page-btn${item === page ? " is-active" : ""}`}
-              onClick={() => onPage(item)}
-            >
-              {item}
-            </button>
-          ),
-        )}
-        <button
-          type="button"
-          className="md-page-btn"
-          disabled={page >= pages}
-          onClick={() => onPage(page + 1)}
-        >
-          Berikutnya <ChevronRight size={14} />
-        </button>
-      </div>
-    </div>
-  );
-}
+export { Pagination } from "@/components/ui/Pagination";
 
 export function FilterBar({ children }: { children: ReactNode }) {
   return <div className="md-filter-card">{children}</div>;
@@ -497,18 +507,32 @@ export function SearchBox({
   onChange: (v: string) => void;
   placeholder: string;
 }) {
+  const [draft, setDraft] = useState(value);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  useEffect(() => {
+    setDraft(value);
+    return () => clearTimeout(timer.current);
+  }, [value]);
+
+  function updateSearch(next: string) {
+    setDraft(next);
+    clearTimeout(timer.current);
+    if (!next) {
+      onChange("");
+      return;
+    }
+    timer.current = setTimeout(() => onChange(next), 300);
+  }
+
   return (
-    <div className="md-search">
-      <Search size={15} className="md-search__icon" />
-      <input
-        type="search"
-        className="md-search__input"
-        placeholder={placeholder}
-        aria-label={placeholder}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      />
-    </div>
+    <SearchField
+      className="md-search"
+      value={draft}
+      onChange={updateSearch}
+      placeholder={placeholder}
+      clearable
+    />
   );
 }
 

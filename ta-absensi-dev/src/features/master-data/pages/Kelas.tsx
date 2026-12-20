@@ -1,4 +1,6 @@
+import { useAuthStore } from "@/core/store/authStore";
 import { Dropdown } from "@/components/ui/Dropdown";
+import { Input } from "@/components/ui/Input";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Controller, useForm } from "react-hook-form";
@@ -20,8 +22,8 @@ import { useToast } from "@/components/ui/Toast";
 import { useHasRole } from "@/core/dummy/session";
 import {
   KELAS_DIAJAR_SAYA,
-  KELAS_SAYA_ID,
-  TAHUN_AKTIF,
+  currentClassId,
+
   newId,
   useMaster,
   type Kelas,
@@ -47,28 +49,52 @@ import {
   StatusBadge,
   ToggleSwitch,
   norm,
+  useDebouncedValue,
   usePaged,
+  useServerList,
   useSim,
   type Column,
 } from "../components/common";
 
+import { masterDataService } from "../services/masterDataService";
+
 export function KelasList() {
   const { kelas, siswa, tahun } = useMaster();
+  const token = useAuthStore((s) => s.token);
+  const demo = !token || token.startsWith("dummy-token-");
   const canEdit = useHasRole("admin", "waka_kurikulum");
   const [sim] = useSim();
   const [q, setQ] = useState("");
+  const dq = useDebouncedValue(q.trim(), 300);
   const [tf, setTf] = useState("");
   const [yf, setYf] = useState("");
   const [sf, setSf] = useState("");
 
-  const rows = kelas.filter(
-    (k) =>
-      (!q || norm(k.nama).includes(norm(q))) &&
-      (!tf || String(k.tingkat) === tf) &&
-      (!yf || k.tahun === yf) &&
-      (!sf || String(k.aktif) === sf),
+  const rows = demo
+    ? kelas.filter(
+        (k) =>
+          (!q || norm(k.nama).includes(norm(q))) &&
+          (!tf || String(k.tingkat) === tf) &&
+          (!yf || k.tahun === yf) &&
+          (!sf || String(k.aktif) === sf),
+      )
+    : [];
+  const demoPg = usePaged(rows, `${q}|${tf}|${yf}|${sf}`);
+  const selectedYear = tahun.find((t) => t.nama === yf);
+  const srvPg = useServerList(
+    !demo,
+    (page, limit) =>
+      masterDataService.listClassesPage({
+        page,
+        limit,
+        q: dq || undefined,
+        grade_level: tf ? Number(tf) : undefined,
+        academic_year_id: selectedYear ? Number(selectedYear.id) : undefined,
+        status: sf === "true" ? "active" : sf === "false" ? "inactive" : undefined,
+      }),
+    `${token ?? ""}|${dq}|${tf}|${yf}|${sf}|${kelas.length}`,
   );
-  const pg = usePaged(rows, `${q}|${tf}|${yf}|${sf}`);
+  const pg = demo ? demoPg : srvPg;
   const count = (id: string) => siswa.filter((s) => s.kelasId === id).length;
 
   const cols: Column<Kelas>[] = [
@@ -167,7 +193,7 @@ export function KelasDetail({
   const { id } = useParams();
   const nav = useNavigate();
   const toast = useToast();
-  const { kelas, siswa, upsert, remove } = useMaster();
+  const { kelas, siswa, save, remove } = useMaster();
   const canEdit = useHasRole("admin", "waka_kurikulum") && !hideStudents;
   const [modal, setModal] = useState<"off" | "on" | "del" | null>(null);
 
@@ -327,13 +353,13 @@ export function KelasDetail({
             modal === "del" ? "Hapus Permanen" : modal === "off" ? "Nonaktifkan" : "Aktifkan"
           }
           onClose={() => setModal(null)}
-          onConfirm={() => {
+          onConfirm={async () => {
             if (modal === "del") {
-              remove("kelas", k.id);
+              if (!await remove("kelas", k.id)) return;
               toast.show("Kelas berhasil dihapus");
               nav("/data-master/kelas");
             } else {
-              upsert("kelas", { ...k, aktif: modal === "on" });
+              if (!await save("kelas", { ...k, aktif: modal === "on" })) return;
               toast.show("Kelas berhasil disimpan");
               setModal(null);
             }
@@ -356,7 +382,7 @@ export function KelasForm() {
   const nav = useNavigate();
   const toast = useToast();
   const [sim, setSim] = useSim();
-  const { kelas, upsert } = useMaster();
+  const { kelas, save, tahun } = useMaster();
   const existing = id ? kelas.find((k) => k.id === id) : undefined;
 
   const {
@@ -366,7 +392,7 @@ export function KelasForm() {
     setError,
     watch,
     setValue,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<FormVal>({
     resolver: zodResolver(schema),
     defaultValues: existing
@@ -380,20 +406,20 @@ export function KelasForm() {
 
   const aktifVal = watch("aktif");
 
-  const onSubmit = (v: FormVal) => {
+  const onSubmit = async (v: FormVal) => {
     if (sim === "stale") return;
     if (kelas.some((k) => k.id !== id && norm(k.nama) === norm(v.nama))) {
       setError("nama", { message: "Nama kelas sudah digunakan pada tahun ajaran aktif" });
       return;
     }
-    upsert("kelas", {
-      id: existing?.id ?? newId("k"),
+    if (!await save("kelas", {
+      id: existing?.id ?? newId("k"), yearId: existing?.yearId,
       nama: v.nama,
       tingkat: Number(v.tingkat),
-      tahun: existing?.tahun ?? TAHUN_AKTIF,
+      tahun: existing?.tahun ?? tahun.find(t => t.aktif)?.nama ?? "",
       waliKelas: existing?.waliKelas ?? null,
       aktif: v.aktif,
-    });
+    })) return;
     toast.show("Kelas berhasil disimpan");
     nav("/data-master/kelas");
   };
@@ -414,10 +440,11 @@ export function KelasForm() {
           <label className="md-field__label">
             Nama Kelas <span className="md-field__req">*</span>
           </label>
-          <input
+          <Input
             type="text"
             placeholder="Contoh : X RPL 1"
-            className={`md-field__input${errors.nama ? " md-field__input--error" : ""}`}
+            containerClassName="mb-0"
+            className={errors.nama ? "is-invalid" : ""}
             {...register("nama")}
           />
           {errors.nama && <div className="md-field__error">{errors.nama.message}</div>}
@@ -450,7 +477,7 @@ export function KelasForm() {
           </label>
           <div className="md-field__locked-wrap">
             <div className="md-field__input md-field__input--locked md-field__input--static">
-              {(existing?.tahun ?? TAHUN_AKTIF).replace("/", " / ")}
+              {(existing?.tahun ?? tahun.find(t => t.aktif)?.nama ?? "").replace("/", " / ")}
             </div>
             <Lock size={14} className="md-field__lock-icon" />
           </div>
@@ -473,8 +500,8 @@ export function KelasForm() {
           >
             Batal
           </button>
-          <button type="submit" className="md-btn md-btn--primary" disabled={sim === "stale"}>
-            Simpan
+          <button type="submit" className="md-btn md-btn--primary" disabled={sim === "stale" || isSubmitting}>
+            {isSubmitting ? "Menyimpan..." : "Simpan"}
           </button>
         </div>
       </form>
@@ -484,6 +511,9 @@ export function KelasForm() {
 
 // ---------- Peran terbatas: Guru Mapel, Wali Kelas, Siswa ----------
 export function KelasDiajar() {
+  const token = useAuthStore(s => s.token);
+  const demo = !token || token.startsWith("dummy-token-");
+  const taughtIds = useMaster(s => s.taughtIds);
   const { kelas } = useMaster();
   const [sim] = useSim();
   const [q, setQ] = useState("");
@@ -491,7 +521,7 @@ export function KelasDiajar() {
 
   const rows = kelas.filter(
     (k) =>
-      KELAS_DIAJAR_SAYA.includes(k.id) &&
+      (demo ? KELAS_DIAJAR_SAYA : taughtIds).includes(k.id) &&
       (!q || norm(k.nama).includes(norm(q))) &&
       (!tf || String(k.tingkat) === tf),
   );
@@ -533,12 +563,13 @@ export function KelasDiajar() {
 }
 
 export function KelasSaya() {
+  const classId = useMaster(currentClassId);
   const { kelas, siswa } = useMaster();
   const [sim] = useSim();
   const isWali = useHasRole("wali_kelas");
-  const k = kelas.find((x) => x.id === KELAS_SAYA_ID);
-  const anggota = siswa.filter((s) => s.kelasId === KELAS_SAYA_ID);
-  const pg = usePaged(anggota, KELAS_SAYA_ID);
+  const k = kelas.find((x) => x.id === classId);
+  const anggota = siswa.filter((s) => s.kelasId === classId);
+  const pg = usePaged(anggota, classId);
 
   const cols: Column<Siswa>[] = [
     { header: "No", render: () => null },
@@ -643,13 +674,14 @@ export function KelasSaya() {
 }
 
 export function SiswaKelasSaya() {
+  const classId = useMaster(currentClassId);
   const { siswa, kelas } = useMaster();
   const [sim] = useSim();
   const [q, setQ] = useState("");
-  const k = kelas.find((x) => x.id === KELAS_SAYA_ID);
+  const k = kelas.find((x) => x.id === classId);
   const rows = siswa.filter(
     (s) =>
-      s.kelasId === KELAS_SAYA_ID &&
+      s.kelasId === classId &&
       (!q || norm(s.nama).includes(norm(q)) || s.nisn.includes(q)),
   );
   const pg = usePaged(rows, q);

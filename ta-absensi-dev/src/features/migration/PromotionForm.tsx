@@ -1,3 +1,4 @@
+import { Input } from "@/components/ui/Input";
 import { useState } from "react";
 import { AlertTriangle, Info } from "lucide-react";
 import {
@@ -10,6 +11,7 @@ import {
 export interface FormResult {
   newYear: string;
   notes: string[];
+  overrides: {old_class_id: number; new_class_name: string}[];
 }
 
 const STATUS_LABEL = {
@@ -20,12 +22,13 @@ const STATUS_LABEL = {
 
 export function PromotionForm({
   cooldown,
-  manualYear,
+  manualYear, mappings = CLASS_MAPPINGS, summary = PROMOTION_SUMMARY, sourceYear = "2026/2027", targetYear = "2027/2028", warning = COOLDOWN_TEXT.s2,
   onCancel,
   onSubmit,
 }: {
   cooldown: boolean;
   manualYear: boolean;
+  mappings?: typeof CLASS_MAPPINGS; summary?: typeof PROMOTION_SUMMARY; sourceYear?: string; targetYear?: string; warning?: string;
   onCancel: () => void;
   onSubmit: (r: FormResult) => void;
 }) {
@@ -39,7 +42,7 @@ export function PromotionForm({
   const rowError = (id: string, def: string) => {
     const v = nameOf(id, def);
     if (!v) return "Nama kelas baru wajib diisi dan tidak boleh duplikat";
-    const dup = CLASS_MAPPINGS.some(
+    const dup = mappings.some(
       (m) =>
         m.id !== id &&
         m.status !== "merged" &&
@@ -53,19 +56,19 @@ export function PromotionForm({
     cooldown && !acked
       ? "Centang konfirmasi cooldown terlebih dahulu untuk melanjutkan migrasi"
       : "";
-  const manualRows = CLASS_MAPPINGS.filter((m) => m.status === "manual");
+  const manualRows = mappings.filter((m) => m.status === "manual");
   const rowsOk = manualRows.every((m) => !rowError(m.id, m.newName));
   const valid = !yearError && !ackError && rowsOk;
 
   const submit = () => {
     setSubmitted(true);
     if (!valid) return;
-    const notes = CLASS_MAPPINGS.flatMap((m) =>
+    const notes = mappings.flatMap((m) =>
       m.status === "merged"
         ? [`${m.oldName} → ${m.newName} (${m.students} siswa dipindahkan)`]
         : [],
     );
-    onSubmit({ newYear: manualYear ? year.trim() : "2027/2028", notes });
+    onSubmit({ newYear: manualYear ? year.trim() : targetYear, notes, overrides: manualRows.map(m => ({old_class_id: Number(m.id), new_class_name: nameOf(m.id,m.newName)})) });
   };
 
   return (
@@ -78,7 +81,7 @@ export function PromotionForm({
             <AlertTriangle size={16} className="flex-shrink-0 mt-1" />
             <span>
               <strong>Perhatian: </strong>
-              {COOLDOWN_TEXT.s2} Pastikan Anda tidak menjalankan transisi Semester 1 ke 2 lalu
+              {warning} Pastikan Anda tidak menjalankan transisi Semester 1 ke 2 lalu
               langsung Kenaikan Kelas secara tidak sengaja.
             </span>
           </div>
@@ -96,7 +99,7 @@ export function PromotionForm({
       )}
 
       <div className="mg-stats">
-        {PROMOTION_SUMMARY.map((s) => (
+        {summary.map((s) => (
           <div className="mg-stat-card" key={s.label}>
             <div className="mg-stat-card__num">{s.value}</div>
             <div className="mg-stat-card__label">{s.label}</div>
@@ -113,21 +116,21 @@ export function PromotionForm({
           <label htmlFor="newYear" className="form-label small fw-semibold mb-1">
             Nama tahun ajaran baru
           </label>
-          <input
+          <Input
+            containerClassName="mb-0"
             id="newYear"
-            className={`form-control${submitted && yearError ? " is-invalid" : ""}`}
+            error={submitted ? yearError : undefined}
             style={{ maxWidth: 320, borderRadius: 10 }}
             placeholder="Contoh: 2027/2028"
             value={year}
             onChange={(e) => setYear(e.target.value)}
           />
-          {submitted && yearError && <div className="invalid-feedback">{yearError}</div>}
         </div>
       ) : (
         <div className="mg-banner mg-banner--info">
           <Info size={17} className="flex-shrink-0 mt-1" />
           <div>
-            <div className="fw-bold">Tahun ajaran baru: 2026/2027 → 2027/2028</div>
+            <div className="fw-bold">Tahun ajaran baru: {sourceYear} → {targetYear}</div>
             <div>Tanggal berakhir tahun ajaran lama diisi otomatis jika masih kosong.</div>
           </div>
         </div>
@@ -146,7 +149,7 @@ export function PromotionForm({
               </tr>
             </thead>
             <tbody>
-              {CLASS_MAPPINGS.map((m) => {
+              {mappings.map((m) => {
                 const err = m.status === "manual" ? rowError(m.id, m.newName) : "";
                 const [label, cls] = STATUS_LABEL[m.status];
                 return (
@@ -156,9 +159,11 @@ export function PromotionForm({
                     <td style={{ minWidth: 180 }}>
                       {m.status === "manual" ? (
                         <>
-                          <input
+                          <Input
+                            containerClassName="mb-0"
                             aria-label={`Nama kelas baru untuk ${m.oldName}`}
-                            className={`form-control form-control-sm${submitted && err ? " is-invalid" : ""}`}
+                            className="form-control-sm"
+                            error={submitted ? err : undefined}
                             style={{ borderRadius: 8 }}
                             placeholder="Isi nama kelas baru"
                             value={names[m.id] ?? ""}
@@ -166,7 +171,6 @@ export function PromotionForm({
                               setNames((n) => ({ ...n, [m.id]: e.target.value }))
                             }
                           />
-                          {submitted && err && <div className="invalid-feedback">{err}</div>}
                         </>
                       ) : (
                         m.newName

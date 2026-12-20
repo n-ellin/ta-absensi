@@ -1,3 +1,4 @@
+import { Input } from "@/components/ui/Input";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { useState } from "react";
@@ -27,21 +28,33 @@ import {
   WarnCallout,
   norm,
   usePaged,
+  useServerList,
   useSim,
   type Column,
 } from "../components/common";
+
+import { useAuthStore } from "@/core/store/authStore";
+import { masterDataService } from "../services/masterDataService";
 
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
 
 export function TahunAjaranList() {
   const { tahun, remove } = useMaster();
+  const token = useAuthStore((s) => s.token);
+  const demo = !token || token.startsWith("dummy-token-");
   const isAdmin = useHasRole("admin");
   const [sim] = useSim();
   const toast = useToast();
   const [delTarget, setDelTarget] = useState<TahunAjaran | null>(null);
   const [delErr, setDelErr] = useState<string | null>(null);
-  const pg = usePaged(tahun, "ta");
+  const demoPg = usePaged(tahun, "ta");
+  const srvPg = useServerList(
+    !demo,
+    (page, limit) => masterDataService.listAcademicYearsPage({ page, limit }),
+    `${token ?? ""}|${tahun.length}`,
+  );
+  const pg = demo ? demoPg : srvPg;
 
   const cols: Column<TahunAjaran>[] = [
     { header: "Tahun Ajaran", primary: true, render: (t) => t.nama },
@@ -145,8 +158,8 @@ export function TahunAjaranList() {
           description="Tahun ajaran yang belum memiliki data terkait akan dihapus permanen."
           confirmLabel="Hapus"
           onClose={() => setDelTarget(null)}
-          onConfirm={() => {
-            remove("tahun", delTarget.id);
+          onConfirm={async () => {
+            if (!await remove("tahun", delTarget.id)) return;
             toast.show("Tahun ajaran berhasil dihapus");
             setDelTarget(null);
           }}
@@ -175,7 +188,7 @@ export function TahunAjaranForm() {
   const nav = useNavigate();
   const toast = useToast();
   const [sim, setSim] = useSim();
-  const { tahun, upsert } = useMaster();
+  const { tahun, save } = useMaster();
   const existing = id ? tahun.find((t) => t.id === id) : undefined;
 
   const {
@@ -185,7 +198,7 @@ export function TahunAjaranForm() {
     setError,
     watch,
     setValue,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<FormVal>({
     resolver: zodResolver(schema),
     defaultValues: existing
@@ -211,21 +224,21 @@ export function TahunAjaranForm() {
 
   const aktifVal = watch("aktif");
 
-  const onSubmit = (v: FormVal) => {
+  const onSubmit = async (v: FormVal) => {
     if (sim === "stale") return;
     if (tahun.some((t) => t.id !== id && norm(t.nama) === norm(v.nama))) {
       setError("nama", { message: "Nama tahun ajaran sudah terdaftar" });
       return;
     }
-    upsert("tahun", {
+    if (!await save("tahun", {
       id: existing?.id ?? newId("t"),
       nama: v.nama,
       semester: v.semester,
       mulai: v.mulai,
-      selesai: v.selesai || v.mulai,
+      selesai: v.selesai || "",
       aktif: v.aktif,
       terkait: existing?.terkait ?? false,
-    });
+    })) return;
     toast.show("Tahun ajaran berhasil disimpan");
     nav("/data-master/tahun-ajaran");
   };
@@ -246,15 +259,14 @@ export function TahunAjaranForm() {
           <label className="md-field__label">
             Tahun Ajaran <span className="md-field__req">*</span>
           </label>
-          <input
+          <Input
+            containerClassName="mb-0"
             type="text"
             placeholder="Contoh: 2026/2027"
-            className={`md-field__input${errors.nama ? " md-field__input--error" : ""}`}
+            error={errors.nama?.message}
             {...register("nama")}
           />
-          {errors.nama ? (
-            <div className="md-field__error">{errors.nama.message}</div>
-          ) : (
+          {!errors.nama && (
             <div className="md-field__hint">Format standar: 4 digit awal / 4 digit akhir</div>
           )}
         </div>
@@ -349,8 +361,8 @@ export function TahunAjaranForm() {
           >
             Batal
           </button>
-          <button type="submit" className="md-btn md-btn--primary" disabled={sim === "stale"}>
-            Simpan
+          <button type="submit" className="md-btn md-btn--primary" disabled={sim === "stale" || isSubmitting}>
+            {isSubmitting ? "Menyimpan..." : "Simpan"}
           </button>
         </div>
       </form>

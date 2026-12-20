@@ -1,3 +1,5 @@
+import { useAuthStore } from "@/core/store/authStore";
+import { migrationService, type Preview, type MigrationRecord } from "./services/migrationService";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -53,8 +55,12 @@ function Shell({ children }: { children: React.ReactNode }) {
 
 export function MigrationPage() {
   const [params] = useSearchParams();
-  const scenario = params.get("state"); // loading | error | busy | s2 | first
-  const cooldown = params.get("cooldown") === "1";
+  const token = useAuthStore(s => s.token);
+  const demo = !token || token.startsWith("dummy-token-");
+  const [preview,setPreview] = useState<Preview | null>(null);
+  const [record,setRecord] = useState<MigrationRecord | null>(null);
+  const scenario = demo ? params.get("state") : null; // loading | error | busy | s2 | first
+  const cooldown = !demo ? !!preview?.cooldown_warning : params.get("cooldown") === "1";
   const previewFails = params.get("preview") === "error";
   const runFails = params.get("run") === "fail";
   const toast = useToast((s) => s.show);
@@ -96,13 +102,20 @@ export function MigrationPage() {
   };
 
   useEffect(() => {
+    if (!demo) {
+      let active = true;
+      migrationService.preview().then(data => {
+        if (active) { setPreview(data); setSemester(data.from_academic_year.semester); setLoaded("ready"); }
+      }).catch(() => { if (active) setLoaded("error"); });
+      return () => { active = false; };
+    }
     if (scenario === "loading") return;
     const t = setTimeout(
       () => setLoaded(scenario === "error" && loadTry === 0 ? "error" : "ready"),
       400,
     );
     return () => clearTimeout(t);
-  }, [scenario, loadTry]);
+  }, [scenario, loadTry, demo, token]);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -110,6 +123,12 @@ export function MigrationPage() {
     setStage("previewing");
     setAcked(false);
     setAckError(false);
+    if (!demo) {
+      migrationService.preview().then(data => {
+        setPreview(data); setSemester(data.from_academic_year.semester); setStage("confirm");
+      }).catch(() => setStage("preview-error"));
+      return;
+    }
     const attempt = previewTry;
     timer.current = setTimeout(
       () => setStage(previewFails && attempt === 0 ? "preview-error" : "confirm"),
@@ -122,6 +141,15 @@ export function MigrationPage() {
     setRunSem(sem);
     setLastResult(result);
     setStage("processing");
+    if (!demo) {
+      migrationService.run({
+        new_academic_year_name: result?.newYear,
+        class_name_overrides: result?.overrides,
+        confirm_cooldown_override: cooldown,
+      }).then(data => { setRecord(data); setStage("success"); toast("Migrasi tahun ajaran berhasil"); })
+        .catch(() => setStage("failed"));
+      return;
+    }
     const attempt = attempts;
     setAttempts((n) => n + 1);
     timer.current = setTimeout(() => {
@@ -144,7 +172,16 @@ export function MigrationPage() {
     run(1, null);
   };
 
-  const back = () => setStage("status");
+  const back = () => {
+    if (!demo) { setLoaded("loading"); setLoadTry(n => n + 1); }
+    setStage("status");
+  };
+  const year = demo ? SEMESTER_STATUS.year : preview?.from_academic_year.name;
+  const warning = demo ? COOLDOWN_TEXT.s1 : "Migrasi baru saja dijalankan pada " + new Date(preview?.last_migration_at ?? "").toLocaleDateString("id-ID");
+  const impactKeys = ["promoted_students_count","graduated_students_count","unaffected_classless_count","created_classes_count","deactivated_old_classes_count"];
+  const summary = demo ? PROMOTION_SUMMARY : PROMOTION_SUMMARY.map((row,i) => ({
+    label: row.label, value: preview?.impact[impactKeys[i]] ?? 0,
+  }));
 
   if (scenario === "busy") {
     return (
@@ -257,8 +294,8 @@ export function MigrationPage() {
             <div className="fw-bold">Migrasi Tahun Ajaran Berhasil</div>
             <div>
               {runSem === 1
-                ? `Aktif sekarang: ${SEMESTER_STATUS.year}, Semester 2. Tidak ada siswa, kelas, atau role yang berubah.`
-                : `Aktif sekarang: ${lastResult?.newYear ?? "2027/2028"}, Semester 1.`}
+                ? `Aktif sekarang: ${year}, Semester 2. Tidak ada siswa, kelas, atau role yang berubah.`
+                : `Aktif sekarang: ${record?.to_academic_year?.name ?? lastResult?.newYear}, Semester 1.`}
             </div>
           </div>
         </div>
@@ -266,7 +303,7 @@ export function MigrationPage() {
         {runSem === 2 && (
           <>
             <div className="mg-stats mg-stats--4">
-              {PROMOTION_SUMMARY.filter((s) => s.label !== "Tanpa kelas (dilewati)").map((s) => (
+              {summary.filter((s) => s.label !== "Tanpa kelas (dilewati)").map((s) => (
                 <div className="mg-stat-card" key={s.label}>
                   <div className="mg-stat-card__num">{s.value}</div>
                   <div className="mg-stat-card__label">
@@ -350,7 +387,14 @@ export function MigrationPage() {
     return (
       <PromotionForm
         cooldown={cooldown}
-        manualYear={params.get("manualYear") === "1"}
+        manualYear={demo ? params.get("manualYear") === "1" : !!preview?.requires_manual_year_name}
+        sourceYear={year} targetYear={demo ? undefined : preview?.target_academic_year_name ?? ""}
+        warning={demo ? undefined : warning} summary={summary}
+        mappings={demo ? undefined : (preview?.class_mappings ?? []).map(m => ({
+          id: String(m.old_class_id), oldName: m.old_class_name, level: String(m.grade_level),
+          newName: m.new_class_name, students: m.student_count,
+          status: m.status === "existing_target" ? "merged" : m.status === "manual_required" ? "manual" : "auto",
+        }))}
         onCancel={back}
         onSubmit={(res) => run(2, res)}
       />
@@ -391,7 +435,7 @@ export function MigrationPage() {
             <div className="mg-status-grid">
               <div>
                 <div className="mg-status-item__label">Tahun ajaran</div>
-                <div className="mg-status-item__val">{SEMESTER_STATUS.year}</div>
+                <div className="mg-status-item__val">{year}</div>
               </div>
               <div>
                 <div className="mg-status-item__label">Semester aktif</div>
@@ -403,20 +447,20 @@ export function MigrationPage() {
               </div>
               <div>
                 <div className="mg-status-item__label">Tanggal mulai</div>
-                <div className="mg-status-item__val">{SEMESTER_STATUS.startDate}</div>
+                <div className="mg-status-item__val">{demo ? SEMESTER_STATUS.start : "—"}</div>
               </div>
               <div>
                 <div className="mg-status-item__label">Tanggal berakhir</div>
-                <div className="mg-status-item__val">{SEMESTER_STATUS.endDate}</div>
+                <div className="mg-status-item__val">{demo ? SEMESTER_STATUS.end : "—"}</div>
               </div>
             </div>
 
             <div className="mg-card__foot">
               <Clock size={14} className="text-secondary flex-shrink-0" />
               <span>
-                {scenario === "first"
+                {!demo ? (preview?.last_migration_at ? new Date(preview.last_migration_at).toLocaleString("id-ID") : "Belum pernah dilakukan migrasi") : scenario === "first"
                   ? "Belum pernah dilakukan migrasi"
-                  : `Migrasi terakhir: ${LAST_MIGRATION[semester]}`}
+                  : `Migrasi terakhir: ${LAST_MIGRATION[semester === 1 ? "s1" : "s2"]}`}
               </span>
             </div>
           </div>
@@ -488,7 +532,7 @@ export function MigrationPage() {
               <div className="mb-3">
                 <div className="mg-banner mg-banner--warn mb-2">
                   <AlertTriangle size={16} className="flex-shrink-0 mt-1" />
-                  <span>{COOLDOWN_TEXT.s1}</span>
+                  <span>{warning}</span>
                 </div>
                 <label className="d-flex align-items-start gap-2 small">
                   <input

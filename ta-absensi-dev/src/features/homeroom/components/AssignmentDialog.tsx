@@ -11,6 +11,7 @@ export function AssignmentDialog({ dialog, close, save }: ReturnType<typeof useA
   const [selected, select] = useState<Candidate>();
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     const node = ref.current;
@@ -23,16 +24,19 @@ export function AssignmentDialog({ dialog, close, save }: ReturnType<typeof useA
   const remove = dialog.remove || (confirm && !selected);
   const action = remove ? (position ? "Cabut Posisi" : "Hapus Penugasan") : confirm ? "Ganti" : current ? "Ubah" : "Tetapkan";
   const results = candidates.filter(c => c.nama !== current && matches(query, c.nama, c.detail));
-  function submit() {
+  async function submit() {
     if (current && !remove && !confirm) {
       setConfirm(true);
       return;
     }
+    setSaving(true);
     try {
-      save(selected?.id ?? null);
+      await save(selected?.id ?? null);
     } catch (e) {
       setError((e as Error).message);
       setConfirm(false);
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -71,8 +75,8 @@ export function AssignmentDialog({ dialog, close, save }: ReturnType<typeof useA
             setConfirm(true);
           }}>Hapus Penugasan</button>}
         <button className="md-btn md-btn--outline" onClick={close}>Batal</button>
-        <button className="md-btn md-btn--primary" disabled={!remove && !selected && !confirm} onClick={submit}>
-          {remove || confirm ? "Ya, " + action : "Simpan"}
+        <button className="md-btn md-btn--primary" disabled={saving || (!remove && !selected && !confirm)} onClick={submit}>
+          {saving ? "Menyimpan..." : remove || confirm ? "Ya, " + action : "Simpan"}
         </button>
       </footer>
     </div>
