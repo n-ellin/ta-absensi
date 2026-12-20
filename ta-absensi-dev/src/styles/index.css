@@ -3,6 +3,7 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "bootstrap/dist/css/bootstrap.min.css" layer(bootstrap);
 @import "tailwindcss/utilities.css" layer(utilities);
+@import "../components/ui/Dropdown/Dropdown.css";
 
 /* =========================================================
    Design tokens E-Absensi
@@ -72,16 +73,16 @@
   /* Alert (alert-success, alert-danger, dst.) */
   --bs-success-bg-subtle: var(--color-success-bg);
   --bs-success-text-emphasis: var(--color-success);
-  --bs-success-border-subtle: var(--color-success);
+  --bs-success-border-subtle: #c5d9cb;
   --bs-warning-bg-subtle: var(--color-warning-bg);
   --bs-warning-text-emphasis: var(--color-warning);
-  --bs-warning-border-subtle: var(--color-warning);
+  --bs-warning-border-subtle: #dec4a3;
   --bs-danger-bg-subtle: var(--color-danger-bg);
   --bs-danger-text-emphasis: var(--color-danger);
-  --bs-danger-border-subtle: var(--color-danger);
+  --bs-danger-border-subtle: #e5c5c5;
   --bs-info-bg-subtle: var(--color-info-bg);
   --bs-info-text-emphasis: var(--color-info);
-  --bs-info-border-subtle: var(--color-info);
+  --bs-info-border-subtle: #c9d5df;
 
   /* Validasi form */
   --bs-form-invalid-color: var(--color-danger);
@@ -92,6 +93,118 @@
   --bs-link-color-rgb: 81, 72, 87;
   --bs-link-hover-color: var(--color-brand-primary);
   --bs-link-hover-color-rgb: 40, 35, 51;
+}
+
+/* =========================================================
+   Palet Figma tambahan (fitur) — dipakai lintas modul
+   ========================================================= */
+:root {
+  /* Permukaan & garis netral */
+  --color-surface-soft: #faf8fa;
+  --color-surface-muted: #f6f3f6;
+  --color-surface-tint: #faf7fa;
+  --color-surface-locked: #f1eef1;
+  --color-surface-summary: #faf5f5;
+  --color-row-hover: #fcfafc;
+  --color-line: #f0ebf0;
+  --color-line-alt: #eae4ea;
+  --color-line-soft: #f5f1f5;
+  --color-border-soft: #e5dfe5;
+  --color-border-light: #dfd9df;
+  --color-border-disabled: #ece7ec;
+  --color-neutral-bg: #ece8ee;
+  --color-neutral-border: #ddd6df;
+  --color-neutral-border-alt: #dcd5e0;
+  --color-unrecorded-bg: #f2eef3;
+  --color-unrecorded-border: #dfd8e0;
+  --color-hero-muted: #d3cbd6;
+
+  /* Teks */
+  --color-text-subtle: #786f7c;
+  --color-text-faint: #8a8090;
+  --color-text-placeholder: #9b91a0;
+  --color-text-tag: #5a5161;
+  --color-text-icon: #4b4257;
+  --color-text-hover-ink: #3a3348;
+  --color-text-disabled-soft: #b5abb9;
+  --color-text-role: #3d3547;
+  --color-unrecorded-text: #6e6573;
+  --color-info-muted-text: #4f5d73;
+
+  /* Ikon & kontrol */
+  --color-icon-soft-bg: #f2edf4;
+  --color-icon-mg-bg: #f4eff5;
+  --color-role-chip-bg: #d7cfd9;
+  --color-sheet-handle: #d6ced9;
+  --color-toggle-off: #d5ced7;
+
+  /* Sukses */
+  --color-success-strong: #2e7d4f;
+  --color-success-deep: #23633d;
+  --color-success-banner-text: #235d3b;
+  --color-success-bg-soft: #e6f4ea;
+  --color-success-bg-hover: #d8edde;
+  --color-success-border-soft: #c5e4ce;
+
+  /* Danger */
+  --color-danger-strong: #b44343;
+  --color-danger-deep: #9e3535;
+  --color-danger-form: #d14343;
+  --color-danger-alert: #c93b3b;
+  --color-danger-bg-soft: #fbeaea;
+  --color-danger-bg-hover: #f6dada;
+  --color-danger-border-soft: #f0c9c9;
+  --color-danger-icon-border: #d48484;
+  --color-summary-border: #f0e8e8;
+  --color-danger-btn-bg: #9b4d4d;
+  --color-danger-btn-border: #b56464;
+  --color-danger-btn-hover: #873f3f;
+
+  /* Amber / warning */
+  --color-amber: #8a6525;
+  --color-amber-bg: #fbf2de;
+  --color-amber-border: #e5c789;
+  --color-amber-deep: #74521a;
+  --color-amber-solid: #8c6a2b;
+  --color-amber-solid-hover: #785921;
+  --color-amber-outline-border: #a67c37;
+  --color-amber-soft-bg: #fbf6ec;
+  --color-amber-banner-text: #7c5425;
+  --color-amber-banner-border: #dec6a4;
+  --color-amber-callout-bg: #f5ece1;
+  --color-amber-callout-border: #c99d6b;
+  --color-amber-callout-text: #8b5e2e;
+
+  /* Info / biru */
+  --color-info-strong: #2f5e9a;
+  --color-info-bg-soft: #e8eef6;
+  --color-info-border-soft: #c5d5ea;
+  --color-info-alt-bg: #e8eef4;
+  --color-info-alt-border: #cbd6e2;
+  --color-info-alt-text: #2f435a;
+  --color-info-callout-bg: #dce2ec;
+  --color-info-callout-border: #8a96a8;
+  --color-info-callout-text: #3d495c;
+  --color-info-muted-bg: #eceef2;
+  --color-info-strip-border: #dfd8e2;
+
+  /* Layout */
+  --control-height: 40px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --z-sidebar: 1040;
+  --z-backdrop: 1050;
+  --z-dropdown: 1055;
+  --z-modal: 1060;
+  --z-toast: 2000;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 0.15s;
+  --dur-base: 0.2s;
 }
 
 /* =========================================================
@@ -191,6 +304,10 @@ input:-webkit-autofill:active {
   background-color: var(--color-bg-card);
 }
 
+.form-select.ui-dropdown__control {
+  padding-right: 2.25rem;
+}
+
 /* Fokus tetap memakai token kartu; bawaan Bootstrap memakai --bs-body-bg
    sehingga isi input berubah warna hanya karena di-fokus. */
 .form-control:focus,
@@ -198,14 +315,27 @@ input:-webkit-autofill:active {
   background-color: var(--color-bg-card);
 }
 
-/* =========================================================
-   Tagline sidebar Login/Register
-   Font Poppins (global), ukuran diturunkan 14px -> 13px supaya tetap
-   satu baris di dalam kotak 340px. Desain Figma memakai font sistem
-   (314px, satu baris), jadi Poppins yang lebih lebar perlu disesuaikan.
-   ========================================================= */
-aside p.small {
+/* Divider ("ATAU") */
+.auth-divider hr {
+  border-color: #e8e3e8;
+  opacity: 1;
+}
+
+.auth-divider span {
+  font-size: 0.6875rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* Alert di dalam kartu Login / Register / Lengkapi Data */
+.auth-card-form .alert {
+  margin-bottom: 0;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
   font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
 /* =========================================================
@@ -537,4 +667,189 @@ aside p.small {
 .auth-form__icon.auth-form__icon--success {
   background-color: var(--color-success-bg);
   color: var(--color-success);
+}
+
+/* =========================================================
+   Header halaman bersama (menggantikan .md/.mg/.ta-header)
+   ========================================================= */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.page-header__title {
+  font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+  font-weight: 700;
+  color: var(--color-brand-primary);
+  letter-spacing: -0.015em;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.page-header__subtitle {
+  font-size: 0.8125rem;
+  color: var(--color-text-subtle);
+  margin: 4px 0 0;
+}
+
+.page-header__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.page-header__action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-header__hint {
+  font-size: 0.75rem;
+  color: var(--color-text-faint);
+  margin: 0;
+}
+
+.page-header__badge {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 8px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background-color: var(--color-role-chip-bg);
+  color: var(--color-text-role);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+/* =========================================================
+   Transisi & animasi masuk/keluar
+   ========================================================= */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes scale-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: scale(0.96); }
+}
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes slide-out-right {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateX(24px); }
+}
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes route-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes submenu-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.is-entering {
+  animation: fade-in var(--dur-base) var(--ease-out) both;
+}
+.is-leaving {
+  animation: fade-out var(--dur-base) var(--ease-out) both;
+  pointer-events: none;
+}
+.presence-backdrop.is-entering { animation: fade-in var(--dur-base) var(--ease-out) both; }
+.presence-backdrop.is-leaving { animation: fade-out var(--dur-base) var(--ease-out) both; }
+.presence-dialog.is-entering { animation: scale-in var(--dur-base) var(--ease-out) both; }
+.presence-dialog.is-leaving { animation: scale-out var(--dur-base) var(--ease-out) both; }
+.presence-drawer.is-entering { animation: slide-in-right var(--dur-base) var(--ease-out) both; }
+.presence-drawer.is-leaving { animation: slide-out-right var(--dur-base) var(--ease-out) both; }
+.presence-dropdown.is-entering { animation: fade-up var(--dur-fast) var(--ease-out) both; }
+.presence-dropdown.is-leaving { animation: fade-out var(--dur-fast) var(--ease-out) both; }
+.route-fade { animation: route-fade-in 120ms var(--ease-out) both; }
+.app-sidebar__submenu { animation: submenu-in var(--dur-fast) var(--ease-out) both; }
+.toast-host.is-entering { animation: slide-up var(--dur-base) var(--ease-out) both; }
+.toast-host.is-leaving { animation: fade-out var(--dur-base) var(--ease-out) both; }
+
+/* Tekan tombol */
+.md-btn:active:not(:disabled),
+.mg-btn:active:not(:disabled),
+.ta-btn:active:not(:disabled),
+.md-page-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Ring fokus untuk kontrol yang mematikan outline */
+:where(.md-search__input, .md-field__input, .md-field__select, .otp-input__box, .ta-date-pill input):focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 1px;
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[type="search"]:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+/* Affordance kursor seragam (R-39) */
+a[href],
+button:not(:disabled),
+summary,
+select:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+[role="tab"]:not([aria-disabled="true"]),
+[role="switch"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+@media (max-width: 767.98px) {
+  .page-header__actions {
+    width: 100%;
+    align-items: flex-start;
+  }
+
+  .md-btn,
+  .mg-btn,
+  .ta-btn {
+    min-height: 44px;
+  }
+}
+
+/* Nonaktifkan semua gerakan bila pengguna meminta reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

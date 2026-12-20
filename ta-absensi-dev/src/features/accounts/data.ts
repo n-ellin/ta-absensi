@@ -1,0 +1,96 @@
+import { DUMMY_ACCOUNTS } from "@/core/dummy/accounts";
+import type { Account } from "./types";
+
+const samples: Account[] = [
+  {
+    id: "aditya",
+    name: "Aditya Pratama",
+    email: "aditya.p@sekolah.sch.id",
+    roles: ["siswa"],
+    active: true,
+    history: true,
+  },
+  {
+    id: "ahmad",
+    name: "Ahmad Fauzan",
+    email: "ahmad.f@sekolah.sch.id",
+    roles: ["siswa"],
+    active: true,
+  },
+  {
+    id: "alif",
+    name: "Alif Ramadhan",
+    email: "alif.r@sekolah.sch.id",
+    roles: ["guru_mapel"],
+    active: false,
+  },
+  {
+    id: "alya",
+    name: "Alya Putri",
+    email: "alya.p@sekolah.sch.id",
+    roles: ["guru_mapel", "wali_kelas"],
+    active: true,
+    scheduled: 6,
+    history: true,
+  },
+  {
+    id: "ananda",
+    name: "Ananda Safitri",
+    email: "ananda.s@sekolah.sch.id",
+    roles: ["waka_kurikulum"],
+    active: true,
+  },
+  {
+    id: "bagas",
+    name: "Bagas Wicaksono",
+    email: "bagas.w@sekolah.sch.id",
+    roles: ["waka_kesiswaan"],
+    active: true,
+  },
+  {
+    id: "citra",
+    name: "Citra Maharani",
+    email: "citra.m@sekolah.sch.id",
+    roles: ["siswa_inti"],
+    active: false,
+    reason: "Mutasi",
+    history: true,
+  },
+  {
+    id: "daffa",
+    name: "Daffa Kurniawan",
+    email: "daffa.k@sekolah.sch.id",
+    roles: ["siswa_inti"],
+    active: false,
+    reason: "Lainnya / Manual Admin",
+  },
+  {
+    id: "budi",
+    name: "Budi Santoso",
+    email: "budi.santoso@sekolah.sch.id",
+    roles: ["guru_mapel", "wali_kelas"],
+    active: true,
+  },
+  {
+    id: "eka",
+    name: "Eka Rahmawati",
+    email: "eka.rahmawati@gmail.com",
+    roles: ["siswa"],
+    nisn: "0051234504",
+    active: false,
+    archived: true,
+    reason: "Lulus",
+    since: "30 Juni 2026",
+    history: true,
+  },
+];
+export const accounts: Account[] = [
+  ...samples,
+  ...DUMMY_ACCOUNTS.map(({ user }) => ({
+    id: String(user.id),
+    name: user.name,
+    email: user.email,
+    active: user.is_active,
+    roles: user.roles,
+  })),
+];

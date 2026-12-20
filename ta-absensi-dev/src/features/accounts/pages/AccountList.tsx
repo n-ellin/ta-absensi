@@ -1,0 +1,98 @@
+import { Link } from "react-router-dom";
+import { ChevronRight } from "lucide-react";
+import {
+  ButtonLink,
+  Card,
+  DataTable,
+  ListState,
+  PageHeader,
+  Pagination,
+  StatusBadge,
+  useSim,
+  EmptyBox,
+} from "@/features/master-data/components/common";
+import { AccountFilters } from "../components/AccountFilters";
+import { RoleTags } from "../components/Roles";
+import { useAccountList } from "../hooks/useAccounts";
+import { base, type Account } from "../types";
+
+export function AccountList() {
+  const list = useAccountList();
+  const [sim] = useSim();
+  const p = list.paging;
+  return (
+    <div className="md-page ac-list">
+      <PageHeader
+        title="Daftar Akun"
+        action={
+          <ButtonLink plus to={base + "/tambah"}>
+            Tambah Akun Staf
+          </ButtonLink>
+        }
+      />
+      <AccountFilters list={list} />
+      <Card>
+        <ListState sim={sim === "empty" ? "" : sim} entity="akun">
+          {!list.total || sim === "empty" ? (
+            <>
+              <EmptyBox title="Akun tidak ditemukan" />
+              <p className="text-center small">
+                Coba ubah kata kunci atau filter pencarian
+              </p>
+            </>
+          ) : (
+            <>
+              <DataTable<Account>
+                rows={p.slice}
+                empty="Akun tidak ditemukan"
+                columns={[
+                  {
+                    header: "Nama",
+                    primary: true,
+                    render: (a) => (
+                      <>
+                        {a.name}{" "}
+                        {a.archived && (
+                          <span className="md-tag-pill">Arsip</span>
+                        )}
+                      </>
+                    ),
+                  },
+                  { header: "Surel", render: (a) => a.email },
+                  {
+                    header: "Peran",
+                    render: (a) => <RoleTags roles={a.roles} />,
+                  },
+                  {
+                    header: "Status",
+                    align: "center",
+                    badge: true,
+                    render: (a) => <StatusBadge aktif={a.active} />,
+                  },
+                  {
+                    header: "Aksi",
+                    render: (a) => (
+                      <Link
+                        className="md-btn md-btn--sm md-btn--outline"
+                        to={base + "/" + a.id}
+                      >
+                        Detail <ChevronRight size={14} />
+                      </Link>
+                    ),
+                  },
+                ]}
+              />
+              <Pagination
+                {...p}
+                total={list.total}
+                shown={p.slice.length}
+                unit="akun"
+                onPage={p.setPage}
+              />
+            </>
+          )}
+        </ListState>
+      </Card>
+    </div>
+  );
+}

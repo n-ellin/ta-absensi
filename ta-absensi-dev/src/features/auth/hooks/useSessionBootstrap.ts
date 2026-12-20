@@ -3,6 +3,8 @@ import { useAuthStore } from "@/core/store/authStore";
 import { AuthServices } from "../services/authService";
 import type { BootstrapStatus } from "../interface/hooks";
 
+export const SESSION_EXPIRED_STORAGE_KEY = "e-absensi-session-expired";
+
 // Single-flight: StrictMode/dev remount tidak boleh memicu refresh ganda,
 // dan proteksi terhadap race beberapa komponen memakai hook ini.
 let bootstrapPromise: Promise<void> | null = null;
@@ -26,11 +28,12 @@ function runBootstrap(): Promise<void> {
             res.data.expires_in,
           );
       } else {
+        sessionStorage.setItem(SESSION_EXPIRED_STORAGE_KEY, "1");
         useAuthStore.getState().logout();
       }
     } catch {
-      // 401 AUTH_SESSION_REVOKED / AUTH_TOKEN_EXPIRED / jaringan mati →
-      // sesi dianggap tidak berlaku, bersihkan lokal.
+      // 401 AUTH_SESSION_REVOKED / AUTH_TOKEN_EXPIRED / jaringan mati -> sesi dianggap tidak berlaku.
+      sessionStorage.setItem(SESSION_EXPIRED_STORAGE_KEY, "1");
       useAuthStore.getState().logout();
     }
   })();
@@ -39,8 +42,6 @@ function runBootstrap(): Promise<void> {
 }
 
 // useSessionBootstrap memvalidasi sesi tersimpan ke server SEBELUM app render.
-// Tanpa ini, user dengan refresh token kedaluwarsa tetap melihat Dashboard basi
-// dari localStorage sampai request pertama kena 401.
 export function useSessionBootstrap(): BootstrapStatus {
   const [status, setStatus] = useState<BootstrapStatus>("checking");
   const started = useRef(false);

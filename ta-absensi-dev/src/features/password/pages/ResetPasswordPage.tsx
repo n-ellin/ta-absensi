@@ -64,7 +64,13 @@ export default function ResetPasswordPage({
         <ResetPasswordSuccess
           description={config.success.description}
           buttonLabel={config.success.buttonLabel}
-          onContinue={() => navigate(config.exitPath, { replace: true })}
+          onContinue={() =>
+            navigate(config.exitPath, {
+              replace: true,
+              state:
+                flow === "forgot" ? { passwordResetSuccess: true } : undefined,
+            })
+          }
         />
       ) : (
         <ResetPasswordForm

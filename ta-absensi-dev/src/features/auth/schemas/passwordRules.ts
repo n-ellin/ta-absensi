@@ -1,6 +1,6 @@
 import type { PasswordRule, PasswordStrengthLevel } from "../interface/passwordRules";
 
-// Satu sumber aturan: dipakai oleh schema (validasi) dan PasswordStrength (UI).
+// Satu sumber aturan kata sandi sesuai BE (utils/password_policy.go) dan Figma.
 export const PASSWORD_RULES: readonly PasswordRule[] = [
   {
     id: "length",
@@ -8,27 +8,29 @@ export const PASSWORD_RULES: readonly PasswordRule[] = [
     test: (v) => v.length >= 8,
   },
   {
-    id: "case",
-    label: "Mengandung huruf kapital dan huruf kecil",
-    test: (v) => /[a-z]/.test(v) && /[A-Z]/.test(v),
+    id: "upper",
+    label: "Mengandung huruf besar",
+    test: (v) => /[A-Z]/.test(v),
+  },
+  {
+    id: "lower",
+    label: "Mengandung huruf kecil",
+    test: (v) => /[a-z]/.test(v),
   },
   {
     id: "number",
-    label: "Mengandung minimal 1 angka",
+    label: "Mengandung angka",
     test: (v) => /\d/.test(v),
   },
-];
-
-// PRD Reset Password: aturan dasar + wajib mengandung simbol.
-// Register tetap memakai PASSWORD_RULES (3 aturan) agar perilakunya tidak berubah.
-export const RESET_PASSWORD_RULES: readonly PasswordRule[] = [
-  ...PASSWORD_RULES,
   {
     id: "symbol",
-    label: "Mengandung minimal 1 simbol",
+    label: "Mengandung simbol",
     test: (v) => /[^A-Za-z0-9\s]/.test(v),
   },
 ];
+
+// Dipakai fitur Reset Password; sekarang memakai aturan 5 syarat yang sama.
+export const RESET_PASSWORD_RULES: readonly PasswordRule[] = PASSWORD_RULES;
 
 export function getPasswordStrength(
   value: string,
@@ -36,7 +38,6 @@ export function getPasswordStrength(
 ) {
   const total = rules.length;
   const passed = rules.filter((rule) => rule.test(value)).length;
-  // Untuk 3 aturan hasilnya sama dengan sebelumnya: 3 kuat, 2 sedang, selain itu lemah.
   const level: PasswordStrengthLevel =
     passed === total
       ? "strong"

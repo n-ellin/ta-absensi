@@ -1,0 +1,214 @@
+import { useState } from "react";
+import { AlertTriangle, Info } from "lucide-react";
+import {
+  CLASS_MAPPINGS,
+  COOLDOWN_TEXT,
+  EFFECTS,
+  PROMOTION_SUMMARY,
+} from "./data/migration";
+
+export interface FormResult {
+  newYear: string;
+  notes: string[];
+}
+
+const STATUS_LABEL = {
+  auto: ["Otomatis", "mg-pill mg-pill--neutral"],
+  merged: ["Sudah Ada (Digabung)", "mg-pill mg-pill--s1"],
+  manual: ["Perlu Nama Manual", "mg-pill mg-pill--s2"],
+} as const;
+
+export function PromotionForm({
+  cooldown,
+  manualYear,
+  onCancel,
+  onSubmit,
+}: {
+  cooldown: boolean;
+  manualYear: boolean;
+  onCancel: () => void;
+  onSubmit: (r: FormResult) => void;
+}) {
+  const [names, setNames] = useState<Record<string, string>>({});
+  const [year, setYear] = useState("");
+  const [acked, setAcked] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  const nameOf = (id: string, def: string) => (names[id] ?? def).trim();
+
+  const rowError = (id: string, def: string) => {
+    const v = nameOf(id, def);
+    if (!v) return "Nama kelas baru wajib diisi dan tidak boleh duplikat";
+    const dup = CLASS_MAPPINGS.some(
+      (m) =>
+        m.id !== id &&
+        m.status !== "merged" &&
+        nameOf(m.id, m.newName).toLowerCase() === v.toLowerCase(),
+    );
+    return dup ? "Nama kelas baru wajib diisi dan tidak boleh duplikat" : "";
+  };
+
+  const yearError = manualYear && !year.trim() ? "Nama tahun ajaran baru wajib diisi" : "";
+  const ackError =
+    cooldown && !acked
+      ? "Centang konfirmasi cooldown terlebih dahulu untuk melanjutkan migrasi"
+      : "";
+  const manualRows = CLASS_MAPPINGS.filter((m) => m.status === "manual");
+  const rowsOk = manualRows.every((m) => !rowError(m.id, m.newName));
+  const valid = !yearError && !ackError && rowsOk;
+
+  const submit = () => {
+    setSubmitted(true);
+    if (!valid) return;
+    const notes = CLASS_MAPPINGS.flatMap((m) =>
+      m.status === "merged"
+        ? [`${m.oldName} → ${m.newName} (${m.students} siswa dipindahkan)`]
+        : [],
+    );
+    onSubmit({ newYear: manualYear ? year.trim() : "2027/2028", notes });
+  };
+
+  return (
+    <div className="mg-page">
+      <h1 className="page-header__title">Tinjau kenaikan kelas</h1>
+
+      {cooldown && (
+        <div className="mg-banner mg-banner--warn flex-column">
+          <div className="d-flex align-items-start gap-2">
+            <AlertTriangle size={16} className="flex-shrink-0 mt-1" />
+            <span>
+              <strong>Perhatian: </strong>
+              {COOLDOWN_TEXT.s2} Pastikan Anda tidak menjalankan transisi Semester 1 ke 2 lalu
+              langsung Kenaikan Kelas secara tidak sengaja.
+            </span>
+          </div>
+          <label className="d-flex align-items-center gap-2 small mt-1">
+            <input
+              type="checkbox"
+              className="form-check-input mt-0"
+              checked={acked}
+              onChange={(e) => setAcked(e.target.checked)}
+            />
+            <span>Saya memahami risikonya dan tetap ingin melanjutkan migrasi</span>
+          </label>
+          {submitted && ackError && <div className="text-danger small">{ackError}</div>}
+        </div>
+      )}
+
+      <div className="mg-stats">
+        {PROMOTION_SUMMARY.map((s) => (
+          <div className="mg-stat-card" key={s.label}>
+            <div className="mg-stat-card__num">{s.value}</div>
+            <div className="mg-stat-card__label">{s.label}</div>
+          </div>
+        ))}
+      </div>
+
+      {manualYear ? (
+        <div className="mg-card p-3">
+          <div className="mg-banner mg-banner--warn mb-3">
+            <AlertTriangle size={16} className="flex-shrink-0" />
+            <span>Nama tahun ajaran baru tidak terdeteksi</span>
+          </div>
+          <label htmlFor="newYear" className="form-label small fw-semibold mb-1">
+            Nama tahun ajaran baru
+          </label>
+          <input
+            id="newYear"
+            className={`form-control${submitted && yearError ? " is-invalid" : ""}`}
+            style={{ maxWidth: 320, borderRadius: 10 }}
+            placeholder="Contoh: 2027/2028"
+            value={year}
+            onChange={(e) => setYear(e.target.value)}
+          />
+          {submitted && yearError && <div className="invalid-feedback">{yearError}</div>}
+        </div>
+      ) : (
+        <div className="mg-banner mg-banner--info">
+          <Info size={17} className="flex-shrink-0 mt-1" />
+          <div>
+            <div className="fw-bold">Tahun ajaran baru: 2026/2027 → 2027/2028</div>
+            <div>Tanggal berakhir tahun ajaran lama diisi otomatis jika masih kosong.</div>
+          </div>
+        </div>
+      )}
+
+      <div className="mg-card">
+        <div className="mg-table-wrap">
+          <table className="mg-table">
+            <thead>
+              <tr>
+                <th>Kelas Lama</th>
+                <th>Tingkat Baru</th>
+                <th>Nama Kelas Baru</th>
+                <th>Status Pemetaan</th>
+                <th>Jumlah Siswa</th>
+              </tr>
+            </thead>
+            <tbody>
+              {CLASS_MAPPINGS.map((m) => {
+                const err = m.status === "manual" ? rowError(m.id, m.newName) : "";
+                const [label, cls] = STATUS_LABEL[m.status];
+                return (
+                  <tr key={m.id}>
+                    <td className="fw-medium">{m.oldName}</td>
+                    <td>{m.level}</td>
+                    <td style={{ minWidth: 180 }}>
+                      {m.status === "manual" ? (
+                        <>
+                          <input
+                            aria-label={`Nama kelas baru untuk ${m.oldName}`}
+                            className={`form-control form-control-sm${submitted && err ? " is-invalid" : ""}`}
+                            style={{ borderRadius: 8 }}
+                            placeholder="Isi nama kelas baru"
+                            value={names[m.id] ?? ""}
+                            onChange={(e) =>
+                              setNames((n) => ({ ...n, [m.id]: e.target.value }))
+                            }
+                          />
+                          {submitted && err && <div className="invalid-feedback">{err}</div>}
+                        </>
+                      ) : (
+                        m.newName
+                      )}
+                    </td>
+                    <td>
+                      <span className={cls}>{label}</span>
+                      {m.status === "merged" && (
+                        <div className="text-secondary mt-1" style={{ fontSize: "0.72rem" }}>
+                          Tidak membuat duplikat
+                        </div>
+                      )}
+                    </td>
+                    <td className="fw-medium">{m.students}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="mg-banner mg-banner--info">
+        <Info size={17} className="flex-shrink-0 mt-1" />
+        <div>
+          <div className="fw-bold mb-1">Efek yang terjadi sekaligus</div>
+          <ol className="ps-3 mb-0">
+            {EFFECTS.map((e) => (
+              <li key={e}>{e}</li>
+            ))}
+          </ol>
+        </div>
+      </div>
+
+      <div className="mg-action-bar">
+        <button type="button" className="mg-btn mg-btn--outline" onClick={onCancel}>
+          Batal
+        </button>
+        <button type="button" className="mg-btn mg-btn--danger" onClick={submit}>
+          Jalankan
+        </button>
+      </div>
+    </div>
+  );
+}

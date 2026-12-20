@@ -46,9 +46,9 @@ async function refreshAccessToken(): Promise<string | null> {
   }
 }
 
-function redirectTo(path: string) {
+function redirectTo(path: string, state?: Record<string, unknown>) {
   if (window.location.pathname !== path) {
-    void router.navigate(path);
+    void router.navigate(path, state ? { state } : undefined);
   }
 }
 
@@ -82,8 +82,9 @@ api.interceptors.response.use(
       }
 
       // Refresh gagal → paksa login ulang
+      const wasAuthenticated = useAuthStore.getState().isAuthenticated;
       useAuthStore.getState().logout();
-      redirectTo("/login");
+      redirectTo("/login", wasAuthenticated ? { sessionExpired: true } : undefined);
       return Promise.reject(error);
     }
 
@@ -92,8 +93,9 @@ api.interceptors.response.use(
       status === 401 &&
       (code === "AUTH_SESSION_REVOKED" || code === "AUTH_UNAUTHORIZED")
     ) {
+      const wasAuthenticated = useAuthStore.getState().isAuthenticated;
       useAuthStore.getState().logout();
-      redirectTo("/login");
+      redirectTo("/login", wasAuthenticated ? { sessionExpired: true } : undefined);
       return Promise.reject(error);
     }
 
@@ -126,8 +128,9 @@ function scheduleProactiveRefresh() {
     const newToken = await refreshAccessToken();
     // Gagal refresh (sesi kedaluwarsa/dicabut) → paksa login ulang
     if (!newToken) {
+      const wasAuthenticated = useAuthStore.getState().isAuthenticated;
       useAuthStore.getState().logout();
-      redirectTo("/login");
+      redirectTo("/login", wasAuthenticated ? { sessionExpired: true } : undefined);
     }
   }, delay);
 }

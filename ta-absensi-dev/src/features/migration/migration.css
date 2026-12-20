@@ -1,0 +1,405 @@
+/* =========================================================
+   Epic 10 · Academic Year Migration — Figma 1:1 Styles
+   ========================================================= */
+
+.mg-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* White Card */
+.mg-card {
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+
+.mg-card__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-brand-primary);
+}
+
+.mg-icon-box {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-icon-mg-bg);
+  color: var(--color-text-icon);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mg-status-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding: 20px 22px;
+}
+
+@media (max-width: 767.98px) {
+  .mg-status-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.mg-status-item__label {
+  font-size: 0.75rem;
+  color: var(--color-text-subtle);
+  margin-bottom: 6px;
+}
+
+.mg-status-item__val {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--color-brand-primary);
+}
+
+.mg-card__foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  background-color: var(--color-surface-soft);
+  border-top: 1px solid var(--color-line);
+  font-size: 0.78125rem;
+  color: var(--color-text-tag);
+}
+
+/* Semester Pills */
+.mg-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.mg-pill--s1 {
+  background-color: var(--color-info-bg-soft);
+  border-color: var(--color-info-border-soft);
+  color: var(--color-info-strong);
+}
+
+.mg-pill--s2 {
+  background-color: var(--color-amber-bg);
+  border-color: var(--color-amber-border);
+  color: var(--color-amber);
+}
+
+.mg-pill--neutral {
+  background-color: var(--color-neutral-bg);
+  border-color: var(--color-neutral-border);
+  color: var(--color-text-icon);
+}
+
+.mg-pill--note {
+  background-color: var(--color-amber-bg);
+  border-color: var(--color-amber-border);
+  color: var(--color-amber);
+  cursor: pointer;
+}
+
+/* Dark Hero Action Card (E10-13 / E10-14) */
+.mg-hero {
+  background-color: var(--color-brand-primary);
+  border-radius: var(--radius-2xl);
+  padding: 28px 30px;
+  color: var(--color-bg-card);
+}
+
+.mg-hero__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.78125rem;
+  color: var(--color-hero-muted);
+  margin-bottom: 14px;
+}
+
+.mg-hero__tag-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--color-bg-card);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mg-hero__title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-bg-card);
+  margin: 0 0 12px;
+}
+
+.mg-hero__desc {
+  font-size: 0.8125rem;
+  color: var(--color-hero-muted);
+  line-height: 1.55;
+  margin: 0 0 10px;
+}
+
+.mg-hero__warn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-bg-card);
+  margin-bottom: 12px;
+}
+
+.mg-hero__list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.8125rem;
+  color: var(--color-hero-muted);
+}
+
+.mg-hero__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* Buttons */
+.mg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--control-height);
+  padding: 0 18px;
+  border-radius: var(--radius-md);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+}
+
+.mg-btn--light {
+  background-color: var(--color-neutral-bg);
+  border-color: var(--color-neutral-bg);
+  color: var(--color-brand-primary);
+}
+
+.mg-btn--light:hover {
+  background-color: var(--color-bg-card);
+  color: var(--color-brand-primary);
+}
+
+.mg-btn--danger {
+  background-color: var(--color-danger-btn-bg);
+  border-color: var(--color-danger-btn-border);
+  color: var(--color-bg-card);
+}
+
+.mg-btn--danger:hover {
+  background-color: var(--color-danger-btn-hover);
+  color: var(--color-bg-card);
+}
+
+.mg-btn--primary {
+  background-color: var(--color-brand-primary);
+  border-color: var(--color-brand-primary);
+  color: var(--color-bg-card);
+}
+
+.mg-btn--primary:hover {
+  background-color: var(--color-text-hover-ink);
+  color: var(--color-bg-card);
+}
+
+.mg-btn--outline {
+  background-color: var(--color-bg-card);
+  border-color: var(--color-brand-primary);
+  color: var(--color-brand-primary);
+}
+
+.mg-btn--outline:hover {
+  background-color: var(--color-surface-muted);
+  color: var(--color-brand-primary);
+}
+
+/* Stat Cards Row (5 cols on preview, 4 cols on success) */
+.mg-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.mg-stats--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 991.98px) {
+  .mg-stats,
+  .mg-stats--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.mg-stat-card {
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-xl);
+  padding: 16px 18px;
+}
+
+.mg-stat-card__num {
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--color-brand-primary);
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+
+.mg-stat-card__label {
+  font-size: 0.75rem;
+  color: var(--color-text-subtle);
+}
+
+/* Banners */
+.mg-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 18px;
+  border-radius: var(--radius-lg);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.mg-banner--info {
+  background-color: var(--color-info-alt-bg);
+  border: 1px solid var(--color-info-alt-border);
+  color: var(--color-info-alt-text);
+}
+
+.mg-banner--success {
+  background-color: var(--color-success-bg-soft);
+  border: 1px solid var(--color-success-border-soft);
+  color: var(--color-success-banner-text);
+}
+
+.mg-banner--warn {
+  background-color: var(--color-amber-callout-bg);
+  border: 1px solid var(--color-amber-banner-border);
+  color: var(--color-amber-banner-text);
+}
+
+.mg-banner--neutral {
+  background-color: var(--color-neutral-bg);
+  border: 1px solid var(--color-neutral-border-alt);
+  color: var(--color-text-icon);
+}
+
+.mg-banner--danger {
+  background-color: var(--color-danger-bg-soft);
+  border: 1px solid var(--color-danger-border-soft);
+  color: var(--color-danger-deep);
+}
+
+/* Table */
+.mg-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.mg-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.mg-table thead th {
+  background-color: var(--color-surface-soft);
+  color: var(--color-text-subtle);
+  font-size: 0.78125rem;
+  font-weight: 500;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--color-line-alt);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.mg-table tbody td {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 0.8125rem;
+  color: var(--color-brand-primary);
+  vertical-align: middle;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.mg-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Quick Follow-up Card (Admin Riwayat E10-01) */
+.mg-followup-card {
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-xl);
+  padding: 18px 20px;
+}
+
+.mg-followup-card__title {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-brand-primary);
+  margin-bottom: 12px;
+}
+
+/* Modal */
+.mg-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-backdrop);
+  background-color: rgba(40, 35, 51, 0.48);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.mg-modal {
+  width: 100%;
+  max-width: 480px;
+  background-color: var(--color-bg-card);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  box-shadow: 0 20px 50px rgba(40, 35, 51, 0.22);
+}
+
+/* Bottom Action Bar (Tinjau Kenaikan Kelas E10-23) */
+.mg-action-bar {
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-xl);
+  padding: 14px 20px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}

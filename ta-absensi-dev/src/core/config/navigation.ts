@@ -94,7 +94,7 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
       {
         id: "beranda",
         label: "Beranda",
-        path: "/",
+        path: "/dashboard",
         icon: Home,
         roles: ALL_ROLES,
       },
@@ -414,8 +414,10 @@ export function getUserInitials(name?: string): string {
 }
 
 export function getBreadcrumbForPath(pathname: string): string[] {
-  if (pathname === "/" || pathname === "") return ["Beranda"];
-  if (pathname.startsWith("/notifikasi")) return ["Notifikasi"];
+  if (pathname === "/dashboard" || pathname === "/" || pathname === "") {
+    return ["Beranda"];
+  }
+  if (pathname.startsWith("/notifikasi")) return ["Beranda", "Notifikasi"];
   if (pathname.startsWith("/change-password")) return ["Ganti Kata Sandi"];
 
   for (const group of NAVIGATION_GROUPS) {

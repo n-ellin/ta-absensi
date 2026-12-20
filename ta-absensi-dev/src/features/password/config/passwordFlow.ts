@@ -50,8 +50,8 @@ export const PASSWORD_FLOWS: Record<PasswordFlow, PasswordFlowConfig> = {
       newPassword: "/change-password/new-password",
     },
     // TODO: arahkan ke Pengaturan Akun saat halamannya sudah ada. Sementara ke
-    // "/" (tujuan sementara yang sama dengan useLogin).
-    exitPath: "/",
+    // "/dashboard" (tujuan sementara yang sama dengan useLogin).
+    exitPath: "/dashboard",
     start: {
       title: "Ganti Kata Sandi",
       description:

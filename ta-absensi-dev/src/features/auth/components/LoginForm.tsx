@@ -1,13 +1,25 @@
 import { Link } from "react-router-dom";
-import { Ban, Lock, Mail, TriangleAlert } from "lucide-react";
+import { CheckCircle2, Info, Lock, Mail, TriangleAlert } from "lucide-react";
 import { Input } from "@/components/ui/Input";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Button } from "@/components/ui/Button";
-import { Alert } from "@/components/ui/Alert";
-import { Modal } from "@/components/ui/Modal/Modal";
+import { Alert, type AlertVariant } from "@/components/ui/Alert";
 import { Divider } from "@/components/ui/Divider";
 import { useLogin } from "../hooks/useLogin";
 import { GoogleButton } from "./GoogleButton";
+
+function renderAlertIcon(variant: AlertVariant) {
+  switch (variant) {
+    case "warning":
+      return <Lock size={16} />;
+    case "info":
+      return <Info size={16} />;
+    case "success":
+      return <CheckCircle2 size={16} />;
+    default:
+      return <TriangleAlert size={16} />;
+  }
+}
 
 export function LoginForm() {
   const {
@@ -17,9 +29,8 @@ export function LoginForm() {
     },
     onSubmit,
     alert,
+    hasCredentialError,
     isSubmitting,
-    isDisabledModalOpen,
-    closeDisabledModal,
     googleEnabled,
     googleFailed,
     handleGoogleUnavailable,
@@ -27,105 +38,82 @@ export function LoginForm() {
   } = useLogin();
 
   return (
-    <>
-      <form onSubmit={onSubmit} noValidate>
-        <h1 className="h4 fw-bold mb-1">Selamat Datang</h1>
-        <p className="text-secondary small mb-4">
+    <form onSubmit={onSubmit} noValidate className="auth-card-form">
+      <div className="auth-card-form__header">
+        <h1 className="auth-card-form__title">Masuk ke E-Absensi</h1>
+        <p className="auth-card-form__subtitle">
           Masuk ke akun Anda untuk melanjutkan
         </p>
+      </div>
 
-        {alert && (
-          <Alert
-            variant={alert.variant}
-            icon={
-              alert.variant === "warning" ? (
-                <Lock size={16} />
-              ) : (
-                <TriangleAlert size={16} />
-              )
-            }
-          >
-            {alert.message}
-          </Alert>
-        )}
+      {alert && (
+        <Alert variant={alert.variant} icon={renderAlertIcon(alert.variant)}>
+          {alert.message}
+        </Alert>
+      )}
 
-        <Input
-          label="Surel"
-          type="text"
-          icon={<Mail size={16} />}
-          placeholder="Masukkan surel / username"
-          autoComplete="username"
-          spellCheck={false}
-          error={errors.email?.message}
-          {...register("email")}
-        />
+      <Input
+        label="Surel"
+        type="email"
+        icon={<Mail size={16} />}
+        placeholder="nama@sekolah.sch.id"
+        autoComplete="email"
+        spellCheck={false}
+        containerClassName="mb-0"
+        disabled={isSubmitting}
+        className={hasCredentialError ? "is-invalid" : ""}
+        error={errors.email?.message}
+        {...register("email")}
+      />
 
-        <PasswordInput
-          label="Kata Sandi"
-          icon={<Lock size={16} />}
-          placeholder="Masukkan kata sandi"
-          autoComplete="current-password"
-          error={errors.password?.message}
-          {...register("password")}
-        />
+      <PasswordInput
+        label="Kata Sandi"
+        icon={<Lock size={16} />}
+        placeholder="Masukkan kata sandi"
+        autoComplete="current-password"
+        containerClassName="mb-0"
+        disabled={isSubmitting}
+        className={hasCredentialError ? "is-invalid" : ""}
+        error={errors.password?.message}
+        {...register("password")}
+      />
 
-        <div className="d-flex justify-content-end mb-3">
-          <Link
-            to="/forgot-password"
-            className="small fw-semibold text-dark text-decoration-none"
-          >
-            Lupa Kata Sandi?
-          </Link>
-        </div>
+      <div className="d-flex justify-content-end">
+        <Link to="/forgot-password" className="auth-card-form__link">
+          Lupa Kata Sandi?
+        </Link>
+      </div>
 
-        <Button type="submit" isLoading={isSubmitting}>
-          Masuk
-        </Button>
-
-        <Divider text="ATAU" />
-        {!googleEnabled || googleFailed ? (
-          <GoogleButton onClick={handleGoogleUnavailable}>
-            Masuk dengan Google
-          </GoogleButton>
-        ) : (
-          <div
-            ref={googleContainerRef}
-            className="d-flex justify-content-center"
-          />
-        )}
-        
-        <p className="text-center small text-secondary mt-3 mb-0">
-          Belum punya akun?{" "}
-          <Link
-            to="/register"
-            className="fw-semibold text-dark text-decoration-none"
-          >
-            Daftar sebagai siswa
-          </Link>
-        </p>
-      </form>
-
-      <Modal
-        open={isDisabledModalOpen}
-        onClose={closeDisabledModal}
-        icon={<Ban size={28} className="text-danger" />}
-        title="Akses Ditolak"
-        description="Akun Anda telah dinonaktifkan. Silakan hubungi admin Sekolah"
+      <Button
+        type="submit"
+        className="auth-card-form__btn"
+        isLoading={isSubmitting}
       >
-        <Button
-          type="button"
-          variant="outline"
-          className="btn-sm"
-          onClick={closeDisabledModal}
+        {isSubmitting ? "Memproses..." : "Masuk"}
+      </Button>
+
+      <Divider text="ATAU" />
+
+      {!googleEnabled || googleFailed ? (
+        <GoogleButton
+          onClick={handleGoogleUnavailable}
+          disabled={isSubmitting}
         >
-          Tutup
-        </Button>
-        {/* Aksi "Hubungi Admin" sengaja belum dipasang (menunggu keputusan tujuan). */}
-        <Button type="button" className="btn-sm">
-          Hubungi Admin
-        </Button>
-      </Modal>
-    </>
+          Masuk dengan Google
+        </GoogleButton>
+      ) : (
+        <div
+          ref={googleContainerRef}
+          className="d-flex justify-content-center w-100"
+        />
+      )}
+
+      <p className="auth-card-form__footer">
+        Siswa baru?{" "}
+        <Link to="/register" className="auth-card-form__link">
+          Daftar Akun
+        </Link>
+      </p>
+    </form>
   );
 }
-

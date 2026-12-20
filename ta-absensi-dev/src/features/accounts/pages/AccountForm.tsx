@@ -1,0 +1,148 @@
+import { Info, Mail, TriangleAlert } from "lucide-react";
+import {
+  BackLink,
+  ButtonLink,
+  InfoCallout,
+  NotFound,
+  StaleBanner,
+  WarnCallout,
+} from "@/features/master-data/components/common";
+import { useAccountForm } from "../hooks/useAccountForm";
+import { Actions, Dialog } from "../components/Dialog";
+import { RoleOptions } from "../components/Roles";
+import { base, isStudent } from "../types";
+
+export function AccountForm() {
+  const f = useAccountForm();
+  const a = f.account;
+  if (f.id && (!a || f.sim === "noaccount"))
+    return (
+      <NotFound
+        text="Akun tidak ditemukan, kemungkinan sudah dihapus"
+        to={base}
+        back="Kembali ke Daftar Akun"
+      />
+    );
+  if (a && isStudent(a))
+    return (
+      <NotFound
+        text="Data siswa dikelola di Data Master Siswa"
+        to={f.back}
+        back="Kembali"
+      />
+    );
+  return (
+    <>
+      {a && <BackLink to={f.back} />}
+      <div className="md-form-shell ac-form">
+        <h1 className={"page-header__title mb-4 " + (!a ? "text-center" : "")}>
+          {a ? "Ubah Data Akun: " + a.name : "Tambah Akun Staf"}
+        </h1>
+        <form
+          className="md-form-card"
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            f.submit();
+          }}
+        >
+          {f.sim === "stale" && <StaleBanner onReload={f.reload} />}
+          {(["name", "email"] as const).map((key) => (
+            <div className="md-field" key={key}>
+              <label className="md-field__label" htmlFor={key}>
+                {key === "name" ? "Nama Lengkap" : "Surel"}
+              </label>
+              <input
+                id={key}
+                type={key === "name" ? "text" : "email"}
+                required
+                placeholder={
+                  key === "name"
+                    ? "Masukkan nama lengkap"
+                    : "nama@sekolah.sch.id"
+                }
+                value={f[key]}
+                onChange={(e) =>
+                  (key === "name" ? f.setName : f.setEmail)(e.target.value)
+                }
+                aria-invalid={!!f.errors?.[key]}
+                aria-describedby={key + "-error"}
+                className={
+                  "md-field__input " +
+                  (f.errors?.[key] ? "md-field__input--error" : "")
+                }
+              />
+              <div id={key + "-error"} className="md-field__error" role="alert">
+                {f.errors?.[key]}
+              </div>
+            </div>
+          ))}
+          {a ? (
+            <small className="ac-warning">
+              <TriangleAlert size={14} /> Mengubah surel akan memutus tautan
+              akun Google yang lama
+            </small>
+          ) : (
+            <>
+              <fieldset className="md-field">
+                <legend className="md-field__label">
+                  Pilih Peran (boleh lebih dari satu)
+                </legend>
+                <RoleOptions value={f.roles} onChange={f.setRoles} />
+                {f.errors?.roles && (
+                  <div className="md-field__error" role="alert">
+                    {f.errors.roles}
+                  </div>
+                )}
+                <div className="md-field__hint">
+                  <Info size={14} /> Peran Wali Kelas diatur lewat Manajemen
+                  Wali Kelas
+                </div>
+              </fieldset>
+              <InfoCallout>
+                Pengguna akan membuat kata sandi sendiri lewat menu lupa kata
+                sandi, atau langsung masuk pakai akun Google dengan surel yang
+                sama.
+              </InfoCallout>
+            </>
+          )}
+          <footer className="md-form-actions">
+            <ButtonLink outline to={f.back}>
+              Batal
+            </ButtonLink>
+            <button className="md-btn md-btn--primary" disabled={f.blocked}>
+              {f.sim === "loading" ? "Menyimpan..." : "Simpan"}
+            </button>
+          </footer>
+        </form>
+      </div>
+      {a && f.confirm && (
+        <Dialog
+          title="Ubah Surel Akun?"
+          icon={<Mail />}
+          wide
+          onClose={() => f.setConfirm(false)}
+        >
+          {(close) => (
+            <>
+              <div className="ac-box">
+                <strong>{a.name}</strong>
+                <div>Surel lama: {a.email}</div>Surel baru:{" "}
+                {f.email.trim().toLowerCase()}
+              </div>
+              <WarnCallout>
+                Mengubah surel akan memutus tautan akun Google yang lama, dan
+                kode OTP berikutnya dikirim ke surel baru.
+              </WarnCallout>
+              <Actions
+                close={close}
+                confirm={f.commit}
+                label="Ya, Ubah Surel"
+              />
+            </>
+          )}
+        </Dialog>
+      )}
+    </>
+  );
+}

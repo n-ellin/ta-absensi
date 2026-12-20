@@ -1,0 +1,56 @@
+import {
+  BellOff, BookOpen, Calendar, CalendarX, CircleAlert, Download,
+  FileCheck, FileX, TriangleAlert, User, UserCheck, Users, X,
+} from "lucide-react";
+import { useNotifications } from "../hooks/useNotifications";
+import type { NotificationItem } from "../types/notification";
+
+const icons = {
+  journal: BookOpen, alpha: TriangleAlert, activity: Calendar, cancelled: CalendarX,
+  joined: Users, appointed: UserCheck, revoked: User, exportReady: Download,
+  exportFailed: CircleAlert, approved: FileCheck, rejected: FileX,
+};
+
+export function MarkAll() {
+  const { unread, read } = useNotifications();
+  return <button className="nt-mark" disabled={!unread} onClick={() => read()}>
+    Tandai Semua Dibaca
+  </button>;
+}
+
+export function NotificationList({ items, unreadOnly }: {
+  items: NotificationItem[];
+  unreadOnly?: boolean;
+}) {
+  const { status, retry, read, banner, dismiss } = useNotifications();
+  if (status === "loading") return <div role="status" aria-label="Memuat notifikasi">
+    {[1, 2, 3].map(i => <div key={i} className="nt-skeleton" />)}
+  </div>;
+  if (status === "error") return <div className="nt-empty" role="alert">
+    <CircleAlert /> Gagal memuat notifikasi
+    <button className="nt-button" onClick={retry}>Coba Lagi</button>
+  </div>;
+
+  return <>
+    {banner && <div className="nt-banner" role="alert">
+      <CircleAlert size={18} />{banner}
+      <button aria-label="Tutup pesan" onClick={dismiss}><X size={16} /></button>
+    </div>}
+    {!items.length && <div className="nt-empty" role="status">
+      <BellOff />{unreadOnly ? "Semua notifikasi sudah dibaca" : "Belum ada notifikasi untuk Anda"}
+    </div>}
+    {items.map(item => {
+      const Icon = icons[item.kind];
+      return <button key={item.id} className="nt-row" data-unread={!item.read}
+        onClick={() => read(item)}>
+        <span className="nt-icon" data-kind={item.kind}><Icon size={21} strokeWidth={1.6} /></span>
+        <span>
+          {!item.read && <span className="visually-hidden">Belum dibaca. </span>}
+          <strong>{item.title}</strong>
+          {item.message}
+          <small>{item.time}</small>
+        </span>
+      </button>;
+    })}
+  </>;
+}
