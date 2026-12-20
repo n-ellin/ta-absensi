@@ -1,12 +1,6 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type PointerEvent,
-  type ReactNode,
-} from "react";
+import { useState, type PointerEvent, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { Check, Clock, Copy, RotateCcw } from "lucide-react";
+import { Clock } from "lucide-react";
 import { features, headings, rekapDomains } from "../content";
 import { useCountdown } from "../hooks/useCountdown";
 import { getShot } from "../screens";
@@ -54,42 +48,11 @@ function QrCountdown({
   onExpire,
   backupCode = BACKUP_CODE,
 }: QrCountdownProps) {
-  const [deadline, setDeadline] = useState(
+  const [deadline] = useState(
     () => expiresAt ?? Date.now() + QR_DURATION_MS,
   );
-  const [code, setCode] = useState(backupCode);
-  const [copied, setCopied] = useState(false);
-  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const code = backupCode;
   const { seconds, expired, remainingMs } = useCountdown(deadline, onExpire);
-
-  useEffect(() => {
-    return () => {
-      if (copyTimer.current) clearTimeout(copyTimer.current);
-    };
-  }, []);
-
-  const copyCode = async () => {
-    try {
-      await navigator.clipboard.writeText(code);
-    } catch {
-      const field = document.createElement("textarea");
-      field.value = code;
-      field.style.position = "fixed";
-      field.style.opacity = "0";
-      document.body.appendChild(field);
-      field.select();
-      document.execCommand("copy");
-      field.remove();
-    }
-    setCopied(true);
-    if (copyTimer.current) clearTimeout(copyTimer.current);
-    copyTimer.current = setTimeout(() => setCopied(false), 2000);
-  };
-
-  const renew = () => {
-    setCode(String(Math.floor(100000 + Math.random() * 900000)));
-    setDeadline(Date.now() + QR_DURATION_MS);
-  };
 
   const clock = `00:${String(seconds).padStart(2, "0")}`;
   const progress = Math.max(
@@ -113,30 +76,7 @@ function QrCountdown({
         </p>
         <div className="lp-qr-code-row">
           <code className="lp-qr-code-text">{code}</code>
-          <button
-            type="button"
-            className="lp-qr-action"
-            onClick={copyCode}
-            aria-label="Salin kode cadangan"
-          >
-            {copied ? (
-              <Check size={14} aria-hidden="true" />
-            ) : (
-              <Copy size={14} aria-hidden="true" />
-            )}
-            {copied ? "Tersalin" : "Salin"}
-          </button>
         </div>
-        {expired && (
-          <button
-            type="button"
-            className="lp-qr-action lp-qr-action--solid"
-            onClick={renew}
-          >
-            <RotateCcw size={14} aria-hidden="true" />
-            Buat QR baru
-          </button>
-        )}
       </div>
       <div className="lp-qr-box">
         <div className="lp-qr-track" aria-hidden="true">
@@ -303,6 +243,37 @@ function Tile({
   item: (typeof features)[number];
   index: number;
 }) {
+  const className = `lp-tile lp-tile--s${item.size} lp-tile--${item.id}`;
+  const content = (
+    <>
+      <div className="lp-tile-text">
+        <h3>{item.title}</h3>
+        <p>{item.description}</p>
+      </div>
+      <div className="lp-tile-visual">{visuals[item.id]}</div>
+    </>
+  );
+
+  if (item.id === "qr") {
+    return (
+      <motion.article
+        className={className}
+        initial={{ opacity: 0, y: 28 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          duration: 2.2,
+          delay: (index % 3) * 0.08,
+          ease: [0.45, 0, 0.55, 1],
+          repeat: Infinity,
+          repeatType: "reverse",
+          repeatDelay: 0.6,
+        }}
+      >
+        {content}
+      </motion.article>
+    );
+  }
+
   const onMove = (e: PointerEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
@@ -311,7 +282,7 @@ function Tile({
 
   return (
     <motion.article
-      className={`lp-tile lp-tile--s${item.size} lp-tile--${item.id}`}
+      className={className}
       onPointerMove={onMove}
       initial={{ opacity: 0, y: 28 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -322,11 +293,7 @@ function Tile({
         ease: [0.22, 1, 0.36, 1],
       }}
     >
-      <div className="lp-tile-text">
-        <h3>{item.title}</h3>
-        <p>{item.description}</p>
-      </div>
-      <div className="lp-tile-visual">{visuals[item.id]}</div>
+      {content}
     </motion.article>
   );
 }
