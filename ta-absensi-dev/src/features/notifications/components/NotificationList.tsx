@@ -1,3 +1,4 @@
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   BellOff, BookOpen, Calendar, CalendarX, CircleAlert, Download,
   FileCheck, FileX, TriangleAlert, User, UserCheck, Users, X,
@@ -22,6 +23,8 @@ export function NotificationList({ items, unreadOnly }: {
   items: NotificationItem[];
   unreadOnly?: boolean;
 }) {
+  const navigate = useNavigate();
+  const location = useLocation();
   const { status, retry, read, banner, dismiss } = useNotifications();
   if (status === "loading") return <div role="status" aria-label="Memuat notifikasi">
     {[1, 2, 3].map(i => <div key={i} className="nt-skeleton" />)}
@@ -42,7 +45,12 @@ export function NotificationList({ items, unreadOnly }: {
     {items.map(item => {
       const Icon = icons[item.kind];
       return <button key={item.id} className="nt-row" data-unread={!item.read}
-        onClick={() => read(item)}>
+        onClick={() => {
+          read(item);
+          if (item.expired && location.pathname !== "/notifikasi") {
+            navigate("/notifikasi", { state: { fromBell: true } });
+          }
+        }}>
         <span className="nt-icon" data-kind={item.kind}><Icon size={21} strokeWidth={1.6} /></span>
         <span>
           {!item.read && <span className="visually-hidden">Belum dibaca. </span>}
