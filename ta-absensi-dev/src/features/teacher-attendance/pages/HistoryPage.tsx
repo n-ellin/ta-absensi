@@ -1,7 +1,10 @@
+import { usePaged } from "@/features/master-data/components/common";
+import { useAuthStore } from "@/core/store/authStore";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { inAttendanceRange } from "../data/dateRange";
 import { Dropdown } from "@/components/ui/Dropdown";
-import { useState } from "react";
+import { Pagination } from "@/components/ui/Pagination";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ChevronLeft,
@@ -13,38 +16,99 @@ import {
 import { Alert } from "@/components/ui/Alert";
 import { StateBox } from "@/components/ui/StateBox";
 import { useToast } from "@/components/ui/Toast";
-import { HISTORY_ROWS } from "../data/dummy";
+import { HISTORY_ROWS, type HistoryRow } from "../data/dummy";
 import { PageHeader, ScenarioPicker, StatusBadge, useStateParam } from "../components/parts";
+import { teacherAttendanceService } from "../services/teacherAttendanceService";
 
 const HIST_STATES = ["default", "loading", "empty", "error"] as const;
 const STATUS_FILTER = ["Semua", "Hadir", "Guru Pengganti", "Tidak Hadir"] as const;
 
 export function HistoryPage() {
-  const state = useStateParam<(typeof HIST_STATES)[number]>("default");
+  const token = useAuthStore((s) => s.token);
+  const demo = !token || token.startsWith("dummy-token-");
+  const scenario = useStateParam<(typeof HIST_STATES)[number]>("default");
   const toast = useToast();
   const [status, setStatus] = useState<string>("Semua");
   const [period, setPeriod] = useState({
-    start: "2026-12-01",
-    end: "2026-12-08",
+    start: demo ? "2026-12-01" : "",
+    end: demo ? "2026-12-08" : "",
   });
   const [dlState, setDlState] = useState<"idle" | "loading" | "empty" | "done">("idle");
+  const [apiRows, setApiRows] = useState<typeof HISTORY_ROWS>([]);
+
+  const [phase, setPhase] = useState<"default" | "loading" | "error">("loading");
+  const [attempt, setAttempt] = useState(0);
+  const state = demo ? scenario : phase;
+  const filterStatus = status === "Semua" ? undefined : status.toLowerCase().replace(/ /g, "_");
+
+  useEffect(() => {
+    if (demo || (period.end && period.start > period.end)) return;
+    let active = true;
+    setPhase("loading");
+    async function load() {
+      const records: HistoryRow[] = [];
+      for (let page = 1; active; page++) {
+        const data = await teacherAttendanceService.list({
+          page, limit: 100, date_from: period.start || undefined,
+          date_to: period.end || undefined, status: filterStatus,
+        });
+        for (const item of data.items ?? []) {
+          const slot = item.schedule;
+          records.push({
+            date: slot?.date ?? "-", subject: slot?.subject?.name ?? "-", cls: slot?.class?.name ?? "-",
+            time: slot ? slot.start_time + " - " + slot.end_time : "-",
+            status: item.status === "hadir" ? "Hadir" : item.status === "guru_pengganti" ? "Guru Pengganti" : "Tidak Hadir",
+            role: item.status === "guru_pengganti" ? "Menggantikan " + (item.scheduled_teacher?.name ?? "-") : "Guru terjadwal",
+            note: item.keterangan ?? "-", selfConfirm: item.is_self_confirmed,
+          });
+        }
+        if (page >= data.meta.total_pages) break;
+      }
+      if (active) { setApiRows(records); setPhase("default"); }
+    }
+    load().catch(() => { if (active) setPhase("error"); });
+    return () => { active = false; };
+  }, [demo, token, period.start, period.end, filterStatus, attempt]);
 
   const invalidRange = Boolean(period.start && period.end && period.start > period.end);
-  const rows = HISTORY_ROWS.filter(
+  const sourceRows = demo ? HISTORY_ROWS : apiRows;
+  const rows = !demo ? (invalidRange ? [] : apiRows) : sourceRows.filter(
     (r) => inAttendanceRange(r.date, period) && (status === "Semua" || r.status === status),
   );
+  const pg = usePaged(rows, JSON.stringify([period, status, state]));
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
     if (invalidRange) return;
     if (rows.length === 0) {
       setDlState("empty");
       return;
     }
     setDlState("loading");
-    setTimeout(() => {
+    if (demo) {
+      setTimeout(() => {
+        setDlState("done");
+        toast.show("Rekap kehadiran berhasil diunduh");
+      }, 800);
+      return;
+    }
+    try {
+      const blob = await teacherAttendanceService.exportXlsx({
+        date_from: period.start || undefined,
+        date_to: period.end || undefined,
+        status: filterStatus,
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "rekap-kehadiran-guru.xlsx";
+      a.click();
+      URL.revokeObjectURL(url);
       setDlState("done");
       toast.show("Rekap kehadiran berhasil diunduh");
-    }, 800);
+    } catch {
+      setDlState("idle");
+      toast.show("Gagal mengunduh rekap kehadiran", "danger");
+    }
   };
 
   return (
@@ -120,7 +184,7 @@ export function HistoryPage() {
           </div>
         ) : state === "error" ? (
           <div className="p-4">
-            <StateBox kind="error" text="Gagal memuat riwayat kehadiran." />
+            <StateBox kind="error" text="Gagal memuat riwayat kehadiran." onRetry={() => setAttempt(n => n + 1)} />
           </div>
         ) : state === "empty" || rows.length === 0 ? (
           <div className="p-4">
@@ -142,7 +206,7 @@ export function HistoryPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((r, i) => (
+                  {pg.slice.map((r, i) => (
                     <tr key={i}>
                       <td className="text-nowrap">{r.date}</td>
                       <td className="text-nowrap">{r.time}</td>
@@ -160,7 +224,7 @@ export function HistoryPage() {
             </div>
 
             <div className="d-md-none d-flex flex-column gap-2 p-3">
-              {rows.map((r, i) => (
+              {pg.slice.map((r, i) => (
                 <div key={i} className="border rounded-3 p-3 small">
                   <div className="d-flex justify-content-between align-items-start gap-2 mb-1">
                     <span className="fw-semibold">
@@ -177,22 +241,15 @@ export function HistoryPage() {
               ))}
             </div>
 
-            <div className="ta-pagination">
-              <span className="small text-secondary">
-                Menampilkan 1 sampai {rows.length} dari {rows.length} data
-              </span>
-              <div className="d-flex align-items-center gap-1">
-                <button type="button" className="ta-btn ta-btn--outline ta-btn--sm" disabled>
-                  <ChevronLeft size={13} /> Sebelumnya
-                </button>
-                <button type="button" className="ta-btn ta-btn--primary ta-btn--sm">
-                  1
-                </button>
-                <button type="button" className="ta-btn ta-btn--outline ta-btn--sm" disabled>
-                  Berikutnya <ChevronRight size={13} />
-                </button>
-              </div>
-            </div>
+            <Pagination
+              page={pg.page}
+              pages={pg.pages}
+              total={rows.length}
+              offset={pg.offset}
+              shown={pg.slice.length}
+              unit="data"
+              onPage={pg.setPage}
+            />
           </>
         )}
       </div>

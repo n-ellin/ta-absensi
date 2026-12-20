@@ -1,4 +1,6 @@
 import { Dropdown } from "@/components/ui/Dropdown";
+import { Input } from "@/components/ui/Input";
+import { TextareaField } from "@/components/ui/TextareaField";
 import { useState } from "react";
 import { AlertTriangle, History, Lock, X } from "lucide-react";
 import { SUBSTITUTE_TEACHERS, type AttRow } from "../data/dummy";
@@ -57,16 +59,18 @@ export function CorrectionModal({
   row,
   variant,
   onClose,
-  onSave,
+  onSave, teachers,
   onReload,
 }: {
   row: AttRow;
   variant: ModalVariant;
   onClose: () => void;
-  onSave: (status: string, reason: string) => void;
+  teachers?: {value:string;label:string}[];
+  onSave: (status: string, reason: string, sub: string) => Promise<void>;
   onReload: () => void;
 }) {
-  const init = seed(variant);
+  const init = teachers ? {status: "", sub: "", reason: ""} : seed(variant);
+  const [saving,setSaving] = useState(false);
   const [status, setStatus] = useState(init.status);
   const [sub, setSub] = useState(init.sub);
   const [reason, setReason] = useState(init.reason);
@@ -80,7 +84,7 @@ export function CorrectionModal({
   if (!mounted) return null;
   const cls = state === "entering" ? "is-entering" : "is-leaving";
   const manual = variant.startsWith("manual") || row.status === "Belum Tercatat";
-  const loading = variant === "loading";
+  const loading = saving || variant === "loading";
   const reasonErr = touched && !reason.trim();
   const subErr = touched && status === "Pengganti" && !sub;
   const locked = status === "Hadir";
@@ -89,10 +93,11 @@ export function CorrectionModal({
     ? "Slot ini belum tercatat. Pencatatan manual ditandai di riwayat."
     : "Perubahan ini mengubah data historis dan tercatat di riwayat.";
 
-  const submit = () => {
+  const submit = async () => {
     setTouched(true);
     if (!reason.trim() || (status === "Pengganti" && !sub) || !status) return;
-    dismiss(() => onSave(status, reason));
+    setSaving(true);
+    try { await onSave(status, reason, sub); } finally { setSaving(false); }
   };
 
   if (variant === "notfound") {
@@ -189,43 +194,34 @@ export function CorrectionModal({
             disabled={loading}
             onChange={setSub}
             placeholder="Pilih guru"
-            options={SUBSTITUTE_TEACHERS.map((value) => ({ value, label: value }))}
+            options={teachers ?? SUBSTITUTE_TEACHERS.map((value) => ({ value, label: value }))}
             error={subErr ? "Pilih guru pengganti yang berbeda dari guru terjadwal" : undefined}
           />
         </div>
       )}
 
       {locked && (
-        <div className="mb-3">
-          <label className="form-label small fw-semibold mb-1">Guru terkonfirmasi</label>
-          <input
-            className="form-control bg-light"
-            style={{ borderRadius: 10, height: 42, fontSize: "0.8125rem" }}
-            readOnly
-            value={row.scheduled}
-          />
-          <div className="text-secondary mt-1" style={{ fontSize: "0.75rem" }}>
-            Terkunci otomatis sesuai guru terjadwal
-          </div>
-        </div>
+        <Input
+          label="Guru terkonfirmasi"
+          value={row.scheduled}
+          locked
+          readOnly
+          helperText="Terkunci otomatis sesuai guru terjadwal"
+        />
       )}
 
-      <div className="mb-2">
-        <label className="form-label small fw-semibold mb-1" htmlFor="st-reason">
-          Alasan koreksi (wajib)
-        </label>
-        <textarea
-          id="st-reason"
-          rows={3}
-          className={`form-control${reasonErr ? " is-invalid" : ""}`}
-          style={{ borderRadius: 10, fontSize: "0.8125rem" }}
-          placeholder="Jelaskan alasan koreksi"
-          value={reason}
-          disabled={loading}
-          onChange={(e) => setReason(e.target.value)}
-        />
-        {reasonErr && <div className="invalid-feedback">Alasan koreksi wajib diisi</div>}
-      </div>
+      <TextareaField
+        id="st-reason"
+        label="Alasan koreksi (wajib)"
+        rows={3}
+        placeholder="Jelaskan alasan koreksi"
+        value={reason}
+        required
+        disabled={loading}
+        error={reasonErr ? "Alasan koreksi wajib diisi" : undefined}
+        onChange={(event) => setReason(event.target.value)}
+        containerClassName="mb-2"
+      />
 
       {status === "Tidak Hadir" && (
         <div className="small text-secondary mb-2 d-flex align-items-center gap-1">

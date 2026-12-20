@@ -1,7 +1,14 @@
+import { useAuthStore } from "@/core/store/authStore";
+import { teacherAttendanceService as service, type Attendance, type Schedule } from "../services/teacherAttendanceService";
+import { masterDataService } from "@/features/master-data/services/masterDataService";
+import { isAxiosError } from "axios";
+import { Input } from "@/components/ui/Input";
+import { Pagination } from "@/components/ui/Pagination";
+import { usePaged } from "@/features/master-data/components/common";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { inAttendanceRange } from "../data/dateRange";
 import { Dropdown } from "@/components/ui/Dropdown";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   AlertTriangle,
@@ -25,10 +32,13 @@ type ExportState = "" | "preparing" | "empty" | "background" | "saved";
 export default function AdminAttendancePage() {
   const [params, setParams] = useSearchParams();
   const toast = useToast((s) => s.show);
-  const listState = (params.get("state") ?? "default") as ListState;
+  const token = useAuthStore(s => s.token);
+  const demo = !token || token.startsWith("dummy-token-");
+  const [phase,setPhase] = useState<ListState>("loading");
+  const listState = !demo ? phase : (params.get("state") ?? "default") as ListState;
   const [period, setPeriod] = useState({
-    start: params.get("range") === "invalid" ? "2026-12-08" : "2026-12-01",
-    end: params.get("range") === "invalid" ? "2026-12-01" : "2026-12-08",
+    start: !demo ? "" : params.get("range") === "invalid" ? "2026-12-08" : "2026-12-01",
+    end: !demo ? "" : params.get("range") === "invalid" ? "2026-12-01" : "2026-12-08",
   });
   const [teacher, setTeacher] = useState("Semua");
   const [cls, setCls] = useState("Semua");
@@ -52,10 +62,59 @@ export default function AdminAttendancePage() {
       : null,
   );
   const [exp, setExp] = useState<ExportState>((params.get("export") as ExportState) ?? "");
-  const [rows, setRows] = useState<AttRow[]>(ATT_ROWS);
+  const [rows, setRows] = useState<AttRow[]>(demo ? ATT_ROWS : []);
   const [tick, setTick] = useState(0);
 
   const invalidRange = Boolean(period.start && period.end && period.start > period.end);
+  const [teachers,setTeachers] = useState<{value: string; label: string}[]>([]);
+  const [versions,setVersions] = useState<Record<number, Attendance>>({});
+  const [slots,setSlots] = useState<Record<number, Schedule>>({});
+  useEffect(() => {
+    if (demo || invalidRange) return;
+    let active = true;
+    setPhase("loading");
+    async function load() {
+      const records: Attendance[] = [];
+      const schedules: Schedule[] = [];
+      let from = period.start, to = period.end;
+      for (let page = 1; active; page++) {
+        const data = await service.list({date_from: from || undefined, date_to: to || undefined, page, limit: 100});
+        records.push(...(data.items ?? []));
+        from = data.date_from; to = data.date_to;
+        if (page >= data.meta.total_pages) break;
+      }
+      for (let page = 1; active; page++) {
+        const data = await service.schedules({date_from: from, date_to: to, page});
+        schedules.push(...(data.items ?? []));
+        if (page >= data.meta.total_pages) break;
+      }
+      const bySlot = new Map(records.map(r => [r.schedule_id,r]));
+      const byId = new Map(schedules.map(slot => [slot.id,slot]));
+      records.forEach(r => { if (r.schedule) byId.set(r.schedule_id,r.schedule); });
+      const rows = Array.from(byId.values(), (slot): AttRow => {
+        const r = bySlot.get(slot.id);
+        return {id: r?.id ?? -slot.id, date: slot.date, time: slot.start_time + " - " + slot.end_time,
+          cls: slot.class?.name ?? "-", subject: slot.subject?.name ?? "-", scheduled: slot.teacher?.name ?? "-",
+          confirmed: r?.confirmed_teacher?.name ?? "-", status: !r ? "Belum Tercatat" : r.status === "hadir" ? "Hadir" : r.status === "guru_pengganti" ? "Pengganti" : "Tidak Hadir",
+          note: r?.keterangan ?? "-", selfConfirm: r?.is_self_confirmed, method: r?.confirmation_method,
+          confirmedAt: r?.confirmed_at, qrBy: r?.generated_by?.name};
+      });
+      if (active) {
+        setRows(rows); setNotes({}); setSlots(Object.fromEntries(byId)); setVersions(Object.fromEntries(records.map(r => [r.id,r])));
+        setPhase("default");
+      }
+    }
+    load().catch(() => { if (active) setPhase("error"); });
+    return () => { active = false; };
+  }, [demo, token, period.start, period.end, invalidRange, tick]);
+  useEffect(() => {
+    if (demo) return;
+    let active = true;
+    masterDataService.listTeachers().then(items => {
+      if (active) setTeachers(items.filter(t => t.aktif).map(t => ({value: t.id,label: t.nama})));
+    }).catch(() => { if (active) toast("Gagal memuat pilihan guru pengganti", "danger"); });
+    return () => { active = false; };
+  }, [demo,token,toast]);
   const teacherOptions = useMemo(
     () => ["Semua", ...Array.from(new Set(rows.map((r) => r.scheduled)))],
     [rows],
@@ -69,15 +128,16 @@ export default function AdminAttendancePage() {
     () =>
       rows.filter(
         (r) =>
-          inAttendanceRange(r.date, period) &&
+          (demo ? inAttendanceRange(r.date, period) : !invalidRange) &&
           (teacher === "Semua" || r.scheduled === teacher) &&
           (cls === "Semua" || r.cls === cls) &&
           (status === "Semua" || r.status === status) &&
           (!selfOnly || r.selfConfirm),
       ),
-    [rows, period, teacher, cls, status, selfOnly],
+    [rows, period, teacher, cls, status, selfOnly, demo, invalidRange],
   );
   const shown = listState === "empty" ? [] : visible;
+  const pg = usePaged(shown, JSON.stringify([period, teacher, cls, status, selfOnly, listState]));
   const drawerRow = rows.find((r) => r.id === drawerId);
   const modalRow = rows.find((r) => r.id === modal?.id);
 
@@ -87,16 +147,53 @@ export default function AdminAttendancePage() {
       return p;
     });
 
-  const doExport = () => {
+  async function openDetail(row: AttRow) {
+    if (demo || row.id < 0) { setDrawerId(row.id); return; }
+    try {
+      const item = await service.getById(row.id);
+      setVersions(previous => ({...previous, [row.id]:item}));
+      setRows(previous => previous.map(r => r.id === row.id ? {
+        ...r, status: item.status === "hadir" ? "Hadir" : item.status === "guru_pengganti" ? "Pengganti" : "Tidak Hadir",
+        confirmed: item.confirmed_teacher?.name ?? "-", confirmedAt: item.confirmed_at,
+        note: item.keterangan ?? "-", selfConfirm: item.is_self_confirmed, method: item.confirmation_method,
+        qrBy: item.generated_by?.name,
+      } : r));
+      setDrawerId(row.id);
+    } catch { toast("Gagal memuat detail kehadiran", "danger"); }
+  }
+  const doExport = async () => {
+    if (!demo && (selfOnly || status === "Belum Tercatat")) { toast("Filter ini belum didukung pada ekspor kehadiran", "danger"); return; }
     if (!shown.length) return setExp("empty");
     setExp("preparing");
+    if (!demo) {
+      try {
+        const slot = Object.values(slots);
+        const blob = await service.exportXlsx({date_from: period.start || undefined, date_to: period.end || undefined,
+          teacher_id: slot.find(s => s.teacher?.name === teacher)?.teacher_id, class_id: slot.find(s => s.class?.name === cls)?.class_id,
+          status: status === "Semua" ? undefined : status === "Pengganti" ? "guru_pengganti" : status.toLowerCase().replace(/ /g,"_")});
+        const url = URL.createObjectURL(blob), link = document.createElement("a");
+        link.href = url; link.download = "kehadiran-guru.xlsx"; link.click(); URL.revokeObjectURL(url); setExp("saved");
+      } catch { setExp(""); toast("Gagal mengunduh rekap kehadiran", "danger"); }
+      return;
+    }
     setTimeout(() => setExp("saved"), 1200);
   };
 
-  const saveNote = (id: number) => {
-    setNotes((n) => ({ ...n, [id]: draft }));
-    setEditing(null);
-    toast("Perubahan keterangan tersimpan");
+  const [savingNote, setSavingNote] = useState(false);
+
+  const saveNote = async (id: number) => {
+    setSavingNote(true);
+    try {
+      if (!demo) {
+        await service.updateKeterangan(id,{ keterangan: draft, updated_at: versions[id].updated_at });
+        setTick(t => t + 1);
+      }
+      setNotes((n) => ({ ...n, [id]: draft }));
+      setEditing(null);
+      toast("Perubahan keterangan tersimpan");
+    } catch (err) { toast((isAxiosError(err) && err.response?.data?.message) || "Gagal menyimpan keterangan", "danger"); } finally {
+      setSavingNote(false);
+    }
   };
 
   return (
@@ -205,7 +302,7 @@ export default function AdminAttendancePage() {
             <StateBox
               kind="error"
               text="Gagal memuat data. Periksa koneksi, lalu coba lagi."
-              onRetry={() => setState("default")}
+              onRetry={() => demo ? setState("default") : setTick(t => t + 1)}
             />
           </div>
         ) : !shown.length ? (
@@ -232,7 +329,7 @@ export default function AdminAttendancePage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {shown.map((r) => (
+                  {pg.slice.map((r) => (
                     <tr key={r.id}>
                       <td className="text-nowrap">{r.date}</td>
                       <td className="text-nowrap">{r.time}</td>
@@ -250,7 +347,8 @@ export default function AdminAttendancePage() {
                       <td style={{ minWidth: 160 }}>
                         {editing === r.id ? (
                           <div>
-                            <input
+                            <Input
+                              containerClassName="mb-0"
                               className="form-control form-control-sm"
                               autoFocus
                               value={draft}
@@ -276,9 +374,10 @@ export default function AdminAttendancePage() {
                                 <button
                                   type="button"
                                   className="ta-btn ta-btn--primary ta-btn--sm"
+                                  disabled={savingNote}
                                   onClick={() => saveNote(r.id)}
                                 >
-                                  Simpan
+                                  {savingNote ? "Menyimpan..." : "Simpan"}
                                 </button>
                               </span>
                             </div>
@@ -287,7 +386,7 @@ export default function AdminAttendancePage() {
                           <button
                             type="button"
                             className="ta-note-btn"
-                            title="Tambah keterangan"
+                            title="Tambah keterangan" disabled={!demo && r.id < 0}
                             onClick={() => {
                               setDraft(notes[r.id] ?? (r.note === "-" ? "" : r.note));
                               setEditing(r.id);
@@ -305,7 +404,7 @@ export default function AdminAttendancePage() {
                           <button
                             type="button"
                             className="ta-btn ta-btn--outline ta-btn--sm"
-                            onClick={() => setDrawerId(r.id)}
+                            onClick={() => openDetail(r)}
                           >
                             Detail
                           </button>
@@ -337,22 +436,15 @@ export default function AdminAttendancePage() {
               </table>
             </div>
 
-            <div className="ta-pagination">
-              <span className="small text-secondary">
-                Menampilkan 1 sampai {shown.length} dari {shown.length} data
-              </span>
-              <div className="d-flex align-items-center gap-1">
-                <button type="button" className="ta-btn ta-btn--outline ta-btn--sm" disabled>
-                  <ChevronLeft size={13} /> Sebelumnya
-                </button>
-                <button type="button" className="ta-btn ta-btn--primary ta-btn--sm">
-                  1
-                </button>
-                <button type="button" className="ta-btn ta-btn--outline ta-btn--sm" disabled>
-                  Berikutnya <ChevronRight size={13} />
-                </button>
-              </div>
-            </div>
+            <Pagination
+              page={pg.page}
+              pages={pg.pages}
+              total={shown.length}
+              offset={pg.offset}
+              shown={pg.slice.length}
+              unit="data"
+              onPage={pg.setPage}
+            />
           </>
         )}
       </div>
@@ -381,7 +473,18 @@ export default function AdminAttendancePage() {
             setModal(null);
             setTick((t) => t + 1);
           }}
-          onSave={(st, reason) => {
+          teachers={demo ? undefined : teachers}
+          onSave={async (st, reason, sub) => {
+            if (!demo) {
+              const payload = {status: st === "Pengganti" ? "guru_pengganti" : st === "Hadir" ? "hadir" : "tidak_hadir",
+                correction_reason: reason, confirmed_teacher_id: st === "Pengganti" ? Number(sub) : undefined};
+              try {
+                if (modalRow.id < 0) await service.manual({...payload, schedule_id: -modalRow.id});
+                else await service.correct(modalRow.id,{...payload, updated_at: versions[modalRow.id].updated_at});
+                setTick(t => t + 1); setModal(null); toast("Kehadiran guru tersimpan");
+              } catch (err) { toast((isAxiosError(err) && err.response?.data?.message) || "Gagal menyimpan kehadiran", "danger"); }
+              return;
+            }
             setRows((rs) =>
               rs.map((r) =>
                 r.id === modalRow.id

@@ -1,3 +1,5 @@
+import { useAuthStore } from "@/core/store/authStore";
+import { teacherAttendanceService, type Schedule } from "../services/teacherAttendanceService";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -82,21 +84,74 @@ function CountdownRing({ sec }: { sec: number }) {
 export function ConfirmPage() {
   const [, setParams] = useSearchParams();
   const isWali = useHasRole("wali_kelas");
-  const state = useStateParam<ConfirmState>("default");
+  const token = useAuthStore(s => s.token);
+  const demo = !token || token.startsWith("dummy-token-");
+  const scenario = useStateParam<ConfirmState>("default");
+  const [phase, setPhase] = useState<ConfirmState>("loading");
+  const [schedule,setSchedule] = useState<Schedule | null>(null);
+  const [confirmed,setConfirmed] = useState("");
+  const [code,setCode] = useState("");
+  const [qr,setQr] = useState({ path: "", width: 0, expires: 0 });
+  const [retry,setRetry] = useState(0);
+  const state = demo ? scenario : phase;
+  const slot = demo ? CURRENT_SLOT : {
+    subject: schedule?.subject?.name ?? "-", teacher: schedule?.teacher?.name ?? "-",
+    cls: schedule?.class?.name ?? "-", time: schedule ? schedule.start_time + " - " + schedule.end_time : "-", period: "—",
+  };
+  useEffect(() => {
+    if (demo) return;
+    let active = true;
+    setPhase("loading");
+    teacherAttendanceService.getActiveSchedule().then(data => {
+      if (!active) return;
+      setSchedule(data.schedule);
+      setConfirmed(data.confirmed_teacher?.name ?? "-");
+      setPhase(!data.schedule ? "not-active" : data.status === "hadir" ? "recorded-hadir" :
+        data.status === "guru_pengganti" ? "recorded-pengganti" : data.status === "tidak_hadir" ? "recorded-absent" : "default");
+    }).catch(() => { if (active) setPhase("error"); });
+    return () => { active = false; };
+  }, [demo, token, retry]);
+
+  async function generate() {
+    if (demo) { setSec(30); setState("active30"); return; }
+    if (!schedule) return;
+    setPhase("loading");
+    try {
+      const { QRCodeWriter, BarcodeFormat } = await import("html5-qrcode/third_party/zxing-js.umd") as unknown as {
+        QRCodeWriter: new () => { encode(text: string, format: number, w: number, h: number, hints: Map<number, unknown>): {
+          getWidth(): number; get(x: number, y: number): boolean;
+        } };
+        BarcodeFormat: { QR_CODE: number };
+      };
+      const data = await teacherAttendanceService.generateQr({ schedule_id: schedule.id });
+      const matrix = new QRCodeWriter().encode(data.qr_token, BarcodeFormat.QR_CODE, 0, 0, new Map());
+      const width = matrix.getWidth();
+      const cells = [];
+      for (let y = 0; y < width; y++) {
+        for (let x = 0; x < width; x++) {
+          if (matrix.get(x, y)) cells.push("M" + x + " " + y + "h1v1h-1z");
+        }
+      }
+      setQr({ path: cells.join(""), width, expires: Date.parse(data.expires_at) });
+      setCode(data.backup_code);
+      setPhase("active30");
+    } catch { setPhase("error"); }
+  }
+
   const initialSec =
     state === "active30" ? 30 : state === "active24" ? 24 : state === "active05" ? 5 : 30;
   const [sec, setSec] = useState(initialSec);
   const isActive = state === "active30" || state === "active24" || state === "active05";
 
   useEffect(() => {
-    setSec(initialSec);
-  }, [initialSec, state]);
+    setSec(demo ? initialSec : Math.max(0, Math.ceil((qr.expires - Date.now()) / 1000)));
+  }, [initialSec, state, demo, qr.expires]);
 
   useEffect(() => {
     if (!isActive || sec <= 0) return;
-    const t = setTimeout(() => setSec((s) => s - 1), 1000);
+    const t = setTimeout(() => setSec((s) => demo ? s - 1 : Math.max(0, Math.ceil((qr.expires - Date.now()) / 1000))), 1000);
     return () => clearTimeout(t);
-  }, [isActive, sec]);
+  }, [isActive, sec, demo, qr.expires]);
 
   const setState = (s: ConfirmState) =>
     setParams((p) => {
@@ -142,32 +197,32 @@ export function ConfirmPage() {
             </div>
 
             <h2 className="fw-bold mb-3" style={{ fontSize: "1.0625rem", color: "#282333" }}>
-              {CURRENT_SLOT.subject}
+              {slot.subject}
             </h2>
 
             <div className="row g-3 small">
               <div className="col-6">
                 <div className="text-secondary">Guru terjadwal</div>
                 <div className="fw-bold" style={{ color: "#282333" }}>
-                  {CURRENT_SLOT.teacher}
+                  {slot.teacher}
                 </div>
               </div>
               <div className="col-6">
                 <div className="text-secondary">Kelas</div>
                 <div className="fw-bold" style={{ color: "#282333" }}>
-                  {CURRENT_SLOT.cls}
+                  {slot.cls}
                 </div>
               </div>
               <div className="col-6">
                 <div className="text-secondary">Waktu</div>
                 <div className="fw-bold" style={{ color: "#282333" }}>
-                  {CURRENT_SLOT.time}
+                  {slot.time}
                 </div>
               </div>
               <div className="col-6">
                 <div className="text-secondary">Jam ke-</div>
                 <div className="fw-bold" style={{ color: "#282333" }}>
-                  {CURRENT_SLOT.period}
+                  {slot.period}
                 </div>
               </div>
             </div>
@@ -183,7 +238,7 @@ export function ConfirmPage() {
               type="button"
               className="ta-btn ta-btn--primary"
               style={{ height: 42, padding: "0 22px" }}
-              onClick={() => setState("active30")}
+              onClick={generate}
             >
               <QrCode size={16} /> Generate QR
             </button>
@@ -197,7 +252,7 @@ export function ConfirmPage() {
             <div className="ta-qr-card py-3 d-flex align-items-center gap-2 small fw-semibold" style={{ color: "#282333" }}>
               <Clock size={16} className="text-secondary flex-shrink-0" />
               <span>
-                {CURRENT_SLOT.subject} · {CURRENT_SLOT.cls} · {CURRENT_SLOT.time}
+                {slot.subject} · {slot.cls} · {slot.time}
               </span>
             </div>
 
@@ -221,7 +276,7 @@ export function ConfirmPage() {
                 className="fw-bold font-monospace"
                 style={{ fontSize: "1.5rem", letterSpacing: "0.08em", color: "#282333" }}
               >
-                {BACKUP_CODE}
+                {demo ? BACKUP_CODE : code}
               </div>
             </div>
 
@@ -230,7 +285,7 @@ export function ConfirmPage() {
                 <button
                   type="button"
                   className="ta-btn ta-btn--primary"
-                  onClick={() => setState("active30")}
+                  onClick={generate}
                 >
                   <RefreshCw size={15} /> Buat QR Baru
                 </button>
@@ -239,7 +294,7 @@ export function ConfirmPage() {
           </div>
 
           <div className="ta-qr-canvas-card">
-            <DummyQrSvg />
+            {demo ? <DummyQrSvg /> : <svg viewBox={`0 0 ${qr.width} ${qr.width}`} width="240" height="240" aria-label="QR Kehadiran Guru"><path d={qr.path} /></svg>}
           </div>
         </div>
       )}
@@ -254,7 +309,7 @@ export function ConfirmPage() {
           <button
             type="button"
             className="ta-btn ta-btn--primary"
-            onClick={() => setState("active30")}
+            onClick={generate}
           >
             <RefreshCw size={15} /> Buat QR Baru
           </button>
@@ -271,7 +326,7 @@ export function ConfirmPage() {
             Kehadiran guru untuk jadwal ini sudah tercatat
           </Alert>
           <div className="d-flex justify-content-between align-items-center mb-2">
-            <h2 className="h6 fw-bold mb-0">{CURRENT_SLOT.subject}</h2>
+            <h2 className="h6 fw-bold mb-0">{slot.subject}</h2>
             <StatusBadge
               status={
                 state === "recorded-hadir"
@@ -283,11 +338,11 @@ export function ConfirmPage() {
             />
           </div>
           <p className="small text-secondary mb-2">
-            Guru terjadwal: <strong className="text-body">{CURRENT_SLOT.teacher}</strong>
+            Guru terjadwal: <strong className="text-body">{slot.teacher}</strong>
             {state === "recorded-pengganti" && (
               <>
                 {" "}
-                · Diisi oleh <strong className="text-body">Yusuf Hidayat</strong>
+                · Diisi oleh <strong className="text-body">{demo ? "Yusuf Hidayat" : confirmed}</strong>
               </>
             )}
           </p>
@@ -343,7 +398,7 @@ export function ConfirmPage() {
           <button
             type="button"
             className="ta-btn ta-btn--outline-dark"
-            onClick={() => setState("default")}
+            onClick={() => demo ? setState("default") : setRetry(n => n + 1)}
           >
             Coba Lagi
           </button>

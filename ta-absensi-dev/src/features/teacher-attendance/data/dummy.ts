@@ -25,6 +25,11 @@ export const ATT_ROWS: AttRow[] = [
   { id: 5, date: "7 Des 2026", time: "08.30–10.00", cls: "XII RPL 1", scheduled: "Yusuf Hidayat", confirmed: "Yusuf Hidayat", subject: "Pemrograman Web", status: "Hadir", note: "-", selfConfirm: true, method: "Kode cadangan", confirmedAt: "7 Des 2026, 08.33", qrBy: "Yusuf Hidayat (Wali Kelas, XII RPL 1)" },
   { id: 6, date: "4 Des 2026", time: "07.00–08.30", cls: "XI RPL 1", scheduled: "Agus Setiawan", confirmed: "-", subject: "Basis Data", status: "Tidak Hadir", note: "Izin tanpa keterangan" },
   { id: 7, date: "4 Des 2026", time: "08.30–10.00", cls: "X RPL 1", scheduled: "Dewi Anggraini", confirmed: "Dewi Anggraini", subject: "Basis Data", status: "Hadir", note: "-" },
+  { id: 8, date: "2 Des 2026", time: "07.00–08.30", cls: "X TKJ 1", scheduled: "Bambang Susilo", confirmed: "-", subject: "Pemrograman Web", status: "Tidak Hadir", note: "-" },
+  { id: 9, date: "2 Des 2026", time: "07.00–08.30", cls: "XI RPL 1", scheduled: "Rina Marlina", confirmed: "Rina Marlina", subject: "Pemrograman Web", status: "Hadir", note: "-", method: "Scan QR", confirmedAt: "2 Des 2026, 07.02", qrBy: "Ahmad Fauzi (Siswa Inti, XI RPL 1)" },
+  { id: 10, date: "2 Des 2026", time: "07.00–08.30", cls: "XI TKJ 1", scheduled: "Agus Setiawan", confirmed: "Yusuf Hidayat", subject: "Basis Data", status: "Pengganti", note: "Sakit, kelas diisi Pak Yusuf", method: "Scan QR", confirmedAt: "2 Des 2026, 07.04", qrBy: "Ahmad Fauzi (Siswa Inti, XI TKJ 1)" },
+  { id: 11, date: "2 Des 2026", time: "08.30–10.00", cls: "X RPL 1", scheduled: "Dewi Anggraini", confirmed: "-", subject: "Basis Data", status: "Tidak Hadir", note: "-" },
+  { id: 12, date: "2 Des 2026", time: "08.30–10.00", cls: "XII RPL 1", scheduled: "Yusuf Hidayat", confirmed: "Yusuf Hidayat", subject: "Pemrograman Web", status: "Hadir", note: "-", selfConfirm: true, method: "Kode cadangan", confirmedAt: "2 Des 2026, 08.33", qrBy: "Yusuf Hidayat (Wali Kelas, XII RPL 1)" },
 ];
 
 export const STATUS_OPTIONS = ["Semua", "Hadir", "Pengganti", "Tidak Hadir", "Belum Tercatat"] as const;
