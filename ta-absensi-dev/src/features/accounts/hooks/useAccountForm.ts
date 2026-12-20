@@ -2,12 +2,16 @@ import { useState } from "react";
 import { z } from "zod";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/components/ui/Toast";
+import { useAuthStore } from "@/core/store/authStore";
 import { useSim } from "@/features/master-data/components/common";
+import { accountService } from "../services/accountService";
 import { base, isStudent } from "../types";
 import { useAccount } from "./useAccounts";
 
 export function useAccountForm() {
   const { rows, account, id, save } = useAccount();
+  const token = useAuthStore((s) => s.token);
+  const demo = !token || token.startsWith("dummy-token-");
   const [sim, setSim] = useSim();
   const navigate = useNavigate();
   const toast = useToast();
@@ -39,16 +43,39 @@ export function useAccountForm() {
     sim === "stale" ||
     sim === "noaccount" ||
     !!(id && (!account || isStudent(account)));
-  function commit() {
+  async function commit() {
     if (blocked || Object.values(errors).some(Boolean)) return;
-    save({
-      ...account,
-      id: id ?? crypto.randomUUID(),
-      name: name.trim(),
-      email: address,
-      roles,
-      active: account?.active ?? true,
-    });
+    if (demo) {
+      save({
+        ...account,
+        id: id ?? crypto.randomUUID(),
+        name: name.trim(),
+        email: address,
+        roles,
+        active: account?.active ?? true,
+      });
+    } else {
+      try {
+        const saved = id
+          ? await accountService.update(id, {
+              name: name.trim(),
+              email: address,
+              updated_at: account?.updatedAt,
+            })
+          : await accountService.create({
+              name: name.trim(),
+              email: address,
+              roles,
+            });
+        save(saved);
+      } catch {
+        toast.show(
+          id ? "Gagal memperbarui data akun" : "Gagal menambahkan akun",
+          "danger",
+        );
+        return;
+      }
+    }
     toast.show(
       id ? "Data akun berhasil diperbarui" : "Akun berhasil ditambahkan",
     );

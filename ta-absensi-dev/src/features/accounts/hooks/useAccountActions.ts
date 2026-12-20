@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/components/ui/Toast";
+import { useAuthStore } from "@/core/store/authStore";
 import { useSim } from "@/features/master-data/components/common";
+import { accountService } from "../services/accountService";
 import {
   base,
   isStudent,
@@ -17,6 +19,8 @@ export function useAccountActions(
   onClose: () => void,
 ) {
   const { account, self, lastAdmin, save, remove } = useAccount();
+  const token = useAuthStore((s) => s.token);
+  const demo = !token || token.startsWith("dummy-token-");
   const [sim] = useSim();
   const navigate = useNavigate();
   const toast = useToast();
@@ -31,7 +35,7 @@ export function useAccountActions(
   const revoked = a.roles.filter(
     (r) => staffRoles.includes(r) && !roles.includes(r),
   );
-  function submit() {
+  async function submit() {
     if (!account || sim === "noaccount")
       return setError("Akun ini sudah dihapus");
     if (action === "status" && (sim === "stale" || account.active !== a.active))
@@ -52,22 +56,42 @@ export function useAccountActions(
         );
       if (!roles.length) return setError("Akun harus memiliki minimal 1 peran");
       if (revoked.length && !confirm) return setConfirm(true);
-      save({
-        ...a,
-        roles: [...roles, ...a.roles.filter((r) => !staffRoles.includes(r))],
-      });
+      const nextRoles = [...roles, ...a.roles.filter((r) => !staffRoles.includes(r))];
+      if (demo) {
+        save({ ...a, roles: nextRoles });
+      } else {
+        try {
+          const updated = await accountService.updateRoles(a.id, nextRoles);
+          save(updated);
+        } catch {
+          return setError("Gagal memperbarui peran akun");
+        }
+      }
       toast.show("Peran akun berhasil diperbarui");
     } else if (action === "status") {
       if (a.active && !reason) return setError("Alasan wajib dipilih");
-      save({
-        ...a,
-        active: !a.active,
-        archived: false,
-        reason: a.active ? reason : undefined,
-        since: a.active
-          ? new Date().toLocaleDateString("id-ID", { dateStyle: "long" })
-          : undefined,
-      });
+      if (demo) {
+        save({
+          ...a,
+          active: !a.active,
+          archived: false,
+          reason: a.active ? reason : undefined,
+          since: a.active
+            ? new Date().toLocaleDateString("id-ID", { dateStyle: "long" })
+            : undefined,
+        });
+      } else {
+        try {
+          const updated = await accountService.updateStatus(a.id, {
+            is_active: !a.active,
+            inactive_reason: a.active ? reason : undefined,
+            deactivation_reason: a.active ? reason : undefined,
+          });
+          save(updated);
+        } catch {
+          return setError("Gagal memperbarui status akun");
+        }
+      }
       toast.show(
         a.active
           ? "Akun berhasil dinonaktifkan"
@@ -77,6 +101,13 @@ export function useAccountActions(
       if (student || email !== a.email) return;
       if (a.history)
         return setError("Akun ini memiliki riwayat dan tidak dapat dihapus.");
+      if (!demo) {
+        try {
+          await accountService.remove(a.id);
+        } catch {
+          return setError("Gagal menghapus akun");
+        }
+      }
       remove(a.id);
       toast.show("Akun berhasil dihapus");
       navigate(base, { replace: true });
