@@ -1,5 +1,8 @@
+import { Table } from "@/components/ui/Table";
+import { Button } from "@/components/ui/Button";
 import { useMemo, useState } from "react";
-import { Activity, ChevronLeft, ChevronRight } from "lucide-react";
+import { Activity } from "lucide-react";
+import { Pagination } from "@/components/ui/Pagination";
 import { ActivityLogDetailPanel } from "../components/ActivityLogDetailPanel";
 import { ActivityLogFilterBar } from "../components/ActivityLogFilterBar";
 import { MOCK_ACTIVITY_LOGS } from "../data/mockActivityLogs";
@@ -13,7 +16,6 @@ const PAGE_SIZE = 10;
 
 const INITIAL_FILTER: ActivityLogFilter = {
   actorId: "all",
-  actorSearch: "",
   type: "all",
   dateFrom: "",
   dateTo: "",
@@ -80,31 +82,17 @@ export default function ActivityLogPage() {
   };
 
   const startItem = totalItems === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
-  const endItem = Math.min(safePage * PAGE_SIZE, totalItems);
 
   return (
-    <div className="d-flex flex-column gap-4">
+    <div className="d-flex flex-column gap-3">
       {/* Header */}
-      <header className="d-flex flex-column gap-1">
-        <h1
-          className="mb-0 fw-semibold"
-          style={{
-            fontSize: "1.375rem",
-            color: "var(--color-text-primary)",
-            letterSpacing: "-0.01em",
-          }}
-        >
-          Log Aktivitas
-        </h1>
-        <p
-          className="mb-0"
-          style={{
-            fontSize: "0.875rem",
-            color: "var(--color-text-muted)",
-          }}
-        >
-          Riwayat seluruh aktivitas di sistem, terbaru lebih dulu
-        </p>
+      <header className="page-header">
+        <div>
+          <h1 className="page-header__title">Log Aktivitas</h1>
+          <p className="page-header__subtitle">
+            Riwayat seluruh aktivitas di sistem, terbaru lebih dulu.
+          </p>
+        </div>
       </header>
 
       {/* Filter Bar */}
@@ -121,7 +109,7 @@ export default function ActivityLogPage() {
         className="rounded-3 border overflow-hidden"
         style={{
           backgroundColor: "var(--color-bg-card)",
-          borderColor: "var(--color-border)",
+          borderColor: "var(--color-border-light)",
         }}
       >
         {paginatedLogs.length === 0 ? (
@@ -153,7 +141,7 @@ export default function ActivityLogPage() {
             >
               Tidak ada catatan aktivitas yang sesuai dengan filter yang dipilih.
             </p>
-            <button
+            <Button variant="custom"
               type="button"
               onClick={handleResetFilter}
               className="btn btn-sm px-3 py-2 rounded-3"
@@ -164,11 +152,11 @@ export default function ActivityLogPage() {
               }}
             >
               Reset Filter
-            </button>
+            </Button>
           </div>
         ) : (
           <div className="table-responsive">
-            <table className="table table-hover align-middle mb-0">
+            <Table className="table table-hover align-middle mb-0">
               <thead>
                 <tr
                   style={{
@@ -285,7 +273,7 @@ export default function ActivityLogPage() {
                       {item.summary}
                     </td>
                     <td className="py-3 px-3 text-end">
-                      <button
+                      <Button variant="custom"
                         type="button"
                         onClick={() => setSelectedLog(item)}
                         className="btn btn-sm px-2 py-1 rounded-2 border"
@@ -297,92 +285,34 @@ export default function ActivityLogPage() {
                         }}
                       >
                         Detail
-                      </button>
+                      </Button>
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </Table>
           </div>
         )}
 
         {/* Pagination Footer */}
         {totalItems > 0 && (
           <div
-            className="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-3 border-top"
+            className="px-3 py-3 border-top"
             style={{
-              borderColor: "var(--color-border)",
+              borderColor: "var(--color-line)",
               backgroundColor: "var(--color-bg-card)",
-              fontSize: "0.8125rem",
             }}
           >
-            <span style={{ color: "var(--color-text-muted)" }}>
-              Menampilkan {startItem} sampai {endItem} dari {totalItems}{" "}
-              aktivitas
-            </span>
-
-            <div className="d-flex align-items-center gap-1">
-              <button
-                type="button"
-                disabled={safePage <= 1}
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                className="btn btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-2 border"
-                style={{
-                  fontSize: "0.75rem",
-                  borderColor: "var(--color-border)",
-                  color: "var(--color-text-primary)",
-                }}
-              >
-                <ChevronLeft size={14} />
-                <span>Sebelumnya</span>
-              </button>
-
-              {Array.from({ length: totalPages }, (_, idx) => idx + 1).map(
-                (page) => (
-                  <button
-                    key={page}
-                    type="button"
-                    onClick={() => setCurrentPage(page)}
-                    className="btn btn-sm px-2 py-1 rounded-2 border"
-                    style={{
-                      minWidth: 30,
-                      fontSize: "0.75rem",
-                      backgroundColor:
-                        page === safePage
-                          ? "var(--color-brand-primary)"
-                          : "var(--color-bg-card)",
-                      borderColor:
-                        page === safePage
-                          ? "var(--color-brand-primary)"
-                          : "var(--color-border)",
-                      color:
-                        page === safePage
-                          ? "var(--color-text-light)"
-                          : "var(--color-text-primary)",
-                    }}
-                  >
-                    {page}
-                  </button>
-                ),
-              )}
-
-              <button
-                type="button"
-                disabled={safePage >= totalPages}
-                onClick={() =>
-                  setCurrentPage((p) => Math.min(totalPages, p + 1))
-                }
-                className="btn btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-2 border"
-                style={{
-                  fontSize: "0.75rem",
-                  borderColor: "var(--color-border)",
-                  color: "var(--color-text-primary)",
-                }}
-              >
-                <span>Berikutnya</span>
-                <ChevronRight size={14} />
-              </button>
-            </div>
+            <Pagination
+              page={safePage}
+              pages={totalPages}
+              onPage={(page) => setCurrentPage(page)}
+              total={totalItems}
+              offset={startItem - 1}
+              shown={paginatedLogs.length}
+              unit="aktivitas"
+              className="w-100"
+            />
           </div>
         )}
       </div>

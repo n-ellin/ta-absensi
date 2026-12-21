@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { useEffect } from "react";
 import { AlertTriangle, ArrowRight, Cpu, RefreshCw, X } from "lucide-react";
 import type { ActivityLogItem } from "../interface/activityLog";
@@ -33,11 +34,12 @@ export function ActivityLogDetailPanel({
       {/* Backdrop */}
       <div
         onClick={onClose}
+        className="presence-backdrop is-entering"
         style={{
           position: "fixed",
           inset: 0,
-          backgroundColor: "rgba(40, 35, 51, 0.28)",
-          zIndex: 40,
+          backgroundColor: "rgba(40, 35, 51, 0.36)",
+          zIndex: "var(--z-backdrop)",
         }}
       />
 
@@ -46,7 +48,7 @@ export function ActivityLogDetailPanel({
         role="dialog"
         aria-modal="true"
         aria-label="Detail Log Aktivitas"
-        className="d-flex flex-column shadow-lg"
+        className="d-flex flex-column shadow-lg presence-drawer is-entering"
         style={{
           position: "fixed",
           top: 0,
@@ -54,8 +56,8 @@ export function ActivityLogDetailPanel({
           bottom: 0,
           width: "min(460px, 100vw)",
           backgroundColor: "var(--color-bg-card)",
-          borderLeft: "1px solid var(--color-border)",
-          zIndex: 50,
+          borderLeft: "1px solid var(--color-border-light)",
+          zIndex: "var(--z-modal)",
         }}
       >
         {/* Header */}
@@ -86,7 +88,7 @@ export function ActivityLogDetailPanel({
             </span>
           </div>
 
-          <button
+          <Button variant="custom"
             type="button"
             onClick={onClose}
             aria-label="Tutup panel detail"
@@ -94,7 +96,7 @@ export function ActivityLogDetailPanel({
             style={{ color: "var(--color-text-muted)" }}
           >
             <X size={18} />
-          </button>
+          </Button>
         </div>
 
         {/* Body */}
@@ -134,7 +136,7 @@ export function ActivityLogDetailPanel({
                   : "Terjadi gangguan saat mengambil detail aktivitas."}
               </p>
               {onRetry && (
-                <button
+                <Button variant="custom"
                   type="button"
                   onClick={onRetry}
                   className="btn btn-sm d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3"
@@ -146,7 +148,7 @@ export function ActivityLogDetailPanel({
                 >
                   <RefreshCw size={14} />
                   <span>Coba Lagi</span>
-                </button>
+                </Button>
               )}
             </div>
           ) : (

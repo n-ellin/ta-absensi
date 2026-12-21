@@ -45,7 +45,6 @@ export interface ActivityLogItem {
 
 export interface ActivityLogFilter {
   actorId: string; // "all" | "system" | user id
-  actorSearch: string;
   type: "all" | ActivityType;
   dateFrom: string;
   dateTo: string;
