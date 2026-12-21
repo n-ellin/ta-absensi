@@ -1,3 +1,5 @@
+import { Table } from "@/components/ui/Table";
+import { Button } from "@/components/ui/Button";
 import { useAuthStore } from "@/core/store/authStore";
 import { migrationService, type MigrationRecord } from "./services/migrationService";
 import { usePaged } from "@/features/master-data/components/common";
@@ -157,7 +159,7 @@ export function HistorySection({ isAdminPage = false }: { isAdminPage?: boolean 
         {phase === "ready" && rows.length > 0 && (
           <>
             <div className="mg-table-wrap">
-              <table className="mg-table">
+              <Table className="mg-table">
                 <thead>
                   <tr>
                     <th>Tanggal &amp; Waktu</th>
@@ -184,20 +186,20 @@ export function HistorySection({ isAdminPage = false }: { isAdminPage?: boolean 
                         <div className="d-flex flex-column align-items-start gap-1">
                           <span>{r.actor}</span>
                           {r.note && (
-                            <button
+                            <Button variant="custom"
                               type="button"
                               className="mg-pill mg-pill--note"
                               onClick={() => openDetail(r.id)}
                             >
                               Ada Catatan
-                            </button>
+                            </Button>
                           )}
                         </div>
                       </td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </Table>
             </div>
 
             <Pagination
@@ -229,14 +231,14 @@ export function HistorySection({ isAdminPage = false }: { isAdminPage?: boolean 
               <h3 className="fw-bold mb-0" style={{ fontSize: "1rem", color: "#282333" }}>
                 Detail riwayat migrasi
               </h3>
-              <button
+              <Button variant="custom"
                 type="button"
                 className="btn btn-sm p-1 border-0 text-secondary"
                 aria-label="Tutup"
                 onClick={dismissDetail}
               >
                 <X size={18} />
-              </button>
+              </Button>
             </div>
             {detailErr ? (
               <StateBox kind="error" text="Detail riwayat migrasi tidak dapat dimuat" />
@@ -257,13 +259,13 @@ export function HistorySection({ isAdminPage = false }: { isAdminPage?: boolean 
               </>
             )}
             <div className="d-flex justify-content-end mt-4">
-              <button
+              <Button variant="custom"
                 type="button"
                 className="mg-btn mg-btn--outline"
                 onClick={dismissDetail}
               >
                 Tutup
-              </button>
+              </Button>
             </div>
           </div>
         </div>

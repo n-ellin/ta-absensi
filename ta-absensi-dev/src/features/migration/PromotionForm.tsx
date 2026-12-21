@@ -1,3 +1,6 @@
+import { Checkbox } from "@/components/ui/Checkbox";
+import { Table } from "@/components/ui/Table";
+import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useState } from "react";
 import { AlertTriangle, Info } from "lucide-react";
@@ -86,9 +89,8 @@ export function PromotionForm({
             </span>
           </div>
           <label className="d-flex align-items-center gap-2 small mt-1">
-            <input
-              type="checkbox"
-              className="form-check-input mt-0"
+            <Checkbox
+              className="mt-0"
               checked={acked}
               onChange={(e) => setAcked(e.target.checked)}
             />
@@ -138,7 +140,7 @@ export function PromotionForm({
 
       <div className="mg-card">
         <div className="mg-table-wrap">
-          <table className="mg-table">
+          <Table className="mg-table">
             <thead>
               <tr>
                 <th>Kelas Lama</th>
@@ -189,7 +191,7 @@ export function PromotionForm({
                 );
               })}
             </tbody>
-          </table>
+          </Table>
         </div>
       </div>
 
@@ -206,12 +208,12 @@ export function PromotionForm({
       </div>
 
       <div className="mg-action-bar">
-        <button type="button" className="mg-btn mg-btn--outline" onClick={onCancel}>
+        <Button variant="custom" type="button" className="mg-btn mg-btn--outline" onClick={onCancel}>
           Batal
-        </button>
-        <button type="button" className="mg-btn mg-btn--danger" onClick={submit}>
+        </Button>
+        <Button variant="custom" type="button" className="mg-btn mg-btn--danger" onClick={submit}>
           Jalankan
-        </button>
+        </Button>
       </div>
     </div>
   );

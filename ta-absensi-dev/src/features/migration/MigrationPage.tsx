@@ -1,3 +1,5 @@
+import { Checkbox } from "@/components/ui/Checkbox";
+import { Button } from "@/components/ui/Button";
 import { useAuthStore } from "@/core/store/authStore";
 import { migrationService, type Preview, type MigrationRecord } from "./services/migrationService";
 import { useEffect, useRef, useState } from "react";
@@ -191,13 +193,13 @@ export function MigrationPage() {
           <span>Proses migrasi lain sedang berjalan, coba lagi beberapa saat lagi.</span>
         </div>
         <div>
-          <button
+          <Button variant="custom"
             type="button"
             className="mg-btn mg-btn--outline"
             onClick={() => window.location.reload()}
           >
             <ArrowLeft size={14} /> Kembali
-          </button>
+          </Button>
         </div>
       </Shell>
     );
@@ -214,13 +216,13 @@ export function MigrationPage() {
           <p className="small text-secondary mb-3">
             Jangan muat ulang atau menutup tab hingga proses selesai.
           </p>
-          <button
+          <Button variant="custom"
             type="button"
             className="btn btn-link btn-sm text-secondary"
             onClick={() => setCloseDlg(true)}
           >
             Simulasi: tutup jendela
-          </button>
+          </Button>
         </div>
         {dlgPresence.mounted && (
           <div
@@ -237,20 +239,20 @@ export function MigrationPage() {
                 Menutup jendela tidak akan membatalkan proses di server, mohon tunggu hingga selesai.
               </p>
               <div className="d-flex gap-2">
-                <button
+                <Button variant="custom"
                   type="button"
                   className="mg-btn mg-btn--outline flex-fill"
                   onClick={dismissDlg}
                 >
                   Tutup jendela
-                </button>
-                <button
+                </Button>
+                <Button variant="custom"
                   type="button"
                   className="mg-btn mg-btn--primary flex-fill"
                   onClick={dismissDlg}
                 >
                   Tetap menunggu
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -270,16 +272,16 @@ export function MigrationPage() {
           </span>
         </div>
         <div className="d-flex gap-2">
-          <button type="button" className="mg-btn mg-btn--outline" onClick={back}>
+          <Button variant="custom" type="button" className="mg-btn mg-btn--outline" onClick={back}>
             <ArrowLeft size={14} /> Kembali
-          </button>
-          <button
+          </Button>
+          <Button variant="custom"
             type="button"
             className="mg-btn mg-btn--primary"
             onClick={() => run(runSem, lastResult)}
           >
             Coba Lagi
-          </button>
+          </Button>
         </div>
       </Shell>
     );
@@ -340,9 +342,9 @@ export function MigrationPage() {
         )}
 
         <div className="d-flex gap-2 justify-content-end flex-wrap">
-          <button type="button" className="mg-btn mg-btn--outline" onClick={back}>
+          <Button variant="custom" type="button" className="mg-btn mg-btn--outline" onClick={back}>
             <ArrowLeft size={14} /> Kembali
-          </button>
+          </Button>
           <a href="#riwayat" className="mg-btn mg-btn--primary" onClick={back}>
             Lihat Riwayat Migrasi
           </a>
@@ -372,12 +374,12 @@ export function MigrationPage() {
           <span>Gagal memuat pratinjau dampak migrasi. Silakan coba lagi.</span>
         </div>
         <div className="d-flex gap-2">
-          <button type="button" className="mg-btn mg-btn--outline" onClick={back}>
+          <Button variant="custom" type="button" className="mg-btn mg-btn--outline" onClick={back}>
             <ArrowLeft size={14} /> Kembali
-          </button>
-          <button type="button" className="mg-btn mg-btn--primary" onClick={startPreview}>
+          </Button>
+          <Button variant="custom" type="button" className="mg-btn mg-btn--primary" onClick={startPreview}>
             Coba Lagi
-          </button>
+          </Button>
         </div>
       </Shell>
     );
@@ -480,9 +482,9 @@ export function MigrationPage() {
                 <p className="mg-hero__desc mb-4">
                   Anda akan melihat ringkasan dampak terlebih dahulu sebelum migrasi dijalankan.
                 </p>
-                <button type="button" className="mg-btn mg-btn--light" onClick={startPreview}>
+                <Button variant="custom" type="button" className="mg-btn mg-btn--light" onClick={startPreview}>
                   <ArrowLeftRight size={15} /> Pindahkan ke Semester 2
-                </button>
+                </Button>
               </>
             ) : (
               <>
@@ -502,9 +504,9 @@ export function MigrationPage() {
                     </li>
                   ))}
                 </ul>
-                <button type="button" className="mg-btn mg-btn--danger" onClick={startPreview}>
+                <Button variant="custom" type="button" className="mg-btn mg-btn--danger" onClick={startPreview}>
                   <AlertTriangle size={15} /> Jalankan Kenaikan Kelas &amp; Buka Tahun Ajaran Baru
-                </button>
+                </Button>
               </>
             )}
           </div>
@@ -535,9 +537,8 @@ export function MigrationPage() {
                   <span>{warning}</span>
                 </div>
                 <label className="d-flex align-items-start gap-2 small">
-                  <input
-                    type="checkbox"
-                    className="form-check-input mt-1"
+                  <Checkbox
+                    className="mt-1"
                     checked={acked}
                     onChange={(e) => {
                       setAcked(e.target.checked);
@@ -554,12 +555,12 @@ export function MigrationPage() {
               </div>
             )}
             <div className="d-flex gap-2 justify-content-end mt-4">
-              <button type="button" className="mg-btn mg-btn--outline" onClick={() => dismissConfirm(back)}>
+              <Button variant="custom" type="button" className="mg-btn mg-btn--outline" onClick={() => dismissConfirm(back)}>
                 Batal
-              </button>
-              <button type="button" className="mg-btn mg-btn--danger" onClick={() => dismissConfirm(runS1)}>
+              </Button>
+              <Button variant="custom" type="button" className="mg-btn mg-btn--danger" onClick={() => dismissConfirm(runS1)}>
                 Jalankan
-              </button>
+              </Button>
             </div>
           </div>
         </div>
