@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import type { AttendanceStatus, AttendanceFormStudentItem } from '../interface';
 import { AttendanceStatusChips } from './AttendanceStatusChips';
 import { STATUS_LABEL } from '../utils';
@@ -22,34 +23,50 @@ function autoLabel(row: FormRow) {
 
 export function AttendanceChecklistForm({ rows, onChange, onSelectAllPresent, disabled }: Props) {
   return (
-    <div className="card border-0 shadow-sm rounded-4">
+    <div className="card border rounded-3" style={{ borderColor: 'var(--color-border-light)' }}>
       <div className="card-body p-3 p-md-4">
         <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
           <div>
-            <h2 className="h6 fw-bold mb-1">Daftar Siswa</h2>
-            <p className="text-secondary small mb-0">Pilih status untuk setiap siswa. Tombol "Pilih Semua Hadir" hanya mengisi siswa yang masih kosong.</p>
+            <h2 className="h6 fw-semibold mb-1" style={{ color: 'var(--color-brand-primary)' }}>Daftar Siswa</h2>
+            <p className="small mb-0" style={{ color: 'var(--color-text-subtle)' }}>Pilih status untuk setiap siswa. Tombol &ldquo;Pilih Semua Hadir&rdquo; hanya mengisi siswa yang masih kosong.</p>
           </div>
-          <button type="button" className="btn btn-outline-secondary" style={{ minHeight: 44 }} onClick={onSelectAllPresent} disabled={disabled}>
+          <Button variant="custom" type="button" className="btn btn-outline-secondary" style={{ minHeight: 40 }} onClick={onSelectAllPresent} disabled={disabled}>
             Pilih Semua Hadir
-          </button>
+          </Button>
         </div>
 
-        <div className="d-grid gap-3">
+        <div className="d-grid gap-2">
           {rows.map((row) => {
             const label = autoLabel(row);
             const missing = !row.selectedStatus;
             return (
-              <div key={row.student_id} className={`border rounded-4 p-3 ${missing ? 'border-danger' : ''}`} style={{ borderColor: missing ? undefined : 'var(--color-border)' }}>
-                <div className="d-flex flex-column flex-lg-row justify-content-between gap-2">
-                  <div className="d-flex align-items-start gap-3">
-                    <div className="rounded-circle bg-light d-flex align-items-center justify-content-center fw-semibold text-secondary flex-shrink-0" style={{ width: 40, height: 40 }}>
+              <div
+                key={row.student_id}
+                className={`border rounded-3 p-3 ${missing ? 'border-danger' : ''}`}
+                style={{
+                  borderColor: missing ? undefined : 'var(--color-border-light)',
+                  backgroundColor: 'var(--color-bg-card)',
+                }}
+              >
+                <div className="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-2">
+                  <div className="d-flex align-items-center gap-3">
+                    <div
+                      className="rounded-circle d-flex align-items-center justify-content-center fw-semibold flex-shrink-0"
+                      style={{
+                        width: 38,
+                        height: 38,
+                        backgroundColor: 'var(--color-surface-muted)',
+                        color: 'var(--color-brand-primary)',
+                        fontSize: '0.875rem',
+                      }}
+                    >
                       {row.name.charAt(0).toUpperCase()}
                     </div>
                     <div>
-                      <div className="fw-semibold">{row.name}</div>
-                      <div className="text-secondary small">NISN: {row.nisn || '-'}</div>
+                      <div className="fw-medium" style={{ color: 'var(--color-brand-primary)' }}>{row.name}</div>
+                      <div className="small" style={{ color: 'var(--color-text-subtle)' }}>NISN: {row.nisn || '-'}</div>
                       {label && (
-                        <div className="small mt-1" style={{ color: 'var(--color-info)' }}>
+                        <div className="small mt-1" style={{ color: 'var(--color-info-strong)' }}>
                           {label}{row.selectedStatus ? ` (${STATUS_LABEL[row.selectedStatus]})` : ''}
                         </div>
                       )}
@@ -69,7 +86,7 @@ export function AttendanceChecklistForm({ rows, onChange, onSelectAllPresent, di
         </div>
 
         {rows.length === 0 && (
-          <div className="text-center text-secondary py-4">Tidak ada siswa aktif pada kelas ini.</div>
+          <div className="text-center py-4 small" style={{ color: 'var(--color-text-subtle)' }}>Tidak ada siswa aktif pada kelas ini.</div>
         )}
       </div>
     </div>

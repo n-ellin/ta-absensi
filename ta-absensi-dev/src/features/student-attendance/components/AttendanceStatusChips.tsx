@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { Alert } from '@/components/ui/Alert';
 import type { AttendanceStatus } from '../interface';
 import { ATTENDANCE_STATUS_OPTIONS } from '../utils';
@@ -15,7 +16,7 @@ export function AttendanceStatusChips({ value, onChange, disabled, compact }: Pr
       {ATTENDANCE_STATUS_OPTIONS.map((opt) => {
         const active = value === opt.value;
         return (
-          <button
+          <Button variant="custom"
             key={opt.value}
             type="button"
             role="radio"
@@ -26,7 +27,7 @@ export function AttendanceStatusChips({ value, onChange, disabled, compact }: Pr
             onClick={() => onChange(opt.value)}
           >
             {opt.label}
-          </button>
+          </Button>
         );
       })}
     </div>

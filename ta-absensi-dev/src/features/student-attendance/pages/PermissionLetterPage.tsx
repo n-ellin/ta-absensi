@@ -1,6 +1,11 @@
+import { Pagination } from "@/components/ui/Pagination";
+import { Select } from "@/components/ui/select";
+import { Input } from "@/components/ui/Input";
+import { Table } from "@/components/ui/Table";
+import { Button } from "@/components/ui/Button";
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
 import { Alert } from '@/components/ui/Alert';
+import { useToast } from '@/components/ui/Toast';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { StudentAttendanceService } from '../services/studentAttendanceService';
 import type { PermissionLetterListFilter, PermissionLetterListResponse } from '../interface';
@@ -24,7 +29,7 @@ export default function PermissionLetterPage() {
   const [file, setFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-  const [formSuccess, setFormSuccess] = useState<string | null>(null);
+  const toast = useToast((s) => s.show);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -45,7 +50,6 @@ export default function PermissionLetterPage() {
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setFormError(null);
-    setFormSuccess(null);
     const sid = Number(studentId);
     if (!Number.isInteger(sid) || sid <= 0) { setFormError('ID siswa wajib diisi (angka).'); return; }
     if (!file) { setFormError('File bukti surat wajib diunggah.'); return; }
@@ -63,7 +67,7 @@ export default function PermissionLetterPage() {
       fd.append('evidence_file', file);
       const res = await StudentAttendanceService.uploadPermissionLetter(fd);
       if (res.success) {
-        setFormSuccess(res.message || 'Surat izin berhasil diunggah.');
+        toast(res.message || 'Surat izin berhasil diunggah.', 'success');
         setStudentId(''); setNote(''); setFile(null);
         await load();
       } else {
@@ -77,101 +81,76 @@ export default function PermissionLetterPage() {
   };
 
   return (
-    <div className="min-vh-100" style={{ background: 'var(--color-bg-main)' }}>
-      <div className="container py-3 py-md-4" style={{ maxWidth: 1100 }}>
-        <div className="mb-3">
-          <Link to="/" className="text-decoration-none small" style={{ color: 'var(--color-brand-secondary)' }}>← Dashboard</Link>
-          <h1 className="h4 fw-bold mb-1 mt-1">Surat Izin & Dispensasi</h1>
-          <p className="text-secondary small mb-0">Dokumentasi surat izin pulang (tatib) dan dispensasi. Siswa Inti dapat mengunggah untuk siswa sekelas.</p>
+    <div className="d-flex flex-column gap-3">
+      <div className="page-header">
+        <div>
+          <h1 className="page-header__title">Surat Izin & Dispensasi</h1>
+          <p className="page-header__subtitle">
+            Dokumentasi surat izin pulang (tatib) dan dispensasi. Siswa Inti dapat mengunggah untuk siswa sekelas.
+          </p>
         </div>
+      </div>
 
-        {error && <div className="mb-3"><Alert variant="danger">{error}</Alert></div>}
+      {error && <Alert variant="danger">{error}</Alert>}
 
-        {canUpload && (
-          <div className="card border-0 shadow-sm rounded-4 mb-3">
-            <div className="card-body p-3 p-md-4">
-              <h2 className="h6 fw-bold mb-3">Unggah Surat</h2>
-              {formError && <div className="mb-3"><Alert variant="danger">{formError}</Alert></div>}
-              {formSuccess && <div className="mb-3"><Alert variant="success">{formSuccess}</Alert></div>}
-              <form onSubmit={onSubmit} className="row g-3">
-                <div className="col-12 col-md-3">
-                  <label className="form-label small fw-semibold">ID Siswa</label>
-                  <input type="number" className="form-control" value={studentId} onChange={(e) => setStudentId(e.target.value)} placeholder="Contoh: 12" required />
-                </div>
-                <div className="col-12 col-md-3">
-                  <label className="form-label small fw-semibold">Tipe</label>
-                  <select className="form-select" value={type} onChange={(e) => setType(e.target.value as 'pulang_tatib' | 'dispensasi')}>
-                    <option value="pulang_tatib">Izin Pulang (Tatib)</option>
-                    <option value="dispensasi">Dispensasi</option>
-                  </select>
-                </div>
-                <div className="col-12 col-md-3">
-                  <label className="form-label small fw-semibold">Tanggal Surat</label>
-                  <input type="date" className="form-control" value={letterDate} onChange={(e) => setLetterDate(e.target.value)} required />
-                </div>
-                <div className="col-12 col-md-3">
-                  <label className="form-label small fw-semibold">File Bukti</label>
-                  <input type="file" className="form-control" accept=".jpg,.jpeg,.png,.webp,.pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} required />
-                </div>
-                <div className="col-12">
-                  <label className="form-label small fw-semibold">Catatan (opsional)</label>
-                  <input className="form-control" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Keterangan singkat" />
-                </div>
-                <div className="col-12 d-flex justify-content-end">
-                  <button type="submit" className="btn btn-dark" style={{ minHeight: 44 }} disabled={submitting}>{submitting ? 'Mengunggah...' : 'Unggah Surat'}</button>
-                </div>
-              </form>
-            </div>
-          </div>
-        )}
-
-        <div className="card border-0 shadow-sm rounded-4">
-          <div className="card-body p-0">
-            {loading ? <div className="p-4 text-secondary">Memuat daftar surat...</div> : (
-              <div className="table-responsive">
-                <table className="table align-middle mb-0">
-                  <thead className="table-light">
-                    <tr>
-                      <th className="px-3">Tanggal</th>
-                      <th>Siswa</th>
-                      <th>Tipe</th>
-                      <th>Pengunggah</th>
-                      <th>Catatan</th>
-                      <th className="px-3">Bukti</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(data?.items ?? []).map((item) => (
-                      <tr key={item.id}>
-                        <td className="px-3">{item.letter_date}</td>
-                        <td>
-                          <div className="fw-semibold">{item.student?.name ?? `#${item.student_id}`}</div>
-                          <div className="small text-secondary">{item.student?.nisn ?? ''}</div>
-                        </td>
-                        <td><span className="badge text-bg-secondary">{item.type === 'pulang_tatib' ? 'Pulang (Tatib)' : 'Dispensasi'}</span></td>
-                        <td className="small">{item.uploader_name || `#${item.uploaded_by}`}</td>
-                        <td className="small">{item.note || <span className="text-secondary">-</span>}</td>
-                        <td className="px-3">{item.evidence_file_url ? <a href={item.evidence_file_url} target="_blank" rel="noreferrer">Lihat</a> : '-'}</td>
-                      </tr>
-                    ))}
-                    {!loading && (data?.items?.length ?? 0) === 0 && (
-                      <tr><td colSpan={6} className="text-center text-secondary py-4">Belum ada surat izin/dispensasi.</td></tr>
-                    )}
-                  </tbody>
-                </table>
+      {canUpload && (
+        <div className="card border rounded-3" style={{ borderColor: 'var(--color-border-light)' }}>
+          <div className="card-body p-3 p-md-4">
+            <h2 className="h6 fw-semibold mb-3" style={{ color: 'var(--color-brand-primary)' }}>Unggah Surat</h2>
+            {formError && <div className="mb-3"><Alert variant="danger">{formError}</Alert></div>}
+            <form onSubmit={onSubmit} className="row g-3">
+              <div className="col-12 col-md-3">
+                <Input label="ID Siswa" containerClassName="" type="number" value={studentId} onChange={(e) => setStudentId(e.target.value)} placeholder="Contoh: 12" required />
               </div>
-            )}
-          </div>
-          {data?.meta && (
-            <div className="card-footer bg-white border-0 d-flex justify-content-between align-items-center gap-2 px-3 py-3">
-              <div className="small text-secondary">Total {data.meta.total_items}</div>
-              <div className="d-flex gap-2">
-                <button className="btn btn-outline-secondary btn-sm" disabled={(filter.page ?? 1) <= 1} onClick={() => setFilter((f) => ({ ...f, page: Math.max(1, (f.page ?? 1) - 1) }))}>Sebelumnya</button>
-                <button className="btn btn-outline-secondary btn-sm" disabled={(filter.page ?? 1) >= (data.meta.total_pages || 1)} onClick={() => setFilter((f) => ({ ...f, page: (f.page ?? 1) + 1 }))}>Berikutnya</button>
+              <div className="col-12 col-md-3">
+                <Select label="Tipe" options={[{ value: "pulang_tatib", label: "Izin Pulang (Tatib)" }, { value: "dispensasi", label: "Dispensasi" }]} value={type} onChange={(e) => setType(e.target.value as 'pulang_tatib' | 'dispensasi')} />
               </div>
-            </div>
+              <div className="col-12 col-md-3">
+                <Input label="Tanggal Surat" containerClassName="" type="date" value={letterDate} onChange={(e) => setLetterDate(e.target.value)} required />
+              </div>
+              <div className="col-12 col-md-3">
+                <Input label="File Bukti" containerClassName="" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} required />
+              </div>
+              <div className="col-12">
+                <Input label="Catatan (opsional)" containerClassName="" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Keterangan singkat" />
+              </div>
+              <div className="col-12 d-flex justify-content-end">
+                <Button variant="custom" type="submit" className="btn btn-dark" style={{ minHeight: 40 }} disabled={submitting}>{submitting ? 'Mengunggah...' : 'Unggah Surat'}</Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      <div className="card border rounded-3 overflow-hidden" style={{ borderColor: 'var(--color-border-light)' }}>
+        <div className="card-body p-0">
+          {loading ? <div className="p-4 small" style={{ color: 'var(--color-text-subtle)' }}>Memuat daftar surat...</div> : (
+            <Table
+              data={data?.items ?? []}
+              rowKey={(item) => item.id}
+              emptyText="Belum ada surat izin/dispensasi."
+              columns={[
+                { key: "Tanggal", header: "Tanggal", render: (item) => item.letter_date },
+                { key: "Siswa", header: "Siswa", render: (item) => (
+                      <>
+                        <div className="fw-medium">{item.student?.name ?? `#${item.student_id}`}</div>
+                        <div className="small" style={{ color: 'var(--color-text-subtle)' }}>{item.student?.nisn ?? ''}</div>
+                      </>
+                    ) },
+                { key: "Tipe", header: "Tipe", render: (item) => (<><span className="badge text-bg-secondary">{item.type === 'pulang_tatib' ? 'Pulang (Tatib)' : 'Dispensasi'}</span></>) },
+                { key: "Pengunggah", header: "Pengunggah", render: (item) => item.uploader_name || `#${item.uploaded_by}` },
+                { key: "Catatan", header: "Catatan", render: (item) => item.note || <span style={{ color: 'var(--color-text-subtle)' }}>-</span> },
+                { key: "Bukti", header: "Bukti", align: "right" as const, render: (item) => item.evidence_file_url ? <a href={item.evidence_file_url} target="_blank" rel="noreferrer">Lihat</a> : '-' },
+              ]}
+            />
           )}
         </div>
+        {data?.meta && (
+          <div className="card-footer bg-white border-top d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 py-3" style={{ borderColor: 'var(--color-line)' }}>
+            <div className="small" style={{ color: 'var(--color-text-subtle)' }}>Total {data.meta.total_items}</div>
+            <Pagination page={data.meta.page} pages={Math.max(1, data.meta.total_pages)} onPage={(page) => setFilter((f) => ({ ...f, page }))} />
+          </div>
+        )}
       </div>
     </div>
   );
