@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { Info, Mail, TriangleAlert } from "lucide-react";
 import { Input } from "@/components/ui/Input";
 import {
@@ -109,9 +110,9 @@ export function AccountForm() {
             <ButtonLink outline to={f.back}>
               Batal
             </ButtonLink>
-            <button className="md-btn md-btn--primary" disabled={f.blocked}>
+            <Button variant="custom" className="md-btn md-btn--primary" disabled={f.blocked}>
               {f.sim === "loading" ? "Menyimpan..." : "Simpan"}
-            </button>
+            </Button>
           </footer>
         </form>
       </div>

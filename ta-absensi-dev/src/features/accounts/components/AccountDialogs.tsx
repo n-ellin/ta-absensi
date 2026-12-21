@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { Input } from "@/components/ui/Input";
 import { Shield, Trash2, UserMinus, UserCheck, UserX } from "lucide-react";
@@ -220,9 +221,9 @@ export function AccountDialogs({
           )}
           {error}
           {deleting && a.history && f.error && a.active && (
-            <button className="md-btn md-btn--outline" onClick={deactivate}>
+            <Button variant="custom" className="md-btn md-btn--outline" onClick={deactivate}>
               Nonaktifkan akun ini
-            </button>
+            </Button>
           )}
           <Actions
             close={close}

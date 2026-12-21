@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { usePresence } from "@/hooks/usePresence";
 
@@ -56,9 +57,9 @@ export function Dialog({
           {icon}
           <h2 className="md-modal__title">{title}</h2>
           {drawer && (
-            <button type="button" aria-label="Tutup panel" onClick={close}>
+            <Button variant="custom" type="button" aria-label="Tutup panel" onClick={close}>
               ×
-            </button>
+            </Button>
           )}
         </header>
         {children(close)}
@@ -82,18 +83,18 @@ export function Actions({
 }) {
   return (
     <footer className="md-form-actions">
-      <button type="button" className="md-btn md-btn--outline" onClick={close}>
+      <Button variant="custom" type="button" className="md-btn md-btn--outline" onClick={close}>
         {confirm ? "Batal" : "Tutup"}
-      </button>
+      </Button>
       {confirm && (
-        <button
+        <Button variant="custom"
           type="button"
           className={"md-btn " + (danger ? "ac-danger" : "md-btn--primary")}
           onClick={confirm}
           disabled={disabled}
         >
           {label}
-        </button>
+        </Button>
       )}
     </footer>
   );

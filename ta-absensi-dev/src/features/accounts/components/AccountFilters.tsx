@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { X } from "lucide-react";
 import { ALL_ROLES } from "@/core/dummy/session";
@@ -52,7 +53,7 @@ export function AccountFilters({
         <div className="ac-tags">
           Filter aktif:{" "}
           {l.role.map((r) => (
-            <button
+            <Button variant="custom"
               type="button"
               key={r}
               className="md-tag-pill"
@@ -61,7 +62,7 @@ export function AccountFilters({
             >
               {labels[r]}
               <X size={12} />
-            </button>
+            </Button>
           ))}
         </div>
       )}

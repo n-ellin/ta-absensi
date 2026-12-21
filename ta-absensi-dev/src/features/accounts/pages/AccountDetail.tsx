@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -59,9 +60,9 @@ export function AccountDetail() {
           <div className="ac-tags">
             {student ? (
               <span title="Data siswa dikelola di Data Master Siswa">
-                <button className="md-btn md-btn--outline" disabled>
+                <Button variant="custom" className="md-btn md-btn--outline" disabled>
                   <Pencil size={16} /> Ubah
-                </button>
+                </Button>
               </span>
             ) : (
               <Link
@@ -72,7 +73,7 @@ export function AccountDetail() {
               </Link>
             )}
             <span title={hint}>
-              <button
+              <Button variant="custom"
                 className={
                   "md-btn " + (a.active ? "ac-warn-btn" : "md-btn--primary")
                 }
@@ -88,23 +89,23 @@ export function AccountDetail() {
                     <UserCheck size={16} /> Aktifkan
                   </>
                 )}
-              </button>
+              </Button>
             </span>
-            <button
+            <Button variant="custom"
               className="md-btn md-btn--outline"
               onClick={() => setAction("roles")}
             >
               <Shield size={16} /> Kelola Peran
-            </button>
+            </Button>
             {!student && (
               <span title={hint}>
-                <button
+                <Button variant="custom"
                   className="md-btn md-btn--outline ac-delete"
                   disabled={self}
                   onClick={() => setAction("delete")}
                 >
                   <Trash2 size={16} /> Hapus Akun
-                </button>
+                </Button>
               </span>
             )}
           </div>

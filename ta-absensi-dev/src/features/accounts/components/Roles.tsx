@@ -1,3 +1,4 @@
+import { Checkbox } from "@/components/ui/Checkbox";
 import { LockKeyhole } from "lucide-react";
 import type { Role } from "@/core/dummy/session";
 import { labels, toggle } from "../roles";
@@ -36,8 +37,7 @@ export function RoleOptions({
     <div className="ac-options">
       {options.map((r) => (
         <label key={r} className="ui-dropdown__option">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={value.includes(r)}
             disabled={self && r === "admin"}
             onChange={() => onChange(toggle(value, r))}
