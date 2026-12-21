@@ -296,7 +296,7 @@ export function JournalFormModal({
               Batal
             </Button>
             {admin ? (
-              <button
+              <Button variant="custom"
                 type="submit"
                 disabled={busy}
                 className="btn journal-btn-amber"
@@ -309,7 +309,7 @@ export function JournalFormModal({
                       ? "Simpan Koreksi"
                       : "Simpan Isi Manual"}
                 </span>
-              </button>
+              </Button>
             ) : (
               <Button variant="primary" type="submit" disabled={busy}>
                 <CheckCircle2 size={14} />
@@ -556,14 +556,14 @@ export function JournalTeacherDrawer({
     >
       <aside className="journal-drawer" onClick={(e) => e.stopPropagation()}>
         <div className="journal-drawer-head">
-          <button
+          <Button variant="custom"
             type="button"
             className="journal-drawer-back"
             onClick={onClose}
           >
             <ArrowLeft size={15} />
             <span>Kembali</span>
-          </button>
+          </Button>
           <h3>Detail Jurnal — {teacherName}</h3>
           <p>
             {formatJournalDate(start)} – {formatJournalDate(end)} ·{" "}

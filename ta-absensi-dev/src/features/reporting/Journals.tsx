@@ -1,8 +1,10 @@
+import { Table } from "@/components/ui/Table";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { StateBox } from "@/components/ui/StateBox";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Pagination } from "@/components/ui/Pagination";
+import { useToast } from "@/components/ui/Toast";
 import {
   ArrowLeftRight,
   CheckCircle2,
@@ -43,8 +45,8 @@ export default function Journals() {
     [editing, edit] = useState(false),
     [exportOpen, setExportOpen] = useState(false),
     [busy, setBusy] = useState(false),
-    [message, say] = useState(""),
     [modalError, setModalError] = useState("");
+  const toast = useToast((s) => s.show);
   const valid = !!start && !!end && start <= end;
   const [filters, setFilters] = useState({
     teacher: "",
@@ -173,7 +175,7 @@ export default function Journals() {
       if (draftKey) sessionStorage.removeItem(draftKey);
       setDetail(undefined);
       retry();
-      say("Jurnal berhasil disimpan.");
+      toast("Jurnal berhasil disimpan.", "success");
     } catch (e) {
       setModalError(
         (e as { response?: { data?: { message: string } } }).response?.data
@@ -204,17 +206,18 @@ export default function Journals() {
         );
         setExportOpen(false);
       } else {
-        say(
+        toast(
           await exportFile("/journals/export", {
             ...params,
             date_from: exportStart,
             date_to: exportEnd,
           }),
+          "info",
         );
         setExportOpen(false);
       }
     } catch {
-      say("Gagal mengunduh jurnal.");
+      toast("Gagal mengunduh jurnal.", "danger");
     } finally {
       setBusy(false);
     }
@@ -313,7 +316,6 @@ export default function Journals() {
           }}
         />
       </div>
-      {message && <Alert variant="info">{message}</Alert>}
       {detail && editing && (
         <JournalFormModal
           key={`${detail.schedule_id}-${detail.date}-edit`}
@@ -438,7 +440,7 @@ export default function Journals() {
           <div className="panel">
             {path === "/rekap-jurnal" && groups.length > 0 ? (
               <div className="scroll">
-                <table>
+                <Table>
                   <thead>
                     <tr>
                       {[
@@ -487,7 +489,7 @@ export default function Journals() {
                       );
                     })}
                   </tbody>
-                </table>
+                </Table>
               </div>
             ) : !data.items.length ? (
               <StateBox
@@ -496,7 +498,7 @@ export default function Journals() {
               />
             ) : (
               <div className="scroll">
-                <table>
+                <Table>
                   <thead>
                     <tr>
                       {(teacher
@@ -645,7 +647,7 @@ export default function Journals() {
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </Table>
               </div>
             )}
           </div>

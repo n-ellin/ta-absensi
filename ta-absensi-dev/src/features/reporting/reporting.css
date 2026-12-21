@@ -1,7 +1,8 @@
 .school-report {
   color: var(--color-text-primary);
   display: grid;
-  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
   min-width: 0;
   max-width: 100%;
   overflow-x: hidden;
@@ -19,40 +20,55 @@
 }
 .school-report header {
   justify-content: space-between;
+  align-items: flex-start;
 }
 .school-report h1 {
-  font-size: clamp(20px, 2.2vw, 25px);
+  font-size: clamp(1.25rem, 2.2vw, 1.5rem);
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  color: var(--color-brand-primary);
   margin: 0;
 }
 .school-report h2 {
-  font-size: 17px;
-  font-weight: 650;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-brand-primary);
+  margin: 0;
 }
 .school-report p {
   margin: 4px 0 0;
-  color: var(--color-text-secondary);
+  color: var(--color-text-subtle);
+  font-size: 0.8125rem;
 }
 .school-report .panel,
 .school-report .filters,
 .school-report .metrics > div {
   background: var(--color-bg-card);
   border: 1px solid var(--color-border-light);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   padding: 20px;
 }
 .school-report .filters label {
   display: grid;
-  gap: 5px;
-  font-weight: 550;
+  gap: 6px;
+  font-weight: 500;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
 }
 .school-report .metrics > div {
   flex: 1;
-  min-width: 130px;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 .school-report strong.metric {
-  font-size: 26px;
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--color-brand-primary);
   display: block;
 }
 .school-report .scroll {
@@ -62,16 +78,26 @@
   width: 100%;
   white-space: nowrap;
   border-collapse: collapse;
+  font-size: 0.8125rem;
 }
 .school-report td,
 .school-report th {
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--color-border-light);
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-line);
   text-align: left;
   vertical-align: middle;
 }
 .school-report th {
   background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+  font-weight: 600;
+  font-size: 0.78rem;
+}
+.school-report tbody tr:hover td {
+  background: var(--color-row-hover);
+}
+.school-report tbody tr:last-child td {
+  border-bottom: 0;
 }
 .school-report form {
   display: grid;
@@ -204,11 +230,11 @@
 .school-report .journal-summary-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 16px 18px;
-  border: 1px solid #d9d1d9;
-  border-radius: 14px;
-  background: #fff;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-card);
 }
 .school-report .journal-summary-row {
   display: flex;
@@ -222,54 +248,56 @@
   min-width: 104px;
 }
 .school-report .journal-summary-big strong {
-  font-size: 24px;
+  font-size: 1.625rem;
   font-weight: 700;
   line-height: 1.15;
-  color: #1e1b24;
+  color: var(--color-brand-primary);
+  font-variant-numeric: tabular-nums;
 }
 .school-report .journal-summary-big span {
-  font-size: 12px;
-  color: #64748b;
+  font-size: 0.75rem;
+  color: var(--color-text-subtle);
 }
 .school-report .journal-summary-mid {
   flex: 1 1 240px;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 13px;
-  color: #334155;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
 }
 .school-report .journal-progress {
   width: 100%;
   height: 8px;
   border-radius: 999px;
-  background: #e2e8f0;
+  background: var(--color-line-alt);
   overflow: hidden;
 }
 .school-report .journal-progress-bar {
   height: 100%;
   border-radius: 999px;
-  background: #282333;
-  transition: width 0.25s ease;
+  background: var(--color-brand-primary);
+  transition: width 0.25s var(--ease-out);
 }
 .school-report .journal-summary-stats {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }
 .school-report .journal-stat-item {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--color-brand-primary);
+  font-variant-numeric: tabular-nums;
 }
 .school-report .journal-summary-note {
   margin: 0;
-  font-size: 12px;
-  color: #64748b;
+  font-size: 0.75rem;
+  color: var(--color-text-subtle);
 }
 .school-report .journal-pb {
   display: flex;
@@ -284,41 +312,44 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 8px;
+  padding: 4px 10px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
   white-space: nowrap;
 }
 .school-report .journal-badge--filled {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--color-success-bg-soft);
+  color: var(--color-success-strong);
+  border: 1px solid var(--color-success-border-soft);
 }
 .school-report .journal-badge--pending {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--color-amber-bg);
+  color: var(--color-amber);
+  border: 1px solid var(--color-amber-border);
 }
 .school-report .journal-badge--missed {
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--color-unrecorded-bg);
+  color: var(--color-unrecorded-text);
+  border: 1px solid var(--color-unrecorded-border);
 }
 .school-report .journal-badge--corrected {
-  background: #fdf4e7;
-  color: #9a5b13;
-  border: 1px solid #f0dec2;
+  background: var(--color-amber-soft-bg);
+  color: var(--color-amber-deep);
+  border: 1px solid var(--color-amber-banner-border);
 }
 .school-report .journal-badge--sub {
-  background: #eef4fb;
-  color: #2c5282;
-  border: 1px solid #d4e3f3;
+  background: var(--color-info-bg-soft);
+  color: var(--color-info-strong);
+  border: 1px solid var(--color-info-border-soft);
 }
 .school-report .journal-sub-teacher {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   margin-top: 2px;
-  font-size: 12px;
-  color: #64748b;
+  font-size: 0.75rem;
+  color: var(--color-text-subtle);
 }
 .school-report .journal-actions {
   display: inline-flex;
@@ -326,10 +357,10 @@
   gap: 8px;
 }
 .school-report .journal-progress-bar--good {
-  background: #2f684e;
+  background: var(--color-success);
 }
 .school-report .journal-progress-bar--warn {
-  background: #a4713a;
+  background: var(--color-warning);
 }
 .school-report nav.journal-tabs {
   display: inline-flex;
@@ -356,9 +387,9 @@
   text-align: left;
 }
 .journal-meta-card {
-  background: #faf7fa;
-  border: 1px solid #ebe4eb;
-  border-radius: 12px;
+  background: var(--color-surface-tint);
+  border: 1px solid var(--color-line-alt);
+  border-radius: var(--radius-lg);
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
@@ -376,50 +407,50 @@
 }
 .journal-meta-grid span {
   font-size: 12px;
-  color: #64748b;
+  color: var(--color-text-subtle);
 }
 .journal-meta-grid strong {
   font-size: 13px;
   font-weight: 600;
-  color: #1e1b24;
+  color: var(--color-brand-primary);
 }
 .journal-meta-sub {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  color: #475569;
+  color: var(--color-text-secondary);
   padding-top: 8px;
-  border-top: 1px solid #ebe4eb;
+  border-top: 1px solid var(--color-line-alt);
 }
 .journal-banner {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 10px 14px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   font-size: 13px;
   line-height: 1.4;
 }
 .journal-banner--amber {
-  background: #fdf6ec;
-  border: 1px solid #f0dec2;
-  color: #8a5314;
+  background: var(--color-amber-soft-bg);
+  border: 1px solid var(--color-amber-banner-border);
+  color: var(--color-amber-banner-text);
 }
 .journal-banner--muted {
-  background: #f4f1f4;
-  border: 1px solid #e4dde4;
-  color: #475569;
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border-soft);
+  color: var(--color-text-secondary);
 }
 .journal-banner--info {
-  background: #eff6ff;
-  border: 1px solid #dbeafe;
-  color: #1e40af;
+  background: var(--color-info-bg-soft);
+  border: 1px solid var(--color-info-border-soft);
+  color: var(--color-info-strong);
 }
 .journal-current-box {
-  background: #fff;
-  border: 1px solid #e2dce2;
-  border-radius: 10px;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
@@ -427,21 +458,21 @@
 }
 .journal-current-label {
   font-size: 12px;
-  color: #64748b;
+  color: var(--color-text-subtle);
 }
 .journal-current-box strong {
   font-size: 14px;
-  color: #1e1b24;
+  color: var(--color-brand-primary);
 }
 .journal-current-box p {
   margin: 0;
   font-size: 13px;
-  color: #475569;
+  color: var(--color-text-secondary);
 }
 .journal-correction-callout {
-  background: #fdf6ec;
-  border: 1px solid #f0dec2;
-  border-radius: 10px;
+  background: var(--color-amber-soft-bg);
+  border: 1px solid var(--color-amber-banner-border);
+  border-radius: var(--radius-md);
   padding: 10px 12px;
   display: flex;
   flex-direction: column;
@@ -451,22 +482,22 @@
 .journal-correction-callout p {
   margin: 0;
   font-size: 13px;
-  color: #6b4212;
+  color: var(--color-amber-deep);
 }
 .journal-readonly-label {
   display: block;
   font-size: 13px;
   font-weight: 600;
-  color: #1e1b24;
+  color: var(--color-brand-primary);
   margin-bottom: 6px;
 }
 .journal-readonly-box {
-  background: #f4f1f4;
-  border: 1px solid #e5dfe5;
-  border-radius: 10px;
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
   padding: 10px 14px;
   font-size: 14px;
-  color: #1e1b24;
+  color: var(--color-brand-primary);
 }
 .journal-readonly-box--tall {
   min-height: 88px;
@@ -486,16 +517,16 @@
 }
 .journal-modal-hint {
   font-size: 12px;
-  color: #64748b;
+  color: var(--color-text-subtle);
 }
 .journal-draft-pill {
   display: inline-flex;
   align-items: center;
   padding: 4px 10px;
   border-radius: 999px;
-  background: #fdf6ec;
-  border: 1px solid #f0dec2;
-  color: #8a5314;
+  background: var(--color-amber-soft-bg);
+  border: 1px solid var(--color-amber-banner-border);
+  color: var(--color-amber-banner-text);
   font-weight: 500;
 }
 .journal-modal-actions {
@@ -511,9 +542,9 @@
   gap: 6px;
   min-height: 38px;
   padding: 7px 16px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   border: none;
-  background: #a46313;
+  background: var(--color-amber-solid);
   color: #fff;
   font-size: 13px;
   font-weight: 600;
@@ -522,7 +553,7 @@
   cursor: pointer;
 }
 .journal-btn-amber:hover:not(:disabled) {
-  background: #8c530f;
+  background: var(--color-amber-solid-hover);
 }
 .journal-btn-amber:disabled {
   opacity: 0.6;
@@ -559,7 +590,7 @@
 }
 .journal-drawer-head {
   padding: 20px 24px 16px;
-  border-bottom: 1px solid #ebe4eb;
+  border-bottom: 1px solid var(--color-line-alt);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -571,7 +602,7 @@
   background: none;
   border: none;
   padding: 0;
-  color: #475569;
+  color: var(--color-text-secondary);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
@@ -579,14 +610,14 @@
 }
 .journal-drawer-head h3 {
   margin: 0;
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 700;
-  color: #1e1b24;
+  color: var(--color-brand-primary);
 }
 .journal-drawer-head p {
   margin: 0;
-  font-size: 13px;
-  color: #64748b;
+  font-size: 0.8125rem;
+  color: var(--color-text-subtle);
 }
 .journal-drawer-body {
   flex: 1;
@@ -603,8 +634,8 @@
   display: none;
 }
 .journal-drawer-card {
-  border: 1px solid #e5dfe5;
-  border-radius: 12px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-lg);
   padding: 14px;
   display: flex;
   flex-direction: column;
@@ -618,7 +649,7 @@
 }
 .journal-drawer-date {
   font-size: 12px;
-  color: #64748b;
+  color: var(--color-text-subtle);
 }
 .journal-drawer-card-main {
   display: flex;
@@ -628,23 +659,23 @@
 }
 .journal-drawer-card-main strong {
   font-size: 14px;
-  color: #1e1b24;
+  color: var(--color-brand-primary);
 }
 .journal-drawer-card-main p {
   margin: 2px 0 0;
   font-size: 13px;
-  color: #475569;
+  color: var(--color-text-secondary);
 }
 .journal-drawer-sub {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 12px;
-  color: #475569;
+  color: var(--color-text-secondary);
 }
 .journal-drawer-foot {
   padding: 12px 24px;
-  border-top: 1px solid #ebe4eb;
+  border-top: 1px solid var(--color-line-alt);
 }
 
 @media (max-width: 600px) {

@@ -1,6 +1,6 @@
 import { StateBox } from "@/components/ui/StateBox";
-import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
+import { useToast } from "@/components/ui/Toast";
 import { useCallback, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useHasRole } from "@/core/dummy/session";
@@ -117,8 +117,8 @@ export default function Reports() {
     [tab, setTab] = useState(keys[0]),
     [history, showHistory] = useState(false);
   const [jobs, setJobs] = useState<Job[]>([]),
-    [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false);
+  const toast = useToast((s) => s.show);
   const [classId, setClassId] = useState(""),
     [studentId, setStudentId] = useState(""),
     [subjectId, setSubjectId] = useState("");
@@ -158,7 +158,6 @@ export default function Reports() {
   function dates(a: string, b: string) {
     setStart(a);
     setEnd(b);
-    setNotice("");
   }
   function period(index: number) {
     const now = new Date(),
@@ -173,7 +172,6 @@ export default function Reports() {
   }
   async function download(job?: Job) {
     setBusy(true);
-    setNotice("");
     try {
       if (demo) {
         const rows = job?.rows || [
@@ -198,13 +196,14 @@ export default function Reports() {
             },
             ...j,
           ]);
-        setNotice("File berhasil diunduh.");
+        toast("File berhasil diunduh.", "success");
       } else if (job)
-        setNotice(
+        toast(
           await exportFile("/reports/export/" + job.id + "/download", {}),
+          "info",
         );
       else
-        setNotice(
+        toast(
           await exportFile(
             integrated ? "/reports/export" : endpoint + "/export",
             {
@@ -216,10 +215,11 @@ export default function Reports() {
             },
             "post",
           ),
+          "info",
         );
       if (history) log.retry();
     } catch {
-      setNotice("Export gagal. Coba lagi.");
+      toast("Export gagal. Coba lagi.", "danger");
     } finally {
       setBusy(false);
     }
@@ -247,7 +247,6 @@ export default function Reports() {
           </Button>
         </nav>
       </header>
-      {notice && <Alert variant="info">{notice}</Alert>}
       {history && (
         <section className="panel">
           <header>
