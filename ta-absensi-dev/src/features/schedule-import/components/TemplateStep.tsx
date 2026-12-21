@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import {
   ArrowLeft, ArrowRight, BadgeCheck, Columns3, Download, FileText, List, PencilLine,
 } from "lucide-react";
@@ -61,7 +62,7 @@ export function TemplateStep({ flow, onBack }: { flow: ScheduleImport; onBack: (
         <p className="small mb-3 opacity-75">
           Isi template sesuai hasil jadwal dari Asc Timetables, lalu lanjut ke langkah berikutnya
         </p>
-        <button
+        <Button variant="custom"
           type="button"
           className="btn imp-download__btn w-100 fw-semibold d-flex align-items-center justify-content-center gap-2"
           disabled={flow.busy === "download"}
@@ -72,7 +73,7 @@ export function TemplateStep({ flow, onBack }: { flow: ScheduleImport; onBack: (
           ) : (
             <><Download size={16} /> Unduh template Excel</>
           )}
-        </button>
+        </Button>
       </section>
 
       <div className="imp-footer">

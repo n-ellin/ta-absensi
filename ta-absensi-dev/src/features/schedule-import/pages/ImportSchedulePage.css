@@ -23,7 +23,6 @@
 
 .imp-alert { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 8px; border: 1px solid var(--tone); color: var(--tone); background: var(--tone-bg); font-size: .8125rem; }
 .imp-alert__body { flex: 1 1 180px; min-width: 0; }
-.imp-toast { position: fixed; z-index: 1050; top: 72px; left: 16px; right: 16px; box-shadow: 0 8px 24px rgba(40,35,51,.12); }
 .imp-icon-btn { width: 44px; height: 44px; border: 0; background: transparent; color: inherit; }
 
 .imp-download { background: var(--color-brand-primary); color: #fff; }
@@ -77,7 +76,6 @@
   .imp-footer .imp-buttons { flex-wrap: wrap; margin-left: auto; }
   .imp-state .imp-buttons { width: auto; }
   .imp-filebar__end { width: auto; margin-left: auto; }
-  .imp-toast { left: auto; max-width: 420px; }
 }
 
 @media (min-width: 768px) {

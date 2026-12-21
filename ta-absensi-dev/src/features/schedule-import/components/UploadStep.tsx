@@ -1,3 +1,5 @@
+import { Input } from "@/components/ui/Input";
+import { Button } from "@/components/ui/Button";
 import { useRef, useState, type DragEvent } from "react";
 import {
   ArrowLeft, BadgeCheck, CircleAlert, FileText, FileUp, FolderOpen, Info, RefreshCw, ShieldCheck, TriangleAlert,
@@ -24,7 +26,7 @@ export function UploadStep({ flow }: { flow: ScheduleImport }) {
   };
 
   const fileInput = (
-    <input
+    <Input containerClassName="d-none"
       ref={input}
       type="file"
       accept=".xlsx"
@@ -131,9 +133,9 @@ export function UploadStep({ flow }: { flow: ScheduleImport }) {
           tone="danger"
           action={
             error.kind === "header" && (
-              <button type="button" className="btn btn-link btn-sm text-danger fw-semibold" onClick={flow.download}>
+              <Button variant="custom" type="button" className="btn btn-link btn-sm text-danger fw-semibold" onClick={flow.download}>
                 {busy === "download" ? "Memproses..." : "Unduh Ulang Template"}
-              </button>
+              </Button>
             )
           }
         >
@@ -164,7 +166,7 @@ export function UploadStep({ flow }: { flow: ScheduleImport }) {
             <>
               <span className="imp-drop__icon"><FileUp size={20} /></span>
               <p className="mb-2">Tarik file ke sini atau</p>
-              <button type="button" className="btn btn-outline-secondary bg-white px-4" onClick={pick}>Pilih File</button>
+              <Button variant="custom" type="button" className="btn btn-outline-secondary bg-white px-4" onClick={pick}>Pilih File</Button>
               <p className="imp-muted mt-2 mb-0">Hanya menerima file .xlsx, maksimal 5 MB</p>
             </>
           ) : (
@@ -179,12 +181,12 @@ export function UploadStep({ flow }: { flow: ScheduleImport }) {
                     {error ? "Ditolak" : "Siap divalidasi"}
                   </span>
                 </div>
-                <button type="button" className="btn imp-soft-btn" onClick={pick}>
+                <Button variant="custom" type="button" className="btn imp-soft-btn" onClick={pick}>
                   <RefreshCw size={14} /> {error ? "Ganti" : "Ganti File"}
-                </button>
-                <button type="button" className="btn btn-link btn-sm text-danger" onClick={() => flow.selectFile(null)}>
+                </Button>
+                <Button variant="custom" type="button" className="btn btn-link btn-sm text-danger" onClick={() => flow.selectFile(null)}>
                   Hapus
-                </button>
+                </Button>
               </div>
               {error && <p className="imp-detail imp-tone-danger">{error.detail}</p>}
               <p className="imp-muted mt-2 mb-0">

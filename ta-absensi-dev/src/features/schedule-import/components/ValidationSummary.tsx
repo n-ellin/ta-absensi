@@ -1,3 +1,5 @@
+import { Table } from "@/components/ui/Table";
+import { Button } from "@/components/ui/Button";
 import { useState } from "react";
 import { BadgeCheck, ChevronDown, CircleAlert, Download, TriangleAlert } from "lucide-react";
 import { downloadErrorList } from "../services/scheduleImportService";
@@ -34,13 +36,13 @@ function RowGroup({ tone, title, hint, rows, columns, preview, onDownload }: Gro
         </div>
         <span><strong className="fs-4">{rows.length}</strong> jadwal</span>
         {onDownload && rows.length > 0 && (
-          <button type="button" className="btn btn-sm imp-group__btn" onClick={onDownload}>
+          <Button variant="custom" type="button" className="btn btn-sm imp-group__btn" onClick={onDownload}>
             <Download size={14} /> Unduh daftar error
-          </button>
+          </Button>
         )}
       </header>
 
-      <table className="imp-table">
+      <Table className="imp-table">
         <thead>
           <tr>{columns.map((c) => <th key={c.key} scope="col">{c.label}</th>)}</tr>
         </thead>
@@ -56,14 +58,14 @@ function RowGroup({ tone, title, hint, rows, columns, preview, onDownload }: Gro
             </tr>
           ))}
         </tbody>
-      </table>
+      </Table>
 
       {rest > 0 && (
         <div className="p-2 px-3">
-          <button type="button" className="btn btn-sm imp-group__btn" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <Button variant="custom" type="button" className="btn btn-sm imp-group__btn" aria-expanded={open} onClick={() => setOpen(!open)}>
             {open ? "Sembunyikan" : `Tampilkan ${rest} lainnya`}
             <ChevronDown size={14} className={open ? "imp-flip" : ""} />
-          </button>
+          </Button>
         </div>
       )}
     </section>

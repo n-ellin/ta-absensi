@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { useState } from "react";
 import { CalendarDays, Check, ChevronDown, CircleAlert, FileUp, Info, RotateCw, Upload } from "lucide-react";
 import type { ScheduleImport } from "../hooks/useScheduleImport";
@@ -57,7 +58,7 @@ export function ResultStep({ flow, onViewSchedule }: { flow: ScheduleImport; onV
         </div>
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 border-top w-100 mt-4 pt-3">
           <strong className="small d-flex align-items-center gap-2"><Info size={15} /> Rincian Pengecualian Data</strong>
-          <button
+          <Button variant="custom"
             type="button"
             className="btn btn-link btn-sm text-decoration-none py-2"
             aria-expanded={showIssues}
@@ -65,7 +66,7 @@ export function ResultStep({ flow, onViewSchedule }: { flow: ScheduleImport; onV
           >
             {showIssues ? "Sembunyikan" : "Tampilkan"} data bermasalah ({skipped + failed})
             <ChevronDown size={14} className={showIssues ? "imp-flip" : ""} />
-          </button>
+          </Button>
         </div>
       </section>
       {showIssues && <ValidationSummary result={result} issuesOnly />}

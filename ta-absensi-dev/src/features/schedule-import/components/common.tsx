@@ -38,13 +38,12 @@ interface StatusAlertProps {
   children: ReactNode;
   action?: ReactNode;
   onClose?: () => void;
-  toast?: boolean;
 }
 
-export function StatusAlert({ tone, title, children, action, onClose, toast }: StatusAlertProps) {
+export function StatusAlert({ tone, title, children, action, onClose }: StatusAlertProps) {
   return (
     <div
-      className={`imp-alert imp-tone-${tone}${toast ? " imp-toast" : ""}`}
+      className={`imp-alert imp-tone-${tone}`}
       role={tone === "success" ? "status" : "alert"}
     >
       <CircleAlert size={18} className="flex-shrink-0" aria-hidden="true" />
@@ -54,9 +53,9 @@ export function StatusAlert({ tone, title, children, action, onClose, toast }: S
       </div>
       {action}
       {onClose && (
-        <button type="button" className="imp-icon-btn" aria-label="Tutup" onClick={onClose}>
+        <Button variant="custom" type="button" className="imp-icon-btn" aria-label="Tutup" onClick={onClose}>
           <X size={16} />
-        </button>
+        </Button>
       )}
     </div>
   );
