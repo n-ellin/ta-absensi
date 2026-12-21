@@ -102,6 +102,16 @@
   display: none;
 }
 
+.ui-modal__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 22px 18px;
+  border-top: 1px solid #f1ecf1;
+  flex-shrink: 0;
+}
+
 .ui-modal__content .btn {
   white-space: nowrap;
   flex-shrink: 0;

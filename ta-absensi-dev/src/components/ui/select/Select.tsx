@@ -58,7 +58,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             ref={ref}
             id={selectId}
             className={classes}
-            defaultValue=""
+            defaultValue={props.value === undefined ? "" : undefined}
             aria-invalid={!!error}
             {...props}
           >

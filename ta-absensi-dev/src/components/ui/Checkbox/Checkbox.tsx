@@ -10,7 +10,7 @@ export interface CheckboxProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,
   "type"
 > {
-  label: ReactNode;
+  label?: ReactNode;
   error?: string;
   wrapperClassName?: string;
 }
@@ -22,6 +22,10 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
   ) => {
     const autoId = useId();
     const checkId = id ?? autoId;
+
+    if (label === undefined) {
+      return <input ref={ref} id={checkId} type="checkbox" className={`form-check-input ${className}`.trim()} {...props} />;
+    }
 
     return (
       <div className={wrapperClassName}>

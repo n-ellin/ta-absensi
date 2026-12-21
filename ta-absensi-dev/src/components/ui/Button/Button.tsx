@@ -1,7 +1,7 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { ComponentPropsWithRef } from "react";
 
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "outline";
+export interface ButtonProps extends ComponentPropsWithRef<"button"> {
+  variant?: "primary" | "outline" | "custom";
   isLoading?: boolean;
 }
 
@@ -20,7 +20,7 @@ export function Button({
 }: ButtonProps) {
   return (
     <button
-      className={`btn w-100 py-2 fw-medium d-flex align-items-center justify-content-center gap-2 ${VARIANT_CLASS[variant]} ${className}`.trim()}
+      className={variant === "custom" ? className : `btn w-100 py-2 fw-medium d-flex align-items-center justify-content-center gap-2 ${VARIANT_CLASS[variant]} ${className}`.trim()}
       disabled={disabled || isLoading}
       {...props}
     >

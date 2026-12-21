@@ -11,6 +11,7 @@ export interface ModalProps {
   description?: string;
   size?: "sm" | "md" | "lg";
   variant?: "confirm" | "dialog";
+  footer?: ReactNode;
   children?: ReactNode;
 }
 
@@ -22,6 +23,7 @@ export function Modal({
   description,
   size = "sm",
   variant = "confirm",
+  footer,
   children,
 }: ModalProps) {
   const titleId = useId();
@@ -78,6 +80,7 @@ export function Modal({
                 </button>
               </div>
               <div className="ui-modal__body">{children}</div>
+              {footer && <div className="ui-modal__footer">{footer}</div>}
             </div>
           </div>
         </div>
@@ -112,6 +115,7 @@ export function Modal({
               <p className="text-secondary small mb-3">{description}</p>
             )}
             {children && <div className="d-flex gap-2">{children}</div>}
+            {footer && <div className="d-flex justify-content-end gap-2 mt-3">{footer}</div>}
           </div>
         </div>
       </div>

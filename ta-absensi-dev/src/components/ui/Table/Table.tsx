@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { TableHTMLAttributes, ReactNode } from "react";
 import "./Table.css";
 
 export interface TableColumn<T> {
@@ -19,15 +19,21 @@ export interface TableProps<T> {
   className?: string;
 }
 
-export function Table<T>({
-  columns,
-  data,
-  rowKey,
-  emptyText = "Tidak ada data",
-  loading = false,
-  onRowClick,
-  className = "",
-}: TableProps<T>) {
+export function Table<T>(props: TableProps<T> | TableHTMLAttributes<HTMLTableElement>) {
+  if (!("columns" in props)) {
+    const { className = "", ...attributes } = props;
+    return <table className={`ui-table ${className}`.trim()} {...attributes} />;
+  }
+
+  const {
+    columns,
+    data,
+    rowKey,
+    emptyText = "Tidak ada data",
+    loading = false,
+    onRowClick,
+    className = "",
+  } = props;
   return (
     <div className={`ui-table-wrap${className ? ` ${className}` : ""}`}>
       <table className="ui-table">
