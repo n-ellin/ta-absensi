@@ -1,0 +1,624 @@
+diff --git a/src/features/accounts/components/AccountDialogs.tsx b/src/features/accounts/components/AccountDialogs.tsx
+index c5c0544..424fc32 100644
+--- a/src/features/accounts/components/AccountDialogs.tsx
++++ b/src/features/accounts/components/AccountDialogs.tsx
+@@ -1,3 +1,4 @@
++import { Button } from "@/components/ui/Button";
+ import { Dropdown } from "@/components/ui/Dropdown";
+ import { Input } from "@/components/ui/Input";
+ import { Shield, Trash2, UserMinus, UserCheck, UserX } from "lucide-react";
+@@ -220,9 +221,9 @@ export function AccountDialogs({
+           )}
+           {error}
+           {deleting && a.history && f.error && a.active && (
+-            <button className="md-btn md-btn--outline" onClick={deactivate}>
++            <Button variant="custom" className="md-btn md-btn--outline" onClick={deactivate}>
+               Nonaktifkan akun ini
+-            </button>
++            </Button>
+           )}
+           <Actions
+             close={close}
+diff --git a/src/features/accounts/components/AccountFilters.tsx b/src/features/accounts/components/AccountFilters.tsx
+index b060d85..d04bd3a 100644
+--- a/src/features/accounts/components/AccountFilters.tsx
++++ b/src/features/accounts/components/AccountFilters.tsx
+@@ -1,3 +1,4 @@
++import { Button } from "@/components/ui/Button";
+ import { Dropdown } from "@/components/ui/Dropdown";
+ import { X } from "lucide-react";
+ import { ALL_ROLES } from "@/core/dummy/session";
+@@ -52,7 +53,7 @@ export function AccountFilters({
+         <div className="ac-tags">
+           Filter aktif:{" "}
+           {l.role.map((r) => (
+-            <button
++            <Button variant="custom"
+               type="button"
+               key={r}
+               className="md-tag-pill"
+@@ -61,7 +62,7 @@ export function AccountFilters({
+             >
+               {labels[r]}
+               <X size={12} />
+-            </button>
++            </Button>
+           ))}
+         </div>
+       )}
+diff --git a/src/features/accounts/components/Dialog.tsx b/src/features/accounts/components/Dialog.tsx
+index e7939d6..cc00d82 100644
+--- a/src/features/accounts/components/Dialog.tsx
++++ b/src/features/accounts/components/Dialog.tsx
+@@ -1,3 +1,4 @@
++import { Button } from "@/components/ui/Button";
+ import { useState, useEffect, useRef, type ReactNode } from "react";
+ import { usePresence } from "@/hooks/usePresence";
+ 
+@@ -56,9 +57,9 @@ export function Dialog({
+           {icon}
+           <h2 className="md-modal__title">{title}</h2>
+           {drawer && (
+-            <button type="button" aria-label="Tutup panel" onClick={close}>
++            <Button variant="custom" type="button" aria-label="Tutup panel" onClick={close}>
+               ×
+-            </button>
++            </Button>
+           )}
+         </header>
+         {children(close)}
+@@ -82,18 +83,18 @@ export function Actions({
+ }) {
+   return (
+     <footer className="md-form-actions">
+-      <button type="button" className="md-btn md-btn--outline" onClick={close}>
++      <Button variant="custom" type="button" className="md-btn md-btn--outline" onClick={close}>
+         {confirm ? "Batal" : "Tutup"}
+-      </button>
++      </Button>
+       {confirm && (
+-        <button
++        <Button variant="custom"
+           type="button"
+           className={"md-btn " + (danger ? "ac-danger" : "md-btn--primary")}
+           onClick={confirm}
+           disabled={disabled}
+         >
+           {label}
+-        </button>
++        </Button>
+       )}
+     </footer>
+   );
+diff --git a/src/features/accounts/components/Roles.tsx b/src/features/accounts/components/Roles.tsx
+index 20a5bdc..265854f 100644
+--- a/src/features/accounts/components/Roles.tsx
++++ b/src/features/accounts/components/Roles.tsx
+@@ -1,3 +1,4 @@
++import { Checkbox } from "@/components/ui/Checkbox";
+ import { LockKeyhole } from "lucide-react";
+ import type { Role } from "@/core/dummy/session";
+ import { labels, toggle } from "../roles";
+@@ -36,8 +37,7 @@ export function RoleOptions({
+     <div className="ac-options">
+       {options.map((r) => (
+         <label key={r} className="ui-dropdown__option">
+-          <input
+-            type="checkbox"
++          <Checkbox
+             checked={value.includes(r)}
+             disabled={self && r === "admin"}
+             onChange={() => onChange(toggle(value, r))}
+diff --git a/src/features/accounts/pages/AccountDetail.tsx b/src/features/accounts/pages/AccountDetail.tsx
+index 6ec0dd4..7d928c6 100644
+--- a/src/features/accounts/pages/AccountDetail.tsx
++++ b/src/features/accounts/pages/AccountDetail.tsx
+@@ -1,3 +1,4 @@
++import { Button } from "@/components/ui/Button";
+ import { useState } from "react";
+ import { Link } from "react-router-dom";
+ import {
+@@ -59,9 +60,9 @@ export function AccountDetail() {
+           <div className="ac-tags">
+             {student ? (
+               <span title="Data siswa dikelola di Data Master Siswa">
+-                <button className="md-btn md-btn--outline" disabled>
++                <Button variant="custom" className="md-btn md-btn--outline" disabled>
+                   <Pencil size={16} /> Ubah
+-                </button>
++                </Button>
+               </span>
+             ) : (
+               <Link
+@@ -72,7 +73,7 @@ export function AccountDetail() {
+               </Link>
+             )}
+             <span title={hint}>
+-              <button
++              <Button variant="custom"
+                 className={
+                   "md-btn " + (a.active ? "ac-warn-btn" : "md-btn--primary")
+                 }
+@@ -88,23 +89,23 @@ export function AccountDetail() {
+                     <UserCheck size={16} /> Aktifkan
+                   </>
+                 )}
+-              </button>
++              </Button>
+             </span>
+-            <button
++            <Button variant="custom"
+               className="md-btn md-btn--outline"
+               onClick={() => setAction("roles")}
+             >
+               <Shield size={16} /> Kelola Peran
+-            </button>
++            </Button>
+             {!student && (
+               <span title={hint}>
+-                <button
++                <Button variant="custom"
+                   className="md-btn md-btn--outline ac-delete"
+                   disabled={self}
+                   onClick={() => setAction("delete")}
+                 >
+                   <Trash2 size={16} /> Hapus Akun
+-                </button>
++                </Button>
+               </span>
+             )}
+           </div>
+diff --git a/src/features/accounts/pages/AccountForm.tsx b/src/features/accounts/pages/AccountForm.tsx
+index a9d60d4..e4fab9a 100644
+--- a/src/features/accounts/pages/AccountForm.tsx
++++ b/src/features/accounts/pages/AccountForm.tsx
+@@ -1,3 +1,4 @@
++import { Button } from "@/components/ui/Button";
+ import { Info, Mail, TriangleAlert } from "lucide-react";
+ import { Input } from "@/components/ui/Input";
+ import {
+@@ -109,9 +110,9 @@ export function AccountForm() {
+             <ButtonLink outline to={f.back}>
+               Batal
+             </ButtonLink>
+-            <button className="md-btn md-btn--primary" disabled={f.blocked}>
++            <Button variant="custom" className="md-btn md-btn--primary" disabled={f.blocked}>
+               {f.sim === "loading" ? "Menyimpan..." : "Simpan"}
+-            </button>
++            </Button>
+           </footer>
+         </form>
+       </div>
+diff --git a/src/features/dashboard/components/DashboardSummary.tsx b/src/features/dashboard/components/DashboardSummary.tsx
+index 61dc154..454f9f5 100644
+--- a/src/features/dashboard/components/DashboardSummary.tsx
++++ b/src/features/dashboard/components/DashboardSummary.tsx
+@@ -1,3 +1,4 @@
++import { Button } from "@/components/ui/Button";
+ import { useEffect, useState, type CSSProperties } from "react";
+ import api from "@/core/api/api";
+ import { normalizeRoles, ROLE_LABEL } from "@/core/dummy/session";
+@@ -97,10 +98,10 @@ export function DashboardSummary() {
+     <header className="db-welcome"><div><h1>Selamat datang, {user?.name}</h1>
+       {roles.map(role => <Badge key={role}>{ROLE_LABEL[role]}</Badge>)}
+     </div></header>
+-    {failed ? <div role="alert">Gagal memuat ringkasan. <button onClick={() => {
++    {failed ? <div role="alert">Gagal memuat ringkasan. <Button variant="custom" onClick={() => {
+       setFailed(false);
+       setAttempt(value => value + 1);
+-    }}>Coba lagi</button></div> : !summary && <p role="status">Memuat ringkasan…</p>}
++    }}>Coba lagi</Button></div> : !summary && <p role="status">Memuat ringkasan…</p>}
+     {summary?.today_holiday && <div className="db-holiday db-blue">Hari libur: {summary.today_holiday.name}</div>}
+     {summary && !roles.length && <p>Akun belum memiliki peran. Hubungi admin sekolah.</p>}
+     <div className="db-metrics">{(Object.keys(labels) as (keyof typeof labels)[]).map((key, index) => {
+diff --git a/src/features/dashboard/components/StaffDashboard.tsx b/src/features/dashboard/components/StaffDashboard.tsx
+index c21c87c..512adca 100644
+--- a/src/features/dashboard/components/StaffDashboard.tsx
++++ b/src/features/dashboard/components/StaffDashboard.tsx
+@@ -1,3 +1,4 @@
++import { Button } from "@/components/ui/Button";
+ import { CalendarCheck, Clock, RotateCw, TriangleAlert } from "lucide-react";
+ import { staffLinks } from "../data";
+ import type { DashboardState, StaffRole, CardKey, Tone } from "../types";
+@@ -85,12 +86,12 @@ export function StaffDashboard({
+                     )}
+                   </div>
+                   {failed ? (
+-                    <button
++                    <Button variant="custom"
+                       className="db-more"
+                       onClick={() => state.retry(m.id)}
+                     >
+                       <RotateCw size={14} /> Muat ulang
+-                    </button>
++                    </Button>
+                   ) : (
+                     <More to={m.to} description={`Membuka ringkasan dan data ${m.title.toLowerCase()}.`}>
+                       {m.label}
+diff --git a/src/features/dashboard/components/Widgets.tsx b/src/features/dashboard/components/Widgets.tsx
+index be60a26..cd4db1a 100644
+--- a/src/features/dashboard/components/Widgets.tsx
++++ b/src/features/dashboard/components/Widgets.tsx
+@@ -1,3 +1,4 @@
++import { Button } from "@/components/ui/Button";
+ import {
+   ArrowRight,
+   ChevronRight,
+@@ -90,13 +91,13 @@ export function Panel({
+       ) : failed ? (
+         <Empty icon={TriangleAlert}>
+           Gagal memuat {title.toLowerCase()}
+-          <button
++          <Button variant="custom"
+             type="button"
+             className="db-action"
+             onClick={() => state.retry(id)}
+           >
+             <RotateCw size={14} aria-hidden="true" /> Coba Lagi
+-          </button>
++          </Button>
+         </Empty>
+       ) : (
+         children
+@@ -135,14 +136,14 @@ function ModulePreviewModal({
+       <div className="db-modal">
+         <div className="db-modal-head">
+           <h3 id="db-preview-title">{title}</h3>
+-          <button
++          <Button variant="custom"
+             type="button"
+             className="db-modal-close"
+             aria-label="Tutup dialog"
+             onClick={onClose}
+           >
+             <X size={18} aria-hidden="true" />
+-          </button>
++          </Button>
+         </div>
+         <p className="db-modal-body">
+           {description ||
+@@ -150,9 +151,9 @@ function ModulePreviewModal({
+         </p>
+         <div className="db-modal-foot">
+           <span className="db-badge db-amber">Dalam Pengembangan</span>
+-          <button type="button" className="db-action" onClick={onClose}>
++          <Button variant="custom" type="button" className="db-action" onClick={onClose}>
+             Tutup
+-          </button>
++          </Button>
+         </div>
+       </div>
+     </div>
+@@ -186,14 +187,14 @@ export function Destination({
+ 
+   return (
+     <>
+-      <button
++      <Button variant="custom"
+         type="button"
+         className={className + " db-btn-dest"}
+         style={style}
+         onClick={() => setOpen(true)}
+       >
+         {children}
+-      </button>
++      </Button>
+       {open && (
+         <ModulePreviewModal
+           title={label ?? "Informasi Modul"}
+diff --git a/src/features/homeroom/components/AssignmentDialog.tsx b/src/features/homeroom/components/AssignmentDialog.tsx
+index dde59fe..c49b482 100644
+--- a/src/features/homeroom/components/AssignmentDialog.tsx
++++ b/src/features/homeroom/components/AssignmentDialog.tsx
+@@ -1,3 +1,4 @@
++import { Button } from "@/components/ui/Button";
+ import { useEffect, useRef, useState } from "react";
+ import { TriangleAlert, UserPlus, X } from "lucide-react";
+ import { SearchBox } from "@/features/master-data/components/common";
+@@ -46,7 +47,7 @@ export function AssignmentDialog({ dialog, close, save }: ReturnType<typeof useA
+       <h2 id="hr-title">
+         {confirm || remove ? <TriangleAlert size={20} /> : <UserPlus size={20} />}
+         {action} {remove && position ? position : title}{confirm || remove ? "?" : ""}
+-        <button className="hr-x" onClick={close} aria-label="Tutup"><X size={18} /></button>
++        <Button variant="custom" className="hr-x" onClick={close} aria-label="Tutup"><X size={18} /></Button>
+       </h2>
+       {remove || confirm ? <p>
+         {remove ? "Hapus penugasan " + current + " sebagai " + title + "?"
+@@ -58,26 +59,26 @@ export function AssignmentDialog({ dialog, close, save }: ReturnType<typeof useA
+         <SearchBox value={query} onChange={v => { setQuery(v); select(undefined); setError(""); }}
+           placeholder={position ? "Cari nama atau NISN siswa" : "Cari nama atau email staf"} />
+         {selected ? <div className="hr-selected"><Person name={selected.nama} detail={selected.detail} />
+-          <button className="hr-x" aria-label="Batalkan pilihan" onClick={() => select(undefined)}><X size={16} /></button>
++          <Button variant="custom" className="hr-x" aria-label="Batalkan pilihan" onClick={() => select(undefined)}><X size={16} /></Button>
+         </div> : query.trim() && <div className="hr-options hr-enter">
+           {!results.length && <p className="m-2">Tidak ada hasil pencarian.</p>}
+-          {results.map(c => <button key={c.id} onClick={() => { select(c); setError(""); }}>
++          {results.map(c => <Button variant="custom" key={c.id} onClick={() => { select(c); setError(""); }}>
+             <Person name={c.nama} detail={c.detail} />
+-          </button>)}
++          </Button>)}
+         </div>}
+       </>}
+       {error && <p role="alert" className="text-danger mt-2">{error}</p>}
+       <footer>
+         {current && !remove && !confirm && !position &&
+-          <button className="md-btn md-btn--soft-danger me-auto" onClick={() => {
++          <Button variant="custom" className="md-btn md-btn--soft-danger me-auto" onClick={() => {
+             select(undefined);
+             setError("");
+             setConfirm(true);
+-          }}>Hapus Penugasan</button>}
+-        <button className="md-btn md-btn--outline" onClick={close}>Batal</button>
+-        <button className="md-btn md-btn--primary" disabled={saving || (!remove && !selected && !confirm)} onClick={submit}>
++          }}>Hapus Penugasan</Button>}
++        <Button variant="custom" className="md-btn md-btn--outline" onClick={close}>Batal</Button>
++        <Button variant="custom" className="md-btn md-btn--primary" disabled={saving || (!remove && !selected && !confirm)} onClick={submit}>
+           {saving ? "Menyimpan..." : remove || confirm ? "Ya, " + action : "Simpan"}
+-        </button>
++        </Button>
+       </footer>
+     </div>
+   </dialog>;
+diff --git a/src/features/homeroom/components/Officers.tsx b/src/features/homeroom/components/Officers.tsx
+index b246c97..1533f15 100644
+--- a/src/features/homeroom/components/Officers.tsx
++++ b/src/features/homeroom/components/Officers.tsx
+@@ -1,3 +1,4 @@
++import { Button } from "@/components/ui/Button";
+ import { Crown, Pencil, Shield, UserMinus, UserPlus } from "lucide-react";
+ import type { Siswa } from "@/features/master-data/data/store";
+ import { positions } from "../types/homeroom";
+@@ -27,9 +28,9 @@ export function Officers({ members }: { members: Siswa[] }) {
+         </div>
+         <div className="hr-line">
+           {holder ? <>
+-            <button className="md-btn md-btn--outline" onClick={() => edit()}><Pencil size={15} /> Ubah</button>
+-            <button className="md-btn md-btn--soft-danger" onClick={() => edit(true)}><UserMinus size={15} /> Cabut Posisi</button>
+-          </> : <button className="md-btn md-btn--primary" onClick={() => edit()}><UserPlus size={15} /> Tetapkan</button>}
++            <Button variant="custom" className="md-btn md-btn--outline" onClick={() => edit()}><Pencil size={15} /> Ubah</Button>
++            <Button variant="custom" className="md-btn md-btn--soft-danger" onClick={() => edit(true)}><UserMinus size={15} /> Cabut Posisi</Button>
++          </> : <Button variant="custom" className="md-btn md-btn--primary" onClick={() => edit()}><UserPlus size={15} /> Tetapkan</Button>}
+         </div>
+       </article>;
+     })}
+diff --git a/src/features/homeroom/views/Classroom.tsx b/src/features/homeroom/views/Classroom.tsx
+index 94cea90..51c71f1 100644
+--- a/src/features/homeroom/views/Classroom.tsx
++++ b/src/features/homeroom/views/Classroom.tsx
+@@ -1,3 +1,4 @@
++import { Button } from "@/components/ui/Button";
+ import { useState } from "react";
+ import { Users, UserPlus, School, BriefcaseBusiness, Info } from "lucide-react";
+ import { useHasRole } from "@/core/dummy/session";
+@@ -39,7 +40,7 @@ export function Classroom() {
+     { header: "Nama siswa", primary: true, render: s => <Person name={s.nama} /> },
+     { header: "NISN", render: s => s.nisn },
+     inviting ? { header: "Aksi", render: s =>
+-      <button className="md-btn md-btn--primary md-btn--sm" onClick={() => add(s)}><UserPlus size={14} /> Undang</button> }
++      <Button variant="custom" className="md-btn md-btn--primary md-btn--sm" onClick={() => add(s)}><UserPlus size={14} /> Undang</Button> }
+       : { header: "Posisi", badge: true, render: s => positionOf(s) ?
+         <span className="hr-pill">{positionOf(s)}</span> : null },
+   ] : [
+@@ -54,9 +55,9 @@ export function Classroom() {
+       <p>{wali ? "Kelola anggota dan Siswa Inti kelas Anda." : "Lihat informasi kelas dan teman sekelas Anda."}</p>
+     </header>
+     {wali && <div className="md-tabs">
+-      {tabs.map((label, index) => <button key={label} aria-pressed={tab === index}
++      {tabs.map((label, index) => <Button variant="custom" key={label} aria-pressed={tab === index}
+         className={"md-tab" + (tab === index ? " is-active" : "")}
+-        onClick={() => { if (index !== tab) { setTab(index); setQuery(""); } }}>{label}</button>)}
++        onClick={() => { if (index !== tab) { setTab(index); setQuery(""); } }}>{label}</Button>)}
+     </div>}
+     <ListState sim={sim} entity={wali ? tabs[tab] : "kelas"}>
+       <div key={tab} className="md-page hr-enter">
+diff --git a/src/features/homeroom/views/Management.tsx b/src/features/homeroom/views/Management.tsx
+index f160d8f..cd5a14d 100644
+--- a/src/features/homeroom/views/Management.tsx
++++ b/src/features/homeroom/views/Management.tsx
+@@ -1,3 +1,4 @@
++import { Button } from "@/components/ui/Button";
+ import { Dropdown } from "@/components/ui/Dropdown";
+ import { useState } from "react";
+ import { Link } from "react-router-dom";
+@@ -43,10 +44,10 @@ export function Management() {
+     { header: "Siswa Inti Terisi", render: k => <Progress count={k.count} /> },
+   ];
+   if (admin) columns.push({ header: "Aksi", render: k =>
+-    <button className="md-btn md-btn--outline md-btn--sm" disabled={!editable || !k.aktif}
++    <Button variant="custom" className="md-btn md-btn--outline md-btn--sm" disabled={!editable || !k.aktif}
+       title={!editable || !k.aktif ? "Kelas atau tahun ajaran tidak aktif" : undefined} onClick={() => edit(k)}>
+       {k.waliKelas ? <><Pencil size={14} /> Ubah</> : <><UserPlus size={14} /> Tetapkan</>}
+-    </button> });
++    </Button> });
+ 
+   return <section className="md-page hr-page">
+     <header><h1>Manajemen Wali Kelas {!editable && <span className="hr-pill"><LockKeyhole size={12} /> Hanya lihat</span>}</h1>
+diff --git a/src/features/landing/components/Navbar.tsx b/src/features/landing/components/Navbar.tsx
+index 46b7dbf..a1c5228 100644
+--- a/src/features/landing/components/Navbar.tsx
++++ b/src/features/landing/components/Navbar.tsx
+@@ -1,3 +1,4 @@
++import { Button } from "@/components/ui/Button";
+ import { useEffect, useState } from "react";
+ import { Link } from "react-router-dom";
+ import { AnimatePresence, motion } from "framer-motion";
+@@ -57,7 +58,7 @@ export function Navbar() {
+             <Link to="/login" className="lp-btn lp-btn--dark">
+               Masuk
+             </Link>
+-            <button
++            <Button variant="custom"
+               type="button"
+               className="lp-nav-toggle"
+               aria-expanded={open}
+@@ -70,7 +71,7 @@ export function Navbar() {
+               ) : (
+                 <Menu size={20} aria-hidden="true" />
+               )}
+-            </button>
++            </Button>
+           </div>
+         </div>
+ 
+diff --git a/src/features/landing/components/Problem.tsx b/src/features/landing/components/Problem.tsx
+index f8d90d8..4db3875 100644
+--- a/src/features/landing/components/Problem.tsx
++++ b/src/features/landing/components/Problem.tsx
+@@ -1,3 +1,4 @@
++import { Button } from "@/components/ui/Button";
+ import { useState } from "react";
+ import { AnimatePresence, motion } from "framer-motion";
+ import { headings, problem } from "../content";
+@@ -21,7 +22,7 @@ export function Problem() {
+           aria-label="Bandingkan cara lama dan baru"
+         >
+           {modes.map((key) => (
+-            <button
++            <Button variant="custom"
+               key={key}
+               type="button"
+               role="tab"
+@@ -36,7 +37,7 @@ export function Problem() {
+                 />
+               )}
+               <span>{problem[key].label}</span>
+-            </button>
++            </Button>
+           ))}
+         </div>
+ 
+diff --git a/src/features/landing/components/Roles.tsx b/src/features/landing/components/Roles.tsx
+index 1df1a72..116adff 100644
+--- a/src/features/landing/components/Roles.tsx
++++ b/src/features/landing/components/Roles.tsx
+@@ -1,3 +1,4 @@
++import { Button } from "@/components/ui/Button";
+ import { useState } from "react";
+ import { AnimatePresence, motion } from "framer-motion";
+ import { headings, roles } from "../content";
+@@ -16,7 +17,7 @@ export function Roles() {
+       <Reveal>
+         <div className="lp-tabs" role="tablist" aria-label="Peran pengguna">
+           {roles.map((r) => (
+-            <button
++            <Button variant="custom"
+               key={r.id}
+               type="button"
+               role="tab"
+@@ -30,7 +31,7 @@ export function Roles() {
+                 <motion.span layoutId="lp-tab-pill" className="lp-tab-pill" />
+               )}
+               <span>{r.name}</span>
+-            </button>
++            </Button>
+           ))}
+         </div>
+ 
+diff --git a/src/features/notifications/components/NotificationBell.tsx b/src/features/notifications/components/NotificationBell.tsx
+index 7ee3bfd..d6944b1 100644
+--- a/src/features/notifications/components/NotificationBell.tsx
++++ b/src/features/notifications/components/NotificationBell.tsx
+@@ -1,3 +1,4 @@
++import { Button } from "@/components/ui/Button";
+ import { useEffect, useRef, useState } from "react";
+ import { Bell } from "lucide-react";
+ import { Link } from "react-router-dom";
+@@ -35,12 +36,12 @@ export default function NotificationBell() {
+   }, [open]);
+ 
+   return <div className="nt-anchor" ref={root}>
+-    <button className="app-header__bell" ref={trigger} aria-expanded={open}
++    <Button variant="custom" className="app-header__bell" ref={trigger} aria-expanded={open}
+       aria-label={unread ? "Notifikasi, " + unread + " belum dibaca" : "Notifikasi"}
+       onClick={() => setOpen(value => !value)}>
+       <Bell size={20} />
+       {unread > 0 && <span key={unread} className="app-header__bell-badge">{unread > 99 ? "99+" : unread}</span>}
+-    </button>
++    </Button>
+     {mounted && <section className="nt-popup nt-panel" aria-label="Notifikasi" inert={!open}>
+       <div className="nt-toolbar"><strong>Notifikasi</strong><MarkAll /></div>
+       <div className="nt-preview"><NotificationList items={items.slice(0, 4)} /></div>
+diff --git a/src/features/notifications/components/NotificationList.tsx b/src/features/notifications/components/NotificationList.tsx
+index 88c0383..85c3ca3 100644
+--- a/src/features/notifications/components/NotificationList.tsx
++++ b/src/features/notifications/components/NotificationList.tsx
+@@ -1,3 +1,4 @@
++import { Button } from "@/components/ui/Button";
+ import { useLocation, useNavigate } from "react-router-dom";
+ import {
+   BellOff, BookOpen, Calendar, CalendarX, CircleAlert, Download,
+@@ -14,9 +15,9 @@ const icons = {
+ 
+ export function MarkAll() {
+   const { unread, read } = useNotifications();
+-  return <button className="nt-mark" disabled={!unread} onClick={() => read()}>
++  return <Button variant="custom" className="nt-mark" disabled={!unread} onClick={() => read()}>
+     Tandai Semua Dibaca
+-  </button>;
++  </Button>;
+ }
+ 
+ export function NotificationList({ items, unreadOnly }: {
+@@ -31,20 +32,20 @@ export function NotificationList({ items, unreadOnly }: {
+   </div>;
+   if (status === "error") return <div className="nt-empty" role="alert">
+     <CircleAlert /> Gagal memuat notifikasi
+-    <button className="nt-button" onClick={retry}>Coba Lagi</button>
++    <Button variant="custom" className="nt-button" onClick={retry}>Coba Lagi</Button>
+   </div>;
+ 
+   return <>
+     {banner && <div className="nt-banner" role="alert">
+       <CircleAlert size={18} />{banner}
+-      <button aria-label="Tutup pesan" onClick={dismiss}><X size={16} /></button>
++      <Button variant="custom" aria-label="Tutup pesan" onClick={dismiss}><X size={16} /></Button>
+     </div>}
+     {!items.length && <div className="nt-empty" role="status">
+       <BellOff />{unreadOnly ? "Semua notifikasi sudah dibaca" : "Tidak ada notifikasi"}
+     </div>}
+     {items.map(item => {
+       const Icon = icons[item.kind];
+-      return <button key={item.id} className="nt-row" data-unread={!item.read}
++      return <Button variant="custom" key={item.id} className="nt-row" data-unread={!item.read}
+         onClick={() => {
+           read(item);
+           if (item.expired && location.pathname !== "/notifikasi") {
+@@ -58,7 +59,7 @@ export function NotificationList({ items, unreadOnly }: {
+           {item.message}
+           <small>{item.time}</small>
+         </span>
+-      </button>;
++      </Button>;
+     })}
+   </>;
+ }
+diff --git a/src/features/notifications/views/NotificationsView.tsx b/src/features/notifications/views/NotificationsView.tsx
+index f38ab69..b86b7ac 100644
+--- a/src/features/notifications/views/NotificationsView.tsx
++++ b/src/features/notifications/views/NotificationsView.tsx
+@@ -1,3 +1,4 @@
++import { Button } from "@/components/ui/Button";
+ import { useState } from "react";
+ import { Pagination } from "@/components/ui/Pagination";
+ import { ArrowLeft } from "lucide-react";
+@@ -20,16 +21,16 @@ export default function NotificationsView() {
+   const start = (current - 1) * pageSize;
+ 
+   return <section className="nt-page">
+-    <button className="nt-button" onClick={() => location.state?.fromBell ? navigate(-1) : navigate("/dashboard")}>
++    <Button variant="custom" className="nt-button" onClick={() => location.state?.fromBell ? navigate(-1) : navigate("/dashboard")}>
+       <ArrowLeft size={18} /> Kembali
+-    </button>
++    </Button>
+     <div className="nt-toolbar"><h1>Notifikasi</h1><MarkAll /></div>
+     <div className="nt-filters">
+       {[false, true].map(value => (
+-        <button key={String(value)} className="nt-button" aria-pressed={unreadOnly === value}
++        <Button variant="custom" key={String(value)} className="nt-button" aria-pressed={unreadOnly === value}
+           onClick={() => { setUnreadOnly(value); setPage(1); }}>
+           {value ? "Belum Dibaca" : "Semua"}
+-        </button>
++        </Button>
+       ))}
+     </div>
+     <div className="nt-panel">
