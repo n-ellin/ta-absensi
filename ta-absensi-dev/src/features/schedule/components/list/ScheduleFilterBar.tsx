@@ -1,6 +1,6 @@
 import { Search } from "lucide-react";
-import { DateRangePicker } from "@/components/ui/DateRangePicker";
-import { DropdownMenu } from "@/components/ui/DropdownMenu";
+import { DatePicker } from "@/components/ui/DatePicker";
+import { Dropdown } from "@/components/ui/Dropdown";
 import { Input } from "@/components/ui/Input";
 import type { ScheduleFilterOptions, ScheduleFilters } from "../../interface/schedule";
 
@@ -20,9 +20,8 @@ export function ScheduleFilterBar({
       className="rounded-[16px] bg-white d-flex flex-wrap align-items-center gap-2.5"
       style={{
         padding: "12px 16px",
-        marginBottom: "10px",
+        marginBottom: "12px",
         border: "1px solid rgba(202,197,204,0.7)",
-        width: "calc(100% + 24px)",
       }}
     >
       <Input
@@ -31,22 +30,26 @@ export function ScheduleFilterBar({
         aria-label="Cari mata pelajaran atau guru"
         icon={<Search size={14} aria-hidden="true" />}
         className="py-2"
-        wrapperClassName="mb-0 w-[420px] shrink-0"
-        style={{ fontSize: "13px", minHeight: "40px" }}
+        wrapperClassName="mb-0 flex-grow-1"
+        style={{ fontSize: "13px", minHeight: "40px", minWidth: "240px" }}
         value={filters.search}
         onChange={(e) => onChange({ search: e.target.value })}
       />
 
-      <DateRangePicker
-        startDate={filters.startDate}
-        endDate={filters.endDate}
+      <DatePicker
+        mode="range"
+        value={{
+          start: filters.startDate ?? "",
+          end: filters.endDate ?? "",
+        }}
         onChange={(range) =>
-          onChange({ startDate: range.startDate, endDate: range.endDate })
+          onChange({ startDate: range.start, endDate: range.end })
         }
       />
 
-      <DropdownMenu
-        label="Kelas"
+      <Dropdown
+        variant="filter"
+        filterLabel="Kelas"
         value={filters.className}
         options={[
           { value: "", label: "Semua" },
@@ -55,8 +58,9 @@ export function ScheduleFilterBar({
         onChange={(value) => onChange({ className: value })}
       />
 
-      <DropdownMenu
-        label="Mapel"
+      <Dropdown
+        variant="filter"
+        filterLabel="Mapel"
         value={filters.subject}
         options={[
           { value: "", label: "Semua" },
@@ -65,8 +69,9 @@ export function ScheduleFilterBar({
         onChange={(value) => onChange({ subject: value })}
       />
 
-      <DropdownMenu
-        label="Tipe"
+      <Dropdown
+        variant="filter"
+        filterLabel="Tipe"
         value={filters.type}
         options={[
           { value: "", label: "Semua" },

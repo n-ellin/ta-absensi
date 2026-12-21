@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
-import type { CSSProperties } from "react";
+import { Button } from "@/components/ui/Button";
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Alert } from "@/components/ui/Alert";
 import { TeachingDayList } from "../components/grid/TeachingDayList";
 import { TeachingGrid } from "../components/grid/TeachingGrid";
 import type { TeachingWeek } from "../interface/schedule";
@@ -13,44 +14,51 @@ import {
 } from "../services/teachingService";
 import { formatFullDate } from "../utils/date";
 
-// Inline style diperlukan karena bootstrap (unlayered) menimpa
-// font-size/radius/padding/warna kelas Tailwind pada elemen <button>.
 const OUTLINE_BTN = "btn h-10 gap-2 d-inline-flex align-items-center bg-white";
 const OUTLINE_BTN_STYLE: CSSProperties = {
   fontSize: "13px",
   fontWeight: 500,
   padding: "0 14px",
   borderRadius: "10px",
-  color: "#282333",
-  borderColor: "#282333",
-  "--bs-btn-hover-bg": "#F9F5F5",
+  color: "var(--color-brand-primary)",
+  borderColor: "var(--color-border)",
+  "--bs-btn-hover-bg": "var(--color-bg-soft)",
 } as CSSProperties;
 
 const MOBILE_NAV_BTN =
-  "d-flex h-[46px] w-[46px] shrink-0 align-items-center justify-content-center rounded-[12px] border border-[#D1C7D1] bg-white text-[#282333] hover:bg-[#F9F5F5]";
+  "d-flex h-[46px] w-[46px] shrink-0 align-items-center justify-content-center rounded-[12px] border border-[var(--color-border-light)] bg-[var(--color-bg-card)] text-[var(--color-brand-primary)] hover:bg-[var(--color-bg-soft)]";
 
-const MOBILE_FULL_BTN = "btn h-[46px] w-100 d-inline-flex align-items-center justify-content-center";
+const MOBILE_FULL_BTN =
+  "btn h-[46px] w-100 d-inline-flex align-items-center justify-content-center";
 const MOBILE_FULL_BTN_STYLE: CSSProperties = {
   fontSize: "13px",
   fontWeight: 500,
   borderRadius: "12px",
-  color: "#282333",
-  backgroundColor: "#fff",
-  borderColor: "#D1C7D1",
-  "--bs-btn-hover-bg": "#F9F5F5",
+  color: "var(--color-brand-primary)",
+  backgroundColor: "var(--color-bg-card)",
+  borderColor: "var(--color-border-light)",
+  "--bs-btn-hover-bg": "var(--color-bg-soft)",
 } as CSSProperties;
 
+const VIEW_TAB_STYLE: CSSProperties = {
+  display: "inline-flex",
+  gap: "4px",
+  padding: "4px",
+  backgroundColor: "var(--color-bg-card)",
+  border: "1px solid var(--color-border-light)",
+  borderRadius: "var(--radius-lg)",
+};
+
 const viewBtn = (active: boolean) => ({
-  className: "btn h-10 gap-2 d-inline-flex align-items-center",
+  className: "btn d-inline-flex align-items-center",
   style: {
     fontSize: "13px",
     fontWeight: 500,
-    padding: "0 12px",
-    borderRadius: "10px",
-    color: active ? "#fff" : "#282333",
-    backgroundColor: active ? "#282333" : "#fff",
-    borderColor: active ? "#282333" : "#D1C7D1",
-    "--bs-btn-hover-bg": active ? "#3A3447" : "#F9F5F5",
+    padding: "6px 14px",
+    borderRadius: "8px",
+    color: active ? "var(--color-text-light)" : "var(--color-text-primary)",
+    backgroundColor: active ? "var(--color-brand-primary)" : "transparent",
+    border: "none",
   } as CSSProperties,
 });
 
@@ -62,62 +70,82 @@ export default function TeachingSchedulePage() {
   const [view, setView] = useState<TeachingView>("mingguan");
   const [week, setWeek] = useState<TeachingWeek | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const weekStart = useMemo(() => mondayOfIso(cursorDate), [cursorDate]);
 
-  useEffect(() => {
-    let cancelled = false;
-    void fetchTeachingWeek(weekStart).then((data) => {
-      if (cancelled) return;
+  const load = useCallback(async () => {
+    setError(null);
+    setLoading(true);
+    try {
+      const data = await fetchTeachingWeek(weekStart);
       setWeek(data);
+    } catch {
+      setError("Gagal memuat jadwal. Coba lagi.");
+    } finally {
       setLoading(false);
-    });
-    return () => {
-      cancelled = true;
-    };
+    }
   }, [weekStart]);
 
-  /** Geser hari (mobile, ±1) atau minggu (desktop, ±7). */
+  useEffect(() => {
+    void load();
+  }, [load]);
+
   const shiftDays = (days: number) => {
-    const next = addDaysIso(cursorDate, days);
-    if (mondayOfIso(next) !== weekStart) setLoading(true);
-    setCursorDate(next);
+    setCursorDate(addDaysIso(cursorDate, days));
   };
 
-  /** "Hari Ini" (mobile) & "Minggu Ini" (desktop) — minggu acuan mock. */
   const goAnchor = () => {
-    if (mondayOfIso(TEACHING_ANCHOR_WEEK) !== weekStart) setLoading(true);
     setCursorDate(TEACHING_ANCHOR_WEEK);
-  };
-
-  const changeView = (next: TeachingView) => {
-    if (next === view) return;
-    setView(next);
   };
 
   const openJurnal = () => navigate("/jurnal-mengajar");
 
   return (
-    <div className="container-fluid px-0 d-flex flex-column gap-6">
-      <h1
-        className="h4 fw-semibold mb-0 d-none d-md-block"
-        style={{ lineHeight: "32px", letterSpacing: "-0.6px" }}
-      >
-        Jadwal Mengajar
-      </h1>
+    <div className="container-fluid px-0 d-flex flex-column gap-3">
+      <div className="page-header d-none d-md-flex">
+        <div>
+          <h1 className="page-header__title">Jadwal Mengajar</h1>
+          <p className="page-header__subtitle">
+            Pilih minggu atau beralih ke tampilan harian untuk melihat jam mengajar Anda.
+          </p>
+        </div>
+        <div role="tablist" aria-label="Mode tampilan jadwal" style={VIEW_TAB_STYLE}>
+          <Button variant="custom"
+            type="button"
+            role="tab"
+            className={viewBtn(view === "harian").className}
+            style={viewBtn(view === "harian").style}
+            aria-selected={view === "harian"}
+            onClick={() => setView("harian")}
+          >
+            Harian
+          </Button>
+          <Button variant="custom"
+            type="button"
+            role="tab"
+            className={viewBtn(view === "mingguan").className}
+            style={viewBtn(view === "mingguan").style}
+            aria-selected={view === "mingguan"}
+            onClick={() => setView("mingguan")}
+          >
+            Mingguan
+          </Button>
+        </div>
+      </div>
 
-      {/* Kontrol desktop: navigasi minggu + toggle tampilan */}
       <div className="d-none d-md-flex flex-wrap align-items-center gap-2">
-        <button
+        <Button variant="custom"
           type="button"
           className={OUTLINE_BTN}
           style={OUTLINE_BTN_STYLE}
           onClick={() => shiftDays(-7)}
           disabled={loading}
         >
-          ‹ Minggu Sebelumnya
-        </button>
-        <button
+          <ChevronLeft size={15} aria-hidden="true" />
+          Minggu Sebelumnya
+        </Button>
+        <Button variant="custom"
           type="button"
           className={OUTLINE_BTN}
           style={OUTLINE_BTN_STYLE}
@@ -125,43 +153,22 @@ export default function TeachingSchedulePage() {
           disabled={loading}
         >
           Minggu Ini
-        </button>
-        <button
+        </Button>
+        <Button variant="custom"
           type="button"
           className={OUTLINE_BTN}
           style={OUTLINE_BTN_STYLE}
           onClick={() => shiftDays(7)}
           disabled={loading}
         >
-          Minggu Berikutnya ›
-        </button>
-
-        <div className="d-flex gap-2 ms-2">
-          <button
-            type="button"
-            className={viewBtn(view === "harian").className}
-            style={viewBtn(view === "harian").style}
-            aria-pressed={view === "harian"}
-            onClick={() => changeView("harian")}
-          >
-            Harian
-          </button>
-          <button
-            type="button"
-            className={viewBtn(view === "mingguan").className}
-            style={viewBtn(view === "mingguan").style}
-            aria-pressed={view === "mingguan"}
-            onClick={() => changeView("mingguan")}
-          >
-            Mingguan
-          </button>
-        </div>
+          Minggu Berikutnya
+          <ChevronRight size={15} aria-hidden="true" />
+        </Button>
       </div>
 
-      {/* Kontrol mobile (Figma E4-Mobile Guru `3223:159672`): navigasi tanggal + Hari Ini */}
       <div className="d-flex d-md-none flex-column gap-2">
         <div className="d-flex align-items-center gap-2">
-          <button
+          <Button variant="custom"
             type="button"
             className={MOBILE_NAV_BTN}
             aria-label="Hari sebelumnya"
@@ -169,11 +176,11 @@ export default function TeachingSchedulePage() {
             disabled={loading}
           >
             <ChevronLeft size={20} aria-hidden="true" />
-          </button>
-          <span className="flex-grow-1 text-center text-sm font-semibold text-[#282333]">
+          </Button>
+          <span className="flex-grow-1 text-center text-sm fw-semibold text-[var(--color-brand-primary)]">
             {formatFullDate(cursorDate)}
           </span>
-          <button
+          <Button variant="custom"
             type="button"
             className={MOBILE_NAV_BTN}
             aria-label="Hari berikutnya"
@@ -181,9 +188,9 @@ export default function TeachingSchedulePage() {
             disabled={loading}
           >
             <ChevronRight size={20} aria-hidden="true" />
-          </button>
+          </Button>
         </div>
-        <button
+        <Button variant="custom"
           type="button"
           className={MOBILE_FULL_BTN}
           style={MOBILE_FULL_BTN_STYLE}
@@ -191,28 +198,39 @@ export default function TeachingSchedulePage() {
           disabled={loading}
         >
           Hari Ini
-        </button>
+        </Button>
       </div>
 
-      {/* Grid mingguan/harian — layar ≥ md */}
-      <div className="d-none d-md-block">
-        <TeachingGrid
-          week={week}
-          view={view}
-          loading={loading}
-          onIsiJurnal={openJurnal}
-        />
-      </div>
+      {error && (
+        <Alert
+          variant="danger"
+          action={{ label: "Coba Lagi", onClick: () => void load() }}
+        >
+          {error}
+        </Alert>
+      )}
 
-      {/* Daftar per hari — layar < md */}
-      <div className="d-md-none">
-        <TeachingDayList
-          week={week}
-          loading={loading}
-          selectedDate={cursorDate}
-          onIsiJurnal={openJurnal}
-        />
-      </div>
+      {!error && (
+        <>
+          <div className="d-none d-md-block">
+            <TeachingGrid
+              week={week}
+              view={view}
+              loading={loading}
+              onIsiJurnal={openJurnal}
+            />
+          </div>
+
+          <div className="d-md-none">
+            <TeachingDayList
+              week={week}
+              loading={loading}
+              selectedDate={cursorDate}
+              onIsiJurnal={openJurnal}
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 }

@@ -1,6 +1,7 @@
+import { Button } from "@/components/ui/Button";
 import { useState } from "react";
 import type { CSSProperties } from "react";
-import { Modal } from "@/components/ui/Modal";
+import { Modal } from "@/components/ui/Modal/Modal";
 import { Input } from "@/components/ui/Input";
 import type { Holiday, HolidayDraft } from "../../interface/schedule";
 import { formatLongDate } from "../../utils/date";
@@ -13,7 +14,7 @@ export interface HolidayDialogProps {
 }
 
 // Inline style: bootstrap (unlayered) menimpa font-size/radius/padding/
-// warna kelas Tailwind pada elemen <button class="btn">.
+// warna kelas Tailwind pada elemen <Button variant="custom" class="btn">.
 const BTN_BASE = "btn d-inline-flex align-items-center gap-2";
 const BTN_STYLE: CSSProperties = {
   fontSize: "13px",
@@ -60,10 +61,11 @@ export function HolidayDialog({ holiday, onClose, onSave }: HolidayDialogProps) 
           ? "Ubah nama hari libur. Tanggal terkunci saat mode edit."
           : undefined
       }
+      variant="dialog"
       size="md"
       footer={
         <>
-          <button
+          <Button variant="custom"
             type="button"
             className={BTN_BASE}
             style={{
@@ -77,8 +79,8 @@ export function HolidayDialog({ holiday, onClose, onSave }: HolidayDialogProps) 
             disabled={saving}
           >
             Batal
-          </button>
-          <button
+          </Button>
+          <Button variant="custom"
             type="button"
             className={BTN_BASE}
             style={{
@@ -98,7 +100,7 @@ export function HolidayDialog({ holiday, onClose, onSave }: HolidayDialogProps) 
               />
             )}
             Simpan
-          </button>
+          </Button>
         </>
       }
     >

@@ -1,12 +1,13 @@
+import { Button } from "@/components/ui/Button";
 import { useState } from "react";
 import type { CSSProperties } from "react";
-import { Modal } from "@/components/ui/Modal";
+import { Modal } from "@/components/ui/Modal/Modal";
 import type { Holiday } from "../../interface/schedule";
 import { formatShortDate } from "../../utils/date";
 import { holidaySourceLabel } from "../../services/holidayService";
 
 // Inline style: bootstrap (unlayered) menimpa font-size/radius/padding/
-// warna kelas Tailwind pada elemen <button class="btn">.
+// warna kelas Tailwind pada elemen <Button variant="custom" class="btn">.
 const CANCEL_BTN_STYLE: CSSProperties = {
   fontSize: "13px",
   fontWeight: 600,
@@ -70,7 +71,7 @@ export function DeleteHolidayDialog({
       size="md"
       footer={
         <>
-          <button
+          <Button variant="custom"
             type="button"
             className="btn d-inline-flex align-items-center gap-2"
             style={CANCEL_BTN_STYLE}
@@ -78,8 +79,8 @@ export function DeleteHolidayDialog({
             disabled={saving}
           >
             Batal
-          </button>
-          <button
+          </Button>
+          <Button variant="custom"
             type="button"
             className="btn d-inline-flex align-items-center gap-2"
             style={DANGER_BTN_STYLE}
@@ -93,7 +94,7 @@ export function DeleteHolidayDialog({
               />
             )}
             Hapus Permanen
-          </button>
+          </Button>
         </>
       }
     >

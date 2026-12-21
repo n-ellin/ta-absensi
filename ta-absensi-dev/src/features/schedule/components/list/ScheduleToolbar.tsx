@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import type { CSSProperties } from "react";
 import { Plus } from "lucide-react";
 
@@ -11,7 +12,7 @@ export interface ScheduleToolbarProps {
 }
 
 // Inline style diperlukan karena bootstrap (unlayered) menimpa
-// font-size/radius/padding kelas Tailwind pada elemen <button>.
+// font-size/radius/padding kelas Tailwind pada elemen <Button variant="custom">.
 const OUTLINE_BTN =
   "btn h-10 gap-2 d-inline-flex align-items-center bg-white";
 const OUTLINE_BTN_STYLE: CSSProperties = {
@@ -19,15 +20,15 @@ const OUTLINE_BTN_STYLE: CSSProperties = {
   fontWeight: 500,
   padding: "0 14px",
   borderRadius: "10px",
-  color: "#282333",
-  borderColor: "#282333",
-  "--bs-btn-hover-bg": "#F9F5F5",
+  color: "var(--color-brand-primary)",
+  borderColor: "var(--color-border)",
+  "--bs-btn-hover-bg": "var(--color-bg-soft)",
 } as CSSProperties;
 
 const IMPORT_BTN_STYLE: CSSProperties = {
-  fontSize: "12px",
+  fontSize: "13px",
   fontWeight: 600,
-  padding: "0 18px",
+  padding: "0 16px",
   borderRadius: "10px",
 };
 
@@ -40,51 +41,49 @@ export function ScheduleToolbar({
   onAddActivity,
 }: ScheduleToolbarProps) {
   return (
-    <>
-      <div className="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-6">
-        <h1
-          className="h4 fw-semibold mb-0"
-          style={{ lineHeight: "32px", letterSpacing: "-0.6px" }}
-        >
-          Daftar Jadwal Harian
-        </h1>
-        {canImport && (
-          <button
-            type="button"
-            className="btn btn-dark h-10 gap-2 d-inline-flex align-items-center"
-            style={IMPORT_BTN_STYLE}
-            onClick={onImport}
-          >
-            <Plus size={11} aria-hidden="true" />
-            Import Pola Jadwal
-          </button>
-        )}
+    <div className="page-header">
+      <div>
+        <h1 className="page-header__title">Daftar Jadwal Harian</h1>
+        <p className="page-header__subtitle">
+          Kelola slot pelajaran, kegiatan khusus, dan perubahan jadwal per tanggal.
+        </p>
       </div>
-
-      {(canBulkDelete || canAddActivity) && (
-        <div className="d-flex flex-wrap justify-content-end gap-2 mb-6">
+      {(canImport || canBulkDelete || canAddActivity) && (
+        <div className="page-header__action-row">
           {canBulkDelete && (
-            <button
+            <Button variant="custom"
               type="button"
               className={OUTLINE_BTN}
               style={OUTLINE_BTN_STYLE}
               onClick={onDeleteByDate}
             >
-              Hapus Jadwal per Tanggal
-            </button>
+              Hapus per Tanggal
+            </Button>
           )}
           {canAddActivity && (
-            <button
+            <Button variant="custom"
               type="button"
               className={OUTLINE_BTN}
               style={OUTLINE_BTN_STYLE}
               onClick={onAddActivity}
             >
-              + Tambah Kegiatan Khusus
-            </button>
+              <Plus size={14} aria-hidden="true" />
+              Kegiatan Khusus
+            </Button>
+          )}
+          {canImport && (
+            <Button variant="custom"
+              type="button"
+              className="btn btn-dark h-10 gap-2 d-inline-flex align-items-center"
+              style={IMPORT_BTN_STYLE}
+              onClick={onImport}
+            >
+              <Plus size={14} aria-hidden="true" />
+              Import Pola Jadwal
+            </Button>
           )}
         </div>
       )}
-    </>
+    </div>
   );
 }

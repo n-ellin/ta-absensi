@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 export interface HolidayStatusToggleProps {
   active: boolean;
   disabled?: boolean;
@@ -17,7 +18,7 @@ export function HolidayStatusToggle({
   onToggle,
 }: HolidayStatusToggleProps) {
   return (
-    <button
+    <Button variant="custom"
       type="button"
       role="switch"
       aria-checked={active}
@@ -33,6 +34,6 @@ export function HolidayStatusToggle({
           active ? "left-[18px]" : "left-0.5"
         }`}
       />
-    </button>
+    </Button>
   );
 }

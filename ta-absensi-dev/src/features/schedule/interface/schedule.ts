@@ -1,5 +1,12 @@
 export type ScheduleType = "pelajaran" | "kegiatan";
 
+export interface SelectOptionItem {
+  id: number;
+  label: string;
+  code?: string;
+  email?: string;
+}
+
 export interface ScheduleItem {
   id: string;
   /** ISO yyyy-mm-dd */
@@ -10,11 +17,18 @@ export interface ScheduleItem {
   timeEnd: string;
   /** "07.00–08.30" */
   timeLabel: string;
+  classId?: number;
   className: string;
+  subjectId?: number;
   subject: string;
+  teacherId?: number;
   teacher: string;
   teacherEmail?: string;
   type: ScheduleType;
+  templateId?: number | null;
+  schoolActivityId?: number | null;
+  activityName?: string | null;
+  updatedAt?: string;
 }
 
 export interface ScheduleFilters {
@@ -46,11 +60,37 @@ export interface ScheduleFilterOptions {
   classes: string[];
   subjects: string[];
   teachers: string[];
+  classItems?: SelectOptionItem[];
+  subjectItems?: SelectOptionItem[];
+  teacherItems?: SelectOptionItem[];
+}
+
+export interface SchedulePatch {
+  date: string;
+  timeStart: string;
+  timeEnd: string;
+  className: string;
+  subject: string;
+  teacher: string;
+  classId?: number;
+  subjectId?: number;
+  teacherId?: number;
+  updatedAt?: string;
+}
+
+export interface ActivityDraft {
+  date: string;
+  name: string;
+  timeStart: string;
+  timeEnd: string;
+  className: string;
+  classId?: number;
+  allActiveClasses?: boolean;
 }
 
 // --- Pola Mingguan ---
 
-export type PatternDay = "Senin" | "Selasa" | "Rabu" | "Kamis" | "Jumat";
+export type PatternDay = "Senin" | "Selasa" | "Rabu" | "Kamis" | "Jumat" | "Sabtu";
 
 export const PATTERN_DAYS: PatternDay[] = [
   "Senin",
@@ -58,21 +98,47 @@ export const PATTERN_DAYS: PatternDay[] = [
   "Rabu",
   "Kamis",
   "Jumat",
+  "Sabtu",
 ];
+
+export const DAY_NAME_TO_NUMBER: Record<PatternDay, number> = {
+  Senin: 1,
+  Selasa: 2,
+  Rabu: 3,
+  Kamis: 4,
+  Jumat: 5,
+  Sabtu: 6,
+};
+
+export const DAY_NUMBER_TO_NAME: Record<number, PatternDay> = {
+  1: "Senin",
+  2: "Selasa",
+  3: "Rabu",
+  4: "Kamis",
+  5: "Jumat",
+  6: "Sabtu",
+};
 
 export interface PatternSlot {
   id: string;
+  academicYearId?: number;
+  semester?: number;
+  dayOfWeek?: number;
   day: PatternDay;
   timeStart: string;
   timeEnd: string;
   /** "07.00–08.30" */
   timeLabel: string;
+  classId?: number;
   className: string;
+  subjectId?: number;
   subject: string;
+  teacherId?: number;
   teacher: string;
   status: "aktif" | "nonaktif";
   /** ISO yyyy-mm-dd; field "Tanggal Mulai Efektif" pada dialog Edit. */
   effectiveFrom: string;
+  updatedAt?: string;
 }
 
 export interface PatternFilters {
@@ -95,6 +161,9 @@ export interface PatternFilterOptions {
   classes: string[];
   subjects: string[];
   teachers: string[];
+  classItems?: SelectOptionItem[];
+  subjectItems?: SelectOptionItem[];
+  teacherItems?: SelectOptionItem[];
 }
 
 export interface PatternSlotDraft {
@@ -121,6 +190,7 @@ export interface Holiday {
   name: string;
   source: HolidaySource;
   active: boolean;
+  updatedAt?: string;
 }
 
 export interface HolidayFilters {
@@ -148,12 +218,13 @@ export interface HolidayDraft {
   name: string;
 }
 
-// --- Jadwal Mengajar (guru mapel) ---
+// --- Jadwal Mengajar (guru mapel / wali kelas / siswa) ---
 
 export type TeachingCellKind = "kosong" | "pelajaran" | "kegiatan" | "libur";
 
 export interface TeachingCell {
   kind: TeachingCellKind;
+  scheduleId?: string;
   /** Nama mata pelajaran / nama kegiatan ("Class Meeting"). */
   subject?: string;
   className?: string;
@@ -186,4 +257,171 @@ export interface TeachingWeek {
   slots: TeachingSlot[];
   /** cells[slotIndex][dayIndex]. */
   cells: TeachingCell[][];
+}
+
+// --- Response shapes matching Go backend DTOs (dto/schedule.go) ---
+
+export interface ApiEnvelope<T> {
+  success: boolean;
+  code: string;
+  message: string;
+  data: T;
+}
+
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  total_pages: number;
+}
+
+export interface BeScheduleResponse {
+  id: number;
+  date: string;
+  start_time: string;
+  end_time: string;
+  class_id: number;
+  class?: { id: number; name: string; grade_level: number; is_active: boolean };
+  subject_id: number;
+  subject?: { id: number; code: string; name: string; is_active: boolean };
+  teacher_id: number;
+  teacher?: {
+    id: number;
+    user_id: number;
+    name: string;
+    email: string;
+    nip: string;
+    is_active: boolean;
+  };
+  type: ScheduleType;
+  template_id?: number | null;
+  school_activity_id?: number | null;
+  school_activity?: {
+    id: number;
+    date: string;
+    name: string;
+    start_time: string;
+    end_time: string;
+  } | null;
+  activity_name?: string | null;
+  updated_at: string;
+}
+
+export interface BeScheduleListPayload {
+  items: BeScheduleResponse[];
+  date_from: string;
+  date_to: string;
+  is_holiday: boolean;
+  holiday?: { id: number; date: string; name: string; source: string } | null;
+  holidays?: Array<{ id: number; date: string; name: string; source: string }>;
+  meta: PaginationMeta;
+}
+
+export interface BeScheduleTemplateResponse {
+  id: number;
+  academic_year_id: number;
+  semester: number;
+  day_of_week: number;
+  day_name: string;
+  start_time: string;
+  end_time: string;
+  class_id: number;
+  class?: { id: number; name: string; grade_level: number; is_active: boolean };
+  subject_id: number;
+  subject?: { id: number; code: string; name: string; is_active: boolean };
+  teacher_id: number;
+  teacher?: {
+    id: number;
+    user_id: number;
+    name: string;
+    email: string;
+    nip: string;
+    is_active: boolean;
+  };
+  is_active: boolean;
+  updated_at: string;
+}
+
+export interface BeScheduleTemplateListPayload {
+  items: BeScheduleTemplateResponse[];
+  meta: PaginationMeta;
+}
+
+export interface BeSchoolHolidayResponse {
+  id: number;
+  date: string;
+  name: string;
+  source: HolidaySource;
+  is_active: boolean;
+  updated_at: string;
+}
+
+export interface BeSchoolHolidayListPayload {
+  items: BeSchoolHolidayResponse[];
+  meta: PaginationMeta;
+}
+
+export interface BeSyncNationalHolidaysPayload {
+  year: number;
+  fetched_count: number;
+  created_count: number;
+  updated_count: number;
+  schedules_removed: number;
+}
+
+// --- Kegiatan Sekolah (school_activities) ---
+
+export type ActivitySourceLabel = "Kegiatan khusus" | "Konversi jadwal";
+
+export interface SchoolActivityItem {
+  id: string;
+  date: string;
+  timeStart: string;
+  timeEnd: string;
+  timeLabel: string;
+  name: string;
+  classIds: number[];
+  classesLabel: string;
+  sourceLabel: ActivitySourceLabel;
+  attendanceStatus: "Sudah terisi" | "Belum ada";
+  updatedAt?: string;
+}
+
+export interface SchoolActivityFilters {
+  startDate?: string;
+  endDate?: string;
+  className: string;
+}
+
+export const EMPTY_ACTIVITY_FILTERS: SchoolActivityFilters = {
+  startDate: "",
+  endDate: "",
+  className: "",
+};
+
+export interface SchoolActivityDraft {
+  date: string;
+  name: string;
+  timeStart: string;
+  timeEnd: string;
+  className: string;
+  allActiveClasses?: boolean;
+}
+
+export interface BeSchoolActivityResponse {
+  id: number;
+  date: string;
+  name: string;
+  start_time: string;
+  end_time: string;
+  updated_at: string;
+  class_ids: number[];
+  classes?: Array<{ id: number; name: string; grade_level: number; is_active: boolean }>;
+}
+
+export interface BeSchoolActivityListPayload {
+  items: BeSchoolActivityResponse[];
+  date_from: string;
+  date_to: string;
+  meta: PaginationMeta;
 }

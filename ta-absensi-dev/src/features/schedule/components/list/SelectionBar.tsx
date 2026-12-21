@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 export interface SelectionBarProps {
   count: number;
   dateCount: number;
@@ -27,14 +28,14 @@ export function SelectionBar({
     >
       <span className="text-xs font-medium text-[#946114]">{message}</span>
       <div className="flex items-center gap-2">
-        <button
+        <Button variant="custom"
           type="button"
           className="h-8 rounded-lg border border-[#D1C7D1] bg-white px-3 text-xs font-medium text-[#282333] hover:bg-[#F9F5F5]"
           onClick={onClear}
         >
           Batal Pilih
-        </button>
-        <button
+        </Button>
+        <Button variant="custom"
           type="button"
           className={`h-8 rounded-lg px-3 text-xs font-medium ${
             canConvert && !mixedDates
@@ -45,7 +46,7 @@ export function SelectionBar({
           onClick={onConvert}
         >
           Ubah jadi Kegiatan
-        </button>
+        </Button>
       </div>
     </div>
   );

@@ -1,11 +1,10 @@
-import { useMemo, useState, type CSSProperties } from "react";
+import { Button } from "@/components/ui/Button";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
 import { Pencil, Trash2 } from "lucide-react";
-import { Badge } from "@/components/ui/Badge";
-import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { Pagination } from "@/components/ui/Pagination";
-import { hasPermission } from "@/core/config/permissions";
+import { useToast } from "@/components/ui/Toast";
+import { hasAnyRole, ROLES } from "@/core/config/navigation";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { AddActivityModal } from "../components/list/AddActivityModal";
 import { DeleteByDateModal } from "../components/list/DeleteByDateModal";
@@ -13,14 +12,17 @@ import { EditScheduleModal } from "../components/list/EditScheduleModal";
 import { ScheduleFilterBar } from "../components/list/ScheduleFilterBar";
 import { ScheduleToolbar } from "../components/list/ScheduleToolbar";
 import { SelectionBar } from "../components/list/SelectionBar";
+import { ScheduleBadge } from "../components/shared/ScheduleBadge";
+import { ScheduleConfirmDialog } from "../components/shared/ScheduleConfirmDialog";
+import {
+  ScheduleDataTable,
+  type ScheduleTableColumn,
+} from "../components/shared/ScheduleDataTable";
 import { useScheduleList } from "../hooks/useScheduleList";
 import type { ScheduleItem } from "../interface/schedule";
 
-// border-1 (width) + border-[color] menghindari `.border` Bootstrap yang
-// memaksa #d1c7d1 !important; radius & warna via inline (reboot menimpa
-// kelas Tailwind pada <button>).
 const ICON_BTN =
-  "flex h-8 w-10 items-center justify-center border-1 bg-white transition-colors";
+  "d-inline-flex h-8 w-10 align-items-center justify-content-center border-1 bg-white transition-colors";
 const ICON_BTN_STYLE: CSSProperties = { borderRadius: "10px" };
 
 export default function ScheduleListPage() {
@@ -28,16 +30,25 @@ export default function ScheduleListPage() {
   const { user } = useAuth();
   const roles = user?.roles;
 
-  const canImport = hasPermission(roles, "schedule.list.importPola");
-  const canBulkDelete = hasPermission(roles, "schedule.list.bulkDelete");
-  const canAddActivity = hasPermission(roles, "schedule.list.addKegiatan");
-  const canRowEdit = hasPermission(roles, "schedule.list.rowEdit");
-  const canRowDelete = hasPermission(roles, "schedule.list.rowDelete");
-  const canBulkConvert = hasPermission(roles, "schedule.list.bulkConvert");
+  const canManage = hasAnyRole(roles, [ROLES.ADMIN, ROLES.WAKA_KURIKULUM]);
+  const canImport = canManage;
+  const canBulkDelete = canManage;
+  const canAddActivity = canManage;
+  const canRowEdit = canManage;
+  const canRowDelete = canManage;
+  const canBulkConvert = canManage;
   const canRowActions = canRowEdit || canRowDelete;
 
   const list = useScheduleList();
-  const { data, loading, options, filters, updateFilters, selectedItems } = list;
+  const { data, loading, error, successMessage, clearSuccess, options, filters, updateFilters, selectedItems } =
+    list;
+  const toast = useToast((s) => s.show);
+
+  useEffect(() => {
+    if (!successMessage) return;
+    toast(successMessage, "success");
+    clearSuccess();
+  }, [successMessage, toast, clearSuccess]);
 
   const [editing, setEditing] = useState<ScheduleItem | null>(null);
   const [deletingRow, setDeletingRow] = useState<ScheduleItem | null>(null);
@@ -46,14 +57,9 @@ export default function ScheduleListPage() {
   const [convertOpen, setConvertOpen] = useState(false);
 
   const totalPages = Math.max(1, Math.ceil(data.total / list.pageSize));
-  const from = data.total === 0 ? 0 : (list.page - 1) * list.pageSize + 1;
-  const to = Math.min(list.page * list.pageSize, data.total);
-  const rangeLabel =
-    data.total === 0
-      ? undefined
-      : `Menampilkan ${from} sampai ${to} dari ${data.total} jadwal`;
+  const offset = (list.page - 1) * list.pageSize;
 
-  const columns = useMemo<DataTableColumn<ScheduleItem>[]>(
+  const columns = useMemo<ScheduleTableColumn<ScheduleItem>[]>(
     () => [
       {
         key: "tanggal",
@@ -78,7 +84,11 @@ export default function ScheduleListPage() {
         key: "mp",
         header: canRowActions ? "Mata Pelajaran / Kegiatan" : "Mapel / Kegiatan",
         width: "214px",
-        render: (row) => <Badge>{row.subject}</Badge>,
+        render: (row) => (
+          <ScheduleBadge variant={row.type === "kegiatan" ? "info" : "default"}>
+            {row.subject}
+          </ScheduleBadge>
+        ),
       },
       {
         key: "guru",
@@ -93,10 +103,11 @@ export default function ScheduleListPage() {
               header: "Aksi",
               width: "116px",
               separator: true,
+              align: "center" as const,
               render: (row: ScheduleItem) => (
-                <div className="flex items-center justify-center gap-1.5">
+                <div className="d-flex align-items-center justify-content-center gap-1.5">
                   {canRowEdit && (
-                    <button
+                    <Button variant="custom"
                       type="button"
                       className={`${ICON_BTN} border-[#282333] hover:bg-[#F9F5F5]`}
                       style={{ ...ICON_BTN_STYLE, color: "#282333" }}
@@ -104,18 +115,18 @@ export default function ScheduleListPage() {
                       onClick={() => setEditing(row)}
                     >
                       <Pencil size={14} aria-hidden="true" />
-                    </button>
+                    </Button>
                   )}
                   {canRowDelete && (
-                    <button
+                    <Button variant="custom"
                       type="button"
-                      className={`${ICON_BTN} border-[#A05252] hidden group-hover:block hover:bg-[#F4E7E7] focus-visible:block`}
+                      className={`${ICON_BTN} border-[#A05252] hover:bg-[#F4E7E7]`}
                       style={{ ...ICON_BTN_STYLE, color: "#A05252" }}
                       aria-label={`Hapus jadwal ${row.subject} ${row.dateLabel}`}
                       onClick={() => setDeletingRow(row)}
                     >
                       <Trash2 size={14} aria-hidden="true" />
-                    </button>
+                    </Button>
                   )}
                 </div>
               ),
@@ -129,10 +140,7 @@ export default function ScheduleListPage() {
   const selectedDateLabel = selectedItems[0]?.dateLabel;
 
   return (
-    <div
-      className="container-fluid"
-      style={{ padding: "12px 8px 0" }}
-    >
+    <div className="container-fluid px-0 d-flex flex-column gap-3">
       <ScheduleToolbar
         canImport={canImport}
         canBulkDelete={canBulkDelete}
@@ -159,8 +167,7 @@ export default function ScheduleListPage() {
         />
       )}
 
-      <DataTable<ScheduleItem>
-        className="w-[calc(100%_+_24px)]"
+      <ScheduleDataTable<ScheduleItem>
         columns={columns}
         data={data.items}
         rowKey={(row) => row.id}
@@ -173,16 +180,19 @@ export default function ScheduleListPage() {
           const item = data.items.find((row) => row.id === id);
           if (item) list.toggleRow(item);
         }}
-        rowClassName={() => "group"}
-        emptyMessage={
-          loading ? "Memuat data…" : "Tidak ada jadwal pada rentang ini."
-        }
+        loading={loading}
+        error={error}
+        onRetry={() => void list.reload()}
+        emptyMessage="Belum ada jadwal pada rentang tanggal ini"
         footer={
           <Pagination
             page={list.page}
-            totalPages={totalPages}
-            onPageChange={list.changePage}
-            rangeLabel={rangeLabel}
+            pages={totalPages}
+            onPage={list.changePage}
+            total={data.total}
+            offset={offset}
+            shown={data.items.length}
+            unit="jadwal"
             className="w-100"
           />
         }
@@ -200,7 +210,7 @@ export default function ScheduleListPage() {
         />
       )}
 
-      <ConfirmDialog
+      <ScheduleConfirmDialog
         open={deletingRow !== null}
         onClose={() => setDeletingRow(null)}
         onConfirm={() => {
@@ -235,7 +245,7 @@ export default function ScheduleListPage() {
         />
       )}
 
-      <ConfirmDialog
+      <ScheduleConfirmDialog
         open={convertOpen}
         onClose={() => setConvertOpen(false)}
         onConfirm={() => {

@@ -1,129 +1,73 @@
-/**
- * Mock data & simulasi CRUD Daftar Jadwal. Ganti fungsi-fungsi di bawah
- * dengan pemanggilan API nyata saat backend tersedia; bentuk param/balikan
- * sudah disusun sebagai kontrak awal.
- */
+import api from "@/core/api/api";
+import {
+  buildDummySchedules,
+  DUMMY_CLASSES,
+  DUMMY_SUBJECTS,
+  DUMMY_TEACHERS,
+  dummyEmailOf,
+} from "../data/dummy";
 import type {
+  ActivityDraft,
+  ApiEnvelope,
+  BeScheduleListPayload,
+  BeScheduleResponse,
   PagedSchedules,
   ScheduleFilterOptions,
   ScheduleFilters,
   ScheduleItem,
+  SchedulePatch,
+  SelectOptionItem,
 } from "../interface/schedule";
 import { formatDateLabel, timeRangeLabel } from "../utils/date";
 
-const delay = (ms = 120) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+const USE_DUMMY = import.meta.env.VITE_USE_DUMMY === "true";
+const delay = (ms = 180) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-interface SeedRow {
-  timeStart: string;
-  timeEnd: string;
-  className: string;
-  subject: string;
-  teacher: string;
+let dummyStore = buildDummySchedules();
+let cachedOptions: ScheduleFilterOptions | null = null;
+
+export const emailOf = dummyEmailOf;
+
+function toDotTime(t: string): string {
+  return t.slice(0, 5).replace(":", ".");
 }
 
-// Sepuluh baris persis seperti frame Figma E4-03.
-const FIGMA_SEED: SeedRow[] = [
-  { timeStart: "07.00", timeEnd: "08.30", className: "XII TKJ 1", subject: "Matematika", teacher: "Yuni Astuti, S.pd" },
-  { timeStart: "07.00", timeEnd: "08.30", className: "X RPL 1", subject: "Bahasa Indonesia", teacher: "Budi Santoso, S.pd" },
-  { timeStart: "07.00", timeEnd: "08.30", className: "XII RPL 1", subject: "Matematika", teacher: "Budi, S.pd" },
-  { timeStart: "10.15", timeEnd: "11.45", className: "XI RPL 2", subject: "Produktif RPL", teacher: "Yuli, S.pd" },
-  { timeStart: "10.15", timeEnd: "11.45", className: "X RPL 3", subject: "Sejarah Indonesia", teacher: "Santoso, S.pd" },
-  { timeStart: "10.15", timeEnd: "11.45", className: "X RPL 2", subject: "Zona Bakat", teacher: "Yuliana, S.pd" },
-  { timeStart: "11.45", timeEnd: "12.30", className: "XI RPL 1", subject: "Seni Budaya", teacher: "Santoso, S.pd" },
-  { timeStart: "11.45", timeEnd: "12.30", className: "X DKV 1", subject: "Produktif DKV", teacher: "Budiana, S.pd" },
-  { timeStart: "11.45", timeEnd: "12.30", className: "X TEI 1", subject: "Produktif TEI", teacher: "Marko, S.pd" },
-  { timeStart: "11.45", timeEnd: "12.30", className: "X TKJ 1", subject: "Bahasa Inggris", teacher: "Budiman, S.pd" },
-];
-
-const CLASSES = [
-  "XII TKJ 1",
-  "X RPL 1",
-  "XII RPL 1",
-  "XI RPL 2",
-  "X RPL 3",
-  "X RPL 2",
-  "XI RPL 1",
-  "X DKV 1",
-  "X TEI 1",
-  "X TKJ 1",
-];
-
-const SUBJECT_TEACHERS: Array<[string, string]> = [
-  ["Matematika", "Yuni Astuti, S.pd"],
-  ["Bahasa Indonesia", "Budi Santoso, S.pd"],
-  ["Produktif RPL", "Yuli, S.pd"],
-  ["Sejarah Indonesia", "Santoso, S.pd"],
-  ["Zona Bakat", "Yuliana, S.pd"],
-  ["Seni Budaya", "Santoso, S.pd"],
-  ["Produktif DKV", "Budiana, S.pd"],
-  ["Produktif TEI", "Marko, S.pd"],
-  ["Bahasa Inggris", "Budiman, S.pd"],
-];
-
-const SLOTS: Array<[string, string]> = [
-  ["07.00", "08.30"],
-  ["08.30", "10.00"],
-  ["10.15", "11.45"],
-  ["11.45", "12.30"],
-];
-
-export function emailOf(teacher: string): string {
-  const slug = teacher
-    .split(",")[0]
-    .toLowerCase()
-    .replace(/[^a-z\s]/g, "")
-    .trim()
-    .split(/\s+/)[0];
-  return `${slug}@eabsensi.sch.id`;
+function toColonTime(t: string): string {
+  const clean = t.trim().replace(".", ":");
+  return clean.length === 5 ? `${clean}:00` : clean;
 }
 
-function buildItem(
-  id: string,
-  date: string,
-  seed: SeedRow,
-  type: ScheduleItem["type"] = "pelajaran",
-): ScheduleItem {
+function mapSchedule(row: BeScheduleResponse): ScheduleItem {
+  const timeStart = toDotTime(row.start_time);
+  const timeEnd = toDotTime(row.end_time);
+  const isActivity = row.type === "kegiatan";
+  const subjectName = isActivity
+    ? row.activity_name ?? row.school_activity?.name ?? row.subject?.name ?? "Kegiatan Sekolah"
+    : row.subject?.name ?? "-";
+
   return {
-    id,
-    date,
-    dateLabel: formatDateLabel(date),
-    timeStart: seed.timeStart,
-    timeEnd: seed.timeEnd,
-    timeLabel: timeRangeLabel(seed.timeStart, seed.timeEnd),
-    className: seed.className,
-    subject: seed.subject,
-    teacher: seed.teacher,
-    teacherEmail: emailOf(seed.teacher),
-    type,
+    id: String(row.id),
+    date: row.date,
+    dateLabel: formatDateLabel(row.date),
+    timeStart,
+    timeEnd,
+    timeLabel: timeRangeLabel(timeStart, timeEnd),
+    classId: row.class_id,
+    className: row.class?.name ?? `#${row.class_id}`,
+    subjectId: row.subject_id,
+    subject: subjectName,
+    teacherId: row.teacher_id,
+    teacher: isActivity ? "—" : row.teacher?.name ?? "-",
+    teacherEmail: row.teacher?.email,
+    type: row.type,
+    templateId: row.template_id,
+    schoolActivityId: row.school_activity_id,
+    activityName: row.activity_name,
+    updatedAt: row.updated_at,
   };
 }
 
-function buildMockStore(): ScheduleItem[] {
-  const items: ScheduleItem[] = FIGMA_SEED.map((seed, i) =>
-    buildItem(`s-${i + 1}`, "2026-10-12", seed),
-  );
-  for (let i = 0; i < 130; i += 1) {
-    const day = 13 + (i % 6);
-    const date = `2026-10-${String(day).padStart(2, "0")}`;
-    const [timeStart, timeEnd] = SLOTS[i % SLOTS.length];
-    const [subject, teacher] = SUBJECT_TEACHERS[i % SUBJECT_TEACHERS.length];
-    const className = CLASSES[(i * 3) % CLASSES.length];
-    items.push(
-      buildItem(`s-${items.length + 1}`, date, {
-        timeStart,
-        timeEnd,
-        className,
-        subject,
-        teacher,
-      }),
-    );
-  }
-  return items;
-}
-
-let store = buildMockStore();
-
-function matches(item: ScheduleItem, filters: ScheduleFilters): boolean {
+function matchesDummy(item: ScheduleItem, filters: ScheduleFilters): boolean {
   if (filters.startDate && item.date < filters.startDate) return false;
   if (filters.endDate && item.date > filters.endDate) return false;
   if (filters.className && item.className !== filters.className) return false;
@@ -137,9 +81,7 @@ function matches(item: ScheduleItem, filters: ScheduleFilters): boolean {
   return true;
 }
 
-// Sort stabil: urutan seed (sesuai frame Figma) dipertahankan untuk
-// tanggal & jam yang sama — tanpa tiebreak className.
-function sortItems(items: ScheduleItem[]): ScheduleItem[] {
+function sortDummy(items: ScheduleItem[]): ScheduleItem[] {
   return [...items].sort((a, b) =>
     a.date === b.date
       ? a.timeStart.localeCompare(b.timeStart)
@@ -147,106 +89,239 @@ function sortItems(items: ScheduleItem[]): ScheduleItem[] {
   );
 }
 
+export async function fetchFilterOptions(): Promise<ScheduleFilterOptions> {
+  if (USE_DUMMY) {
+    await delay(80);
+    cachedOptions = {
+      classes: DUMMY_CLASSES.map((c) => c.label),
+      subjects: DUMMY_SUBJECTS.map((s) => s.label),
+      teachers: DUMMY_TEACHERS.map((t) => t.label),
+      classItems: DUMMY_CLASSES,
+      subjectItems: DUMMY_SUBJECTS,
+      teacherItems: DUMMY_TEACHERS,
+    };
+    return cachedOptions;
+  }
+
+  const [classRes, subjectRes, teacherRes] = await Promise.all([
+    api.get<ApiEnvelope<{ items?: Array<{ id: number; name: string }> }>>("/classes", {
+      params: { limit: 100 },
+    }),
+    api.get<ApiEnvelope<{ items?: Array<{ id: number; name: string; code?: string }> }>>("/subjects", {
+      params: { limit: 100 },
+    }),
+    api.get<ApiEnvelope<{ items?: Array<{ id: number; name?: string; user?: { name?: string; email?: string }; email?: string }> }>>("/teachers", {
+      params: { limit: 100 },
+    }),
+  ]);
+
+  const classItems: SelectOptionItem[] = (classRes.data.data?.items ?? []).map((c) => ({
+    id: c.id,
+    label: c.name,
+  }));
+  const subjectItems: SelectOptionItem[] = (subjectRes.data.data?.items ?? []).map((s) => ({
+    id: s.id,
+    label: s.name,
+    code: s.code,
+  }));
+  const teacherItems: SelectOptionItem[] = (teacherRes.data.data?.items ?? []).map((t) => ({
+    id: t.id,
+    label: t.user?.name ?? t.name ?? `Guru #${t.id}`,
+    email: t.user?.email ?? t.email,
+  }));
+
+  cachedOptions = {
+    classes: classItems.map((c) => c.label),
+    subjects: subjectItems.map((s) => s.label),
+    teachers: teacherItems.map((t) => t.label),
+    classItems,
+    subjectItems,
+    teacherItems,
+  };
+  return cachedOptions;
+}
+
 export async function fetchSchedules(
   filters: ScheduleFilters,
   page: number,
   pageSize: number,
 ): Promise<PagedSchedules> {
-  await delay();
-  const filtered = sortItems(store.filter((item) => matches(item, filters)));
-  const total = filtered.length;
-  const start = (page - 1) * pageSize;
-  return {
-    items: filtered.slice(start, start + pageSize),
-    total,
-    page,
-    pageSize,
-  };
-}
+  if (USE_DUMMY) {
+    await delay();
+    const filtered = sortDummy(dummyStore.filter((item) => matchesDummy(item, filters)));
+    const start = (page - 1) * pageSize;
+    return {
+      items: filtered.slice(start, start + pageSize),
+      total: filtered.length,
+      page,
+      pageSize,
+    };
+  }
 
-export async function fetchFilterOptions(): Promise<ScheduleFilterOptions> {
-  await delay(60);
-  return {
-    classes: [...CLASSES],
-    subjects: SUBJECT_TEACHERS.map(([subject]) => subject),
-    teachers: [...new Set(store.map((item) => item.teacher))].filter(
-      (teacher) => teacher !== "—",
-    ),
-  };
-}
+  const opts = cachedOptions ?? (await fetchFilterOptions().catch(() => null));
+  const classId = opts?.classItems?.find((c) => c.label === filters.className)?.id;
+  const subjectId = opts?.subjectItems?.find((s) => s.label === filters.subject)?.id;
 
-export interface SchedulePatch {
-  date: string;
-  timeStart: string;
-  timeEnd: string;
-  className: string;
-  subject: string;
-  teacher: string;
+  const response = await api.get<ApiEnvelope<BeScheduleListPayload>>("/schedules", {
+    params: {
+      page,
+      limit: pageSize,
+      date_from: filters.startDate || undefined,
+      date_to: filters.endDate || undefined,
+      class_id: classId,
+      subject_id: subjectId,
+      type: filters.type || undefined,
+    },
+  });
+
+  const payload = response.data.data;
+  let items = (payload.items ?? []).map(mapSchedule);
+
+  // BE GET /schedules belum memiliki query param pencarian teks (`q`);
+  // filter lokal untuk halaman aktif agar UX pencarian tetap berfungsi.
+  const q = filters.search.trim().toLowerCase();
+  if (q) {
+    items = items.filter((item) =>
+      `${item.subject} ${item.teacher} ${item.className}`.toLowerCase().includes(q),
+    );
+  }
+
+  return {
+    items,
+    total: payload.meta?.total ?? items.length,
+    page: payload.meta?.page ?? page,
+    pageSize: payload.meta?.limit ?? pageSize,
+  };
 }
 
 export async function updateSchedule(id: string, patch: SchedulePatch): Promise<void> {
-  await delay();
-  store = store.map((item) =>
-    item.id === id
-      ? {
-          ...item,
-          ...patch,
-          dateLabel: formatDateLabel(patch.date),
-          timeLabel: timeRangeLabel(patch.timeStart, patch.timeEnd),
-        }
-      : item,
-  );
+  if (USE_DUMMY) {
+    await delay();
+    dummyStore = dummyStore.map((item) =>
+      item.id === id
+        ? {
+            ...item,
+            ...patch,
+            dateLabel: formatDateLabel(patch.date),
+            timeLabel: timeRangeLabel(patch.timeStart, patch.timeEnd),
+            updatedAt: new Date().toISOString(),
+          }
+        : item,
+    );
+    return;
+  }
+
+  const existing = dummyStore.find((item) => item.id === id);
+  const opts = cachedOptions ?? (await fetchFilterOptions());
+  const classId = patch.classId ?? opts.classItems?.find((c) => c.label === patch.className)?.id;
+  const subjectId = patch.subjectId ?? opts.subjectItems?.find((s) => s.label === patch.subject)?.id;
+  const teacherId = patch.teacherId ?? opts.teacherItems?.find((t) => t.label === patch.teacher)?.id;
+
+  const response = await api.patch(`/schedules/${id}`, {
+    date: patch.date,
+    start_time: toColonTime(patch.timeStart),
+    end_time: toColonTime(patch.timeEnd),
+    class_id: classId,
+    subject_id: subjectId,
+    teacher_id: teacherId,
+    updated_at: patch.updatedAt ?? existing?.updatedAt ?? new Date().toISOString(),
+  });
+  return response.data;
 }
 
 export async function deleteSchedules(ids: string[]): Promise<void> {
-  await delay();
-  const target = new Set(ids);
-  store = store.filter((item) => !target.has(item.id));
+  if (USE_DUMMY) {
+    await delay();
+    const target = new Set(ids);
+    dummyStore = dummyStore.filter((item) => !target.has(item.id));
+    return;
+  }
+
+  await Promise.all(
+    ids.map(async (id) => {
+      const response = await api.delete(`/schedules/${id}`);
+      return response.data;
+    }),
+  );
 }
 
 /** Hapus seluruh jadwal pada tanggal (dan kelas bila dipilih) tanpa riwayat. */
 export async function deleteByDate(date: string, className: string): Promise<number> {
-  await delay();
-  const before = store.length;
-  store = store.filter(
-    (item) => !(item.date === date && (!className || item.className === className)),
-  );
-  return before - store.length;
-}
+  if (USE_DUMMY) {
+    await delay();
+    const before = dummyStore.length;
+    dummyStore = dummyStore.filter(
+      (item) => !(item.date === date && (!className || item.className === className)),
+    );
+    return before - dummyStore.length;
+  }
 
-export interface ActivityDraft {
-  date: string;
-  name: string;
-  timeStart: string;
-  timeEnd: string;
-  className: string;
+  const opts = cachedOptions ?? (await fetchFilterOptions());
+  const classId = className
+    ? opts.classItems?.find((c) => c.label === className)?.id
+    : undefined;
+
+  const response = await api.delete<ApiEnvelope<{ deleted_count: number }>>(
+    "/schedules/bulk-by-date",
+    { params: { date, class_id: classId } },
+  );
+  return response.data.data?.deleted_count ?? 0;
 }
 
 export async function addActivity(draft: ActivityDraft): Promise<void> {
-  await delay();
-  const id = `s-${Date.now()}`;
-  store = [
-    ...store,
-    buildItem(
-      id,
-      draft.date,
+  if (USE_DUMMY) {
+    await delay();
+    const id = `s-${Date.now()}`;
+    dummyStore = [
+      ...dummyStore,
       {
+        id,
+        date: draft.date,
+        dateLabel: formatDateLabel(draft.date),
         timeStart: draft.timeStart,
         timeEnd: draft.timeEnd,
+        timeLabel: timeRangeLabel(draft.timeStart, draft.timeEnd),
         className: draft.className,
         subject: draft.name,
         teacher: "—",
+        type: "kegiatan",
+        activityName: draft.name,
+        updatedAt: new Date().toISOString(),
       },
-      "kegiatan",
-    ),
-  ];
+    ];
+    return;
+  }
+
+  const opts = cachedOptions ?? (await fetchFilterOptions());
+  const classId = draft.classId ?? opts.classItems?.find((c) => c.label === draft.className)?.id;
+
+  const response = await api.post("/school-activities", {
+    date: draft.date,
+    name: draft.name,
+    start_time: toColonTime(draft.timeStart),
+    end_time: toColonTime(draft.timeEnd),
+    class_ids: draft.allActiveClasses ? [] : classId ? [classId] : [],
+    all_active_classes: Boolean(draft.allActiveClasses || !classId),
+  });
+  return response.data;
 }
 
-/** Ubah slot terpilih menjadi kegiatan (mock: tanpa penggabungan slot). */
-export async function convertToActivity(ids: string[]): Promise<void> {
-  await delay();
-  const target = new Set(ids);
-  store = store.map((item) =>
-    target.has(item.id) ? { ...item, type: "kegiatan", subject: "Kegiatan Khusus" } : item,
-  );
+/** Ubah slot terpilih menjadi kegiatan sekolah (POST /school-activities/from-schedules). */
+export async function convertToActivity(ids: string[], name = "Kegiatan Khusus"): Promise<void> {
+  if (USE_DUMMY) {
+    await delay();
+    const target = new Set(ids);
+    dummyStore = dummyStore.map((item) =>
+      target.has(item.id)
+        ? { ...item, type: "kegiatan", subject: name, teacher: "—", activityName: name }
+        : item,
+    );
+    return;
+  }
+
+  const response = await api.post("/school-activities/from-schedules", {
+    schedule_ids: ids.map((id) => Number(id)),
+    name,
+  });
+  return response.data;
 }

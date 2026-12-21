@@ -1,5 +1,6 @@
+import { Button } from "@/components/ui/Button";
 import { useState } from "react";
-import { Modal } from "@/components/ui/Modal";
+import { Modal } from "@/components/ui/Modal/Modal";
 import { Select } from "@/components/ui/select";
 import { Input } from "@/components/ui/Input";
 import type { ScheduleItem } from "../../interface/schedule";
@@ -82,18 +83,19 @@ export function EditScheduleModal({
       open
       onClose={onClose}
       title="Ubah jadwal"
+      variant="dialog"
       size="md"
       footer={
         <>
-          <button
+          <Button variant="custom"
             type="button"
             className="btn btn-outline-secondary flex-grow-1 py-2 fw-semibold"
             onClick={onClose}
             disabled={saving}
           >
             Batal
-          </button>
-          <button
+          </Button>
+          <Button variant="custom"
             type="button"
             className="btn btn-dark flex-grow-1 py-2 fw-semibold"
             onClick={() => void handleSubmit()}
@@ -106,7 +108,7 @@ export function EditScheduleModal({
               />
             )}
             Simpan
-          </button>
+          </Button>
         </>
       }
     >

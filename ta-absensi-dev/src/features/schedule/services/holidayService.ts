@@ -1,9 +1,10 @@
-/**
- * Mock data & simulasi CRUD Hari Libur. Ganti fungsi-fungsi di bawah dengan
- * pemanggilan API nyata saat backend tersedia; bentuk param/balikan sudah
- * disusun sebagai kontrak awal (Q5).
- */
+import api from "@/core/api/api";
+import { buildDummyHolidays } from "../data/dummy";
 import type {
+  ApiEnvelope,
+  BeSchoolHolidayListPayload,
+  BeSchoolHolidayResponse,
+  BeSyncNationalHolidaysPayload,
   Holiday,
   HolidayDraft,
   HolidayFilterOptions,
@@ -11,21 +12,12 @@ import type {
 } from "../interface/schedule";
 import { toDate } from "../utils/date";
 
-const delay = (ms = 120) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+const USE_DUMMY = import.meta.env.VITE_USE_DUMMY === "true";
+const delay = (ms = 150) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-/** Isi awal teks alert "Sinkron terakhir: …" (persis frame Figma). */
 export const INITIAL_LAST_SYNC = "1 Desember 2026, 08.00 WIB";
 
-const DAY_NAMES = [
-  "Minggu",
-  "Senin",
-  "Selasa",
-  "Rabu",
-  "Kamis",
-  "Jumat",
-  "Sabtu",
-];
-
+const DAY_NAMES = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 const MONTH_NAMES = [
   "Januari",
   "Februari",
@@ -41,40 +33,25 @@ const MONTH_NAMES = [
   "Desember",
 ];
 
-/** "2026-08-17" → "Senin". */
 export function holidayDayName(iso: string): string {
   return DAY_NAMES[toDate(iso).getDay()];
 }
 
-/** Baris persis seperti frame Figma E4-Admin Kelola Hari Libur. */
-let store: Holiday[] = [
-  {
-    id: "h-1",
-    date: "2026-08-17",
-    dayName: "Senin",
-    name: "Hari Kemerdekaan RI",
-    source: "nasional",
-    active: true,
-  },
-  {
-    id: "h-2",
-    date: "2026-12-25",
-    dayName: "Jumat",
-    name: "Hari Raya Natal",
-    source: "nasional",
-    active: true,
-  },
-  {
-    id: "h-3",
-    date: "2026-12-19",
-    dayName: "Sabtu",
-    name: "Libur Akhir Semester",
-    source: "sekolah",
-    active: true,
-  },
-];
+let dummyStore = buildDummyHolidays();
 
-function matches(holiday: Holiday, filters: HolidayFilters): boolean {
+function mapHoliday(row: BeSchoolHolidayResponse): Holiday {
+  return {
+    id: String(row.id),
+    date: row.date,
+    dayName: holidayDayName(row.date),
+    name: row.name,
+    source: row.source,
+    active: row.is_active,
+    updatedAt: row.updated_at,
+  };
+}
+
+function matchesDummy(holiday: Holiday, filters: HolidayFilters): boolean {
   if (filters.year && !holiday.date.startsWith(`${filters.year}-`)) return false;
   if (filters.month) {
     const month = Number(holiday.date.slice(5, 7));
@@ -87,16 +64,33 @@ function matches(holiday: Holiday, filters: HolidayFilters): boolean {
   return true;
 }
 
-export async function fetchHolidays(
-  filters: HolidayFilters,
-): Promise<Holiday[]> {
-  await delay();
-  // Urutan baris mengikuti urutan penyimpanan (persis Figma), bukan tanggal.
-  return store.filter((holiday) => matches(holiday, filters));
+export async function fetchHolidays(filters: HolidayFilters): Promise<Holiday[]> {
+  if (USE_DUMMY) {
+    await delay();
+    return dummyStore.filter((holiday) => matchesDummy(holiday, filters));
+  }
+
+  const response = await api.get<ApiEnvelope<BeSchoolHolidayListPayload>>(
+    "/school-holidays",
+    {
+      params: {
+        limit: 100,
+        year: filters.year ? Number(filters.year) : undefined,
+        month: filters.month ? Number(filters.month) : undefined,
+        source: filters.source || undefined,
+        is_active:
+          filters.status === "aktif"
+            ? true
+            : filters.status === "nonaktif"
+              ? false
+              : undefined,
+      },
+    },
+  );
+  return (response.data.data?.items ?? []).map(mapHoliday);
 }
 
 export async function fetchHolidayOptions(): Promise<HolidayFilterOptions> {
-  await delay(60);
   return {
     years: ["2025", "2026", "2027"],
     months: MONTH_NAMES.map((label, index) => ({
@@ -107,49 +101,87 @@ export async function fetchHolidayOptions(): Promise<HolidayFilterOptions> {
 }
 
 export async function addHoliday(draft: HolidayDraft): Promise<void> {
-  await delay();
-  if (store.some((holiday) => holiday.date === draft.date)) {
-    throw new Error("Hari libur sudah terdaftar pada tanggal ini");
+  if (USE_DUMMY) {
+    await delay();
+    if (dummyStore.some((holiday) => holiday.date === draft.date)) {
+      throw new Error("Hari libur sudah terdaftar pada tanggal ini");
+    }
+    dummyStore = [
+      ...dummyStore,
+      {
+        id: `h-${Date.now()}`,
+        date: draft.date,
+        dayName: holidayDayName(draft.date),
+        name: draft.name,
+        source: "sekolah",
+        active: true,
+        updatedAt: new Date().toISOString(),
+      },
+    ];
+    return;
   }
-  store = [
-    ...store,
-    {
-      id: `h-${Date.now()}`,
-      date: draft.date,
-      dayName: holidayDayName(draft.date),
-      name: draft.name,
-      // Ditambahkan manual = sumber internal sekolah (dapat dihapus).
-      source: "sekolah",
-      active: true,
-    },
-  ];
+
+  const response = await api.post("/school-holidays", {
+    date: draft.date,
+    name: draft.name,
+    source: "sekolah",
+    is_active: true,
+  });
+  return response.data;
 }
 
 export async function updateHoliday(
   id: string,
   draft: HolidayDraft,
+  updatedAt?: string,
 ): Promise<void> {
-  await delay();
-  store = store.map((holiday) =>
-    holiday.id === id ? { ...holiday, name: draft.name } : holiday,
-  );
+  if (USE_DUMMY) {
+    await delay();
+    dummyStore = dummyStore.map((holiday) =>
+      holiday.id === id ? { ...holiday, name: draft.name } : holiday,
+    );
+    return;
+  }
+
+  const response = await api.patch(`/school-holidays/${id}`, {
+    name: draft.name,
+    updated_at: updatedAt ?? new Date().toISOString(),
+  });
+  return response.data;
 }
 
 export async function deleteHoliday(id: string): Promise<void> {
-  await delay();
-  store = store.filter((holiday) => holiday.id !== id);
+  if (USE_DUMMY) {
+    await delay();
+    dummyStore = dummyStore.filter((holiday) => holiday.id !== id);
+    return;
+  }
+
+  const response = await api.delete(`/school-holidays/${id}`);
+  return response.data;
 }
 
-export async function toggleHoliday(id: string): Promise<void> {
-  await delay();
-  store = store.map((holiday) =>
-    holiday.id === id ? { ...holiday, active: !holiday.active } : holiday,
-  );
+export async function toggleHoliday(
+  id: string,
+  currentActive?: boolean,
+  updatedAt?: string,
+): Promise<void> {
+  if (USE_DUMMY) {
+    await delay();
+    dummyStore = dummyStore.map((holiday) =>
+      holiday.id === id ? { ...holiday, active: !holiday.active } : holiday,
+    );
+    return;
+  }
+
+  const response = await api.patch(`/school-holidays/${id}`, {
+    is_active: currentActive !== undefined ? !currentActive : false,
+    updated_at: updatedAt ?? new Date().toISOString(),
+  });
+  return response.data;
 }
 
-/** Sinkron kalender nasional; mengembalikan stempel "Sinkron terakhir" baru. */
-export async function syncNationalHolidays(): Promise<string> {
-  await delay(300);
+function formatNowWib(): string {
   const now = new Date();
   const date = new Intl.DateTimeFormat("id-ID", {
     day: "numeric",
@@ -160,6 +192,20 @@ export async function syncNationalHolidays(): Promise<string> {
     now.getMinutes(),
   ).padStart(2, "0")}`;
   return `${date}, ${time} WIB`;
+}
+
+export async function syncNationalHolidays(year?: number): Promise<string> {
+  if (USE_DUMMY) {
+    await delay(300);
+    return formatNowWib();
+  }
+
+  const response = await api.post<ApiEnvelope<BeSyncNationalHolidaysPayload>>(
+    "/school-holidays/sync-national",
+    year ? { year } : {},
+  );
+  void response.data;
+  return formatNowWib();
 }
 
 export function holidaySourceLabel(source: Holiday["source"]): string {

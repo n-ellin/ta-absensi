@@ -1,6 +1,7 @@
+import { Button } from "@/components/ui/Button";
 import { useState } from "react";
 import type { CSSProperties } from "react";
-import { Modal } from "@/components/ui/Modal";
+import { Modal } from "@/components/ui/Modal/Modal";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/select";
 import {
@@ -23,7 +24,7 @@ export interface PatternSlotDialogProps {
 }
 
 // Inline style: bootstrap (unlayered) menimpa font-size/radius/padding
-// kelas Tailwind pada elemen <button class="btn">.
+// kelas Tailwind pada elemen <Button variant="custom" class="btn">.
 const DIALOG_BTN_STYLE: CSSProperties = {
   fontSize: "13px",
   fontWeight: 600,
@@ -110,10 +111,11 @@ export function PatternSlotDialog({
           ? "Perbarui guru pengampu, jam, atau mata pelajaran untuk slot pola rutin."
           : undefined
       }
+      variant="dialog"
       size="md"
       footer={
         <>
-          <button
+          <Button variant="custom"
             type="button"
             className="btn btn-outline-secondary d-inline-flex align-items-center gap-2"
             style={DIALOG_BTN_STYLE}
@@ -121,8 +123,8 @@ export function PatternSlotDialog({
             disabled={saving}
           >
             Batal
-          </button>
-          <button
+          </Button>
+          <Button variant="custom"
             type="button"
             className="btn btn-dark d-inline-flex align-items-center gap-2"
             style={DIALOG_BTN_STYLE}
@@ -136,7 +138,7 @@ export function PatternSlotDialog({
               />
             )}
             Simpan Perubahan
-          </button>
+          </Button>
         </>
       }
     >
@@ -207,8 +209,8 @@ export function PatternSlotDialog({
             onChange={(e) => setEffectiveFrom(e.target.value)}
             wrapperClassName="mb-2"
           />
-          <div className="rounded-[10px] border border-[#BFDBFD] bg-[#EFF5FE] px-3 py-2.5">
-            <p className="mb-0 text-xs text-[#5C718A]">
+          <div className="rounded-[10px] border border-[var(--color-info-border-soft)] bg-[var(--color-info-bg-soft)] px-3 py-2.5">
+            <p className="mb-0 text-xs text-[var(--color-info-strong)]">
               Jadwal masa lalu (date &lt; today) dan jadwal hari ini yang sudah
               memiliki absensi/kehadiran guru/jurnal tidak akan diubah demi
               integritas rekap.
@@ -216,7 +218,7 @@ export function PatternSlotDialog({
           </div>
         </>
       ) : (
-        <p className="text-[13px] text-[#282333] mb-0">
+        <p className="text-[12px] text-[var(--color-text-subtle)] mb-0 mt-1">
           Berlaku mulai hari ini; jadwal masa lalu tetap utuh.
         </p>
       )}

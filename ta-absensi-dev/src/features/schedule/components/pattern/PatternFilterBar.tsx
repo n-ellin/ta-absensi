@@ -1,4 +1,4 @@
-import { DropdownMenu } from "@/components/ui/DropdownMenu";
+import { Dropdown } from "@/components/ui/Dropdown";
 import { PATTERN_DAYS, type PatternFilterOptions, type PatternFilters } from "../../interface/schedule";
 
 export interface PatternFilterBarProps {
@@ -14,8 +14,9 @@ export function PatternFilterBar({
 }: PatternFilterBarProps) {
   return (
     <div className="rounded-[16px] border border-[#D1C7D1] bg-white p-3 d-flex flex-wrap align-items-center gap-2">
-      <DropdownMenu
-        label="Hari"
+      <Dropdown
+        variant="filter"
+        filterLabel="Hari"
         value={filters.day}
         options={[
           { value: "", label: "Semua" },
@@ -24,8 +25,9 @@ export function PatternFilterBar({
         onChange={(value) => onChange({ day: value })}
       />
 
-      <DropdownMenu
-        label="Kelas"
+      <Dropdown
+        variant="filter"
+        filterLabel="Kelas"
         value={filters.className}
         options={[
           { value: "", label: "Semua" },
@@ -34,8 +36,9 @@ export function PatternFilterBar({
         onChange={(value) => onChange({ className: value })}
       />
 
-      <DropdownMenu
-        label="Mata pelajaran"
+      <Dropdown
+        variant="filter"
+        filterLabel="Mata pelajaran"
         value={filters.subject}
         options={[
           { value: "", label: "Semua" },
@@ -44,8 +47,9 @@ export function PatternFilterBar({
         onChange={(value) => onChange({ subject: value })}
       />
 
-      <DropdownMenu
-        label="Guru"
+      <Dropdown
+        variant="filter"
+        filterLabel="Guru"
         value={filters.teacher}
         options={[
           { value: "", label: "Semua" },
@@ -54,8 +58,9 @@ export function PatternFilterBar({
         onChange={(value) => onChange({ teacher: value })}
       />
 
-      <DropdownMenu
-        label="Status"
+      <Dropdown
+        variant="filter"
+        filterLabel="Status"
         value={filters.status}
         options={[
           { value: "", label: "Semua" },

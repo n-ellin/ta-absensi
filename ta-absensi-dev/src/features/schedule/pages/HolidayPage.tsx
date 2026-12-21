@@ -1,28 +1,30 @@
-import { useMemo, useState } from "react";
-import type { CSSProperties } from "react";
-import { Badge } from "@/components/ui/Badge";
-import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
-import { hasPermission } from "@/core/config/permissions";
+import { Button } from "@/components/ui/Button";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useToast } from "@/components/ui/Toast";
+import { hasAnyRole, ROLES } from "@/core/config/navigation";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { DeleteHolidayDialog } from "../components/holiday/DeleteHolidayDialog";
 import { HolidayDialog } from "../components/holiday/HolidayDialog";
 import { HolidayFilterBar } from "../components/holiday/HolidayFilterBar";
 import { HolidayStatusToggle } from "../components/holiday/HolidayStatusToggle";
+import { ScheduleBadge } from "../components/shared/ScheduleBadge";
+import {
+  ScheduleDataTable,
+  type ScheduleTableColumn,
+} from "../components/shared/ScheduleDataTable";
 import { useHolidays } from "../hooks/useHolidays";
 import type { Holiday } from "../interface/schedule";
 import { formatShortDate } from "../utils/date";
 
-// Inline style diperlukan karena bootstrap (unlayered) menimpa
-// font-size/radius/padding/warna kelas Tailwind pada elemen <button>.
 const OUTLINE_BTN = "btn h-10 gap-2 d-inline-flex align-items-center bg-white";
 const OUTLINE_BTN_STYLE: CSSProperties = {
   fontSize: "13px",
   fontWeight: 500,
   padding: "0 14px",
   borderRadius: "10px",
-  color: "#282333",
-  borderColor: "#282333",
-  "--bs-btn-hover-bg": "#F9F5F5",
+  color: "var(--color-brand-primary)",
+  borderColor: "var(--color-border)",
+  "--bs-btn-hover-bg": "var(--color-bg-soft)",
 } as CSSProperties;
 
 const DARK_BTN = "btn btn-dark h-10 gap-2 d-inline-flex align-items-center";
@@ -33,19 +35,26 @@ const DARK_BTN_STYLE: CSSProperties = {
   borderRadius: "10px",
 } as CSSProperties;
 
-const ACTION_BTN = OUTLINE_BTN;
-
 export default function HolidayPage() {
   const { user } = useAuth();
   const roles = user?.roles;
 
-  const canSync = hasPermission(roles, "schedule.holiday.sync");
-  const canAdd = hasPermission(roles, "schedule.holiday.add");
-  const canEdit = hasPermission(roles, "schedule.holiday.edit");
-  const canDelete = hasPermission(roles, "schedule.holiday.delete");
+  const canManage = hasAnyRole(roles, [ROLES.ADMIN, ROLES.WAKA_KURIKULUM]);
+  const canSync = canManage;
+  const canAdd = canManage;
+  const canEdit = canManage;
+  const canDelete = canManage;
 
   const holidays = useHolidays();
-  const { filters, updateFilters, items, loading, options, lastSync } = holidays;
+  const { filters, updateFilters, items, loading, error, successMessage, clearSuccess, options, lastSync } =
+    holidays;
+  const toast = useToast((s) => s.show);
+
+  useEffect(() => {
+    if (!successMessage) return;
+    toast(successMessage, "success");
+    clearSuccess();
+  }, [successMessage, toast, clearSuccess]);
 
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<Holiday | null>(null);
@@ -61,7 +70,7 @@ export default function HolidayPage() {
     }
   };
 
-  const columns = useMemo<DataTableColumn<Holiday>[]>(
+  const columns = useMemo<ScheduleTableColumn<Holiday>[]>(
     () => [
       {
         key: "tanggal",
@@ -85,11 +94,9 @@ export default function HolidayPage() {
         align: "start",
         render: (row) =>
           row.source === "nasional" ? (
-            <Badge variant="info" className="border-[#C9D5DF]">
-              Nasional
-            </Badge>
+            <ScheduleBadge variant="info">Nasional</ScheduleBadge>
           ) : (
-            <Badge variant="default">Sekolah</Badge>
+            <ScheduleBadge variant="default">Sekolah</ScheduleBadge>
           ),
       },
       {
@@ -106,9 +113,9 @@ export default function HolidayPage() {
               onToggle={() => void holidays.toggleStatus(row.id)}
             />
           ) : (
-            <Badge variant={row.active ? "success" : "default"}>
+            <ScheduleBadge variant={row.active ? "success" : "default"}>
               {row.active ? "Aktif" : "Nonaktif"}
-            </Badge>
+            </ScheduleBadge>
           ),
       },
       ...(canEdit || canDelete
@@ -121,26 +128,26 @@ export default function HolidayPage() {
               render: (row: Holiday) => (
                 <div className="d-flex align-items-center gap-2">
                   {canEdit && (
-                    <button
+                    <Button variant="custom"
                       type="button"
-                      className={ACTION_BTN}
+                      className={OUTLINE_BTN}
                       style={OUTLINE_BTN_STYLE}
                       aria-label={`Edit hari libur ${row.name}`}
                       onClick={() => setEditing(row)}
                     >
                       Edit
-                    </button>
+                    </Button>
                   )}
                   {canDelete && row.source === "sekolah" && (
-                    <button
+                    <Button variant="custom"
                       type="button"
-                      className={ACTION_BTN}
+                      className={OUTLINE_BTN}
                       style={OUTLINE_BTN_STYLE}
                       aria-label={`Hapus hari libur ${row.name}`}
                       onClick={() => setConfirming(row)}
                     >
                       Hapus
-                    </button>
+                    </Button>
                   )}
                 </div>
               ),
@@ -156,17 +163,17 @@ export default function HolidayPage() {
     total > 0 ? `Menampilkan 1 sampai ${total} dari ${total} item` : undefined;
 
   return (
-    <div className="container-fluid px-0 d-flex flex-column gap-6">
-      <div className="d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <h1
-          className="h4 fw-semibold mb-0 d-none d-md-block"
-          style={{ lineHeight: "32px", letterSpacing: "-0.6px" }}
-        >
-          Kelola Hari Libur
-        </h1>
-        <div className="d-flex flex-wrap gap-2">
+    <div className="container-fluid px-0 d-flex flex-column gap-3">
+      <div className="page-header">
+        <div>
+          <h1 className="page-header__title">Kelola Hari Libur</h1>
+          <p className="page-header__subtitle">
+            Sinkronkan kalender nasional dan atur libur khusus sekolah.
+          </p>
+        </div>
+        <div className="page-header__action-row">
           {canSync && (
-            <button
+            <Button variant="custom"
               type="button"
               className={OUTLINE_BTN}
               style={OUTLINE_BTN_STYLE}
@@ -180,17 +187,17 @@ export default function HolidayPage() {
                 />
               )}
               Sinkron Kalender Nasional
-            </button>
+            </Button>
           )}
           {canAdd && (
-            <button
+            <Button variant="custom"
               type="button"
               className={DARK_BTN}
               style={DARK_BTN_STYLE}
               onClick={() => setAdding(true)}
             >
               + Tambah Hari Libur
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -201,24 +208,25 @@ export default function HolidayPage() {
         onChange={updateFilters}
       />
 
-      <div className="rounded-[10px] border border-[#C9D5DF] bg-[#E9EEF2] px-3 py-2.5">
-        <p className="mb-0 text-xs font-medium text-[#5C718A]">
+      <div className="rounded-[10px] border border-[var(--color-info-border-soft)] bg-[var(--color-info-bg-soft)] px-3 py-2.5">
+        <p className="mb-0 text-xs fw-medium text-[var(--color-info-strong)]">
           {`Sinkron terakhir: ${lastSync}. Tetap KBM: nonaktifkan status. Ada kegiatan wajib: biarkan aktif, tambah kegiatan khusus. Libur mendadak: tambah hari libur.`}
         </p>
       </div>
 
-      <DataTable<Holiday>
+      <ScheduleDataTable<Holiday>
         columns={columns}
         data={items}
         rowKey={(row) => row.id}
         headerBg="bg-white"
-        emptyMessage={
-          loading ? "Memuat data…" : "Tidak ada hari libur pada filter ini."
-        }
+        loading={loading}
+        error={error}
+        onRetry={() => void holidays.reload()}
+        emptyMessage="Tidak ada hari libur pada filter ini."
       />
 
-      {rangeLabel && (
-        <p className="mb-0 text-xs text-[#514857]">{rangeLabel}</p>
+      {!loading && !error && rangeLabel && (
+        <p className="mb-0 text-xs text-[var(--color-text-subtle)]">{rangeLabel}</p>
       )}
 
       {(adding || editing) && (

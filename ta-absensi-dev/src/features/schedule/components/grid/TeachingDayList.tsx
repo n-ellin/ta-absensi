@@ -1,10 +1,11 @@
+import { Button } from "@/components/ui/Button";
 import type { CSSProperties } from "react";
-import { Badge } from "@/components/ui/Badge";
+import { ScheduleBadge } from "../shared/ScheduleBadge";
 import type { TeachingWeek } from "../../interface/schedule";
 import { toDate } from "../../utils/date";
 
 // Inline style: bootstrap (unlayered) menimpa bg/text/radius/padding
-// kelas Tailwind pada elemen <button class="btn">.
+// kelas Tailwind pada elemen <Button variant="custom" class="btn">.
 const JURNAL_BTN_STYLE: CSSProperties = {
   fontSize: "14px",
   fontWeight: 500,
@@ -92,14 +93,14 @@ export function TeachingDayList({
                     {cell?.className}
                   </span>
                   {cell?.jurnal && (
-                    <button
+                    <Button variant="custom"
                       type="button"
                       className="btn mt-1 w-100"
                       style={JURNAL_BTN_STYLE}
                       onClick={onIsiJurnal}
                     >
                       Isi Jurnal
-                    </button>
+                    </Button>
                   )}
                 </>
               )}
@@ -108,9 +109,9 @@ export function TeachingDayList({
                   <span className="text-sm font-medium text-[#282333]">
                     {cell?.subject}
                   </span>
-                  <Badge variant="info" className="align-self-start border-[#C9D5DF]">
+                  <ScheduleBadge variant="info" className="align-self-start">
                     Kegiatan
-                  </Badge>
+                  </ScheduleBadge>
                 </>
               )}
               {kind === "libur" && (

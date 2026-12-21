@@ -1,4 +1,4 @@
-import { DropdownMenu } from "@/components/ui/DropdownMenu";
+import { Dropdown } from "@/components/ui/Dropdown";
 import type { HolidayFilterOptions, HolidayFilters } from "../../interface/schedule";
 
 export interface HolidayFilterBarProps {
@@ -14,15 +14,17 @@ export function HolidayFilterBar({
 }: HolidayFilterBarProps) {
   return (
     <div className="rounded-[16px] border border-[#D1C7D1] bg-white p-3 d-flex flex-wrap align-items-center gap-2">
-      <DropdownMenu
-        label="Tahun"
+      <Dropdown
+        variant="filter"
+        filterLabel="Tahun"
         value={filters.year}
         options={options.years.map((year) => ({ value: year, label: year }))}
         onChange={(value) => onChange({ year: value })}
       />
 
-      <DropdownMenu
-        label="Bulan"
+      <Dropdown
+        variant="filter"
+        filterLabel="Bulan"
         value={filters.month}
         options={[
           { value: "", label: "Semua" },
@@ -31,8 +33,9 @@ export function HolidayFilterBar({
         onChange={(value) => onChange({ month: value })}
       />
 
-      <DropdownMenu
-        label="Sumber"
+      <Dropdown
+        variant="filter"
+        filterLabel="Sumber"
         value={filters.source}
         options={[
           { value: "", label: "Semua" },
@@ -42,8 +45,9 @@ export function HolidayFilterBar({
         onChange={(value) => onChange({ source: value })}
       />
 
-      <DropdownMenu
-        label="Status"
+      <Dropdown
+        variant="filter"
+        filterLabel="Status"
         value={filters.status}
         options={[
           { value: "", label: "Semua" },

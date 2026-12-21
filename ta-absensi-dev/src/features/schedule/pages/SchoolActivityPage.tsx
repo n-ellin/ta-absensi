@@ -1,0 +1,358 @@
+import { Button } from "@/components/ui/Button";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { DatePicker } from "@/components/ui/DatePicker";
+import { Dropdown } from "@/components/ui/Dropdown";
+import { Input } from "@/components/ui/Input";
+import { Modal } from "@/components/ui/Modal/Modal";
+import { useToast } from "@/components/ui/Toast";
+import { hasAnyRole, ROLES } from "@/core/config/navigation";
+import { useAuth } from "@/features/auth/hooks/useAuth";
+import { AddActivityModal } from "../components/list/AddActivityModal";
+import { ScheduleConfirmDialog } from "../components/shared/ScheduleConfirmDialog";
+import {
+  ScheduleDataTable,
+  type ScheduleTableColumn,
+} from "../components/shared/ScheduleDataTable";
+import { useSchoolActivities } from "../hooks/useSchoolActivities";
+import type { SchoolActivityItem } from "../interface/schedule";
+import { formatShortDate } from "../utils/date";
+
+const OUTLINE_BTN = "btn h-10 gap-2 d-inline-flex align-items-center bg-white";
+const OUTLINE_BTN_STYLE: CSSProperties = {
+  fontSize: "13px",
+  fontWeight: 500,
+  padding: "0 14px",
+  borderRadius: "10px",
+  color: "var(--color-brand-primary)",
+  borderColor: "var(--color-border)",
+  "--bs-btn-hover-bg": "var(--color-bg-soft)",
+} as CSSProperties;
+
+const DARK_BTN = "btn btn-dark h-10 gap-2 d-inline-flex align-items-center";
+const DARK_BTN_STYLE: CSSProperties = {
+  fontSize: "13px",
+  fontWeight: 500,
+  padding: "0 14px",
+  borderRadius: "10px",
+} as CSSProperties;
+
+const TAB_BAR_STYLE: CSSProperties = {
+  display: "inline-flex",
+  gap: "4px",
+  padding: "4px",
+  backgroundColor: "var(--color-bg-card)",
+  border: "1px solid var(--color-border-light)",
+  borderRadius: "var(--radius-lg)",
+  width: "fit-content",
+};
+
+const tabStyle = (active: boolean): CSSProperties => ({
+  fontSize: "13px",
+  fontWeight: 500,
+  padding: "7px 14px",
+  borderRadius: "8px",
+  color: active ? "var(--color-text-light)" : "var(--color-text-primary)",
+  backgroundColor: active ? "var(--color-brand-primary)" : "transparent",
+  border: "none",
+});
+
+type ActivityTab = "daftar" | "absensi";
+
+export default function SchoolActivityPage() {
+  const { user } = useAuth();
+  const canManage = hasAnyRole(user?.roles, [ROLES.ADMIN, ROLES.WAKA_KURIKULUM]);
+
+  const act = useSchoolActivities();
+  const { filters, updateFilters, items, classes, loading, error, successMessage, clearSuccess } = act;
+  const toast = useToast((s) => s.show);
+
+  useEffect(() => {
+    if (!successMessage) return;
+    toast(successMessage, "success");
+    clearSuccess();
+  }, [successMessage, toast, clearSuccess]);
+
+  const [tab, setTab] = useState<ActivityTab>("daftar");
+  const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<SchoolActivityItem | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editStart, setEditStart] = useState("");
+  const [editEnd, setEditEnd] = useState("");
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [canceling, setCanceling] = useState<SchoolActivityItem | null>(null);
+
+  const openEdit = (row: SchoolActivityItem) => {
+    setEditing(row);
+    setEditName(row.name);
+    setEditStart(row.timeStart);
+    setEditEnd(row.timeEnd);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editing || !editName.trim()) return;
+    setSavingEdit(true);
+    try {
+      await act.editActivity(editing.id, {
+        name: editName.trim(),
+        timeStart: editStart,
+        timeEnd: editEnd,
+      });
+      setEditing(null);
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
+  const columns = useMemo<ScheduleTableColumn<SchoolActivityItem>[]>(
+    () => [
+      {
+        key: "tanggal",
+        header: "Tanggal",
+        width: "145px",
+        align: "start",
+        render: (row) => formatShortDate(row.date),
+      },
+      {
+        key: "jam",
+        header: "Jam",
+        width: "130px",
+        align: "start",
+        render: (row) => row.timeLabel,
+      },
+      {
+        key: "nama",
+        header: "Nama kegiatan",
+        width: "240px",
+        align: "start",
+        render: (row) => row.name,
+      },
+      {
+        key: "kelas",
+        header: "Kelas peserta",
+        width: "210px",
+        align: "start",
+        render: (row) => row.classesLabel,
+      },
+      {
+        key: "sumber",
+        header: "Sumber",
+        width: "150px",
+        align: "start",
+        render: (row) => row.sourceLabel,
+      },
+      {
+        key: "absensi",
+        header: "Absensi",
+        width: "130px",
+        align: "start",
+        render: (row) => row.attendanceStatus,
+      },
+      ...(canManage
+        ? [
+            {
+              key: "aksi",
+              header: "Aksi",
+              width: "190px",
+              align: "start" as const,
+              render: (row: SchoolActivityItem) => (
+                <div className="d-flex align-items-center gap-2">
+                  <Button variant="custom"
+                    type="button"
+                    className={OUTLINE_BTN}
+                    style={OUTLINE_BTN_STYLE}
+                    onClick={() => openEdit(row)}
+                  >
+                    Edit
+                  </Button>
+                  <Button variant="custom"
+                    type="button"
+                    className={OUTLINE_BTN}
+                    style={OUTLINE_BTN_STYLE}
+                    onClick={() => setCanceling(row)}
+                  >
+                    Batalkan
+                  </Button>
+                </div>
+              ),
+            },
+          ]
+        : []),
+    ],
+    [canManage],
+  );
+
+  const total = items.length;
+  const rangeLabel =
+    total > 0 ? `Menampilkan 1 sampai ${total} dari ${total} item` : undefined;
+
+  return (
+    <div className="container-fluid px-0 d-flex flex-column gap-3">
+      <div className="page-header">
+        <div>
+          <h1 className="page-header__title">Kegiatan Sekolah</h1>
+          <p className="page-header__subtitle">
+            Kelola agenda kegiatan wajib sekolah dan pantau status absensinya.
+          </p>
+        </div>
+        {tab === "daftar" && canManage && (
+          <div className="page-header__action-row">
+            <Button variant="custom"
+              type="button"
+              className={DARK_BTN}
+              style={DARK_BTN_STYLE}
+              onClick={() => setAdding(true)}
+            >
+              + Tambah Kegiatan Khusus
+            </Button>
+          </div>
+        )}
+      </div>
+
+      <div role="tablist" aria-label="Tampilan kegiatan sekolah" style={TAB_BAR_STYLE}>
+        <Button variant="custom"
+          type="button"
+          role="tab"
+          aria-selected={tab === "daftar"}
+          className="btn"
+          style={tabStyle(tab === "daftar")}
+          onClick={() => setTab("daftar")}
+        >
+          Daftar Kegiatan
+        </Button>
+        <Button variant="custom"
+          type="button"
+          role="tab"
+          aria-selected={tab === "absensi"}
+          className="btn"
+          style={tabStyle(tab === "absensi")}
+          onClick={() => setTab("absensi")}
+        >
+          Absensi Kegiatan
+        </Button>
+      </div>
+
+      {tab === "absensi" ? (
+        <div className="rounded-[12px] border border-[var(--color-border-light)] bg-[var(--color-bg-card)] p-5 text-center">
+          <p className="mb-1 fw-semibold text-[var(--color-brand-primary)]">Absensi Kegiatan Sekolah</p>
+          <p className="mb-0 text-sm text-[var(--color-text-subtle)]">
+            Halaman absensi kegiatan sekolah akan tersedia di tab ini pada tahap integrasi Epic 08.
+          </p>
+        </div>
+      ) : (
+        <>
+          <div className="rounded-[12px] border border-[var(--color-border-light)] bg-[var(--color-bg-card)] p-3 d-flex flex-wrap align-items-center gap-2">
+            <DatePicker
+              mode="range"
+              value={{
+                start: filters.startDate ?? "",
+                end: filters.endDate ?? "",
+              }}
+              onChange={(range) =>
+                updateFilters({ startDate: range.start, endDate: range.end })
+              }
+            />
+            <Dropdown
+              variant="filter"
+              filterLabel="Kelas"
+              value={filters.className}
+              options={[
+                { value: "", label: "Semua" },
+                ...classes.map((c) => ({ value: c, label: c })),
+              ]}
+              onChange={(value) => updateFilters({ className: value })}
+            />
+          </div>
+
+          <ScheduleDataTable<SchoolActivityItem>
+            columns={columns}
+            data={items}
+            rowKey={(row) => row.id}
+            headerBg="bg-white"
+            loading={loading}
+            error={error}
+            onRetry={() => void act.reload()}
+            emptyMessage="Belum ada kegiatan sekolah pada filter ini."
+          />
+
+          {!loading && !error && rangeLabel && (
+            <p className="mb-0 text-xs text-[var(--color-text-subtle)]">{rangeLabel}</p>
+          )}
+        </>
+      )}
+
+      {adding && (
+        <AddActivityModal
+          classes={classes}
+          onClose={() => setAdding(false)}
+          onConfirm={act.addActivity}
+        />
+      )}
+
+      {editing && (
+        <Modal
+          open
+          onClose={() => setEditing(null)}
+          title="Edit Kegiatan Sekolah"
+          variant="dialog"
+          size="sm"
+        >
+          <div className="d-flex flex-column gap-3">
+            <Input
+              label="Nama Kegiatan"
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+            />
+            <div className="d-flex gap-2">
+              <Input
+                label="Jam Mulai"
+                value={editStart}
+                onChange={(e) => setEditStart(e.target.value)}
+              />
+              <Input
+                label="Jam Selesai"
+                value={editEnd}
+                onChange={(e) => setEditEnd(e.target.value)}
+              />
+            </div>
+            <div className="d-flex justify-content-end gap-2 mt-2">
+              <Button variant="custom"
+                type="button"
+                className="btn btn-outline-secondary"
+                onClick={() => setEditing(null)}
+                disabled={savingEdit}
+              >
+                Batal
+              </Button>
+              <Button variant="custom"
+                type="button"
+                className="btn btn-dark"
+                onClick={() => void handleSaveEdit()}
+                disabled={savingEdit || !editName.trim()}
+              >
+                {savingEdit ? "Menyimpan..." : "Simpan"}
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      <ScheduleConfirmDialog
+        open={canceling !== null}
+        onClose={() => setCanceling(null)}
+        onConfirm={() => {
+          const target = canceling;
+          if (target) void act.cancelActivity(target.id);
+          setCanceling(null);
+        }}
+        title="Batalkan kegiatan sekolah?"
+        description={
+          canceling
+            ? `${canceling.name} — ${formatShortDate(canceling.date)}, ${canceling.timeLabel}`
+            : undefined
+        }
+        confirmLabel="Batalkan Kegiatan"
+        variant="danger"
+      />
+    </div>
+  );
+}

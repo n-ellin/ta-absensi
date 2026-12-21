@@ -1,3 +1,5 @@
+import { Table } from "@/components/ui/Table";
+import { Button } from "@/components/ui/Button";
 import type { ReactNode } from "react";
 import type { CSSProperties } from "react";
 import type {
@@ -52,14 +54,14 @@ function renderCellContent(
         </span>
         <span className="mt-0.5 text-xs text-[#514857]">{cell.className}</span>
         {cell.jurnal && (
-          <button
+          <Button variant="custom"
             type="button"
             className="btn mt-2 h-8 w-100"
             style={JURNAL_BTN_STYLE}
             onClick={onIsiJurnal}
           >
             Isi Jurnal
-          </button>
+          </Button>
         )}
       </div>
     );
@@ -100,7 +102,7 @@ export function TeachingGrid({
   return (
     <div className="overflow-hidden rounded-[16px] border border-[#D1C7D1] bg-white">
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse">
+        <Table className="w-full border-collapse">
           <colgroup>
             <col style={{ width: "110px" }} />
             {days.map((day) => (
@@ -145,7 +147,7 @@ export function TeachingGrid({
               </tr>
             ))}
           </tbody>
-        </table>
+        </Table>
       </div>
     </div>
   );

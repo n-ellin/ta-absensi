@@ -1,27 +1,29 @@
-import { useMemo, useState } from "react";
-import type { CSSProperties } from "react";
+import { Button } from "@/components/ui/Button";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
-import { Badge } from "@/components/ui/Badge";
-import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
-import { hasPermission } from "@/core/config/permissions";
+import { useToast } from "@/components/ui/Toast";
+import { hasAnyRole, ROLES } from "@/core/config/navigation";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import { PatternFilterBar } from "../components/pattern/PatternFilterBar";
 import { NonaktifSlotDialog } from "../components/pattern/NonaktifSlotDialog";
+import { PatternFilterBar } from "../components/pattern/PatternFilterBar";
 import { PatternSlotDialog } from "../components/pattern/PatternSlotDialog";
+import { ScheduleBadge } from "../components/shared/ScheduleBadge";
+import {
+  ScheduleDataTable,
+  type ScheduleTableColumn,
+} from "../components/shared/ScheduleDataTable";
 import { usePatternSlots } from "../hooks/usePatternSlots";
 import type { PatternSlot } from "../interface/schedule";
 
-// Inline style diperlukan karena bootstrap (unlayered) menimpa
-// font-size/radius/padding/warna kelas Tailwind pada elemen <button>.
 const OUTLINE_BTN = "btn h-10 gap-2 d-inline-flex align-items-center bg-white";
 const OUTLINE_BTN_STYLE: CSSProperties = {
   fontSize: "13px",
   fontWeight: 500,
   padding: "0 14px",
   borderRadius: "10px",
-  color: "#282333",
-  borderColor: "#282333",
-  "--bs-btn-hover-bg": "#F9F5F5",
+  color: "var(--color-brand-primary)",
+  borderColor: "var(--color-border)",
+  "--bs-btn-hover-bg": "var(--color-bg-soft)",
 } as CSSProperties;
 
 const DARK_BTN = "btn btn-dark h-10 gap-2 d-inline-flex align-items-center";
@@ -37,19 +39,27 @@ export default function WeeklyPatternPage() {
   const { user } = useAuth();
   const roles = user?.roles;
 
-  const canImport = hasPermission(roles, "schedule.pattern.importExcel");
-  const canAdd = hasPermission(roles, "schedule.pattern.addSlot");
-  const canEdit = hasPermission(roles, "schedule.pattern.edit");
-  const canToggle = hasPermission(roles, "schedule.pattern.toggle");
+  const canManage = hasAnyRole(roles, [ROLES.ADMIN, ROLES.WAKA_KURIKULUM]);
+  const canImport = canManage;
+  const canAdd = canManage;
+  const canEdit = canManage;
+  const canToggle = canManage;
 
   const pattern = usePatternSlots();
-  const { filters, updateFilters, items, loading, options } = pattern;
+  const { filters, updateFilters, items, loading, error, successMessage, clearSuccess, options } = pattern;
+  const toast = useToast((s) => s.show);
+
+  useEffect(() => {
+    if (!successMessage) return;
+    toast(successMessage, "success");
+    clearSuccess();
+  }, [successMessage, toast, clearSuccess]);
 
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<PatternSlot | null>(null);
   const [confirming, setConfirming] = useState<PatternSlot | null>(null);
 
-  const columns = useMemo<DataTableColumn<PatternSlot>[]>(
+  const columns = useMemo<ScheduleTableColumn<PatternSlot>[]>(
     () => [
       { key: "hari", header: "Hari", width: "110px", align: "start", render: (row) => row.day },
       { key: "jam", header: "Jam", width: "130px", align: "start", render: (row) => row.timeLabel },
@@ -74,9 +84,9 @@ export default function WeeklyPatternPage() {
         width: "95px",
         align: "start",
         render: (row) => (
-          <Badge variant={row.status === "aktif" ? "success" : "default"}>
+          <ScheduleBadge variant={row.status === "aktif" ? "success" : "default"}>
             {row.status === "aktif" ? "Aktif" : "Nonaktif"}
-          </Badge>
+          </ScheduleBadge>
         ),
       },
       ...(canEdit || canToggle
@@ -89,7 +99,7 @@ export default function WeeklyPatternPage() {
               render: (row: PatternSlot) => (
                 <div className="d-flex align-items-center gap-2">
                   {canEdit && (
-                    <button
+                    <Button variant="custom"
                       type="button"
                       className={OUTLINE_BTN}
                       style={OUTLINE_BTN_STYLE}
@@ -97,10 +107,10 @@ export default function WeeklyPatternPage() {
                       onClick={() => setEditing(row)}
                     >
                       Ubah
-                    </button>
+                    </Button>
                   )}
                   {canToggle && (
-                    <button
+                    <Button variant="custom"
                       type="button"
                       className={OUTLINE_BTN}
                       style={OUTLINE_BTN_STYLE}
@@ -112,7 +122,7 @@ export default function WeeklyPatternPage() {
                       }
                     >
                       {row.status === "aktif" ? "Nonaktifkan" : "Aktifkan"}
-                    </button>
+                    </Button>
                   )}
                 </div>
               ),
@@ -128,34 +138,34 @@ export default function WeeklyPatternPage() {
     total > 0 ? `Menampilkan 1 sampai ${total} dari ${total} item` : undefined;
 
   return (
-    <div className="container-fluid px-0 d-flex flex-column gap-6">
-      <div className="d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <h1
-          className="h4 fw-semibold mb-0 d-none d-md-block"
-          style={{ lineHeight: "32px", letterSpacing: "-0.6px" }}
-        >
-          Pola Jadwal Mingguan — 2026/2027 — Semester 1
-        </h1>
-        <div className="d-flex flex-wrap gap-2">
+    <div className="container-fluid px-0 d-flex flex-column gap-3">
+      <div className="page-header">
+        <div>
+          <h1 className="page-header__title">Pola Jadwal Mingguan</h1>
+          <p className="page-header__subtitle">
+            2026/2027, Semester 1 — berlaku mulai hari ini ke depan; jadwal masa lalu tetap utuh.
+          </p>
+        </div>
+        <div className="page-header__action-row">
           {canImport && (
-            <button
+            <Button variant="custom"
               type="button"
               className={OUTLINE_BTN}
               style={OUTLINE_BTN_STYLE}
               onClick={() => navigate("/jadwal/daftar/import")}
             >
               + Import Pola Excel
-            </button>
+            </Button>
           )}
           {canAdd && (
-            <button
+            <Button variant="custom"
               type="button"
               className={DARK_BTN}
               style={DARK_BTN_STYLE}
               onClick={() => setAdding(true)}
             >
               + Tambah Slot Pola
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -166,24 +176,25 @@ export default function WeeklyPatternPage() {
         onChange={updateFilters}
       />
 
-      <div className="rounded-[10px] border border-[#C9D5DF] bg-[#E9EEF2] px-3 py-2.5">
-        <p className="mb-0 text-xs font-medium text-[#5C718A]">
-          Berlaku mulai hari ini ke depan; jadwal masa lalu tetap utuh.
+      <div className="rounded-[10px] border border-[var(--color-info-border-soft)] bg-[var(--color-info-bg-soft)] px-3 py-2.5">
+        <p className="mb-0 text-xs fw-medium text-[var(--color-info-strong)]">
+          Perubahan slot berlaku mulai hari ini ke depan; jadwal yang sudah berlalu tidak berubah.
         </p>
       </div>
 
-      <DataTable<PatternSlot>
+      <ScheduleDataTable<PatternSlot>
         columns={columns}
         data={items}
         rowKey={(row) => row.id}
         headerBg="bg-white"
-        emptyMessage={
-          loading ? "Memuat data…" : "Tidak ada slot pola pada filter ini."
-        }
+        loading={loading}
+        error={error}
+        onRetry={() => void pattern.reload()}
+        emptyMessage="Tidak ada slot pola pada filter ini."
       />
 
-      {rangeLabel && (
-        <p className="mb-0 text-xs text-[#514857]">{rangeLabel}</p>
+      {!loading && !error && rangeLabel && (
+        <p className="mb-0 text-xs text-[var(--color-text-subtle)]">{rangeLabel}</p>
       )}
 
       {(adding || editing) && (
