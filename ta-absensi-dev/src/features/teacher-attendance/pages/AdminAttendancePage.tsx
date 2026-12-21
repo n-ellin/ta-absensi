@@ -1,3 +1,6 @@
+import { Checkbox } from "@/components/ui/Checkbox";
+import { Table } from "@/components/ui/Table";
+import { Button } from "@/components/ui/Button";
 import { useAuthStore } from "@/core/store/authStore";
 import { teacherAttendanceService as service, type Attendance, type Schedule } from "../services/teacherAttendanceService";
 import { masterDataService } from "@/features/master-data/services/masterDataService";
@@ -202,7 +205,7 @@ export default function AdminAttendancePage() {
         title="Kehadiran Guru"
         subtitle="Pantau dan koreksi kehadiran guru di seluruh kelas"
         actions={
-          <button
+          <Button variant="custom"
             type="button"
             className="ta-btn ta-btn--primary"
             onClick={doExport}
@@ -214,7 +217,7 @@ export default function AdminAttendancePage() {
               <Download size={15} />
             )}
             {exp === "preparing" ? "Menyiapkan file…" : "Export Excel"}
-          </button>
+          </Button>
         }
       />
 
@@ -275,9 +278,8 @@ export default function AdminAttendancePage() {
 
         <div className="ta-filter-subrow">
           <label className="d-inline-flex align-items-center gap-2 mb-0" style={{ cursor: "pointer" }}>
-            <input
-              type="checkbox"
-              className="form-check-input mt-0"
+            <Checkbox
+              className="mt-0"
               checked={selfOnly}
               onChange={(e) => setSelfOnly(e.target.checked)}
             />
@@ -315,7 +317,7 @@ export default function AdminAttendancePage() {
         ) : (
           <>
             <div className="ta-table-wrap">
-              <table className="ta-table">
+              <Table className="ta-table">
                 <thead>
                   <tr>
                     <th>Tanggal</th>
@@ -364,26 +366,26 @@ export default function AdminAttendancePage() {
                                 Enter simpan · Esc batal
                               </span>
                               <span className="d-flex gap-1">
-                                <button
+                                <Button variant="custom"
                                   type="button"
                                   className="ta-btn ta-btn--outline ta-btn--sm"
                                   onClick={() => setEditing(null)}
                                 >
                                   Batal
-                                </button>
-                                <button
+                                </Button>
+                                <Button variant="custom"
                                   type="button"
                                   className="ta-btn ta-btn--primary ta-btn--sm"
                                   disabled={savingNote}
                                   onClick={() => saveNote(r.id)}
                                 >
                                   {savingNote ? "Menyimpan..." : "Simpan"}
-                                </button>
+                                </Button>
                               </span>
                             </div>
                           </div>
                         ) : (
-                          <button
+                          <Button variant="custom"
                             type="button"
                             className="ta-note-btn"
                             title="Tambah keterangan" disabled={!demo && r.id < 0}
@@ -396,19 +398,19 @@ export default function AdminAttendancePage() {
                               {notes[r.id] ?? r.note}
                             </span>
                             <Pencil size={13} className="text-secondary flex-shrink-0" />
-                          </button>
+                          </Button>
                         )}
                       </td>
                       <td className="ta-table__aksi">
                         <div className="d-inline-flex align-items-center gap-2">
-                          <button
+                          <Button variant="custom"
                             type="button"
                             className="ta-btn ta-btn--outline ta-btn--sm"
                             onClick={() => openDetail(r)}
                           >
                             Detail
-                          </button>
-                          <button
+                          </Button>
+                          <Button variant="custom"
                             type="button"
                             className="ta-btn ta-btn--amber ta-btn--sm"
                             onClick={() =>
@@ -427,13 +429,13 @@ export default function AdminAttendancePage() {
                                 <Lock size={12} /> Koreksi Status
                               </>
                             )}
-                          </button>
+                          </Button>
                         </div>
                       </td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </Table>
             </div>
 
             <Pagination
@@ -516,7 +518,7 @@ function Banner({
       role="status"
     >
       <span>{children}</span>
-      <button type="button" className="btn-close" aria-label="Tutup" onClick={onClose} />
+      <Button variant="custom" type="button" className="btn-close" aria-label="Tutup" onClick={onClose} />
     </div>
   );
 }

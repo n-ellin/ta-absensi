@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { Input } from "@/components/ui/Input";
 import { TextareaField } from "@/components/ui/TextareaField";
@@ -107,12 +108,12 @@ export function CorrectionModal({
           Baris kehadiran ini mungkin sudah dihapus. Muat ulang halaman untuk melihat data terbaru.
         </p>
         <div className="d-flex gap-2 justify-content-end mt-3">
-          <button type="button" className="ta-btn ta-btn--outline-dark" onClick={() => dismiss(onClose)}>
+          <Button variant="custom" type="button" className="ta-btn ta-btn--outline-dark" onClick={() => dismiss(onClose)}>
             Tutup
-          </button>
-          <button type="button" className="ta-btn ta-btn--primary" onClick={() => dismiss(onReload)}>
+          </Button>
+          <Button variant="custom" type="button" className="ta-btn ta-btn--primary" onClick={() => dismiss(onReload)}>
             Muat ulang
-          </button>
+          </Button>
         </div>
       </Shell>
     );
@@ -235,15 +236,15 @@ export function CorrectionModal({
           <kbd className="bg-light text-dark border">Esc</kbd> untuk menutup
         </span>
         <div className="d-flex gap-2">
-          <button
+          <Button variant="custom"
             type="button"
             className="ta-btn ta-btn--outline-dark"
             onClick={() => dismiss(onClose)}
             disabled={loading}
           >
             Batal
-          </button>
-          <button
+          </Button>
+          <Button variant="custom"
             type="button"
             className="ta-btn ta-btn--amber-solid"
             onClick={submit}
@@ -251,7 +252,7 @@ export function CorrectionModal({
           >
             <Lock size={14} />
             {loading ? "Menyimpan…" : manual ? "Simpan Pencatatan" : "Simpan Koreksi"}
-          </button>
+          </Button>
         </div>
       </div>
     </Shell>
@@ -296,14 +297,14 @@ function Shell({
                 )}
               </div>
             </div>
-            <button
+            <Button variant="custom"
               type="button"
               className="btn btn-sm p-1 border-0 text-secondary"
               aria-label="Tutup"
               onClick={onClose}
             >
               <X size={18} />
-            </button>
+            </Button>
           </div>
           {children}
         </div>
@@ -353,14 +354,14 @@ export function DetailDrawer({
               {row.date} · {row.time} · {row.cls}
             </p>
           </div>
-          <button
+          <Button variant="custom"
             type="button"
             className="btn btn-sm p-1 border-0 text-secondary"
             aria-label="Tutup"
             onClick={() => dismiss(onClose)}
           >
             <X size={18} />
-          </button>
+          </Button>
         </div>
 
         <div className="d-flex align-items-center gap-2 mb-3">
@@ -390,9 +391,9 @@ export function DetailDrawer({
         </div>
 
         <div className="d-flex justify-content-end">
-          <button type="button" className="ta-btn ta-btn--amber" onClick={() => dismiss(onCorrect)}>
+          <Button variant="custom" type="button" className="ta-btn ta-btn--amber" onClick={() => dismiss(onCorrect)}>
             <Lock size={14} /> Koreksi Status
-          </button>
+          </Button>
         </div>
       </aside>
     </>

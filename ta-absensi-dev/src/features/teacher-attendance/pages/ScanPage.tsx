@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { useAuthStore } from "@/core/store/authStore";
 import { teacherAttendanceService } from "../services/teacherAttendanceService";
 import { isAxiosError } from "axios";
@@ -128,7 +129,7 @@ function CameraScanner({
               <span className="ta-scan-corner ta-scan-corner--br" />
             </div>
             <span className="ta-scan-line" />
-            <button
+            <Button variant="custom"
               type="button"
               onClick={() =>
                 setFacing((f) => (f === "environment" ? "user" : "environment"))
@@ -139,7 +140,7 @@ function CameraScanner({
               aria-label="Ganti kamera"
             >
               <RefreshCw size={22} />
-            </button>
+            </Button>
             <div
               className="position-absolute bottom-0 start-0 end-0 py-2 px-3 small text-center"
               style={{ background: "rgba(40, 35, 51, 0.55)" }}
@@ -164,13 +165,13 @@ function CameraScanner({
               Izinkan akses kamera di browser/HP Anda untuk memindai QR. Anda
               tetap bisa memakai kode cadangan.
             </p>
-            <button
+            <Button variant="custom"
               type="button"
               className="btn btn-light btn-sm d-inline-flex align-items-center gap-1"
               onClick={() => setRetryKey((k) => k + 1)}
             >
               <Camera size={14} /> Coba Izinkan Lagi
-            </button>
+            </Button>
           </div>
         )}
 
@@ -179,13 +180,13 @@ function CameraScanner({
             <CameraOff size={40} className="mb-2" />
             <div className="fw-semibold mb-1">Kamera tidak dapat dibuka</div>
             <p className="small opacity-75">{errorMsg}</p>
-            <button
+            <Button variant="custom"
               type="button"
               className="btn btn-light btn-sm d-inline-flex align-items-center gap-1"
               onClick={() => setRetryKey((k) => k + 1)}
             >
               <RefreshCw size={14} /> Coba Lagi
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -396,13 +397,13 @@ function ScanSession() {
           </div>
 
           {scannedValue && (
-            <button
+            <Button variant="custom"
               type="button"
               className="ta-btn ta-btn--outline-dark w-100"
               onClick={() => setScannedValue(null)}
             >
               Pindai Lagi
-            </button>
+            </Button>
           )}
         </div>
       );
@@ -453,13 +454,13 @@ function ScanSession() {
           title="Terlalu banyak percobaan"
           text="Tunggu sebentar sebelum memindai atau memasukkan kode lagi."
         >
-          <button
+          <Button variant="custom"
             type="button"
             className="ta-btn ta-btn--primary w-100"
             disabled
           >
             Pindai Lagi (tunggu 45 detik)
-          </button>
+          </Button>
         </ResultCard>
       );
       break;

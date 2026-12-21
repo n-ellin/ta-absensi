@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { useAuthStore } from "@/core/store/authStore";
 import { teacherAttendanceService, type Schedule } from "../services/teacherAttendanceService";
 import { useEffect, useState } from "react";
@@ -234,14 +235,14 @@ export function ConfirmPage() {
           </div>
 
           <div>
-            <button
+            <Button variant="custom"
               type="button"
               className="ta-btn ta-btn--primary"
               style={{ height: 42, padding: "0 22px" }}
               onClick={generate}
             >
               <QrCode size={16} /> Generate QR
-            </button>
+            </Button>
           </div>
         </>
       )}
@@ -282,13 +283,13 @@ export function ConfirmPage() {
 
             {sec <= 0 && (
               <div>
-                <button
+                <Button variant="custom"
                   type="button"
                   className="ta-btn ta-btn--primary"
                   onClick={generate}
                 >
                   <RefreshCw size={15} /> Buat QR Baru
-                </button>
+                </Button>
               </div>
             )}
           </div>
@@ -306,13 +307,13 @@ export function ConfirmPage() {
           title="QR Kedaluwarsa"
           text="Batas waktu 30 detik telah habis. Buat QR baru agar guru dapat memindai."
         >
-          <button
+          <Button variant="custom"
             type="button"
             className="ta-btn ta-btn--primary"
             onClick={generate}
           >
             <RefreshCw size={15} /> Buat QR Baru
-          </button>
+          </Button>
         </ResultCard>
       )}
 
@@ -395,13 +396,13 @@ export function ConfirmPage() {
           title="Gagal Memuat Jadwal"
           text="Terjadi kesalahan saat memeriksa jam pelajaran aktif."
         >
-          <button
+          <Button variant="custom"
             type="button"
             className="ta-btn ta-btn--outline-dark"
             onClick={() => demo ? setState("default") : setRetry(n => n + 1)}
           >
             Coba Lagi
-          </button>
+          </Button>
         </ResultCard>
       )}
 

@@ -1,3 +1,5 @@
+import { Table } from "@/components/ui/Table";
+import { Button } from "@/components/ui/Button";
 import { usePaged } from "@/features/master-data/components/common";
 import { useAuthStore } from "@/core/store/authStore";
 import { DatePicker } from "@/components/ui/DatePicker";
@@ -117,7 +119,7 @@ export function HistoryPage() {
         title="Riwayat Kehadiran"
         subtitle="Catatan kehadiran mengajar Anda, hanya untuk dilihat"
         actions={
-          <button
+          <Button variant="custom"
             type="button"
             className="ta-btn ta-btn--primary"
             onClick={handleDownload}
@@ -129,7 +131,7 @@ export function HistoryPage() {
               <Download size={15} />
             )}
             {dlState === "loading" ? "Mengunduh…" : "Unduh Rekap"}
-          </button>
+          </Button>
         }
       />
 
@@ -193,7 +195,7 @@ export function HistoryPage() {
         ) : (
           <>
             <div className="ta-table-wrap d-none d-md-block">
-              <table className="ta-table">
+              <Table className="ta-table">
                 <thead>
                   <tr>
                     <th>Tanggal</th>
@@ -220,7 +222,7 @@ export function HistoryPage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </Table>
             </div>
 
             <div className="d-md-none d-flex flex-column gap-2 p-3">

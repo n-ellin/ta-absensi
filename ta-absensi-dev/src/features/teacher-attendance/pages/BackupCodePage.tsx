@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { useAuthStore } from "@/core/store/authStore";
 import { teacherAttendanceService } from "../services/teacherAttendanceService";
 import { isAxiosError } from "axios";
@@ -177,13 +178,13 @@ export default function BackupCodePage() {
           <Link to={`/kehadiran-guru/scan${q}`} className="ta-btn ta-btn--outline-dark flex-fill">
             Batal
           </Link>
-          <button
+          <Button variant="custom"
             type="submit"
             className="ta-btn ta-btn--primary flex-fill"
             disabled={loading || shown === "rate-limited"}
           >
             {loading ? "Memeriksa…" : "Konfirmasi"}
-          </button>
+          </Button>
         </div>
       </form>
 
