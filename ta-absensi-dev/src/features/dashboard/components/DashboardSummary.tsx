@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { useEffect, useState, type CSSProperties } from "react";
 import api from "@/core/api/api";
 import { normalizeRoles, ROLE_LABEL } from "@/core/dummy/session";
@@ -97,10 +98,10 @@ export function DashboardSummary() {
     <header className="db-welcome"><div><h1>Selamat datang, {user?.name}</h1>
       {roles.map(role => <Badge key={role}>{ROLE_LABEL[role]}</Badge>)}
     </div></header>
-    {failed ? <div role="alert">Gagal memuat ringkasan. <button onClick={() => {
+    {failed ? <div role="alert">Gagal memuat ringkasan. <Button variant="custom" onClick={() => {
       setFailed(false);
       setAttempt(value => value + 1);
-    }}>Coba lagi</button></div> : !summary && <p role="status">Memuat ringkasan…</p>}
+    }}>Coba lagi</Button></div> : !summary && <p role="status">Memuat ringkasan…</p>}
     {summary?.today_holiday && <div className="db-holiday db-blue">Hari libur: {summary.today_holiday.name}</div>}
     {summary && !roles.length && <p>Akun belum memiliki peran. Hubungi admin sekolah.</p>}
     <div className="db-metrics">{(Object.keys(labels) as (keyof typeof labels)[]).map((key, index) => {

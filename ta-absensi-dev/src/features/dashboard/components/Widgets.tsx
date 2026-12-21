@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import {
   ArrowRight,
   ChevronRight,
@@ -90,13 +91,13 @@ export function Panel({
       ) : failed ? (
         <Empty icon={TriangleAlert}>
           Gagal memuat {title.toLowerCase()}
-          <button
+          <Button variant="custom"
             type="button"
             className="db-action"
             onClick={() => state.retry(id)}
           >
             <RotateCw size={14} aria-hidden="true" /> Coba Lagi
-          </button>
+          </Button>
         </Empty>
       ) : (
         children
@@ -135,14 +136,14 @@ function ModulePreviewModal({
       <div className="db-modal">
         <div className="db-modal-head">
           <h3 id="db-preview-title">{title}</h3>
-          <button
+          <Button variant="custom"
             type="button"
             className="db-modal-close"
             aria-label="Tutup dialog"
             onClick={onClose}
           >
             <X size={18} aria-hidden="true" />
-          </button>
+          </Button>
         </div>
         <p className="db-modal-body">
           {description ||
@@ -150,9 +151,9 @@ function ModulePreviewModal({
         </p>
         <div className="db-modal-foot">
           <span className="db-badge db-amber">Dalam Pengembangan</span>
-          <button type="button" className="db-action" onClick={onClose}>
+          <Button variant="custom" type="button" className="db-action" onClick={onClose}>
             Tutup
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -186,14 +187,14 @@ export function Destination({
 
   return (
     <>
-      <button
+      <Button variant="custom"
         type="button"
         className={className + " db-btn-dest"}
         style={style}
         onClick={() => setOpen(true)}
       >
         {children}
-      </button>
+      </Button>
       {open && (
         <ModulePreviewModal
           title={label ?? "Informasi Modul"}

@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { CalendarCheck, Clock, RotateCw, TriangleAlert } from "lucide-react";
 import { staffLinks } from "../data";
 import type { DashboardState, StaffRole, CardKey, Tone } from "../types";
@@ -85,12 +86,12 @@ export function StaffDashboard({
                     )}
                   </div>
                   {failed ? (
-                    <button
+                    <Button variant="custom"
                       className="db-more"
                       onClick={() => state.retry(m.id)}
                     >
                       <RotateCw size={14} /> Muat ulang
-                    </button>
+                    </Button>
                   ) : (
                     <More to={m.to} description={`Membuka ringkasan dan data ${m.title.toLowerCase()}.`}>
                       {m.label}
