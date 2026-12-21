@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { useState } from "react";
 import { Pagination } from "@/components/ui/Pagination";
 import { ArrowLeft } from "lucide-react";
@@ -20,16 +21,16 @@ export default function NotificationsView() {
   const start = (current - 1) * pageSize;
 
   return <section className="nt-page">
-    <button className="nt-button" onClick={() => location.state?.fromBell ? navigate(-1) : navigate("/dashboard")}>
+    <Button variant="custom" className="nt-button" onClick={() => location.state?.fromBell ? navigate(-1) : navigate("/dashboard")}>
       <ArrowLeft size={18} /> Kembali
-    </button>
+    </Button>
     <div className="nt-toolbar"><h1>Notifikasi</h1><MarkAll /></div>
     <div className="nt-filters">
       {[false, true].map(value => (
-        <button key={String(value)} className="nt-button" aria-pressed={unreadOnly === value}
+        <Button variant="custom" key={String(value)} className="nt-button" aria-pressed={unreadOnly === value}
           onClick={() => { setUnreadOnly(value); setPage(1); }}>
           {value ? "Belum Dibaca" : "Semua"}
-        </button>
+        </Button>
       ))}
     </div>
     <div className="nt-panel">

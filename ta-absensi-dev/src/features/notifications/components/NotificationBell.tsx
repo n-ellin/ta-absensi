@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { useEffect, useRef, useState } from "react";
 import { Bell } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -35,12 +36,12 @@ export default function NotificationBell() {
   }, [open]);
 
   return <div className="nt-anchor" ref={root}>
-    <button className="app-header__bell" ref={trigger} aria-expanded={open}
+    <Button variant="custom" className="app-header__bell" ref={trigger} aria-expanded={open}
       aria-label={unread ? "Notifikasi, " + unread + " belum dibaca" : "Notifikasi"}
       onClick={() => setOpen(value => !value)}>
       <Bell size={20} />
       {unread > 0 && <span key={unread} className="app-header__bell-badge">{unread > 99 ? "99+" : unread}</span>}
-    </button>
+    </Button>
     {mounted && <section className="nt-popup nt-panel" aria-label="Notifikasi" inert={!open}>
       <div className="nt-toolbar"><strong>Notifikasi</strong><MarkAll /></div>
       <div className="nt-preview"><NotificationList items={items.slice(0, 4)} /></div>
