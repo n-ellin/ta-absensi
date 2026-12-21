@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { useAuthStore } from "@/core/store/authStore";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { Input } from "@/components/ui/Input";
@@ -232,22 +233,22 @@ export function KelasDetail({
               <Link to={`/data-master/kelas/${k.id}/ubah`} className="md-btn md-btn--outline">
                 <Pencil size={14} /> Ubah
               </Link>
-              <button
+              <Button variant="custom"
                 type="button"
                 className={`md-btn ${k.aktif ? "md-btn--soft-danger" : "md-btn--soft-success"}`}
                 onClick={() => setModal(k.aktif ? "off" : "on")}
               >
                 {k.aktif ? <Ban size={14} /> : <CheckCircle2 size={14} />}
                 {k.aktif ? "Nonaktifkan" : "Aktifkan"}
-              </button>
+              </Button>
               {anggota.length === 0 && (
-                <button
+                <Button variant="custom"
                   type="button"
                   className="md-btn md-btn--soft-danger"
                   onClick={() => setModal("del")}
                 >
                   <Trash2 size={14} /> Hapus
-                </button>
+                </Button>
               )}
             </div>
           )}
@@ -493,16 +494,16 @@ export function KelasForm() {
         />
 
         <div className="md-form-actions">
-          <button
+          <Button variant="custom"
             type="button"
             className="md-btn md-btn--outline"
             onClick={() => nav("/data-master/kelas")}
           >
             Batal
-          </button>
-          <button type="submit" className="md-btn md-btn--primary" disabled={sim === "stale" || isSubmitting}>
+          </Button>
+          <Button variant="custom" type="submit" className="md-btn md-btn--primary" disabled={sim === "stale" || isSubmitting}>
             {isSubmitting ? "Menyimpan..." : "Simpan"}
-          </button>
+          </Button>
         </div>
       </form>
     </FormPageShell>

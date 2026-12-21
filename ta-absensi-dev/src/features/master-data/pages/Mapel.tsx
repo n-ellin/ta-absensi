@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { useHasRole } from "@/core/dummy/session";
 import { useAuthStore } from "@/core/store/authStore";
 import { useState } from "react";
@@ -89,23 +90,23 @@ export function MapelList() {
           >
             <Pencil size={13} /> Ubah
           </Link>
-          <button
+          <Button variant="custom"
             type="button"
             className="md-btn md-btn--outline md-btn--sm"
             onClick={() => setAct({ kind: m.aktif ? "off" : "on", m })}
           >
             {m.aktif ? <Ban size={13} /> : <CheckCircle2 size={13} className="text-success" />}
             {m.aktif ? "Nonaktifkan" : "Aktifkan"}
-          </button>
+          </Button>
           {(!m.dipakai || !m.aktif) && (
-            <button
+            <Button variant="custom"
               type="button"
               className="md-btn md-btn--icon-danger"
               aria-label={`Hapus ${m.nama}`}
               onClick={() => setAct({ kind: m.dipakai ? "fail" : "del", m })}
             >
               <Trash2 size={14} />
-            </button>
+            </Button>
           )}
         </div>
       ),
@@ -314,16 +315,16 @@ export function MapelForm() {
         />
 
         <div className="md-form-actions">
-          <button
+          <Button variant="custom"
             type="button"
             className="md-btn md-btn--outline"
             onClick={() => nav("/data-master/mata-pelajaran")}
           >
             Batal
-          </button>
-          <button type="submit" className="md-btn md-btn--primary" disabled={isSubmitting}>
+          </Button>
+          <Button variant="custom" type="submit" className="md-btn md-btn--primary" disabled={isSubmitting}>
             {isSubmitting ? "Menyimpan..." : "Simpan"}
-          </button>
+          </Button>
         </div>
       </form>
     </FormPageShell>

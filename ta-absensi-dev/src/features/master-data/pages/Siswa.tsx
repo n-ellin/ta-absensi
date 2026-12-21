@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { useState } from "react";
@@ -341,16 +342,16 @@ export function SiswaDetail({ edit }: { edit: boolean }) {
 
           {editing && (
             <div className="md-form-actions">
-              <button
+              <Button variant="custom"
                 type="button"
                 className="md-btn md-btn--outline"
                 onClick={() => nav(`/data-master/siswa/${data.id}`)}
               >
                 Batal
-              </button>
-              <button type="submit" className="md-btn md-btn--primary" disabled={isSubmitting}>
+              </Button>
+              <Button variant="custom" type="submit" className="md-btn md-btn--primary" disabled={isSubmitting}>
                 {isSubmitting ? "Menyimpan..." : "Simpan"}
-              </button>
+              </Button>
             </div>
           )}
         </form>

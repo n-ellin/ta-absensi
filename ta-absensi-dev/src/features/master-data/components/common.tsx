@@ -1,3 +1,4 @@
+import { Table } from "@/components/ui/Table";
 import { useAuthStore } from "@/core/store/authStore";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -196,7 +197,7 @@ export function ToggleSwitch({
   return (
     <div className="md-toggle-row">
       <span className="md-toggle-row__label">{label}</span>
-      <button
+      <Button variant="custom"
         type="button"
         role="switch"
         aria-checked={checked}
@@ -205,7 +206,7 @@ export function ToggleSwitch({
         onClick={() => onChange(!checked)}
       >
         <span className="md-toggle__knob" />
-      </button>
+      </Button>
     </div>
   );
 }
@@ -359,7 +360,7 @@ export function DataTable<T extends { id: string }>({
   return (
     <>
       <div className="md-table-wrap d-none d-md-block">
-        <table className="md-table">
+        <Table className="md-table">
           <thead>
             <tr>
               {columns.map((c) => (
@@ -384,7 +385,7 @@ export function DataTable<T extends { id: string }>({
               </tr>
             ))}
           </tbody>
-        </table>
+        </Table>
       </div>
       <div className="md-mobile-cards d-md-none">
         {rows.map((r, i) => (
@@ -619,10 +620,10 @@ export function ConfirmModal({
         <WarnCallout>{description}</WarnCallout>
 
         <div className="md-modal__footer">
-          <button type="button" className="md-btn md-btn--outline" onClick={() => dismiss(onClose)}>
+          <Button variant="custom" type="button" className="md-btn md-btn--outline" onClick={() => dismiss(onClose)}>
             {cancelLabel}
-          </button>
-          <button
+          </Button>
+          <Button variant="custom"
             type="button"
             className={`md-btn ${
               confirmTone === "success" ? "md-btn--soft-success" : "md-btn--soft-danger"
@@ -631,7 +632,7 @@ export function ConfirmModal({
           >
             {confirmIcon}
             {confirmLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

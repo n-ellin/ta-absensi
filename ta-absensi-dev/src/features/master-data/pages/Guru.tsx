@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { Input } from "@/components/ui/Input";
 import { useState } from "react";
@@ -301,7 +302,7 @@ export function GuruForm() {
                 return (
                   <span className="md-mapel-chip" key={m}>
                     <span className="md-mapel-chip__label">{nama}</span>
-                    <button
+                    <Button variant="custom"
                       type="button"
                       className="md-mapel-chip__remove"
                       aria-label={`Hapus ${nama}`}
@@ -315,7 +316,7 @@ export function GuruForm() {
                       }
                     >
                       <X size={13} />
-                    </button>
+                    </Button>
                   </span>
                 );
               })}
@@ -329,16 +330,16 @@ export function GuruForm() {
         </div>
 
         <div className="md-form-actions">
-          <button
+          <Button variant="custom"
             type="button"
             className="md-btn md-btn--outline"
             onClick={() => nav("/data-master/guru")}
           >
             Batal
-          </button>
-          <button type="submit" className="md-btn md-btn--primary" disabled={noAccount || isSubmitting}>
+          </Button>
+          <Button variant="custom" type="submit" className="md-btn md-btn--primary" disabled={noAccount || isSubmitting}>
             {isSubmitting ? "Menyimpan..." : "Simpan"}
-          </button>
+          </Button>
         </div>
       </form>
     </FormPageShell>

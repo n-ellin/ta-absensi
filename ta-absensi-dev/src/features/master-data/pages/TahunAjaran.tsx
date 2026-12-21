@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { Dropdown } from "@/components/ui/Dropdown";
@@ -79,7 +80,7 @@ export function TahunAjaranList() {
                   <Pencil size={13} /> Ubah
                 </Link>
                 {!t.terkait && (
-                  <button
+                  <Button variant="custom"
                     type="button"
                     className="md-btn md-btn--icon-danger"
                     aria-label={`Hapus ${t.nama}`}
@@ -93,7 +94,7 @@ export function TahunAjaranList() {
                     }}
                   >
                     <Trash2 size={14} />
-                  </button>
+                  </Button>
                 )}
               </div>
             ),
@@ -354,16 +355,16 @@ export function TahunAjaranForm() {
         )}
 
         <div className="md-form-actions">
-          <button
+          <Button variant="custom"
             type="button"
             className="md-btn md-btn--outline"
             onClick={() => nav("/data-master/tahun-ajaran")}
           >
             Batal
-          </button>
-          <button type="submit" className="md-btn md-btn--primary" disabled={sim === "stale" || isSubmitting}>
+          </Button>
+          <Button variant="custom" type="submit" className="md-btn md-btn--primary" disabled={sim === "stale" || isSubmitting}>
             {isSubmitting ? "Menyimpan..." : "Simpan"}
-          </button>
+          </Button>
         </div>
       </form>
     </FormPageShell>
