@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import {
   useEffect,
   useMemo,
@@ -143,7 +144,7 @@ const LayoutContent = ({
     <div className="app-shell">
       {/* Backdrop mobile drawer */}
       {backdropPresence.mounted && (
-        <button
+        <Button variant="custom"
           type="button"
           className={`app-sidebar__backdrop presence-backdrop ${
             backdropPresence.state === "entering" ? "is-entering" : "is-leaving"
@@ -173,24 +174,24 @@ const LayoutContent = ({
           </Link>
 
           {/* Tombol collapse di desktop */}
-          <button
+          <Button variant="custom"
             type="button"
             className="app-sidebar__toggle d-none d-lg-inline-flex"
             aria-label={collapsed ? "Perluas sidebar" : "Ciutkan sidebar"}
             onClick={() => setCollapsed((prev) => !prev)}
           >
             <PanelLeft size={16} />
-          </button>
+          </Button>
 
           {/* Tombol tutup di mobile */}
-          <button
+          <Button variant="custom"
             type="button"
             className="app-sidebar__toggle d-inline-flex d-lg-none"
             aria-label="Tutup menu"
             onClick={() => setMobileOpen(false)}
           >
             <X size={18} />
-          </button>
+          </Button>
         </div>
 
         <nav className="app-sidebar__nav">
@@ -208,7 +209,7 @@ const LayoutContent = ({
 
                   return (
                     <div key={item.id}>
-                      <button
+                      <Button variant="custom"
                         type="button"
                         className={`app-sidebar__item${
                           expanded && !collapsed ? " is-expanded-parent" : ""
@@ -229,7 +230,7 @@ const LayoutContent = ({
                             expanded ? " is-expanded" : ""
                           }`}
                         />
-                      </button>
+                      </Button>
 
                       {expanded && (
                         <div className="app-sidebar__submenu">
@@ -284,7 +285,7 @@ const LayoutContent = ({
 
         <div className="app-sidebar__footer">
           <div className="app-sidebar__divider" />
-          <button
+          <Button variant="custom"
             type="button"
             className="app-sidebar__item app-sidebar__logout"
             onClick={handleLogout}
@@ -297,7 +298,7 @@ const LayoutContent = ({
                 {isLoggingOut ? "Keluar..." : "Keluar"}
               </span>
             </span>
-          </button>
+          </Button>
         </div>
       </aside>
 
@@ -305,7 +306,7 @@ const LayoutContent = ({
       <div className="app-panel">
         <header className="app-header">
           <div className="app-header__left">
-            <button
+            <Button variant="custom"
               type="button"
               className="app-header__hamburger"
               aria-label="Buka menu navigasi"
@@ -313,7 +314,7 @@ const LayoutContent = ({
               onClick={() => setMobileOpen(true)}
             >
               <Menu size={20} />
-            </button>
+            </Button>
 
             <span className="app-header__title-mobile">{pageTitle}</span>
 
@@ -343,7 +344,7 @@ const LayoutContent = ({
             <div className="app-header__vdivider" aria-hidden="true" />
 
             <div className="app-header__profile-wrap" ref={profileRef}>
-              <button
+              <Button variant="custom"
                 type="button"
                 className="app-header__profile-btn"
                 aria-expanded={profileOpen}
@@ -367,7 +368,7 @@ const LayoutContent = ({
                   size={16}
                   className="app-header__profile-chevron"
                 />
-              </button>
+              </Button>
 
               {dropdownPresence.mounted && (
                 <div
@@ -398,7 +399,7 @@ const LayoutContent = ({
                     <span>Ganti Kata Sandi</span>
                   </Link>
 
-                  <button
+                  <Button variant="custom"
                     type="button"
                     className="app-header__dropdown-item app-header__dropdown-item--danger"
                     role="menuitem"
@@ -407,7 +408,7 @@ const LayoutContent = ({
                   >
                     <LogOut size={15} />
                     <span>Keluar</span>
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>

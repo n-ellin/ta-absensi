@@ -6,10 +6,12 @@ import ProtectedRoute from "./ProtectedRoute";
 import lazyWithRetry from "./lazyWithRetry";
 import masterData from "@/features/master-data/routes";
 import teacherAttendance from "@/features/teacher-attendance/routes";
+import studentAttendance from "@/features/student-attendance/routes";
 import migration from "@/features/migration/routes";
 import accounts from "@/features/accounts/routes";
 import homeroom from "@/features/homeroom/routes";
 import reporting from "@/features/reporting/routes";
+import schedule from "@/features/schedule/routes";
 
 const NotificationsView = lazyWithRetry(
   () => import("@/features/notifications/views/NotificationsView"),
@@ -35,8 +37,10 @@ const appRoutes: RouteObject = {
         ...masterData,
         ...homeroom,
         ...reporting,
+        ...schedule,
         ...accounts,
         ...teacherAttendance,
+        ...studentAttendance,
         ...migration,
       ],
     },
