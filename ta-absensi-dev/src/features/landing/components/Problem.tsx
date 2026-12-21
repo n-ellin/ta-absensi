@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { headings, problem } from "../content";
@@ -21,7 +22,7 @@ export function Problem() {
           aria-label="Bandingkan cara lama dan baru"
         >
           {modes.map((key) => (
-            <button
+            <Button variant="custom"
               key={key}
               type="button"
               role="tab"
@@ -36,7 +37,7 @@ export function Problem() {
                 />
               )}
               <span>{problem[key].label}</span>
-            </button>
+            </Button>
           ))}
         </div>
 

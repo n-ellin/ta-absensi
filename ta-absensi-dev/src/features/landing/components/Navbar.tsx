@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
@@ -57,7 +58,7 @@ export function Navbar() {
             <Link to="/login" className="lp-btn lp-btn--dark">
               Masuk
             </Link>
-            <button
+            <Button variant="custom"
               type="button"
               className="lp-nav-toggle"
               aria-expanded={open}
@@ -70,7 +71,7 @@ export function Navbar() {
               ) : (
                 <Menu size={20} aria-hidden="true" />
               )}
-            </button>
+            </Button>
           </div>
         </div>
 

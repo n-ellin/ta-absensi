@@ -48,11 +48,16 @@ function QrCountdown({
   onExpire,
   backupCode = BACKUP_CODE,
 }: QrCountdownProps) {
-  const [deadline] = useState(
+  const [deadline, setDeadline] = useState(
     () => expiresAt ?? Date.now() + QR_DURATION_MS,
   );
   const code = backupCode;
-  const { seconds, expired, remainingMs } = useCountdown(deadline, onExpire);
+  const { seconds, expired, remainingMs } = useCountdown(deadline, () => {
+    onExpire?.();
+    if (expiresAt === undefined) {
+      setDeadline(Date.now() + QR_DURATION_MS);
+    }
+  });
 
   const clock = `00:${String(seconds).padStart(2, "0")}`;
   const progress = Math.max(
@@ -253,26 +258,6 @@ function Tile({
       <div className="lp-tile-visual">{visuals[item.id]}</div>
     </>
   );
-
-  if (item.id === "qr") {
-    return (
-      <motion.article
-        className={className}
-        initial={{ opacity: 0, y: 28 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{
-          duration: 2.2,
-          delay: (index % 3) * 0.08,
-          ease: [0.45, 0, 0.55, 1],
-          repeat: Infinity,
-          repeatType: "reverse",
-          repeatDelay: 0.6,
-        }}
-      >
-        {content}
-      </motion.article>
-    );
-  }
 
   const onMove = (e: PointerEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();

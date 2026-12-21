@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { headings, roles } from "../content";
@@ -16,7 +17,7 @@ export function Roles() {
       <Reveal>
         <div className="lp-tabs" role="tablist" aria-label="Peran pengguna">
           {roles.map((r) => (
-            <button
+            <Button variant="custom"
               key={r.id}
               type="button"
               role="tab"
@@ -30,7 +31,7 @@ export function Roles() {
                 <motion.span layoutId="lp-tab-pill" className="lp-tab-pill" />
               )}
               <span>{r.name}</span>
-            </button>
+            </Button>
           ))}
         </div>
 
