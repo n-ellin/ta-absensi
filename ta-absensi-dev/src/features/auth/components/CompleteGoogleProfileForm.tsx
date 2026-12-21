@@ -91,14 +91,14 @@ export function CompleteGoogleProfileForm() {
         </Button>
       ) : (mobile || serverError) && (
         <div className="text-center">
-          <button
+          <Button variant="custom"
             type="button"
             className="btn btn-link p-0 border-0 auth-card-form__link"
             onClick={handleBackToLogin}
             disabled={isSubmitting}
           >
             Gunakan akun Google lain
-          </button>
+          </Button>
         </div>
       )}
     </form>

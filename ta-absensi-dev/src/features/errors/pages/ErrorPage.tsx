@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { useNavigate, useParams } from "react-router-dom";
 import { ErrorIllustration } from "../components/ErrorIllustration";
 
@@ -158,7 +159,7 @@ export const ErrorPage = ({
             {content.description}
           </p>
 
-          <button
+          <Button variant="custom"
             type="button"
             onClick={() => navigate(content.actionTo)}
             className="group mt-10 inline-flex items-center gap-4 rounded-full! bg-[#282333] py-2 pl-7 pr-2 text-sm font-medium tracking-wide text-white shadow-[0_6px_18px_-8px_rgba(40,35,51,0.5)] transition-all duration-300 ease-out hover:gap-5 hover:shadow-[0_14px_30px_-10px_rgba(40,35,51,0.55)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A47745] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5EFEF] sm:text-base"
@@ -179,7 +180,7 @@ export const ErrorPage = ({
                 />
               </svg>
             </span>
-          </button>
+          </Button>
         </div>
 
         {/* Illustration column */}

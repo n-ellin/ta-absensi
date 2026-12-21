@@ -110,7 +110,7 @@ export function VerifyOtpForm({ email, change, onBack, onVerified }: VerifyOtpFo
             Kirim ulang kode dalam {formatCountdown(secondsLeft)}
           </span>
         ) : (
-          <button
+          <Button variant="custom"
             ref={resendRef}
             type="button"
             className="btn btn-link auth-form__link"
@@ -118,7 +118,7 @@ export function VerifyOtpForm({ email, change, onBack, onVerified }: VerifyOtpFo
             disabled={isResending || isSubmitting || isVerified}
           >
             {isResending ? "Mengirim..." : "Kirim ulang"}
-          </button>
+          </Button>
         )}
       </div>
 
