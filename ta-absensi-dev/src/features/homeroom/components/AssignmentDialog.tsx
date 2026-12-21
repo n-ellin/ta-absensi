@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { useEffect, useRef, useState } from "react";
 import { TriangleAlert, UserPlus, X } from "lucide-react";
 import { SearchBox } from "@/features/master-data/components/common";
@@ -46,7 +47,7 @@ export function AssignmentDialog({ dialog, close, save }: ReturnType<typeof useA
       <h2 id="hr-title">
         {confirm || remove ? <TriangleAlert size={20} /> : <UserPlus size={20} />}
         {action} {remove && position ? position : title}{confirm || remove ? "?" : ""}
-        <button className="hr-x" onClick={close} aria-label="Tutup"><X size={18} /></button>
+        <Button variant="custom" className="hr-x" onClick={close} aria-label="Tutup"><X size={18} /></Button>
       </h2>
       {remove || confirm ? <p>
         {remove ? "Hapus penugasan " + current + " sebagai " + title + "?"
@@ -58,26 +59,26 @@ export function AssignmentDialog({ dialog, close, save }: ReturnType<typeof useA
         <SearchBox value={query} onChange={v => { setQuery(v); select(undefined); setError(""); }}
           placeholder={position ? "Cari nama atau NISN siswa" : "Cari nama atau email staf"} />
         {selected ? <div className="hr-selected"><Person name={selected.nama} detail={selected.detail} />
-          <button className="hr-x" aria-label="Batalkan pilihan" onClick={() => select(undefined)}><X size={16} /></button>
+          <Button variant="custom" className="hr-x" aria-label="Batalkan pilihan" onClick={() => select(undefined)}><X size={16} /></Button>
         </div> : query.trim() && <div className="hr-options hr-enter">
           {!results.length && <p className="m-2">Tidak ada hasil pencarian.</p>}
-          {results.map(c => <button key={c.id} onClick={() => { select(c); setError(""); }}>
+          {results.map(c => <Button variant="custom" key={c.id} onClick={() => { select(c); setError(""); }}>
             <Person name={c.nama} detail={c.detail} />
-          </button>)}
+          </Button>)}
         </div>}
       </>}
       {error && <p role="alert" className="text-danger mt-2">{error}</p>}
       <footer>
         {current && !remove && !confirm && !position &&
-          <button className="md-btn md-btn--soft-danger me-auto" onClick={() => {
+          <Button variant="custom" className="md-btn md-btn--soft-danger me-auto" onClick={() => {
             select(undefined);
             setError("");
             setConfirm(true);
-          }}>Hapus Penugasan</button>}
-        <button className="md-btn md-btn--outline" onClick={close}>Batal</button>
-        <button className="md-btn md-btn--primary" disabled={saving || (!remove && !selected && !confirm)} onClick={submit}>
+          }}>Hapus Penugasan</Button>}
+        <Button variant="custom" className="md-btn md-btn--outline" onClick={close}>Batal</Button>
+        <Button variant="custom" className="md-btn md-btn--primary" disabled={saving || (!remove && !selected && !confirm)} onClick={submit}>
           {saving ? "Menyimpan..." : remove || confirm ? "Ya, " + action : "Simpan"}
-        </button>
+        </Button>
       </footer>
     </div>
   </dialog>;

@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { useState } from "react";
 import { Users, UserPlus, School, BriefcaseBusiness, Info } from "lucide-react";
 import { useHasRole } from "@/core/dummy/session";
@@ -39,7 +40,7 @@ export function Classroom() {
     { header: "Nama siswa", primary: true, render: s => <Person name={s.nama} /> },
     { header: "NISN", render: s => s.nisn },
     inviting ? { header: "Aksi", render: s =>
-      <button className="md-btn md-btn--primary md-btn--sm" onClick={() => add(s)}><UserPlus size={14} /> Undang</button> }
+      <Button variant="custom" className="md-btn md-btn--primary md-btn--sm" onClick={() => add(s)}><UserPlus size={14} /> Undang</Button> }
       : { header: "Posisi", badge: true, render: s => positionOf(s) ?
         <span className="hr-pill">{positionOf(s)}</span> : null },
   ] : [
@@ -54,9 +55,9 @@ export function Classroom() {
       <p>{wali ? "Kelola anggota dan Siswa Inti kelas Anda." : "Lihat informasi kelas dan teman sekelas Anda."}</p>
     </header>
     {wali && <div className="md-tabs">
-      {tabs.map((label, index) => <button key={label} aria-pressed={tab === index}
+      {tabs.map((label, index) => <Button variant="custom" key={label} aria-pressed={tab === index}
         className={"md-tab" + (tab === index ? " is-active" : "")}
-        onClick={() => { if (index !== tab) { setTab(index); setQuery(""); } }}>{label}</button>)}
+        onClick={() => { if (index !== tab) { setTab(index); setQuery(""); } }}>{label}</Button>)}
     </div>}
     <ListState sim={sim} entity={wali ? tabs[tab] : "kelas"}>
       <div key={tab} className="md-page hr-enter">

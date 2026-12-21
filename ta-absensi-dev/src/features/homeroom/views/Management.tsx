@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -43,10 +44,10 @@ export function Management() {
     { header: "Siswa Inti Terisi", render: k => <Progress count={k.count} /> },
   ];
   if (admin) columns.push({ header: "Aksi", render: k =>
-    <button className="md-btn md-btn--outline md-btn--sm" disabled={!editable || !k.aktif}
+    <Button variant="custom" className="md-btn md-btn--outline md-btn--sm" disabled={!editable || !k.aktif}
       title={!editable || !k.aktif ? "Kelas atau tahun ajaran tidak aktif" : undefined} onClick={() => edit(k)}>
       {k.waliKelas ? <><Pencil size={14} /> Ubah</> : <><UserPlus size={14} /> Tetapkan</>}
-    </button> });
+    </Button> });
 
   return <section className="md-page hr-page">
     <header><h1>Manajemen Wali Kelas {!editable && <span className="hr-pill"><LockKeyhole size={12} /> Hanya lihat</span>}</h1>

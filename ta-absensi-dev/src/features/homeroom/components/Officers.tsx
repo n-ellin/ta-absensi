@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { Crown, Pencil, Shield, UserMinus, UserPlus } from "lucide-react";
 import type { Siswa } from "@/features/master-data/data/store";
 import { positions } from "../types/homeroom";
@@ -27,9 +28,9 @@ export function Officers({ members }: { members: Siswa[] }) {
         </div>
         <div className="hr-line">
           {holder ? <>
-            <button className="md-btn md-btn--outline" onClick={() => edit()}><Pencil size={15} /> Ubah</button>
-            <button className="md-btn md-btn--soft-danger" onClick={() => edit(true)}><UserMinus size={15} /> Cabut Posisi</button>
-          </> : <button className="md-btn md-btn--primary" onClick={() => edit()}><UserPlus size={15} /> Tetapkan</button>}
+            <Button variant="custom" className="md-btn md-btn--outline" onClick={() => edit()}><Pencil size={15} /> Ubah</Button>
+            <Button variant="custom" className="md-btn md-btn--soft-danger" onClick={() => edit(true)}><UserMinus size={15} /> Cabut Posisi</Button>
+          </> : <Button variant="custom" className="md-btn md-btn--primary" onClick={() => edit()}><UserPlus size={15} /> Tetapkan</Button>}
         </div>
       </article>;
     })}
