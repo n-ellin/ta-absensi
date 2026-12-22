@@ -25,6 +25,7 @@ import {
 } from "@/core/config/navigation";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useLogout } from "@/features/auth/hooks/useLogout";
+import { useProfileSync } from "@/features/auth/hooks/useProfileSync";
 import { Toaster } from "@/components/ui/Toast";
 import { usePresence } from "@/hooks/usePresence";
 import "./MainLayout.css";
@@ -59,6 +60,7 @@ const LayoutContent = ({
 }: MainLayoutProps) => {
   const { user } = useAuth();
   const { handleLogout, isLoggingOut } = useLogout();
+  useProfileSync();
   const location = useLocation();
 
   const [mobileOpen, setMobileOpen] = useState(false);

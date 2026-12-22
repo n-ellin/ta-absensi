@@ -101,8 +101,9 @@ api.interceptors.response.use(
     }
 
     // Server mati / gangguan jaringan / 5xx → halaman error
-    const isNotificationFeed = original?.method === "get" && original.url === "/notifications";
-    if (!isNotificationFeed && (!error.response || (status ?? 0) >= 500)) {
+    // Permintaan latar belakang tidak boleh melempar pengguna keluar dari halaman yang sedang dibuka.
+    const isBackground = original?.method === "get" && /^\/(notifications|auth\/me$|reports\/export\/\d+$)/.test(original.url ?? "");
+    if (!isBackground && (!error.response || (status ?? 0) >= 500)) {
       redirectTo(status === 503 ? "/error/503" : "/error/500");
     }
 
