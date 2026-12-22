@@ -99,6 +99,16 @@ export const accountService = {
     return { items: items.map(mapUser), meta };
   },
 
+  /** Peran yang boleh diberikan Admin; siswa dan wali kelas diatur di tempat lain. */
+  async listAssignableRoles(): Promise<{ role: Role; label: string; description?: string }[]> {
+    const res = await api.get<
+      ApiEnvelope<{ roles: { name: Role; label: string; assignable: boolean; description?: string }[] }>
+    >("/roles");
+    return res.data.data.roles
+      .filter((r) => r.assignable)
+      .map((r) => ({ role: r.name, label: r.label, description: r.description }));
+  },
+
   async getById(id: string): Promise<Account> {
     const res = await api.get<ApiEnvelope<UserApiItem>>(`/users/${id}`);
     return mapUser(res.data.data);

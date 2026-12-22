@@ -1,3 +1,4 @@
+import { isAxiosError } from "axios";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { create } from "zustand";
@@ -7,6 +8,7 @@ import { usePaged } from "@/features/master-data/components/common";
 import type { Account } from "../types";
 import { accounts } from "../data";
 import { accountService } from "../services/accountService";
+import { useRoles } from "./useRoles";
 
 type Directory = {
   rows: Account[];
@@ -16,6 +18,7 @@ type Directory = {
   fetchAll: (token: string | null) => Promise<void>;
   save: (account: Account) => void;
   remove: (id: string) => void;
+  refresh: (id: string) => Promise<void>;
 };
 
 export const useAccounts = create<Directory>((set, get) => ({
@@ -32,8 +35,13 @@ export const useAccounts = create<Directory>((set, get) => ({
     if (get().loading) return;
     set({ loading: true, error: null });
     try {
-      const { items } = await accountService.list({ page: 1, limit: 100 });
-      set({ rows: items, loading: false, error: null, loadedForToken: token });
+      const rows: Account[] = [];
+      for (let page = 1; ; page++) {
+        const { items, meta } = await accountService.list({ page, limit: 100, include_archived: true });
+        rows.push(...items);
+        if (page >= (meta?.total_pages ?? 1)) break;
+      }
+      set({ rows, loading: false, error: null, loadedForToken: token });
     } catch {
       set({ loading: false, error: "Gagal memuat daftar akun" });
     }
@@ -46,6 +54,20 @@ export const useAccounts = create<Directory>((set, get) => ({
     })),
   remove: (id) =>
     set(({ rows }) => ({ rows: rows.filter((a) => a.id !== id) })),
+  refresh: async (id) => {
+    const token = useAuthStore.getState().token;
+    // Daftar dimuat lebih dulu supaya tidak menimpa detail yang lebih baru.
+    await Promise.all([
+      useRoles.getState().load(),
+      get().loadedForToken !== token && get().fetchAll(token),
+    ]);
+    try {
+      get().save(await accountService.getById(id));
+    } catch (err) {
+      if (!isAxiosError(err) || err.response?.status !== 404) throw err;
+      get().remove(id);
+    }
+  },
 }));
 
 export function useAccount() {
@@ -66,7 +88,7 @@ export function useAccount() {
     !!account?.active &&
     account.roles.includes("admin") &&
     !directory.rows.some(
-      (a) => a.id !== id && a.active && a.roles.includes("admin"),
+      (a) => a.id !== id && a.active && !a.archived && a.roles.includes("admin"),
     );
   return { ...directory, account, self, lastAdmin, id };
 }

@@ -95,7 +95,8 @@ export function AccountDialogs({
                       <ul className="mb-0 ps-3">
                         {f.roles.map((r) => (
                           <li key={r}>
-                            {labels[r]}: {access[r as keyof typeof access]}
+                            {labels[r] ?? r}
+                            {access[r as keyof typeof access] && ": " + access[r as keyof typeof access]}
                           </li>
                         ))}
                       </ul>

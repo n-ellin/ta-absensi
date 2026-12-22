@@ -1,11 +1,15 @@
 import type { RouteObject } from "react-router-dom";
 import { RoleGuard } from "@/core/routes/RoleGuard";
+import { DetailGate } from "@/features/master-data/components/common";
+import { useAccounts } from "./hooks/useAccounts";
 import { base } from "./types";
 import "./accounts.css";
 
 const form = async () => ({
   Component: (await import("./pages/AccountForm")).AccountForm,
 });
+
+const loadAccount = (id: string) => useAccounts.getState().refresh(id);
 
 const routes: RouteObject[] = [
   {
@@ -26,11 +30,18 @@ const routes: RouteObject[] = [
       { path: "tambah", lazy: form },
       {
         path: ":id",
-        lazy: async () => ({
-          Component: (await import("./pages/AccountDetail")).AccountDetail,
-        }),
+        lazy: async () => {
+          const { AccountDetail } = await import("./pages/AccountDetail");
+          return { element: <DetailGate load={loadAccount}><AccountDetail /></DetailGate> };
+        },
       },
-      { path: ":id/ubah", lazy: form },
+      {
+        path: ":id/ubah",
+        lazy: async () => {
+          const { AccountForm } = await import("./pages/AccountForm");
+          return { element: <DetailGate load={loadAccount}><AccountForm /></DetailGate> };
+        },
+      },
     ],
   },
 ];

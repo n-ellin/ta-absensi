@@ -7,11 +7,11 @@ import { accountService } from "../services/accountService";
 import {
   base,
   isStudent,
-  staffRoles,
   type Account,
   type AccountAction,
 } from "../types";
 import { useAccount } from "./useAccounts";
+import { isAssignable } from "./useRoles";
 
 export function useAccountActions(
   a: Account,
@@ -27,13 +27,13 @@ export function useAccountActions(
   const [reason, setReason] = useState("");
   const [email, setEmail] = useState("");
   const [roles, setRoles] = useState(
-    a.roles.filter((r) => staffRoles.includes(r)),
+    a.roles.filter(isAssignable),
   );
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState("");
   const student = isStudent(a);
   const revoked = a.roles.filter(
-    (r) => staffRoles.includes(r) && !roles.includes(r),
+    (r) => isAssignable(r) && !roles.includes(r),
   );
   async function submit() {
     if (!account || sim === "noaccount")
@@ -56,7 +56,7 @@ export function useAccountActions(
         );
       if (!roles.length) return setError("Akun harus memiliki minimal 1 peran");
       if (revoked.length && !confirm) return setConfirm(true);
-      const nextRoles = [...roles, ...a.roles.filter((r) => !staffRoles.includes(r))];
+      const nextRoles = [...roles, ...a.roles.filter((r) => !isAssignable(r))];
       if (demo) {
         save({ ...a, roles: nextRoles });
       } else {
