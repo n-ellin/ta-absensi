@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/Button";
 import { useEffect, useState, type CSSProperties } from "react";
 import api from "@/core/api/api";
 import { normalizeRoles, ROLE_LABEL } from "@/core/dummy/session";
+import { dateString } from "@/features/reporting/shared";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { needsWebOnlyNotice } from "@/features/auth/utils/deviceInfo";
 import { Badge, Shortcuts } from "./Widgets";
@@ -21,8 +22,9 @@ interface Summary {
 
 interface ScheduleItem {
   id: number | string;
-  subject_name?: string;
-  class_name?: string;
+  subject?: { name: string };
+  class?: { name: string };
+  activity_name?: string | null;
   start_time?: string;
   end_time?: string;
 }
@@ -35,10 +37,10 @@ interface ActivityItem {
 }
 
 interface MySummary {
-  present?: number;
-  sick?: number;
-  permission?: number;
-  alpha?: number;
+  hadir: number;
+  sakit: number;
+  izin: number;
+  alpha: number;
 }
 
 export function DashboardSummary() {
@@ -62,7 +64,7 @@ export function DashboardSummary() {
   useEffect(() => {
     if (!summary) return;
     const controller = new AbortController();
-    const today = new Date().toISOString().slice(0, 10);
+    const today = dateString(new Date());
     const hasPersonal = roles.some(r => r === "guru_mapel" || r === "wali_kelas" || r === "siswa" || r === "siswa_inti");
     if (hasPersonal) {
       api.get<{ data: { items?: ScheduleItem[] } | ScheduleItem[] }>("/schedules", {
@@ -75,7 +77,7 @@ export function DashboardSummary() {
       }).catch(() => {});
     }
     api.get<{ data: { items?: ActivityItem[] } | ActivityItem[] }>("/school-activities", {
-      params: { limit: 5 },
+      params: { date_from: today, date_to: today, limit: 5 },
       signal: controller.signal,
     }).then(({ data }) => {
       if (controller.signal.aborted) return;
@@ -83,8 +85,11 @@ export function DashboardSummary() {
       setActivities(Array.isArray(d) ? d : (d?.items ?? []));
     }).catch(() => {});
     if (roles.some(r => r === "siswa" || r === "siswa_inti")) {
-      api.get<{ data: MySummary }>("/reports/my-summary", { signal: controller.signal })
-        .then(({ data }) => { if (!controller.signal.aborted) setMySummary(data.data); })
+      // /reports/my-summary khusus guru; ringkasan siswa ikut di daftar absensinya.
+      api.get<{ data: { summary: MySummary } }>("/attendances", {
+        params: { preset: "this_month", limit: 1 }, signal: controller.signal,
+      })
+        .then(({ data }) => { if (!controller.signal.aborted) setMySummary(data.data.summary); })
         .catch(() => {});
     }
     return () => controller.abort();
@@ -112,17 +117,17 @@ export function DashboardSummary() {
       </section>;
     })}</div>
     {mySummary && <div className="db-metrics">
-      <section className="db-card db-metric"><header>Hadir</header><strong className="db-value">{mySummary.present ?? 0}</strong></section>
-      <section className="db-card db-metric"><header>Sakit</header><strong className="db-value">{mySummary.sick ?? 0}</strong></section>
-      <section className="db-card db-metric"><header>Izin</header><strong className="db-value">{mySummary.permission ?? 0}</strong></section>
-      <section className="db-card db-metric"><header>Alpa</header><strong className="db-value">{mySummary.alpha ?? 0}</strong></section>
+      <section className="db-card db-metric"><header>Hadir bulan ini</header><strong className="db-value">{mySummary.hadir}</strong></section>
+      <section className="db-card db-metric"><header>Sakit bulan ini</header><strong className="db-value">{mySummary.sakit}</strong></section>
+      <section className="db-card db-metric"><header>Izin bulan ini</header><strong className="db-value">{mySummary.izin}</strong></section>
+      <section className="db-card db-metric"><header>Alpa bulan ini</header><strong className="db-value">{mySummary.alpha}</strong></section>
     </div>}
     {schedules.length > 0 && <section className="db-card">
       <header>Jadwal Hari Ini</header>
-      <ul className="db-list">{schedules.map(s => <li key={s.id}>{s.subject_name ?? "Jadwal"} {s.class_name ? `(${s.class_name})` : ""} {s.start_time ? `· ${s.start_time}` : ""}</li>)}</ul>
+      <ul className="db-list">{schedules.map(s => <li key={s.id}>{s.activity_name ?? s.subject?.name ?? "Jadwal"} {s.class ? `(${s.class.name})` : ""} {s.start_time ? `· ${s.start_time}` : ""}</li>)}</ul>
     </section>}
     {activities.length > 0 && <section className="db-card">
-      <header>Kegiatan Sekolah</header>
+      <header>Kegiatan Sekolah Hari Ini</header>
       <ul className="db-list">{activities.map(a => <li key={a.id}>{a.name ?? a.title ?? "Kegiatan"}</li>)}</ul>
     </section>}
     {links.length > 0 && <Shortcuts items={[...new Map(links.map(link => [link.label, link])).values()]} staggerOffset={3} />}

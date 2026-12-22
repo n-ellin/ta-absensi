@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useSessionRoles, type Role } from "@/core/dummy/session";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import { useMaster, KELAS_SAYA_ID } from "@/features/master-data/data/store";
+import { currentClassId, useMaster, useMasterSync } from "@/features/master-data/data/store";
 import type { CardKey, DashboardState, StaffRole } from "../types";
 
 const order: Role[] = [
@@ -26,9 +26,9 @@ export function useDashboard() {
       session.includes(r) && !(r === "siswa" && session.includes("siswa_inti")),
   );
   const year = useMaster((s) => s.tahun.find((t) => t.aktif));
-  const group = useMaster((s) =>
-    s.kelas.find((k) => k.id === KELAS_SAYA_ID && k.aktif),
-  );
+  useMasterSync();
+  const classId = useMaster(currentClassId);
+  const group = useMaster((s) => s.kelas.find((k) => k.id === classId && k.aktif));
   const [params, setParams] = useSearchParams();
   const mode = params.get("state") ?? "";
   const [now, setNow] = useState(() => new Date());
