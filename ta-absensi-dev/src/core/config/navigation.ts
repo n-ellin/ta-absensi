@@ -1,3 +1,4 @@
+import { needsWebOnlyNotice } from "@/features/auth/utils/deviceInfo";
 import type { LucideIcon } from "lucide-react";
 import {
   Activity,
@@ -369,7 +370,7 @@ export function hasAnyRole(
   allowedRoles: readonly RoleCode[],
 ): boolean {
   if (!userRoles?.length) return false;
-  return userRoles.some((r) => allowedRoles.includes(r as RoleCode));
+  return userRoles.some((r) => allowedRoles.includes(r as RoleCode) && !needsWebOnlyNotice([r], navigator));
 }
 
 export function getNavigationForRoles(userRoles?: string[]): NavGroup[] {

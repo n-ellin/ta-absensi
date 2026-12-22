@@ -1,3 +1,4 @@
+import { needsWebOnlyNotice } from "@/features/auth/utils/deviceInfo";
 import { useMemo } from "react";
 import { useAuthStore } from "@/core/store/authStore";
 
@@ -25,7 +26,7 @@ export function normalizeRoles(raw?: string[] | null): Role[] {
 
 export function useSessionRoles(): Role[] {
   const raw = useAuthStore((s) => s.user?.roles);
-  return useMemo(() => normalizeRoles(raw), [raw]);
+  return useMemo(() => normalizeRoles(raw).filter(role => !needsWebOnlyNotice([role], navigator)), [raw]);
 }
 
 export function useHasRole(...allowed: Role[]): boolean {

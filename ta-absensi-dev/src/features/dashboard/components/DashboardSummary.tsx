@@ -3,6 +3,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import api from "@/core/api/api";
 import { normalizeRoles, ROLE_LABEL } from "@/core/dummy/session";
 import { useAuth } from "@/features/auth/hooks/useAuth";
+import { needsWebOnlyNotice } from "@/features/auth/utils/deviceInfo";
 import { Badge, Shortcuts } from "./Widgets";
 import { homeroomLinks, staffLinks, studentLinks, teacherLinks, upload } from "../data";
 
@@ -56,7 +57,7 @@ export function DashboardSummary() {
     return () => controller.abort();
   }, [attempt]);
 
-  const roles = normalizeRoles(summary?.active_roles);
+  const roles = normalizeRoles(summary?.active_roles).filter(role => !needsWebOnlyNotice([role], navigator));
 
   useEffect(() => {
     if (!summary) return;
@@ -105,7 +106,7 @@ export function DashboardSummary() {
     {summary?.today_holiday && <div className="db-holiday db-blue">Hari libur: {summary.today_holiday.name}</div>}
     {summary && !roles.length && <p>Akun belum memiliki peran. Hubungi admin sekolah.</p>}
     <div className="db-metrics">{(Object.keys(labels) as (keyof typeof labels)[]).map((key, index) => {
-      const value = summary?.staff_summary?.[key];
+      const value = roles.some(role => role === "admin" || role.startsWith("waka_")) ? summary?.staff_summary?.[key] : undefined;
       return value != null && <section className="db-card db-metric" key={key} style={{ "--stagger-index": index } as CSSProperties}>
         <header>{labels[key]}</header><strong className="db-value">{value}</strong>
       </section>;

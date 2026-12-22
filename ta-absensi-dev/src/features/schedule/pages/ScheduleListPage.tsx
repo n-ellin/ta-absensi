@@ -31,11 +31,11 @@ export default function ScheduleListPage() {
   const roles = user?.roles;
 
   const canManage = hasAnyRole(roles, [ROLES.ADMIN, ROLES.WAKA_KURIKULUM]);
-  const canImport = canManage;
-  const canBulkDelete = canManage;
+  const canImport = hasAnyRole(roles, [ROLES.ADMIN]);
+  const canBulkDelete = hasAnyRole(roles, [ROLES.ADMIN]);
   const canAddActivity = canManage;
   const canRowEdit = canManage;
-  const canRowDelete = canManage;
+  const canRowDelete = hasAnyRole(roles, [ROLES.ADMIN]);
   const canBulkConvert = canManage;
   const canRowActions = canRowEdit || canRowDelete;
 

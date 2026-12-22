@@ -1,3 +1,4 @@
+import { needsWebOnlyNotice } from "@/features/auth/utils/deviceInfo";
 import { StateBox } from "@/components/ui/StateBox";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
@@ -42,6 +43,7 @@ type Job = {
   created_at: string;
   is_expired: boolean;
   download_url?: string;
+  platform_scope?: string;
   rows?: (string | number)[][];
 };
 function sample(
@@ -170,7 +172,9 @@ export default function Reports() {
       );
     dates(dateString(from), dateString(now));
   }
+  const mobile = needsWebOnlyNotice(["admin"], navigator);
   async function download(job?: Job) {
+    if (mobile && (integrated || job?.platform_scope === "web_only")) return;
     setBusy(true);
     try {
       if (demo) {
@@ -238,7 +242,7 @@ export default function Reports() {
           </Button>
           <Button
             variant="primary"
-            disabled={busy || !keys.some(hasData)}
+            disabled={busy || (mobile && integrated) || !keys.some(hasData)}
             onClick={() => download()}
           >
             {integrated
@@ -274,7 +278,7 @@ export default function Reports() {
                 {(j.download_url || j.rows) && (
                   <Button
                     variant="outline"
-                    disabled={busy || j.is_expired}
+                    disabled={busy || j.is_expired || (mobile && j.platform_scope === "web_only")}
                     onClick={() => download(j)}
                   >
                     Unduh

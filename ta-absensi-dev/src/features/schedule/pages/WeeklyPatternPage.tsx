@@ -40,7 +40,7 @@ export default function WeeklyPatternPage() {
   const roles = user?.roles;
 
   const canManage = hasAnyRole(roles, [ROLES.ADMIN, ROLES.WAKA_KURIKULUM]);
-  const canImport = canManage;
+  const canImport = hasAnyRole(roles, [ROLES.ADMIN]);
   const canAdd = canManage;
   const canEdit = canManage;
   const canToggle = canManage;

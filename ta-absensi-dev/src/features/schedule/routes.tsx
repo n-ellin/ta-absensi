@@ -32,7 +32,7 @@ const scheduleRoutes: RouteObject[] = [
   ),
   guard(
     "/jadwal/daftar/import",
-    [ROLES.ADMIN, ROLES.WAKA_KURIKULUM],
+    [ROLES.ADMIN],
     <ImportSchedulePage />,
   ),
   guard(
