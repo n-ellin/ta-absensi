@@ -14,8 +14,7 @@ import { canUploadPermissionLetter } from '../utils/roles';
 
 export default function PermissionLetterPage() {
   const { user } = useAuth();
-  const role = user?.roles?.[0] ?? '';
-  const canUpload = canUploadPermissionLetter(role);
+  const canUpload = user?.roles.some(canUploadPermissionLetter) ?? false;
   const today = new Date().toISOString().slice(0, 10);
   const [filter, setFilter] = useState<PermissionLetterListFilter>({ page: 1, limit: 20 });
   const [data, setData] = useState<PermissionLetterListResponse | null>(null);

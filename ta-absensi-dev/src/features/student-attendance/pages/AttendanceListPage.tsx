@@ -4,8 +4,8 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { Input } from "@/components/ui/Input";
 import { Table } from "@/components/ui/Table";
 import { Button } from "@/components/ui/Button";
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { Alert } from '@/components/ui/Alert';
 import { Modal } from '@/components/ui/Modal/Modal';
 import { useToast } from '@/components/ui/Toast';
@@ -13,8 +13,8 @@ import { useAttendanceList } from '../hooks/useAttendanceList';
 import { formatDateId, formatTime, getErrorMessage, STATUS_BADGE_CLASS, STATUS_LABEL } from '../utils';
 import type { AttendanceStatus, StudentAttendanceResponse } from '../interface';
 import { StudentAttendanceService } from '../services/studentAttendanceService';
-import { useAuth } from '@/features/auth/hooks/useAuth';
-import { canEditAttendance } from '../utils/roles';
+
+import { useSessionRoles } from '@/core/dummy/session';
 
 const STATUS_OPTIONS: Array<{ value: '' | AttendanceStatus; label: string }> = [
   { value: '', label: 'Semua Status' },
@@ -26,9 +26,12 @@ const STATUS_OPTIONS: Array<{ value: '' | AttendanceStatus; label: string }> = [
 ];
 
 export default function AttendanceListPage() {
-  const { user } = useAuth();
-  const role = user?.roles?.[0] ?? '';
-  const canEdit = canEditAttendance(role);
+  const roles = useSessionRoles();
+  const { pathname } = useLocation();
+  const schoolView = pathname === "/absensi-siswa" || (pathname === "/attendance" && roles.some(r => r === "admin" || r.startsWith("waka_")));
+  const canEdit = schoolView
+    ? roles.includes("admin") || roles.includes("waka_kurikulum")
+    : roles.includes("guru_mapel") || roles.includes("wali_kelas");
   const today = new Date().toISOString().slice(0, 10);
   const { filter, setFilter, data, loading, error, reload } = useAttendanceList({ page: 1, limit: 20, date: today });
   const [editing, setEditing] = useState<StudentAttendanceResponse | null>(null);
@@ -69,11 +72,7 @@ export default function AttendanceListPage() {
     }
   };
 
-  const title = useMemo(() => {
-    if (role === 'wali_kelas') return 'Absensi Kelas';
-    if (role === 'guru_mapel') return 'Absensi Siswa';
-    return 'Absensi Siswa';
-  }, [role]);
+  const title = !schoolView && roles.includes("wali_kelas") ? "Absensi Kelas" : "Absensi Siswa";
 
   return (
     <div className="d-flex flex-column gap-3">

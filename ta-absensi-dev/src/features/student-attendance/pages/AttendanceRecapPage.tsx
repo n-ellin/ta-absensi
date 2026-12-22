@@ -8,7 +8,7 @@ import { Link } from 'react-router-dom';
 import { Alert } from '@/components/ui/Alert';
 import { useAttendanceRecap } from '../hooks/useAttendanceRecap';
 import { formatPercent } from '../utils';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useSessionRoles } from '@/core/dummy/session';
 
 function defaultRange() {
   const now = new Date();
@@ -18,9 +18,8 @@ function defaultRange() {
 }
 
 export default function AttendanceRecapPage() {
-  const { user } = useAuth();
-  const role = user?.roles?.[0] ?? '';
-  const canSeeClassFilter = role !== 'wali_kelas'; // wali_kelas auto-scoped backend; still allow manual but backend will enforce
+  const roles = useSessionRoles();
+  const canSeeClassFilter = roles.some(r => r === "guru_mapel" || r === "admin" || r.startsWith("waka_"));
   const range = defaultRange();
   const { filter, setFilter, data, loading, exporting, error, exportExcel } = useAttendanceRecap({
     page: 1, limit: 20, date_from: range.from, date_to: range.to,
