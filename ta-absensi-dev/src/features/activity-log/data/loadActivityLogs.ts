@@ -14,10 +14,10 @@ interface AuditRecord {
   payload?: Record<string, unknown>;
 }
 
-const categories: Record<string, string> = {
+export const categories: Record<string, string> = {
   akun_role: "Akun & Role", data_master: "Data Master", jadwal_kegiatan: "Jadwal, Hari Libur & Kegiatan",
   absensi_siswa: "Absensi Siswa", kehadiran_guru: "Kehadiran Guru", jurnal_mengajar: "Jurnal Mengajar",
-  absensi_kegiatan: "Absensi Kegiatan", kelas_wali_kelas: "Perwalian", rekap_export: "Rekap & Export", notifikasi: "Notifikasi",
+  absensi_kegiatan: "Absensi Kegiatan", kelas_wali_kelas: "Perwalian", migrasi_tahun_ajaran: "Migrasi Tahun Ajaran", rekap_export: "Rekap & Export", notifikasi: "Notifikasi",
 };
 
 function toItem(row: AuditRecord): ActivityLogItem {
@@ -46,17 +46,35 @@ function toItem(row: AuditRecord): ActivityLogItem {
   };
 }
 
-export async function loadActivityLogs(signal: AbortSignal) {
-  const records = new Map<number, ActivityLogItem>();
-  let page = 1;
-  let pages: number;
-  do {
-    const response = await api.get<{ data: { items: AuditRecord[]; meta: { total_pages: number } } }>(
-      "/activity-logs", { params: { page, limit: 100 }, signal },
-    );
-    for (const record of response.data.data.items ?? []) records.set(record.id, toItem(record));
-    pages = response.data.data.meta.total_pages;
-    page++;
-  } while (page <= pages);
-  return [...records.values()];
+async function fetchPage(epic: string | undefined, page: number, limit: number, signal: AbortSignal) {
+  const response = await api.get<{ data: { items: AuditRecord[] | null; meta: { total: number; total_pages: number } } }>(
+    "/activity-logs", { params: { epic_source: epic, page, limit }, signal },
+  );
+  const { items, meta } = response.data.data;
+  return { items: (items ?? []).map(toItem), meta };
+}
+
+export async function loadActivityLog(id: string) {
+  const response = await api.get<{ data: AuditRecord }>(`/activity-logs/${id}`);
+  return toItem(response.data.data);
+}
+
+export async function loadActivityPage(epic: string | undefined, page: number, limit: number, signal: AbortSignal) {
+  const { items, meta } = await fetchPage(epic, page, limit, signal);
+  return { items, total: meta.total };
+}
+
+/**
+ * Dipakai saat filter pengguna/tanggal aktif, karena BE belum punya parameternya.
+ * shortcut: menelusuri log terbaru sampai dateFrom, ganti saat BE menerima actor_user_id/date_from/date_to.
+ */
+export async function loadActivityLogs(epic: string | undefined, dateFrom: string, signal: AbortSignal) {
+  const records = new Map<string, ActivityLogItem>();
+  for (let page = 1; ; page++) {
+    const { items, meta } = await fetchPage(epic, page, 100, signal);
+    for (const item of items) records.set(item.id, item);
+    const oldest = items[items.length - 1];
+    if (!oldest || page >= meta.total_pages || (dateFrom && oldest.isoDate < dateFrom)) break;
+  }
+  return { items: [...records.values()], total: records.size };
 }

@@ -1,11 +1,14 @@
-import { useMemo, useState } from "react";
+import { isAxiosError } from "axios";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pagination } from "@/components/ui/Pagination";
 import { ActivityLogDetailPanel } from "../components/ActivityLogDetailPanel";
 import { ActivityLogFilterBar } from "../components/ActivityLogFilterBar";
 import { ActivityTypeBadge, ActorRoleBadge } from "../components/ActivityBadge";
 import { useData, useDemo } from "@/features/reporting/shared";
-import { loadActivityLogs } from "../data/loadActivityLogs";
-import { MOCK_ACTIVITY_LOGS } from "../data/mockActivityLogs";
+import { useAuthStore } from "@/core/store/authStore";
+import { useAccounts } from "@/features/accounts/hooks/useAccounts";
+import { categories, loadActivityLog, loadActivityLogs, loadActivityPage } from "../data/loadActivityLogs";
+import { ACTIVITY_TYPES, MOCK_ACTIVITY_LOGS } from "../data/mockActivityLogs";
 import type {
   ActivityActor,
   ActivityLogFilter,
@@ -28,15 +31,37 @@ export default function ActivityLogPage() {
   const [selectedLog, setSelectedLog] = useState<ActivityLogItem | null>(null);
 
   const demo = useDemo();
-  const result = useData(loadActivityLogs, !demo);
-  const logs = demo ? MOCK_ACTIVITY_LOGS : result.data;
+  const token = useAuthStore((s) => s.token);
+  const directory = useAccounts();
+  useEffect(() => {
+    if (!demo && directory.loadedForToken !== token) void directory.fetchAll(token);
+  }, [demo, token, directory.loadedForToken, directory.fetchAll]);
+
+  const epic = Object.keys(categories).find((key) => categories[key] === filter.type);
+  // Pengguna & tanggal belum bisa difilter server, jadi baru dimuat penuh saat dipakai.
+  const localFilter = filter.actorId !== "all" || !!filter.dateFrom || !!filter.dateTo;
+  const serverPage = localFilter ? 0 : currentPage;
+  const load = useCallback(
+    (signal: AbortSignal) => serverPage
+      ? loadActivityPage(epic, serverPage, PAGE_SIZE, signal)
+      : loadActivityLogs(epic, filter.dateFrom, signal),
+    [epic, serverPage, filter.dateFrom],
+  );
+  const result = useData(load, !demo);
+  const logs = demo ? MOCK_ACTIVITY_LOGS : result.data?.items;
+  const paged = !demo && !localFilter;
   const distinctActors = useMemo<ActivityActor[]>(() => {
     const map = new Map<string, ActivityActor>();
+    if (!demo) {
+      map.set("system", { id: "system", name: "Sistem", initials: "SYS", roleSnapshot: "—", accountStatus: "system" });
+      for (const { id, name } of directory.rows)
+        map.set(id, { id, name, initials: name.slice(0, 2), roleSnapshot: "—", accountStatus: "unknown" });
+    }
     for (const item of logs ?? []) {
       if (!map.has(item.actor.id)) map.set(item.actor.id, item.actor);
     }
     return Array.from(map.values());
-  }, [logs]);
+  }, [demo, directory.rows, logs]);
 
   const dateError = useMemo(() => {
     if (filter.dateFrom && filter.dateTo && filter.dateFrom > filter.dateTo) {
@@ -56,13 +81,13 @@ export default function ActivityLogPage() {
     });
   }, [logs, filter, dateError]);
 
-  const totalItems = filteredLogs.length;
+  const totalItems = paged ? (result.data?.total ?? 0) : filteredLogs.length;
   const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
 
   const paginatedLogs = useMemo(
-    () => filteredLogs.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
-    [filteredLogs, safePage],
+    () => paged ? filteredLogs : filteredLogs.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+    [paged, filteredLogs, safePage],
   );
 
   const handleFilterChange = (next: ActivityLogFilter) => {
@@ -73,6 +98,19 @@ export default function ActivityLogPage() {
   const handleResetFilter = () => {
     setFilter(INITIAL_FILTER);
     setCurrentPage(1);
+  };
+
+  // Panel langsung terbuka dengan data baris, lalu diganti data lengkap dari server.
+  const openLog = (item: ActivityLogItem) => {
+    const replace = (next: ActivityLogItem) =>
+      setSelectedLog((current) => (current?.id === item.id ? next : current));
+    setSelectedLog(item);
+    if (demo) return;
+    loadActivityLog(item.id).then(replace).catch((err) =>
+      replace({
+        ...item,
+        detailErrorState: isAxiosError(err) && err.response?.status === 404 ? "not_found" : "load_error",
+      }));
   };
 
   const startItem = totalItems === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
@@ -89,7 +127,7 @@ export default function ActivityLogPage() {
       {result.error && <p role="alert">{result.error} <button onClick={result.retry}>Coba lagi</button></p>}
       {!logs && !result.error && <p role="status">Memuat log aktivitas…</p>}
       <ActivityLogFilterBar
-        types={[...new Set(logs?.map(item => item.type))]}
+        types={demo ? ACTIVITY_TYPES : Object.values(categories)}
         filter={filter}
         actors={distinctActors}
         onChange={handleFilterChange}
@@ -146,7 +184,7 @@ export default function ActivityLogPage() {
                       <button
                         type="button"
                         className="al-detail-btn"
-                        onClick={() => setSelectedLog(item)}
+                        onClick={() => openLog(item)}
                       >
                         Detail
                       </button>
@@ -175,6 +213,9 @@ export default function ActivityLogPage() {
       <ActivityLogDetailPanel
         item={selectedLog}
         onClose={() => setSelectedLog(null)}
+        onRetry={selectedLog?.detailErrorState === "load_error"
+          ? () => openLog({ ...selectedLog, detailErrorState: undefined })
+          : undefined}
       />
     </div>
   );
