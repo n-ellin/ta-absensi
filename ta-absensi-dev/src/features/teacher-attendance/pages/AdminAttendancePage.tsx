@@ -30,6 +30,7 @@ import { CorrectionModal, DetailDrawer, type ModalVariant } from "../components/
 import { PageHeader, StatusBadge } from "../components/parts";
 
 type ListState = "default" | "loading" | "empty" | "error";
+const STATUS_PARAM: Record<string, string> = { Hadir: "hadir", Pengganti: "guru_pengganti", "Tidak Hadir": "tidak_hadir" };
 type ExportState = "" | "preparing" | "empty" | "background" | "saved";
 
 export default function AdminAttendancePage() {
@@ -69,9 +70,15 @@ export default function AdminAttendancePage() {
   const [tick, setTick] = useState(0);
 
   const invalidRange = Boolean(period.start && period.end && period.start > period.end);
-  const [teachers,setTeachers] = useState<{value: string; label: string}[]>([]);
+  const [teachers,setTeachers] = useState<{value: string; label: string; aktif: boolean}[]>([]);
+  const [classes,setClasses] = useState<{value: string; label: string}[]>([]);
   const [versions,setVersions] = useState<Record<number, Attendance>>({});
-  const [slots,setSlots] = useState<Record<number, Schedule>>({});
+  // Sesi asli menyimpan ID pada filter guru/kelas; mode demo menyimpan nama.
+  const filterParams = useMemo(() => ({
+    teacher_id: teacher === "Semua" ? undefined : teacher,
+    class_id: cls === "Semua" ? undefined : cls,
+  }), [teacher, cls]);
+  const statusParam = STATUS_PARAM[status];
   useEffect(() => {
     if (demo || invalidRange) return;
     let active = true;
@@ -81,13 +88,14 @@ export default function AdminAttendancePage() {
       const schedules: Schedule[] = [];
       let from = period.start, to = period.end;
       for (let page = 1; active; page++) {
-        const data = await service.list({date_from: from || undefined, date_to: to || undefined, page, limit: 100});
+        const data = await service.list({...filterParams, status: statusParam, date_from: from || undefined, date_to: to || undefined, page, limit: 100});
         records.push(...(data.items ?? []));
         from = data.date_from; to = data.date_to;
         if (page >= data.meta.total_pages) break;
       }
-      for (let page = 1; active; page++) {
-        const data = await service.schedules({date_from: from, date_to: to, page});
+      // Jadwal hanya dibutuhkan untuk menemukan slot "Belum Tercatat".
+      for (let page = 1; active && !statusParam; page++) {
+        const data = await service.schedules({...filterParams, date_from: from, date_to: to, page});
         schedules.push(...(data.items ?? []));
         if (page >= data.meta.total_pages) break;
       }
@@ -103,28 +111,35 @@ export default function AdminAttendancePage() {
           confirmedAt: r?.confirmed_at, qrBy: r?.generated_by?.name};
       });
       if (active) {
-        setRows(rows); setNotes({}); setSlots(Object.fromEntries(byId)); setVersions(Object.fromEntries(records.map(r => [r.id,r])));
+        setRows(rows); setNotes({}); setVersions(Object.fromEntries(records.map(r => [r.id,r])));
         setPhase("default");
       }
     }
     load().catch(() => { if (active) setPhase("error"); });
     return () => { active = false; };
-  }, [demo, token, period.start, period.end, invalidRange, tick]);
+  }, [demo, token, period.start, period.end, invalidRange, tick, filterParams, statusParam]);
   useEffect(() => {
     if (demo) return;
     let active = true;
     masterDataService.listTeachers().then(items => {
-      if (active) setTeachers(items.filter(t => t.aktif).map(t => ({value: t.id,label: t.nama})));
-    }).catch(() => { if (active) toast("Gagal memuat pilihan guru pengganti", "danger"); });
+      if (active) setTeachers(items.map(t => ({value: t.id,label: t.nama,aktif: t.aktif})));
+    }).catch(() => { if (active) toast("Gagal memuat pilihan guru", "danger"); });
+    masterDataService.listClasses().then(items => {
+      if (active) setClasses(items.map(k => ({value: k.id,label: k.nama})));
+    }).catch(() => { if (active) toast("Gagal memuat pilihan kelas", "danger"); });
     return () => { active = false; };
   }, [demo,token,toast]);
   const teacherOptions = useMemo(
-    () => ["Semua", ...Array.from(new Set(rows.map((r) => r.scheduled)))],
-    [rows],
+    () => [{ value: "Semua", label: "Semua" }, ...(demo
+      ? Array.from(new Set(rows.map((r) => r.scheduled)), (value) => ({ value, label: value }))
+      : teachers)],
+    [demo, rows, teachers],
   );
   const classOptions = useMemo(
-    () => ["Semua", ...Array.from(new Set(rows.map((r) => r.cls)))],
-    [rows],
+    () => [{ value: "Semua", label: "Semua" }, ...(demo
+      ? Array.from(new Set(rows.map((r) => r.cls)), (value) => ({ value, label: value }))
+      : classes)],
+    [demo, rows, classes],
   );
 
   const visible = useMemo(
@@ -132,8 +147,8 @@ export default function AdminAttendancePage() {
       rows.filter(
         (r) =>
           (demo ? inAttendanceRange(r.date, period) : !invalidRange) &&
-          (teacher === "Semua" || r.scheduled === teacher) &&
-          (cls === "Semua" || r.cls === cls) &&
+          (!demo || teacher === "Semua" || r.scheduled === teacher) &&
+          (!demo || cls === "Semua" || r.cls === cls) &&
           (status === "Semua" || r.status === status) &&
           (!selfOnly || r.selfConfirm),
       ),
@@ -170,10 +185,8 @@ export default function AdminAttendancePage() {
     setExp("preparing");
     if (!demo) {
       try {
-        const slot = Object.values(slots);
         const blob = await service.exportXlsx({date_from: period.start || undefined, date_to: period.end || undefined,
-          teacher_id: slot.find(s => s.teacher?.name === teacher)?.teacher_id, class_id: slot.find(s => s.class?.name === cls)?.class_id,
-          status: status === "Semua" ? undefined : status === "Pengganti" ? "guru_pengganti" : status.toLowerCase().replace(/ /g,"_")});
+          ...filterParams, status: statusParam});
         const url = URL.createObjectURL(blob), link = document.createElement("a");
         link.href = url; link.download = "kehadiran-guru.xlsx"; link.click(); URL.revokeObjectURL(url); setExp("saved");
       } catch { setExp(""); toast("Gagal mengunduh rekap kehadiran", "danger"); }
@@ -252,7 +265,7 @@ export default function AdminAttendancePage() {
             filterLabel="Guru"
             value={teacher}
             onChange={setTeacher}
-            options={teacherOptions.map((value) => ({ value, label: value }))}
+            options={teacherOptions}
           />
 
           <Dropdown
@@ -260,7 +273,7 @@ export default function AdminAttendancePage() {
             filterLabel="Kelas"
             value={cls}
             onChange={setCls}
-            options={classOptions.map((value) => ({ value, label: value }))}
+            options={classOptions}
           />
 
           <Dropdown
@@ -475,7 +488,7 @@ export default function AdminAttendancePage() {
             setModal(null);
             setTick((t) => t + 1);
           }}
-          teachers={demo ? undefined : teachers}
+          teachers={demo ? undefined : teachers.filter(t => t.aktif)}
           onSave={async (st, reason, sub) => {
             if (!demo) {
               const payload = {status: st === "Pengganti" ? "guru_pengganti" : st === "Hadir" ? "hadir" : "tidak_hadir",

@@ -22,6 +22,7 @@ import { HISTORY_ROWS, type HistoryRow } from "../data/dummy";
 import { PageHeader, ScenarioPicker, StatusBadge, useStateParam } from "../components/parts";
 import { teacherAttendanceService } from "../services/teacherAttendanceService";
 
+const PAGE_SIZE = 10;
 const HIST_STATES = ["default", "loading", "empty", "error"] as const;
 const STATUS_FILTER = ["Semua", "Hadir", "Guru Pengganti", "Tidak Hadir"] as const;
 
@@ -36,7 +37,9 @@ export function HistoryPage() {
     end: demo ? "2026-12-08" : "",
   });
   const [dlState, setDlState] = useState<"idle" | "loading" | "empty" | "done">("idle");
-  const [apiRows, setApiRows] = useState<typeof HISTORY_ROWS>([]);
+  const [apiRows, setApiRows] = useState<HistoryRow[]>([]);
+  const [page, setPage] = useState(1);
+  const [meta, setMeta] = useState({ total: 0, total_pages: 1 });
 
   const [phase, setPhase] = useState<"default" | "loading" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
@@ -48,36 +51,35 @@ export function HistoryPage() {
     let active = true;
     setPhase("loading");
     async function load() {
-      const records: HistoryRow[] = [];
-      for (let page = 1; active; page++) {
-        const data = await teacherAttendanceService.list({
-          page, limit: 100, date_from: period.start || undefined,
-          date_to: period.end || undefined, status: filterStatus,
-        });
-        for (const item of data.items ?? []) {
-          const slot = item.schedule;
-          records.push({
-            date: slot?.date ?? "-", subject: slot?.subject?.name ?? "-", cls: slot?.class?.name ?? "-",
-            time: slot ? slot.start_time + " - " + slot.end_time : "-",
-            status: item.status === "hadir" ? "Hadir" : item.status === "guru_pengganti" ? "Guru Pengganti" : "Tidak Hadir",
-            role: item.status === "guru_pengganti" ? "Menggantikan " + (item.scheduled_teacher?.name ?? "-") : "Guru terjadwal",
-            note: item.keterangan ?? "-", selfConfirm: item.is_self_confirmed,
-          });
-        }
-        if (page >= data.meta.total_pages) break;
-      }
-      if (active) { setApiRows(records); setPhase("default"); }
+      const data = await teacherAttendanceService.list({
+        page, limit: PAGE_SIZE, date_from: period.start || undefined,
+        date_to: period.end || undefined, status: filterStatus,
+      });
+      const records = (data.items ?? []).map((item): HistoryRow => {
+        const slot = item.schedule;
+        return {
+          date: slot?.date ?? "-", subject: slot?.subject?.name ?? "-", cls: slot?.class?.name ?? "-",
+          time: slot ? slot.start_time + " - " + slot.end_time : "-",
+          status: item.status === "hadir" ? "Hadir" : item.status === "guru_pengganti" ? "Guru Pengganti" : "Tidak Hadir",
+          role: item.status === "guru_pengganti" ? "Menggantikan " + (item.scheduled_teacher?.name ?? "-") : "Guru terjadwal",
+          note: item.keterangan ?? "-", selfConfirm: item.is_self_confirmed,
+        };
+      });
+      if (active) { setApiRows(records); setMeta(data.meta); setPhase("default"); }
     }
     load().catch(() => { if (active) setPhase("error"); });
     return () => { active = false; };
-  }, [demo, token, period.start, period.end, filterStatus, attempt]);
+  }, [demo, token, period.start, period.end, filterStatus, page, attempt]);
 
   const invalidRange = Boolean(period.start && period.end && period.start > period.end);
   const sourceRows = demo ? HISTORY_ROWS : apiRows;
   const rows = !demo ? (invalidRange ? [] : apiRows) : sourceRows.filter(
     (r) => inAttendanceRange(r.date, period) && (status === "Semua" || r.status === status),
   );
-  const pg = usePaged(rows, JSON.stringify([period, status, state]));
+  const demoPaging = usePaged(rows, JSON.stringify([period, status, state]));
+  const pg = demo ? demoPaging : {
+    page, pages: Math.max(1, meta.total_pages), offset: (page - 1) * PAGE_SIZE, slice: rows, setPage,
+  };
 
   const handleDownload = async () => {
     if (invalidRange) return;
@@ -159,14 +161,14 @@ export function HistoryPage() {
             className="ta-period"
             mode="range"
             value={period}
-            onChange={setPeriod}
+            onChange={(value) => { setPeriod(value); setPage(1); }}
           />
 
           <Dropdown
             variant="filter"
             filterLabel="Status"
             value={status}
-            onChange={setStatus}
+            onChange={(value) => { setStatus(value); setPage(1); }}
             options={STATUS_FILTER.map((value) => ({ value, label: value }))}
           />
         </div>
@@ -246,7 +248,7 @@ export function HistoryPage() {
             <Pagination
               page={pg.page}
               pages={pg.pages}
-              total={rows.length}
+              total={demo ? rows.length : meta.total}
               offset={pg.offset}
               shown={pg.slice.length}
               unit="data"

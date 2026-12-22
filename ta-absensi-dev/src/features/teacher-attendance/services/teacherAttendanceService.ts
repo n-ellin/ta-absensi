@@ -68,7 +68,7 @@ export const teacherAttendanceService = {
     class_id?: number | string;
     status?: string;
   }) {
-    const res = await api.get<ApiEnvelope<{ date_from: string; date_to: string; items: Attendance[]; meta: { total_pages: number } }>>(
+    const res = await api.get<ApiEnvelope<{ date_from: string; date_to: string; items: Attendance[]; meta: { total: number; total_pages: number } }>>(
       "/teacher-attendance",
       { params },
     );
@@ -104,7 +104,7 @@ export const teacherAttendanceService = {
     return res.data.data;
   },
 
-  async schedules(params: { date_from: string; date_to: string; page: number }) {
+  async schedules(params: { date_from: string; date_to: string; page: number; teacher_id?: string; class_id?: string }) {
     const res = await api.get<ApiEnvelope<{ items: Schedule[]; meta: {total_pages: number} }>>("/schedules", {params: {...params, type: "pelajaran", limit: 100}});
     return res.data.data;
   },
