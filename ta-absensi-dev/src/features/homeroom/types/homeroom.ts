@@ -13,5 +13,5 @@ export interface Assignment {
   current?: string | null;
   remove?: boolean;
   candidates: Candidate[];
-  save: (id: string | null) => void;
+  save: (id: string | null) => void | Promise<void>;
 }

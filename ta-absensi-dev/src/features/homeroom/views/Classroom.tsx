@@ -1,10 +1,12 @@
 import { Button } from "@/components/ui/Button";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Users, UserPlus, School, BriefcaseBusiness, Info } from "lucide-react";
 import { useHasRole } from "@/core/dummy/session";
 import { useToast } from "@/components/ui/Toast";
-import { KELAS_SAYA_ID, useMaster, type Siswa } from "@/features/master-data/data/store";
+import { currentClassId, useMaster, type Siswa } from "@/features/master-data/data/store";
 import { ListState, SearchBox, useSim, EmptyBox, type Column } from "@/features/master-data/components/common";
+import { masterDataService } from "@/features/master-data/services/masterDataService";
+import { useData, useDemo } from "@/features/reporting/shared";
 import { invite, positionOf } from "../services/homeroomService";
 import { matches } from "../hooks/useHomeroom";
 import { Officers } from "../components/Officers";
@@ -14,7 +16,8 @@ const tabs = ["Anggota", "Undang Siswa", "Siswa Inti"];
 
 export function Classroom() {
   const { kelas, siswa } = useMaster();
-  const room = kelas.find(k => k.id === KELAS_SAYA_ID);
+  const classId = useMaster(currentClassId);
+  const room = kelas.find(k => k.id === classId);
   const wali = useHasRole("wali_kelas");
   const [sim] = useSim();
   const [tab, setTab] = useState(0);
@@ -24,23 +27,41 @@ export function Classroom() {
   const count = members.filter(s => s.siswaInti).length;
   const inviting = wali && tab === 1;
 
-  function add(student: Siswa) {
+  const demo = useDemo();
+  const [search, setSearch] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => setSearch(query.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [query]);
+  // GET /students milik wali kelas hanya berisi kelasnya, jadi calon anggota dicari lewat endpoint khusus.
+  const loadEligible = useCallback(
+    (signal: AbortSignal) => masterDataService.listEligibleStudents(classId, search, signal),
+    [classId, search],
+  );
+  const eligible = useData(loadEligible, !demo && inviting && !!classId && !!search);
+  const [busy, setBusy] = useState(false);
+
+  async function add(student: Siswa) {
+    setBusy(true);
     try {
-      invite(student.id);
+      await invite(student);
+      if (!demo) eligible.retry();
       show(student.nama + " berhasil diundang ke kelas.");
     } catch (e) {
       show((e as Error).message, "danger");
+    } finally {
+      setBusy(false);
     }
   }
 
   if (!room || (!wali && sim === "empty")) return <EmptyBox title="Anda belum tergabung di kelas" />;
-  const rows = (inviting ? siswa.filter(s => s.kelasId !== room.id) : members)
+  const rows = inviting && !demo ? eligible.data ?? [] : (inviting ? siswa.filter(s => s.kelasId !== room.id) : members)
     .filter(s => matches(query, s.nama, wali ? s.nisn : ""));
   const columns: Column<Siswa>[] = wali ? [
     { header: "Nama siswa", primary: true, render: s => <Person name={s.nama} /> },
     { header: "NISN", render: s => s.nisn },
     inviting ? { header: "Aksi", render: s =>
-      <Button variant="custom" className="md-btn md-btn--primary md-btn--sm" onClick={() => add(s)}><UserPlus size={14} /> Undang</Button> }
+      <Button variant="custom" className="md-btn md-btn--primary md-btn--sm" disabled={busy} onClick={() => add(s)}><UserPlus size={14} /> Undang</Button> }
       : { header: "Posisi", badge: true, render: s => positionOf(s) ?
         <span className="hr-pill">{positionOf(s)}</span> : null },
   ] : [
@@ -81,7 +102,9 @@ export function Classroom() {
             <SearchBox value={query} onChange={setQuery} placeholder={wali ? "Cari nama atau NISN siswa" : "Cari nama teman sekelas"} />
             {inviting && <small><Info size={14} /> Siswa yang diundang langsung tergabung ke kelas Anda tanpa perlu konfirmasi.</small>}
           </div>
-          {(!inviting || query.trim()) && <Table rows={rows} columns={columns} query={query} unit="siswa"
+          {inviting && eligible.error && <p role="alert">{eligible.error} <Button variant="custom" className="md-btn md-btn--outline md-btn--sm" onClick={eligible.retry}>Coba lagi</Button></p>}
+          {inviting && !demo && query.trim() && !eligible.data && !eligible.error && <p role="status">Mencari siswa…</p>}
+          {(!inviting || (query.trim() && (demo || eligible.data))) && <Table rows={rows} columns={columns} query={query} unit="siswa"
             header={!wali && <h2 className="p-3 mb-0"><Users size={18} /> Teman Sekelas <span className="ms-auto">{room.tahun}</span></h2>}
             empty={members.length || inviting ? "Siswa tidak ditemukan" : "Belum ada anggota kelas"} />}
         </>}

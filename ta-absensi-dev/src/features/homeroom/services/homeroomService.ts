@@ -1,11 +1,28 @@
+import { isAxiosError } from "axios";
 import api from "@/core/api/api";
 import { useAuthStore } from "@/core/store/authStore";
-import { useMaster, KELAS_SAYA_ID, type Siswa } from "@/features/master-data/data/store";
+import { currentClassId, useMaster, type Siswa } from "@/features/master-data/data/store";
 import type { Position } from "../types/homeroom";
 
 function isDemo() {
   const token = useAuthStore.getState().token;
   return !token || token.startsWith("dummy-token-");
+}
+
+const slugs: Record<Position, string> = {
+  "Ketua Kelas": "ketua_kelas",
+  "Wakil Ketua Kelas": "wakil_ketua",
+  "Sekretaris 1": "sekretaris_1",
+  "Sekretaris 2": "sekretaris_2",
+};
+
+/** Tampilkan pesan dari server, bukan pesan teknis axios. */
+async function send(request: Promise<unknown>) {
+  try {
+    await request;
+  } catch (e) {
+    throw new Error((isAxiosError(e) && e.response?.data?.message) || "Gagal menyimpan perubahan.");
+  }
 }
 
 export function positionOf(student: Siswa) {
@@ -15,7 +32,8 @@ export function positionOf(student: Siswa) {
 function activeClass(id: string) {
   const { kelas, tahun } = useMaster.getState();
   const row = kelas.find(k => k.id === id);
-  if (!row?.aktif || !tahun.some(t => t.aktif && t.nama === row.tahun))
+  // Wali kelas tidak punya izin GET /academic-years: tahun kosong, status tahun divalidasi server.
+  if (!row?.aktif || (tahun.length > 0 && !tahun.some(t => t.aktif && t.nama === row.tahun)))
     throw new Error("Kelas atau tahun ajaran tidak aktif.");
   return row;
 }
@@ -29,10 +47,13 @@ export async function assignTeacher(classId: string, id: string | null) {
     throw new Error("Akun ini sudah menjadi Wali Kelas di kelas lain.");
   const waliUserId = id ? (teacher?.userId ?? id) : null;
   if (!isDemo()) {
-    await api.patch(`/classes/${classId}/wali-kelas`, {
+    await send(api.patch(`/classes/${classId}/wali-kelas`, {
       wali_kelas_user_id: waliUserId ? (Number.isNaN(Number(waliUserId)) ? waliUserId : Number(waliUserId)) : null,
       updated_at: row.updatedAt,
-    });
+    }));
+    // Ambil ulang agar updated_at kelas tidak basi pada penugasan berikutnya.
+    await useMaster.getState().fetchAll(useAuthStore.getState().token);
+    return;
   }
   upsert("kelas", {
     ...row,
@@ -41,21 +62,36 @@ export async function assignTeacher(classId: string, id: string | null) {
   });
 }
 
-export async function invite(id: string, classId: string = KELAS_SAYA_ID) {
+export interface HomeroomRow { id: string; nama: string; waliKelas: string | null; aktif: boolean; size: number; count: number }
+
+/** Semua kelas pada satu tahun ajaran beserta jumlah anggota dan Siswa Inti (dihitung server). */
+export async function fetchHomerooms(yearId: number, signal: AbortSignal): Promise<HomeroomRow[]> {
+  const res = await api.get<{ data: { items: {
+    class_id: number; class_name: string; is_active: boolean;
+    wali_kelas: { name: string } | null; student_count: number; siswa_inti_count: number;
+  }[] | null } }>("/classes/wali-kelas", { params: { academic_year_id: yearId }, signal });
+  return (res.data.data.items ?? []).map(c => ({
+    id: String(c.class_id), nama: c.class_name, waliKelas: c.wali_kelas?.name ?? null,
+    aktif: c.is_active, size: c.student_count, count: c.siswa_inti_count,
+  }));
+}
+
+function defaultClassId() {
+  return currentClassId(useMaster.getState());
+}
+
+export async function invite(student: Siswa, classId: string = defaultClassId()) {
   activeClass(classId);
-  const { siswa, upsert } = useMaster.getState();
-  const student = siswa.find(s => s.id === id);
-  if (!student?.aktif) throw new Error("Akun siswa ini berstatus nonaktif dan tidak dapat diundang ke kelas");
+  const { upsert } = useMaster.getState();
+  if (!student.aktif) throw new Error("Akun siswa ini berstatus nonaktif dan tidak dapat diundang ke kelas");
   if (student.kelasId) throw new Error("Siswa sudah tergabung di kelas lain.");
   if (!isDemo()) {
-    await api.post(`/classes/${classId}/members`, {
-      student_id: Number.isNaN(Number(id)) ? id : Number(id),
-    });
+    await send(api.post(`/classes/${classId}/members`, { student_id: Number(student.id) }));
   }
   upsert("siswa", { ...student, kelasId: classId, siswaInti: false, posisi: undefined });
 }
 
-export async function assignOfficer(position: Position, id: string | null, classId: string = KELAS_SAYA_ID) {
+export async function assignOfficer(position: Position, id: string | null, classId: string = defaultClassId()) {
   activeClass(classId);
   const { siswa } = useMaster.getState();
   const candidate = siswa.find(s => s.id === id);
@@ -63,14 +99,8 @@ export async function assignOfficer(position: Position, id: string | null, class
     throw new Error("Siswa bukan anggota aktif kelas ini.");
   if (candidate?.siswaInti) throw new Error("Siswa sudah memegang posisi lain.");
   if (!isDemo()) {
-    const posSlug = encodeURIComponent(position);
-    if (id) {
-      await api.put(`/classes/${classId}/siswa-inti/${posSlug}`, {
-        student_id: Number.isNaN(Number(id)) ? id : Number(id),
-      });
-    } else {
-      await api.delete(`/classes/${classId}/siswa-inti/${posSlug}`);
-    }
+    const path = `/classes/${classId}/siswa-inti/${slugs[position]}`;
+    await send(id ? api.put(path, { student_id: Number(id) }) : api.delete(path));
   }
   useMaster.setState({
     siswa: siswa.map(s => {
