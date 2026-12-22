@@ -12,6 +12,7 @@ import accounts from "@/features/accounts/routes";
 import homeroom from "@/features/homeroom/routes";
 import reporting from "@/features/reporting/routes";
 import schedule from "@/features/schedule/routes";
+import activityLog from "@/features/activity-log/routes";
 
 const NotificationsView = lazyWithRetry(
   () => import("@/features/notifications/views/NotificationsView"),
@@ -38,6 +39,7 @@ const appRoutes: RouteObject = {
         ...homeroom,
         ...reporting,
         ...schedule,
+        ...activityLog,
         ...accounts,
         ...teacherAttendance,
         ...studentAttendance,

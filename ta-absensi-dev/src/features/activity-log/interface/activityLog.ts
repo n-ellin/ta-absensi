@@ -1,15 +1,6 @@
-export type ActivityType =
-  | "Absensi Siswa"
-  | "Notifikasi"
-  | "Akun & Role"
-  | "Jurnal Mengajar"
-  | "Kehadiran Guru"
-  | "Jadwal, Hari Libur & Kegiatan"
-  | "Rekap & Export"
-  | "Data Master"
-  | "Migrasi Tahun Ajaran";
+export type ActivityType = string;
 
-export type ActorAccountStatus = "active" | "deleted" | "archived" | "system";
+export type ActorAccountStatus = "unknown" | "active" | "deleted" | "archived" | "system";
 
 export interface ActivityActor {
   id: string;

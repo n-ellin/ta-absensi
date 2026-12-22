@@ -1,16 +1,17 @@
-import { Table } from "@/components/ui/Table";
-import { Button } from "@/components/ui/Button";
 import { useMemo, useState } from "react";
-import { Activity } from "lucide-react";
 import { Pagination } from "@/components/ui/Pagination";
 import { ActivityLogDetailPanel } from "../components/ActivityLogDetailPanel";
 import { ActivityLogFilterBar } from "../components/ActivityLogFilterBar";
+import { ActivityTypeBadge, ActorRoleBadge } from "../components/ActivityBadge";
+import { useData, useDemo } from "@/features/reporting/shared";
+import { loadActivityLogs } from "../data/loadActivityLogs";
 import { MOCK_ACTIVITY_LOGS } from "../data/mockActivityLogs";
 import type {
   ActivityActor,
   ActivityLogFilter,
   ActivityLogItem,
 } from "../interface/activityLog";
+import "../activityLog.css";
 
 const PAGE_SIZE = 10;
 
@@ -26,15 +27,16 @@ export default function ActivityLogPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedLog, setSelectedLog] = useState<ActivityLogItem | null>(null);
 
+  const demo = useDemo();
+  const result = useData(loadActivityLogs, !demo);
+  const logs = demo ? MOCK_ACTIVITY_LOGS : result.data;
   const distinctActors = useMemo<ActivityActor[]>(() => {
     const map = new Map<string, ActivityActor>();
-    for (const item of MOCK_ACTIVITY_LOGS) {
-      if (!map.has(item.actor.id)) {
-        map.set(item.actor.id, item.actor);
-      }
+    for (const item of logs ?? []) {
+      if (!map.has(item.actor.id)) map.set(item.actor.id, item.actor);
     }
     return Array.from(map.values());
-  }, []);
+  }, [logs]);
 
   const dateError = useMemo(() => {
     if (filter.dateFrom && filter.dateTo && filter.dateFrom > filter.dateTo) {
@@ -45,31 +47,23 @@ export default function ActivityLogPage() {
 
   const filteredLogs = useMemo(() => {
     if (dateError) return [];
-    return MOCK_ACTIVITY_LOGS.filter((item) => {
-      if (filter.actorId !== "all" && item.actor.id !== filter.actorId) {
-        return false;
-      }
-      if (filter.type !== "all" && item.type !== filter.type) {
-        return false;
-      }
-      if (filter.dateFrom && item.isoDate < filter.dateFrom) {
-        return false;
-      }
-      if (filter.dateTo && item.isoDate > filter.dateTo) {
-        return false;
-      }
+    return (logs ?? []).filter((item) => {
+      if (filter.actorId !== "all" && item.actor.id !== filter.actorId) return false;
+      if (filter.type !== "all" && item.type !== filter.type) return false;
+      if (filter.dateFrom && item.isoDate < filter.dateFrom) return false;
+      if (filter.dateTo && item.isoDate > filter.dateTo) return false;
       return true;
     });
-  }, [filter, dateError]);
+  }, [logs, filter, dateError]);
 
   const totalItems = filteredLogs.length;
   const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
 
-  const paginatedLogs = useMemo(() => {
-    const start = (safePage - 1) * PAGE_SIZE;
-    return filteredLogs.slice(start, start + PAGE_SIZE);
-  }, [filteredLogs, safePage]);
+  const paginatedLogs = useMemo(
+    () => filteredLogs.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+    [filteredLogs, safePage],
+  );
 
   const handleFilterChange = (next: ActivityLogFilter) => {
     setFilter(next);
@@ -84,19 +78,18 @@ export default function ActivityLogPage() {
   const startItem = totalItems === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
 
   return (
-    <div className="d-flex flex-column gap-3">
-      {/* Header */}
-      <header className="page-header">
-        <div>
-          <h1 className="page-header__title">Log Aktivitas</h1>
-          <p className="page-header__subtitle">
-            Riwayat seluruh aktivitas di sistem, terbaru lebih dulu.
-          </p>
-        </div>
+    <div className="al-page">
+      <header className="al-title-block">
+        <h1 className="al-title">Log Aktivitas</h1>
+        <p className="al-subtitle">
+          Riwayat seluruh aktivitas di sistem, terbaru lebih dulu
+        </p>
       </header>
 
-      {/* Filter Bar */}
+      {result.error && <p role="alert">{result.error} <button onClick={result.retry}>Coba lagi</button></p>}
+      {!logs && !result.error && <p role="status">Memuat log aktivitas…</p>}
       <ActivityLogFilterBar
+        types={[...new Set(logs?.map(item => item.type))]}
         filter={filter}
         actors={distinctActors}
         onChange={handleFilterChange}
@@ -104,220 +97,81 @@ export default function ActivityLogPage() {
         dateError={dateError}
       />
 
-      {/* Table Card */}
-      <div
-        className="rounded-3 border overflow-hidden"
-        style={{
-          backgroundColor: "var(--color-bg-card)",
-          borderColor: "var(--color-border-light)",
-        }}
-      >
+      {logs && <div className="al-table-card">
         {paginatedLogs.length === 0 ? (
-          <div className="d-flex flex-column align-items-center text-center py-5 px-3 gap-2">
-            <div
-              className="d-flex align-items-center justify-content-center rounded-circle mb-1"
-              style={{
-                width: 44,
-                height: 44,
-                backgroundColor: "var(--color-bg-soft)",
-                color: "var(--color-text-muted)",
-              }}
-            >
-              <Activity size={20} />
-            </div>
-            <h6
-              className="fw-semibold mb-0"
-              style={{ color: "var(--color-text-primary)" }}
-            >
-              Tidak ada aktivitas ditemukan
-            </h6>
-            <p
-              className="mb-2"
-              style={{
-                fontSize: "0.8125rem",
-                color: "var(--color-text-muted)",
-                maxWidth: 360,
-              }}
-            >
-              Tidak ada catatan aktivitas yang sesuai dengan filter yang dipilih.
-            </p>
-            <Button variant="custom"
-              type="button"
-              onClick={handleResetFilter}
-              className="btn btn-sm px-3 py-2 rounded-3"
-              style={{
-                backgroundColor: "var(--color-brand-primary)",
-                color: "var(--color-text-light)",
-                fontSize: "0.8125rem",
-              }}
-            >
+          <div className="al-empty">
+            <span>Tidak ada aktivitas ditemukan</span>
+            <span>Tidak ada catatan aktivitas yang sesuai dengan filter yang dipilih.</span>
+            <button type="button" onClick={handleResetFilter}>
               Reset Filter
-            </Button>
+            </button>
           </div>
         ) : (
-          <div className="table-responsive">
-            <Table className="table table-hover align-middle mb-0">
+          <div className="al-table-scroll">
+            <table className="al-table">
+              <colgroup>
+                <col style={{ width: 170 }} />
+                <col style={{ width: 270 }} />
+                <col style={{ width: 240 }} />
+                <col style={{ width: 344 }} />
+                <col style={{ width: 90 }} />
+              </colgroup>
               <thead>
-                <tr
-                  style={{
-                    backgroundColor: "var(--color-bg-soft)",
-                    borderBottom: "1px solid var(--color-border)",
-                  }}
-                >
-                  <th
-                    className="py-3 px-3 fw-medium"
-                    style={{
-                      fontSize: "0.75rem",
-                      color: "var(--color-text-secondary)",
-                      width: 155,
-                    }}
-                  >
-                    Waktu
-                  </th>
-                  <th
-                    className="py-3 px-3 fw-medium"
-                    style={{
-                      fontSize: "0.75rem",
-                      color: "var(--color-text-secondary)",
-                      width: 210,
-                    }}
-                  >
-                    Pelaku
-                  </th>
-                  <th
-                    className="py-3 px-3 fw-medium"
-                    style={{
-                      fontSize: "0.75rem",
-                      color: "var(--color-text-secondary)",
-                      width: 200,
-                    }}
-                  >
-                    Tipe Aktivitas
-                  </th>
-                  <th
-                    className="py-3 px-3 fw-medium"
-                    style={{
-                      fontSize: "0.75rem",
-                      color: "var(--color-text-secondary)",
-                    }}
-                  >
-                    Ringkasan Aktivitas
-                  </th>
-                  <th
-                    className="py-3 px-3 fw-medium text-end"
-                    style={{
-                      fontSize: "0.75rem",
-                      color: "var(--color-text-secondary)",
-                      width: 90,
-                    }}
-                  >
-                    Aksi
-                  </th>
+                <tr>
+                  <th scope="col">Waktu</th>
+                  <th scope="col">Pelaku</th>
+                  <th scope="col">Tipe Aktivitas</th>
+                  <th scope="col">Ringkasan Aktivitas</th>
+                  <th scope="col" className="text-end">Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 {paginatedLogs.map((item) => (
-                  <tr
-                    key={item.id}
-                    style={{
-                      borderBottom: "1px solid var(--color-border)",
-                      fontSize: "0.8125rem",
-                    }}
-                  >
-                    <td
-                      className="py-3 px-3 text-nowrap"
-                      style={{
-                        color: "var(--color-text-secondary)",
-                        fontVariantNumeric: "tabular-nums",
-                      }}
-                    >
-                      {item.timestampDisplay}
-                    </td>
-                    <td className="py-3 px-3">
-                      <div className="d-flex flex-column">
-                        <span
-                          className="fw-medium"
-                          style={{ color: "var(--color-text-primary)" }}
-                        >
-                          {item.actor.name}
-                        </span>
-                        <span
-                          style={{
-                            fontSize: "0.75rem",
-                            color: "var(--color-text-muted)",
-                          }}
-                        >
-                          {item.actor.accountStatus === "system"
-                            ? "Otomatis"
-                            : item.actor.roleSnapshot}
-                        </span>
+                  <tr key={item.id}>
+                    <td className="al-time">{item.timestampDisplay}</td>
+                    <td>
+                      <div className="al-actor">
+                        {item.actor.accountStatus !== "system" && (
+                          <span className="al-actor-name">{item.actor.name}</span>
+                        )}
+                        <ActorRoleBadge
+                          status={item.actor.accountStatus}
+                          role={item.actor.roleSnapshot}
+                        />
                       </div>
                     </td>
-                    <td className="py-3 px-3">
-                      <span
-                        className="d-inline-block px-2 py-1 rounded-2 fw-medium"
-                        style={{
-                          fontSize: "0.75rem",
-                          backgroundColor: "var(--color-bg-soft)",
-                          color: "var(--color-text-secondary)",
-                          border: "1px solid var(--color-border)",
-                        }}
-                      >
-                        {item.type}
-                      </span>
-                    </td>
-                    <td
-                      className="py-3 px-3"
-                      style={{ color: "var(--color-text-primary)" }}
-                    >
-                      {item.summary}
-                    </td>
-                    <td className="py-3 px-3 text-end">
-                      <Button variant="custom"
+                    <td><ActivityTypeBadge type={item.type} /></td>
+                    <td className="al-summary" title={item.summary}>{item.summary}</td>
+                    <td className="al-aksi">
+                      <button
                         type="button"
+                        className="al-detail-btn"
                         onClick={() => setSelectedLog(item)}
-                        className="btn btn-sm px-2 py-1 rounded-2 border"
-                        style={{
-                          fontSize: "0.75rem",
-                          backgroundColor: "var(--color-bg-card)",
-                          borderColor: "var(--color-border)",
-                          color: "var(--color-text-primary)",
-                        }}
                       >
                         Detail
-                      </Button>
+                      </button>
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </Table>
+            </table>
           </div>
         )}
 
-        {/* Pagination Footer */}
         {totalItems > 0 && (
-          <div
-            className="px-3 py-3 border-top"
-            style={{
-              borderColor: "var(--color-line)",
-              backgroundColor: "var(--color-bg-card)",
-            }}
-          >
-            <Pagination
-              page={safePage}
-              pages={totalPages}
-              onPage={(page) => setCurrentPage(page)}
-              total={totalItems}
-              offset={startItem - 1}
-              shown={paginatedLogs.length}
-              unit="aktivitas"
-              className="w-100"
-            />
-          </div>
+          <Pagination
+            page={safePage}
+            pages={totalPages}
+            onPage={setCurrentPage}
+            total={totalItems}
+            offset={startItem - 1}
+            shown={paginatedLogs.length}
+            unit="aktivitas"
+            className="al-pagination"
+          />
         )}
-      </div>
+      </div>}
 
-      {/* Side Panel Detail */}
       <ActivityLogDetailPanel
         item={selectedLog}
         onClose={() => setSelectedLog(null)}
