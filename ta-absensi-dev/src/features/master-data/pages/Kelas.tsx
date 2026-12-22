@@ -26,6 +26,7 @@ import {
   currentClassId,
 
   newId,
+  useMasterSync,
   useMaster,
   type Kelas,
   type Siswa,
@@ -194,13 +195,18 @@ export function KelasDetail({
   const { id } = useParams();
   const nav = useNavigate();
   const toast = useToast();
-  const { kelas, siswa, save, remove } = useMaster();
+  useMasterSync();
+  const { kelas, siswa, save, remove, loadedForToken, loading } = useMaster();
   const canEdit = useHasRole("admin", "waka_kurikulum") && !hideStudents;
   const [modal, setModal] = useState<"off" | "on" | "del" | null>(null);
 
-  const k = kelas.find((x) => x.id === id);
+  const token = useAuthStore(s => s.token);
+  const taughtIds = useMaster(s => s.taughtIds);
+  const allowedIds = token && !token.startsWith("dummy-token-") ? taughtIds : KELAS_DIAJAR_SAYA;
+  const k = kelas.find(x => x.id === id && (!hideStudents || allowedIds.includes(x.id)));
   const anggota = k ? siswa.filter((s) => s.kelasId === k.id) : [];
   const pg = usePaged(anggota, k?.id ?? "");
+  if (token && !token.startsWith("dummy-token-") && (loading || loadedForToken !== token)) return <p role="status">Memuat kelas…</p>;
   if (!k) return <NotFound text="Kelas tidak ditemukan" to={backTo} back="Daftar Kelas" />;
 
   const cols: Column<Siswa>[] = [
