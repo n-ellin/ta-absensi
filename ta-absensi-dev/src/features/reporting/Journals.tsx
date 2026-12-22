@@ -20,6 +20,7 @@ import api from "@/core/api/api";
 import { useHasRole } from "@/core/dummy/session";
 import { useAuthStore } from "@/core/store/authStore";
 import { Dates, csv, dateString, exportFile, useData, useDemo } from "./shared";
+import { ReportFilter } from "./ReportFilter";
 import { sampleJournals, type Entry, type JournalList } from "./journalData";
 import {
   formatJournalDate,
@@ -64,24 +65,53 @@ export default function Journals() {
     class_id: filters.class || undefined,
     subject_id: filters.subject || undefined,
   };
+  // Rekap per guru butuh semua baris (BE belum punya rekap terkelompok); daftar cukup satu halaman.
+  const server = !demo && !recap;
+  const serverPage = server ? page : 1;
   const load = useCallback(
-    async (signal: AbortSignal): Promise<Entry[]> => {
+    async (
+      signal: AbortSignal,
+    ): Promise<{ rows: Entry[]; total?: number }> => {
       if (!demo) {
         const rows: Entry[] = [];
-        for (let index = 1; ; index++) {
+        for (let index = serverPage; ; index++) {
           const response = await api.get("/journals", {
             signal,
-            params: { date_from: start, date_to: end, page: index, limit: 100 },
+            params: {
+              date_from: start,
+              date_to: end,
+              is_filled: status || undefined,
+              teacher_id: filters.teacher || undefined,
+              class_id: filters.class || undefined,
+              subject_id: filters.subject || undefined,
+              page: index,
+              limit: server ? 10 : 100,
+            },
           });
           const list: JournalList = response.data.data;
-          rows.push(...list.items);
-          if (index >= list.meta.total_pages || !list.items.length) return rows;
+          for (const row of list.items)
+            rows.push(
+              row.journal
+                ? {
+                    ...row,
+                    journal: {
+                      ...row.journal,
+                      is_manual:
+                        !!row.journal.corrected_by_user_id &&
+                        !row.journal.filled_by_teacher_id,
+                    },
+                  }
+                : row,
+            );
+          if (server) return { rows, total: list.meta.total };
+          if (index >= list.meta.total_pages || !list.items.length)
+            return { rows };
         }
       }
       const saved = JSON.parse(
         localStorage.getItem("demo-journals-" + user) || "{}",
       );
-      return sampleJournals()
+      const rows = sampleJournals()
         .filter(
           (r) =>
             (!teacher || r.teacher?.id === 1) &&
@@ -92,16 +122,19 @@ export default function Journals() {
           const journal = saved[row.date + "/" + row.schedule_id];
           return journal ? { ...row, journal, status_label: "Terisi" } : row;
         });
+      return { rows };
     },
-    [demo, user, teacher, start, end],
+    [demo, user, teacher, start, end, status, filters, server, serverPage],
   );
-  const { data: records, error, retry } = useData(load, valid);
+  const { data: loaded, error, retry } = useData(load, valid);
+  const records = loaded?.rows;
   const fields = Object.keys(filters) as Field[];
   const filtered = (records || []).filter(
     (r) =>
-      fields.every((k) => !filters[k] || String(r[k]?.id) === filters[k]) &&
+      server ||
+      (fields.every((k) => !filters[k] || String(r[k]?.id) === filters[k]) &&
       (!status || String(!!r.journal) === status) &&
-      (!drill || r.teacher?.id === drill),
+      (!drill || r.teacher?.id === drill)),
   );
   const groups = Array.from(new Set(filtered.map((r) => r.teacher?.id))).map(
     (id) => {
@@ -117,9 +150,9 @@ export default function Journals() {
   );
   const total = filtered.length,
     filled = filtered.filter((r) => r.journal).length,
-    count = recap ? groups.length : total;
+    count = recap ? groups.length : (loaded?.total ?? total);
   const data = records && {
-    items: filtered.slice((page - 1) * 10, page * 10),
+    items: server ? filtered : filtered.slice((page - 1) * 10, page * 10),
     summary: {
       total_filled: filled,
       total_unfilled: total - filled,
@@ -222,6 +255,25 @@ export default function Journals() {
       setBusy(false);
     }
   }
+  async function downloadPdf(entry: Entry) {
+    if (demo || !entry.journal) return download();
+    setBusy(true);
+    try {
+      toast(
+        await exportFile(
+          "/journals/" + entry.journal.id + "/pdf",
+          {},
+          "get",
+          "Jurnal-" + entry.date + "-" + entry.journal.id + ".pdf",
+        ),
+        "info",
+      );
+    } catch {
+      toast("Gagal mengunduh jurnal.", "danger");
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
     <section className="school-report">
       <header>
@@ -272,28 +324,20 @@ export default function Journals() {
         {fields
           .filter((k) => !teacher || k !== "teacher")
           .map((k) => (
-            <Dropdown
+            <ReportFilter
               key={k}
-              variant="filter"
-              filterLabel={
-                { teacher: "Guru", class: "Kelas", subject: "Mapel" }[k]
+              list={
+                (
+                  {
+                    teacher: "teachers",
+                    class: "classes",
+                    subject: "subjects",
+                  } as const
+                )[k]
               }
+              label={{ teacher: "Guru", class: "Kelas", subject: "Mapel" }[k]}
               value={filters[k]}
-              options={[
-                { value: "", label: "Semua" },
-                ...Array.from(
-                  new Map(
-                    (records ?? []).flatMap((row) => {
-                      const item = row[k];
-                      return item
-                        ? [[String(item.id), item.name] as const]
-                        : [];
-                    }),
-                  ),
-                  ([value, label]) => ({ value, label }),
-                ),
-              ]}
-              onChange={(value) => {
+              change={(value) => {
                 setFilters((previous) => ({ ...previous, [k]: value }));
                 setDrill(undefined);
                 setPage(1);
@@ -341,7 +385,7 @@ export default function Journals() {
           entry={detail}
           today={today}
           teacher={teacher}
-          onDownload={() => download()}
+          onDownload={() => downloadPdf(detail)}
           onClose={() => setDetail(undefined)}
         />
       )}
@@ -366,7 +410,7 @@ export default function Journals() {
           start={start}
           end={end}
           entries={filtered.filter((r) => r.teacher?.id === drill)}
-          onDownload={() => download()}
+          onDownload={downloadPdf}
           onClose={() => {
             setDrill(undefined);
             setDetail(undefined);
@@ -601,7 +645,6 @@ export default function Journals() {
                               onClick={() => {
                                 setDetail(r);
                                 edit(false);
-                                say("");
                                 setModalError("");
                               }}
                             >
@@ -616,7 +659,6 @@ export default function Journals() {
                                 onClick={() => {
                                   setDetail(r);
                                   edit(true);
-                                  say("");
                                   setModalError("");
                                 }}
                               >
@@ -637,7 +679,8 @@ export default function Journals() {
                               <Button
                                 variant="outline"
                                 aria-label="Unduh jurnal"
-                                onClick={() => download()}
+                                disabled={busy}
+                                onClick={() => downloadPdf(r)}
                               >
                                 <Download size={14} />
                               </Button>
@@ -655,8 +698,10 @@ export default function Journals() {
             page={page}
             pages={Math.max(1, data.meta.total_pages)}
             total={data.meta.total}
-            offset={(page - 1) * data.items.length}
-            shown={data.items.length}
+            offset={(page - 1) * 10}
+            shown={
+              recap ? Math.min(10, count - (page - 1) * 10) : data.items.length
+            }
             unit={recap ? "guru" : "data"}
             onPage={setPage}
           />

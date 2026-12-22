@@ -2,12 +2,12 @@ import { needsWebOnlyNotice } from "@/features/auth/utils/deviceInfo";
 import { StateBox } from "@/components/ui/StateBox";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useHasRole } from "@/core/dummy/session";
 import api from "@/core/api/api";
 import { ReportFilter } from "./ReportFilter";
-import { Dates, csv, dateString, exportFile, useData, useDemo } from "./shared";
+import { DOWNLOADED, Dates, csv, dateString, exportFile, useData, useDemo } from "./shared";
 
 const domains: Record<string, string> = {
   student_attendance: "Absensi Siswa",
@@ -46,6 +46,41 @@ type Job = {
   platform_scope?: string;
   rows?: (string | number)[][];
 };
+const jobStatus: Record<string, string> = {
+  pending: "Menunggu giliran",
+  processing: "Sedang disiapkan",
+  completed: "Siap diunduh",
+  failed: "Gagal, coba export ulang",
+};
+/** Satu baris riwayat; export yang masih berjalan dipantau sampai selesai. */
+function JobRow({ job, disabled, onDownload }: {
+  job: Job;
+  disabled: (job: Job) => boolean;
+  onDownload: (job: Job) => void;
+}) {
+  const [row, setRow] = useState(job);
+  const running = row.status === "pending" || row.status === "processing";
+  useEffect(() => {
+    if (!running) return;
+    const timer = setInterval(() => {
+      api.get("/reports/export/" + job.id).then((r) => setRow(r.data.data)).catch(() => {});
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [running, job.id]);
+  return (
+    <p>
+      {new Date(row.created_at).toLocaleString("id-ID")} ·{" "}
+      <span role="status">
+        {row.is_expired ? "Kedaluwarsa" : (jobStatus[row.status] ?? row.status)}
+      </span>{" "}
+      {(row.download_url || row.rows) && (
+        <Button variant="outline" disabled={disabled(row)} onClick={() => onDownload(row)}>
+          Unduh
+        </Button>
+      )}
+    </p>
+  );
+}
 function sample(
   start: string,
   end: string,
@@ -206,21 +241,22 @@ export default function Reports() {
           await exportFile("/reports/export/" + job.id + "/download", {}),
           "info",
         );
-      else
-        toast(
-          await exportFile(
-            integrated ? "/reports/export" : endpoint + "/export",
-            {
-              start_date: start,
-              end_date: end,
-              class_id: Number(classId) || undefined,
-              student_id: Number(studentId) || undefined,
-              subject_id: Number(subjectId) || undefined,
-            },
-            "post",
-          ),
-          "info",
+      else {
+        const message = await exportFile(
+          integrated ? "/reports/export" : endpoint + "/export",
+          {
+            start_date: start,
+            end_date: end,
+            class_id: Number(classId) || undefined,
+            student_id: Number(studentId) || undefined,
+            subject_id: Number(subjectId) || undefined,
+          },
+          "post",
         );
+        toast(message, "info");
+        // Data besar disiapkan di server: buka riwayat supaya prosesnya terlihat.
+        if (message !== DOWNLOADED) showHistory(true);
+      }
       if (history) log.retry();
     } catch {
       toast("Export gagal. Coba lagi.", "danger");
@@ -272,19 +308,12 @@ export default function Reports() {
             <StateBox kind="empty" text="Belum ada riwayat export." />
           ) : (
             log.data.map((j) => (
-              <p key={j.id}>
-                {new Date(j.created_at).toLocaleString("id-ID")} ·{" "}
-                {j.is_expired ? "Kedaluwarsa" : j.status}{" "}
-                {(j.download_url || j.rows) && (
-                  <Button
-                    variant="outline"
-                    disabled={busy || j.is_expired || (mobile && j.platform_scope === "web_only")}
-                    onClick={() => download(j)}
-                  >
-                    Unduh
-                  </Button>
-                )}
-              </p>
+              <JobRow
+                key={j.id}
+                job={j}
+                disabled={(row) => busy || row.is_expired || (mobile && row.platform_scope === "web_only")}
+                onDownload={download}
+              />
             ))
           )}
         </section>

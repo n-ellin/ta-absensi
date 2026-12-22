@@ -520,7 +520,7 @@ interface JournalTeacherDrawerProps {
   start: string;
   end: string;
   entries: Entry[];
-  onDownload: () => void;
+  onDownload: (entry: Entry) => void;
   onClose: () => void;
 }
 
@@ -623,7 +623,7 @@ export function JournalTeacherDrawer({
                   <Button
                     variant="outline"
                     aria-label="Unduh jurnal"
-                    onClick={onDownload}
+                    onClick={() => onDownload(r)}
                   >
                     <Download size={14} />
                   </Button>

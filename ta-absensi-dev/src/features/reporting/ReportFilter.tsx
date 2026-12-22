@@ -5,6 +5,7 @@ import api from "@/core/api/api";
 import { useData, useDemo } from "./shared";
 
 const lists = {
+  teachers: ["Rina Marlina", "Agus Setiawan"],
   classes: ["XI RPL 1", "XI RPL 2"],
   students: ["Andi Pratama", "Siti Aminah"],
   subjects: ["Pemrograman Web", "Basis Data"],

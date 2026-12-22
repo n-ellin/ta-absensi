@@ -77,10 +77,12 @@ export function saveFile(blob: Blob, name: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+export const DOWNLOADED = "File berhasil diunduh.";
 export async function exportFile(
   path: string,
   params: object,
   method: "get" | "post" = "get",
+  name = "Rekap.xlsx",
 ) {
   const response = await api.request<Blob>({
     url: path,
@@ -90,8 +92,8 @@ export async function exportFile(
   });
   if (response.data.type.includes("json"))
     return JSON.parse(await response.data.text()).message as string;
-  saveFile(response.data, "Rekap.xlsx");
-  return "File berhasil diunduh.";
+  saveFile(response.data, name);
+  return DOWNLOADED;
 }
 export function csv(rows: (string | number)[][], name: string) {
   const content = rows

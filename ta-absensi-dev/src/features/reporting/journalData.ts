@@ -16,7 +16,9 @@ export interface Entry {
     materi: string;
     deskripsi_kegiatan: string;
     updated_at: string;
-    correction_reason?: string;
+    correction_reason?: string | null;
+    corrected_by_user_id?: number | null;
+    filled_by_teacher_id?: number | null;
     is_manual?: boolean;
   };
 }
