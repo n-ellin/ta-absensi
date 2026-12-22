@@ -20,6 +20,6 @@ Daftar nama file di `prd/PRD/` sudah diperiksa. Terdapat 32 file Markdown.
 
 ## Sinkronisasi implementasi FE
 
-FLOW-APLIKASI.md dan FITUR-DAN-HAK-AKSES.md mencatat hak impor dan hapus jadwal, akses kegiatan per kelas, serta riwayat aktivitas dari API.
+FLOW-APLIKASI.md dan FITUR-DAN-HAK-AKSES.md mencatat hak impor dan hapus jadwal, akses kegiatan per kelas, serta riwayat aktivitas dari API. Keduanya juga mencatat halaman Peringatan Alpha, tab Rekap Absensi kegiatan beserta unduhan Excel, hapus slot pola, penyamaan profil dan role dengan server, serta pemantauan status ekspor.
 
-TESTING-PLAN.md memuat regresi role gabungan, detail kelas, pembatasan perangkat dan konflik dua sesi. Status uji manual menunggu pelaksanaan dengan akun tiap role.
+TESTING-PLAN.md memuat regresi role gabungan, detail kelas, pembatasan perangkat dan konflik dua sesi. Enam kasus baru mencakup fitur tersebut: T01-10, T04-10, T05-11, T05-12, T08-06, dan T11-05. Status uji manual menunggu pelaksanaan dengan akun tiap role.

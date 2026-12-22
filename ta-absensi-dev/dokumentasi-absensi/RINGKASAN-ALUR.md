@@ -18,8 +18,8 @@ flowchart LR
 | [PROGRESS-DOKUMEN.md](PROGRESS-DOKUMEN.md) | Rencana dan progres | Inventaris 32 file PRD, rencana lima putaran (1–4 ☑, putaran 5 pengujian manual ☐), catatan sinkronisasi FE. |
 | [FITUR-DAN-HAK-AKSES.md](FITUR-DAN-HAK-AKSES.md) | Sumber tunggal fitur | 82 fitur E01–E14 dengan ID tetap (`E01-F01`…), hak akses per role, layar FE, urutan data, matriks role × epic, area rawan bug, hasil penelusuran FE, pertanyaan terbuka. |
 | [FLOW-APLIKASI.md](FLOW-APLIKASI.md) | Alur end-to-end | Diturunkan dari file fitur: 11 tahap berdiagram Mermaid + uraian bernomor (§1–§11), alur per peran (§12), alur rinci per fitur (§13). |
-| [TESTING-PLAN.md](TESTING-PLAN.md) | Kasus uji manual | Diturunkan dari file fitur dan alur: pembagian kerja Enjellina/Ema, urutan uji (A), 86 kasus per epic (B), 7 skenario lintas fitur (C), data uji (D), area rawan bug (E), regresi tambahan. |
-| [CHECKLIST-TESTING.md](CHECKLIST-TESTING.md) | Lembar centang | 98 checkbox (`- [ ]`) 1:1 dari `TESTING-PLAN.md` untuk dicentang saat eksekusi uji manual. |
+| [TESTING-PLAN.md](TESTING-PLAN.md) | Kasus uji manual | Diturunkan dari file fitur dan alur: pembagian kerja Enjellina/Ema, urutan uji (A), 92 kasus per epic (B), 7 skenario lintas fitur (C), data uji (D), area rawan bug (E), regresi tambahan. |
+| [CHECKLIST-TESTING.md](CHECKLIST-TESTING.md) | Lembar centang | 104 checkbox (`- [ ]`) 1:1 dari `TESTING-PLAN.md` untuk dicentang saat eksekusi uji manual. |
 
 ## Alur aplikasi
 

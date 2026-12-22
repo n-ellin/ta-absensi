@@ -30,7 +30,7 @@ flowchart TD
 4. **Pemilik akun · Verifikasi OTP → Password Baru** (E01-F06).
    1. Masukkan OTP delapan karakter dalam lima menit. Jika kedaluwarsa, gunakan kirim ulang setelah jeda 60 detik. Batasnya lima percobaan dan lima pengiriman ulang per jam.
 5. **Pengguna · Dashboard** (E01-F08, E02-F07).
-   1. Sesi dan role menentukan layar yang dapat dibuka. Untuk persiapan sekolah, lanjutkan dengan akun Admin aktif.
+   1. Sesi dan role menentukan layar yang dapat dibuka. Perubahan role dari Admin terbaca saat aplikasi dibuka atau tab kembali aktif. Untuk persiapan sekolah, lanjutkan dengan akun Admin aktif.
 
 ## 2. Menyiapkan staf dan data master
 
@@ -102,7 +102,7 @@ flowchart TD
 2. **Admin · Daftar Jadwal → Impor** (E04-F01, E04-F02).
    1. Unduh templat, unggah pola mingguan, periksa validasi, lalu impor. Perbaiki isian jika validasi gagal. Impor dan hapus jadwal khusus Admin.
 3. **Admin / Waka Kurikulum · Pola Mingguan / Daftar Jadwal** (E04-F08, E04-F04, E04-F05).
-   1. Untuk perubahan berulang, ubah pola mulai hari ini ke depan. Untuk satu tanggal, ubah jadwal harian. Penghapusan satuan atau massal khusus Admin dan harus memperhatikan catatan operasional.
+   1. Untuk perubahan berulang, ubah pola mulai hari ini ke depan. Jika pola tidak dipakai lagi, nonaktifkan atau hapus. Hapus ikut menghapus jadwal mendatang yang belum terpakai. Untuk satu tanggal, ubah jadwal harian. Penghapusan jadwal satuan atau massal khusus Admin dan harus memperhatikan catatan operasional.
 4. **Admin / Waka Kurikulum · Kegiatan Sekolah** (E04-F06, E12-F04).
    1. Jika ada kegiatan khusus, tambah kegiatan atau konversi slot. Jika dibatalkan, Wali dan siswa kelas terdampak menerima pemberitahuan di Pusat Notifikasi.
 5. **Semua role · Daftar Jadwal / Jadwal Mengajar / Jadwal Kelas** (E04-F03).
@@ -165,7 +165,7 @@ flowchart TD
     N2["Guru Mapel · Form Ceklis"]
     N3["Sistem · tanpa layar → Wali Kelas · Form Ceklis"]
     N4["Guru / Wali / staf / siswa · Absensi Kelas, Absensi Siswa atau Riwayat"]
-    N5["Wali Kelas · Absensi Kelas / Notifikasi"]
+    N5["Wali Kelas / staf · Peringatan Alpha, Wali juga menerima Notifikasi"]
     N0 --> N1
     N1 -->|Terkonfirmasi| N2
     N0 -->|Guru tidak hadir tanpa pengganti| N3
@@ -184,8 +184,8 @@ flowchart TD
    1. Jika guru tidak hadir, sistem mencatat hasil otomatis. Saat tidak ada pengganti, Wali dapat mengisi ceklis kelasnya hingga tujuh hari ke belakang.
 5. **Guru / Wali / staf / siswa · Absensi Kelas, Absensi Siswa atau Riwayat** (E05-F03, E05-F04).
    1. Lihat hasil sesuai lingkup. Guru mengubah ceklis sendiri pada hari yang sama. Wali mengoreksi kelasnya, Admin dan Waka Kurikulum mengoreksi lintas sekolah. Siswa melihat riwayat pribadi.
-6. **Wali Kelas · Absensi Kelas / Notifikasi** (E05-F10, E12-F03).
-   1. Pantau peringatan pada 3, 5, dan 9 hari Alpha. Setiap ambang hanya memicu satu kali per siswa per tahun ajaran.
+6. **Wali Kelas / staf · Peringatan Alpha, Wali juga menerima Notifikasi** (E05-F10, E12-F03).
+   1. Buka Peringatan Alpha dan pilih ambang 3, 5, atau 9 hari. Wali melihat kelasnya, Admin dan kedua Waka melihat lintas sekolah. Setiap ambang hanya memicu satu kali per siswa per tahun ajaran.
 
 ## 8. Menutup catatan mengajar
 
@@ -217,7 +217,7 @@ flowchart TD
     N1["Wali Kelas · Absensi Kegiatan"]
     N2["Sistem · tanpa layar → status peserta"]
     N3["Staf / Wali · Riwayat Absensi Kegiatan"]
-    N4["Staf / Wali · Rekap Terpadu / Rekap Kelas ⚠"]
+    N4["Staf / Wali · Kegiatan Sekolah → Rekap Absensi"]
     N0 --> N1
     N1 -->|Simpan ceklis| N3
     N2 -->|Status izin atau sakit| N3
@@ -232,8 +232,8 @@ flowchart TD
    1. Keputusan izin/sakit dari langkah sebelumnya menjadi dasar sinkronisasi. Cocokkan keputusan dengan hasil izin/sakit peserta di tab kegiatan.
 4. **Staf / Wali · Riwayat Absensi Kegiatan** (E08-F04).
    1. Admin dan Waka Kurikulum dapat mengoreksi atau mengisi baris kosong. Waka Kesiswaan membaca dan memfilter, Wali membaca kelasnya.
-5. **Staf / Wali · Rekap Terpadu / Rekap Kelas ⚠** (E08-F05).
-   1. Kategori kegiatan tersedia di laporan. ⚠ TIDAK JELAS apakah laporan ini memenuhi seluruh kebutuhan ekspor kegiatan.
+5. **Staf / Wali · Kegiatan Sekolah → Rekap Absensi** (E08-F05).
+   1. Filter catatan lalu unduh Excel per peserta. Tanpa pilihan tanggal, rekap memakai bulan berjalan. Kategori kegiatan juga tersedia di Rekap Terpadu dan Rekap Kelas.
 
 ## 10. Merekap, mengunduh, dan menelusuri hasil
 
@@ -255,7 +255,7 @@ flowchart TD
 2. **Guru / Wali · Rekap / Rekap Kelas** (E11-F03, E11-F04).
    1. Guru memilih lingkup mengajarnya. Wali memilih absensi pelajaran dan kegiatan kelasnya. Rekap absensi siswa tersedia mingguan atau bulanan.
 3. **Peminta ekspor · Riwayat Ekspor → Pusat Notifikasi** (E11-F02, E12-F06, E12-F01).
-   1. Ajukan ekspor dan periksa hasil selesai atau gagal. Jika selesai, unduh sesuai cakupan perangkat. Semua role dapat menandai pesan pribadinya sebagai dibaca.
+   1. Ajukan ekspor dan periksa hasil selesai atau gagal. Status ekspor yang masih diproses diperbarui otomatis selama riwayat terbuka. Jika selesai, unduh sesuai cakupan perangkat. Semua role dapat menandai pesan pribadinya sebagai dibaca.
 4. **Sistem · tanpa layar → Admin · Log Aktivitas** (E13-F01, E13-F02).
    1. Sistem dirancang mencatat tindakan secara otomatis. Admin membuka Log Aktivitas pada sesi biasa untuk memfilter transaksi nyata menurut pelaku, jenis dan waktu.
 5. **Semua role · Menu keluar → Login** (E01-F03).
@@ -345,7 +345,7 @@ flowchart TD
     N1["Pilih pekerjaan kelas"]
     N2["Tinjau izin atau isi ceklis kegiatan E05-F07, E08-F02"]
     N3["Isi ceklis pelajaran jika guru absen tanpa pengganti E05-F02"]
-    N4["Periksa rekap kelas E11-F04"]
+    N4["Periksa peringatan Alpha dan rekap kelas E05-F10, E11-F04"]
     N0 --> N1
     N1 --> N2
     N1 --> N3
@@ -385,7 +385,7 @@ flowchart TD
 flowchart TD
     N0["Buka dashboard staf E14-F05"]
     N1["Pantau kelas dan kegiatan E09-F02, E08-F01"]
-    N2["Periksa rekap absensi siswa dan kegiatan E11-F01"]
+    N2["Periksa peringatan Alpha, rekap absensi siswa dan kegiatan E05-F10, E08-F05, E11-F01"]
     N3["Ekspor sesuai domain E11-F02"]
     N0 --> N1
     N1 --> N2
@@ -531,7 +531,7 @@ flowchart TD
     N1 -->|"Berakhir"| B1["Kembali ke Login"]
 ```
 
-Saat halaman terlindungi dibuka kembali, FE memeriksa status autentikasi. Sesi tidak valid mengharuskan login kembali.
+Saat halaman terlindungi dibuka kembali, FE memeriksa status autentikasi. Sesi tidak valid mengharuskan login kembali. Saat aplikasi dibuka atau tab kembali aktif, nama, foto, dan role disamakan dengan server.
 
 #### E01-F08 · Dashboard gabungan
 
@@ -633,7 +633,7 @@ flowchart TD
     N2 -->|"Melanggar syarat"| B1["Pertahankan role"]
 ```
 
-Dialog peran meminta konfirmasi pencabutan. Akun harus memiliki sedikitnya satu role. Guru dengan jadwal aktif tidak dapat dicabut role mengajarnya. Penetapan Siswa Inti berada di Epic 9.
+Dialog peran meminta konfirmasi pencabutan. Akun harus memiliki sedikitnya satu role. Pilihan role berasal dari server. Guru dengan jadwal aktif tidak dapat dicabut role mengajarnya. Penetapan Siswa Inti berada di Epic 9.
 
 #### E02-F06 · Hapus akun guru dan Admin
 
@@ -868,15 +868,18 @@ Jadwal → Hari Libur. Kalender libur aktif menjadi acuan pembentukan jadwal sem
 ```mermaid
 flowchart TD
     N0["Pilih slot pola mingguan"]
-    N1["Tambah, ubah atau nonaktifkan"]
+    N1{"Pilih tindakan"}
     N2["Terapkan mulai hari ini"]
-    N3["Lindungi riwayat dan jadwal berisi catatan"]
+    N3["Konfirmasi lalu hapus pola dan jadwal mendatang yang belum terpakai"]
+    N4["Lindungi riwayat dan jadwal berisi catatan"]
     N0 --> N1
-    N1 --> N2
-    N2 --> N3
+    N1 -->|"Tambah, ubah atau nonaktifkan"| N2
+    N1 -->|"Hapus"| N3
+    N2 --> N4
+    N3 --> N4
 ```
 
-Pola Mingguan → tambah, ubah, atau nonaktifkan slot. Perubahan berlaku mulai hari ini ke depan. Riwayat dan jadwal berisi data operasional dilindungi.
+Pola Mingguan → tambah, ubah, nonaktifkan, atau hapus slot. Perubahan berlaku mulai hari ini ke depan. Hapus meminta konfirmasi dan ikut menghapus jadwal mendatang yang belum terpakai. Nonaktifkan mempertahankan polanya. Riwayat dan jadwal berisi data operasional dilindungi.
 
 ### E05 · Absensi siswa
 
@@ -1031,7 +1034,7 @@ Ringkasan kelas hari ini pada dashboard. PRD membatasi isi ringkasan agar alasan
 
 #### E05-F10 · Alpha harian dan peringatan
 
-**Peran dan cakupan** — Sistem menghitung. Wali Kelas menerima.
+**Peran dan cakupan** — Sistem menghitung. Wali Kelas menerima dan melihat daftar kelasnya. Admin dan kedua Waka melihat lintas sekolah.
 
 ```mermaid
 flowchart TD
@@ -1041,10 +1044,11 @@ flowchart TD
     N0 --> N1
     N1 --> N2
     N2 -->|"3, 5 atau 9 hari"| B0["Kirim satu peringatan ke wali"]
+    B0 --> B2["Siswa tampil di halaman Peringatan Alpha"]
     N2 -->|"Belum atau sudah diperingatkan"| B1["Lanjutkan penghitungan"]
 ```
 
-Absensi Kelas dan Notifikasi. PRD menetapkan satu peringatan pada masing-masing ambang 3, 5, dan 9 hari per siswa per tahun ajaran. Kegiatan sekolah dikecualikan.
+Peringatan Alpha (`/peringatan-alpha`) dan Notifikasi. Halaman menampilkan jumlah siswa pada ambang 3, 5, dan 9 hari untuk tahun ajaran aktif. Pilih ambang untuk menyaring daftar siswa. PRD menetapkan satu peringatan pada masing-masing ambang 3, 5, dan 9 hari per siswa per tahun ajaran. Kegiatan sekolah dikecualikan.
 
 ### E06 · Kehadiran guru
 
@@ -1278,16 +1282,16 @@ Filter peserta menurut nama dan status. Admin dan Waka Kurikulum dapat mengisi b
 
 ```mermaid
 flowchart TD
-    N0["Pilih Rekap Terpadu atau Rekap Kelas"]
-    N1["Pilih periode dan kategori kegiatan"]
+    N0["Buka tab Rekap Absensi di Kegiatan Sekolah"]
+    N1["Filter tanggal, kelas, kegiatan, status atau sumber"]
     N2["Periksa hasil sesuai cakupan"]
-    N3["⚠ Kelengkapan ekspor per peserta masih perlu diperiksa"]
+    N3["Unduh Excel per peserta"]
     N0 --> N1
     N1 --> N2
     N2 --> N3
 ```
 
-⚠ Rekap Terpadu dan Rekap Kelas menyediakan kategori kegiatan. Tab Absensi Kegiatan belum menyediakan ekspor tersendiri.
+Kegiatan Sekolah → Rekap Absensi → filter tanggal, kelas, kegiatan, status, dan sumber → Unduh Excel. Berkas berisi satu baris per peserta. Tanpa pilihan tanggal, rekap memakai bulan berjalan. Rekap Terpadu dan Rekap Kelas tetap menyediakan kategori kegiatan.
 
 ### E09 · Wali dan anggota kelas
 
@@ -1319,7 +1323,7 @@ flowchart TD
     N1 --> N2
 ```
 
-Manajemen Wali Kelas → lihat daftar wali dan keanggotaan kelas. Kedua Waka hanya memantau.
+Manajemen Wali Kelas → lihat daftar wali dan keanggotaan kelas. Kedua Waka hanya memantau. Tabel memuat jumlah anggota dan Siswa Inti terisi per tahun ajaran.
 
 #### E09-F03 · Undang siswa
 
@@ -1483,11 +1487,13 @@ flowchart TD
     N2{"Periksa status"}
     N0 --> N1
     N1 --> N2
+    N2 -->|"Masih diproses"| B2["Tunggu status diperbarui otomatis"]
+    B2 --> N2
     N2 -->|"Selesai"| B0["Unduh berkas"]
     N2 -->|"Gagal"| B1["Periksa pemberitahuan hasil"]
 ```
 
-Layar rekap → ekspor → riwayat/unduh. Ekspor sekolah khusus desktop. Hasil ekspor pribadi Guru atau kelas Wali dapat diakses di ponsel dan desktop.
+Layar rekap → ekspor → riwayat/unduh. Status ekspor yang masih diproses diperbarui otomatis selama riwayat terbuka. Ekspor sekolah khusus desktop. Hasil ekspor pribadi Guru atau kelas Wali dapat diakses di ponsel dan desktop.
 
 #### E11-F03 · Rekap milik saya
 
@@ -1768,4 +1774,4 @@ Dashboard menggabungkan akses berdasarkan role aktif. PRD menampilkan bagian sta
 
 ## Pertanyaan Terbuka
 
-3. **⚠ TIDAK JELAS · E08-F05.** Apakah Rekap Terpadu dan Rekap Kelas menyediakan seluruh ekspor Epic 8 untuk pelaporan per peserta?
+Tidak ada. Pertanyaan E08-F05 terjawab: tab Rekap Absensi pada Kegiatan Sekolah mengunduh laporan Excel per peserta.

@@ -13,6 +13,7 @@ Ringkasan kasus dari [TESTING-PLAN.md](TESTING-PLAN.md) untuk dicentang saat pen
 - [ ] **T01-03** · Ganti password · Guru
 - [ ] **T01-04** · Lupa password · Siswa
 - [ ] **T01-05** · Dashboard gabungan · Guru + Wali
+- [ ] **T01-10** · Manajemen sesi · Guru
 
 ### Validasi input
 
@@ -76,6 +77,7 @@ Ringkasan kasus dari [TESTING-PLAN.md](TESTING-PLAN.md) untuk dicentang saat pen
 - [ ] **T04-03** · Hapus jadwal · Admin
 - [ ] **T04-04** · Kelola kegiatan sekolah · Admin
 - [ ] **T04-05** · Kelola hari libur · Admin
+- [ ] **T04-10** · Kelola pola mingguan (F4.2b) · Admin
 
 ### Validasi input
 
@@ -99,6 +101,7 @@ Ringkasan kasus dari [TESTING-PLAN.md](TESTING-PLAN.md) untuk dicentang saat pen
 - [ ] **T05-03** · Ajukan izin/sakit · Siswa
 - [ ] **T05-04** · Setujui/tolak · Wali Kelas
 - [ ] **T05-05** · Surat pulang tatib/dispensasi · Siswa Inti
+- [ ] **T05-11** · Alpha harian dan peringatan · Waka Kesiswaan
 
 ### Validasi input
 
@@ -113,6 +116,7 @@ Ringkasan kasus dari [TESTING-PLAN.md](TESTING-PLAN.md) untuk dicentang saat pen
 
 - [ ] **T05-09** · Lihat dan filter · Siswa
 - [ ] **T05-10** · Ringkasan izin/sakit sekelas · Siswa
+- [ ] **T05-12** · Alpha harian dan peringatan · Wali Kelas
 
 ## E06 · Kehadiran guru
 
@@ -158,6 +162,7 @@ Ringkasan kasus dari [TESTING-PLAN.md](TESTING-PLAN.md) untuk dicentang saat pen
 
 - [ ] **T08-01** · Sinkron izin/sakit · Wali Kelas
 - [ ] **T08-02** · Rekap dan ekspor · Wali Kelas
+- [ ] **T08-06** · Rekap dan ekspor · Admin
 
 ### Validasi input
 
@@ -214,6 +219,7 @@ Ringkasan kasus dari [TESTING-PLAN.md](TESTING-PLAN.md) untuk dicentang saat pen
 ### Alur normal
 
 - [ ] **T11-01** · Rekap milik saya · Guru
+- [ ] **T11-05** · Ekspor dan riwayat · Admin
 
 ### Validasi input
 
