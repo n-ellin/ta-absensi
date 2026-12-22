@@ -20,13 +20,18 @@ export function MarkAll() {
   </Button>;
 }
 
-export function NotificationList({ items, unreadOnly }: {
+export function NotificationList({ items, unreadOnly, ...own }: {
   items: NotificationItem[];
   unreadOnly?: boolean;
+  status?: "loading" | "ready" | "error";
+  retry?: () => void;
 }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { status, retry, read, banner, dismiss } = useNotifications();
+  const feed = useNotifications();
+  const { read, banner, dismiss } = feed;
+  const status = own.status ?? feed.status;
+  const retry = own.retry ?? feed.retry;
   if (status === "loading") return <div role="status" aria-label="Memuat notifikasi">
     {[1, 2, 3].map(i => <div key={i} className="nt-skeleton" />)}
   </div>;

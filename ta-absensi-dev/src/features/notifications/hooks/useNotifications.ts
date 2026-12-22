@@ -2,8 +2,10 @@ import { useSearchParams } from "react-router-dom";
 import { createContext, useContext, useEffect, useState } from "react";
 import { useSessionRoles } from "@/core/dummy/session";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import { listNotifications, markRead } from "../services/notificationService";
+import { fetchNotifications, fetchUnreadCount, markRead, sampleFeed } from "../services/notificationService";
 import type { NotificationItem } from "../types/notification";
+
+const PREVIEW_SIZE = 4;
 
 export function useNotificationFeed() {
   const { user, token } = useAuth();
@@ -12,7 +14,10 @@ export function useNotificationFeed() {
   const demo = token?.startsWith("dummy-token-") ?? false;
   const [params, setParams] = useSearchParams();
   const scenario = demo ? params.get("notif") : null;
+  // Sesi asli: hanya cuplikan untuk lonceng; halaman notifikasi memuat halamannya sendiri.
   const [items, setItems] = useState<NotificationItem[]>([]);
+  const [serverUnread, setServerUnread] = useState(0);
+  const [version, setVersion] = useState(0);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
   const [banner, setBanner] = useState("");
@@ -22,9 +27,18 @@ export function useNotificationFeed() {
     const controller = new AbortController();
     setItems([]);
     setStatus("loading");
-    listNotifications(id, roles, demo, controller.signal).then(data => {
+    if (demo) {
+      setItems(scenario === "empty" ? [] : sampleFeed(id, roles));
+      setStatus("ready");
+      return;
+    }
+    Promise.all([
+      fetchNotifications({ page: 1, perPage: PREVIEW_SIZE }, controller.signal),
+      fetchUnreadCount(controller.signal),
+    ]).then(([feed, count]) => {
       if (!controller.signal.aborted) {
-        setItems(scenario === "empty" ? [] : data);
+        setItems(feed.items);
+        setServerUnread(count);
         setStatus("ready");
       }
     }).catch(() => {
@@ -40,7 +54,9 @@ export function useNotificationFeed() {
     const ids = item ? [item.id] : items.filter(n => !n.read).map(n => n.id);
     try {
       await markRead(id, ids, demo, item?.id);
-      setItems(current => current.map(n => ids.includes(n.id) ? { ...n, read: true } : n));
+      setItems(current => current.map(n => !item || n.id === item.id ? { ...n, read: true } : n));
+      setServerUnread(count => item ? Math.max(0, count - 1) : 0);
+      setVersion(value => value + 1);
     } catch {
       setBanner("Gagal menyimpan status baca. Silakan coba lagi.");
     }
@@ -48,8 +64,8 @@ export function useNotificationFeed() {
 
   const visibleStatus = scenario === "loading" || scenario === "error" ? scenario : status;
   return {
-    items, status: visibleStatus, read, banner,
-    unread: visibleStatus === "ready" ? items.filter(item => !item.read).length : 0,
+    items, demo, version, status: visibleStatus, read, banner,
+    unread: visibleStatus !== "ready" ? 0 : demo ? items.filter(item => !item.read).length : serverUnread,
     retry: () => {
       if (scenario === "error") {
         const next = new URLSearchParams(params);
