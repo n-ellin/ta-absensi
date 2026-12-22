@@ -1,8 +1,10 @@
 import { Table } from "@/components/ui/Table";
 import { Button } from "@/components/ui/Button";
+import { Pagination } from "@/components/ui/Pagination";
 import { Link } from 'react-router-dom';
 import { Alert } from '@/components/ui/Alert';
 import { useLeaveRequests } from '../hooks/useLeaveRequests';
+import { fileUrl } from '../utils';
 
 function StatusBadge({ status }: { status: string }) {
   const map: Record<string, string> = { draft: 'text-bg-warning', disetujui: 'text-bg-success', ditolak: 'text-bg-danger' };
@@ -10,8 +12,12 @@ function StatusBadge({ status }: { status: string }) {
   return <span className={`badge ${map[status] ?? 'text-bg-secondary'}`}>{label[status] ?? status}</span>;
 }
 
+const PAGE_SIZE = 20;
+
 export default function LeaveRequestStatusPage() {
-  const { data, loading, error, reload } = useLeaveRequests({ page: 1, limit: 20 }, 'list');
+  const { filter, setFilter, data, loading, error, reload } = useLeaveRequests({ page: 1, limit: PAGE_SIZE }, 'list');
+  const page = filter.page ?? 1;
+  const totalPages = Math.max(1, data?.meta.total_pages ?? 1);
 
   return (
     <div className="d-flex flex-column gap-3">
@@ -41,11 +47,24 @@ export default function LeaveRequestStatusPage() {
                 { key: "Tipe", header: "Tipe", render: (item) => item.type },
                 { key: "Alasan", header: "Alasan", render: (item) => item.reason || <span style={{ color: 'var(--color-text-subtle)' }}>-</span> },
                 { key: "Status", header: "Status", render: (item) => (<><StatusBadge status={item.status} /></>) },
-                { key: "Bukti", header: "Bukti", align: "right" as const, render: (item) => item.evidence_file_url ? <a href={item.evidence_file_url} target="_blank" rel="noreferrer">Lihat</a> : <span style={{ color: 'var(--color-text-subtle)' }}>-</span> },
+                { key: "Bukti", header: "Bukti", align: "right" as const, render: (item) => item.evidence_file_url ? <a href={fileUrl(item.evidence_file_url)} target="_blank" rel="noreferrer">Lihat</a> : <span style={{ color: 'var(--color-text-subtle)' }}>-</span> },
               ]}
             />
           )}
         </div>
+        {data?.meta && totalPages > 1 && (
+          <div className="d-flex justify-content-end p-3">
+            <Pagination
+              page={page}
+              pages={totalPages}
+              total={data.meta.total}
+              offset={(page - 1) * PAGE_SIZE}
+              shown={data.items.length}
+              unit="pengajuan"
+              onPage={(next) => setFilter((f) => ({ ...f, page: next }))}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

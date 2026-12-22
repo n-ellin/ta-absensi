@@ -6,10 +6,10 @@ import { Link } from 'react-router-dom';
 import { Alert } from '@/components/ui/Alert';
 import { useToast } from '@/components/ui/Toast';
 import { StudentAttendanceService } from '../services/studentAttendanceService';
-import { getErrorMessage } from '../utils';
+import { getErrorMessage, todayIso } from '../utils';
 
 export default function LeaveRequestSubmitPage() {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIso();
   const [type, setType] = useState<'izin' | 'sakit'>('izin');
   const [date, setDate] = useState(today);
   const [reason, setReason] = useState('');

@@ -13,6 +13,9 @@ const AttendanceListPage = lazyWithRetry(
 const AttendanceRecapPage = lazyWithRetry(
   () => import("./pages/AttendanceRecapPage"),
 );
+const AlphaWarningsPage = lazyWithRetry(
+  () => import("./pages/AlphaWarningsPage"),
+);
 const MyAttendancePage = lazyWithRetry(
   () => import("./pages/MyAttendancePage"),
 );
@@ -34,6 +37,10 @@ const withSuspense = (element: ReactElement) => (
 );
 
 const routes: RouteObject[] = [
+  {
+    element: <RoleGuard allow={["admin", "waka_kurikulum", "waka_kesiswaan", "wali_kelas"]} />,
+    children: [{ path: "peringatan-alpha", element: withSuspense(<AlphaWarningsPage />) }],
+  },
   {
     element: <RoleGuard allow={["guru_mapel", "wali_kelas"]} />,
     children: [

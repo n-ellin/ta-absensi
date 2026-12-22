@@ -48,6 +48,11 @@ export function todayIso() {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+/** Bukti disajikan BE sebagai path relatif (/uploads/...), di luar prefix /api/v1. */
+export function fileUrl(path: string) {
+  return new URL(path, new URL(import.meta.env.VITE_API_URL, window.location.origin)).href;
+}
+
 export function isSameDayIso(a?: string | null, b?: string | null) {
   if (!a || !b) return false;
   return a.slice(0, 10) === b.slice(0, 10);

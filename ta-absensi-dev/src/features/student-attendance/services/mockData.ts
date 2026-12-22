@@ -10,8 +10,9 @@
   StudentAttendanceResponse,
   SubmitScheduleAttendancesResponse,
 } from '../interface';
+import { todayIso } from '../utils';
 
-const today = new Date().toISOString().slice(0, 10);
+const today = todayIso();
 
 const schedule = {
   id: 101,
@@ -80,7 +81,7 @@ export const mockAttendanceList: StudentAttendanceListResponse = {
   summary: { total: 5, hadir: 2, izin: 1, sakit: 1, alpha: 1, dispensasi: 0 },
   date_from: today,
   date_to: today,
-  meta: { page: 1, limit: 20, total_items: 5, total_pages: 1 },
+  meta: { page: 1, limit: 20, total: 5, total_pages: 1 },
 };
 
 export const mockRecap: StudentAttendanceRecapResponse = {
@@ -94,7 +95,7 @@ export const mockRecap: StudentAttendanceRecapResponse = {
   summary: { total: 100, hadir: 83, izin: 3, sakit: 4, alpha: 10, dispensasi: 0 },
   date_from: today.slice(0, 8) + '01',
   date_to: today,
-  meta: { page: 1, limit: 20, total_items: 5, total_pages: 1 },
+  meta: { page: 1, limit: 20, total: 5, total_pages: 1 },
 };
 
 const leaveItems: LeaveRequestResponse[] = [
@@ -104,7 +105,7 @@ const leaveItems: LeaveRequestResponse[] = [
 
 export const mockLeaveList: LeaveRequestListResponse = {
   items: leaveItems,
-  meta: { page: 1, limit: 20, total_items: leaveItems.length, total_pages: 1 },
+  meta: { page: 1, limit: 20, total: leaveItems.length, total_pages: 1 },
 };
 
 export const mockClassTodayLeaveSummary: ClassTodayLeaveSummaryResponse = {
@@ -121,7 +122,7 @@ export const mockPermissionLetters: PermissionLetterListResponse = {
     { id: 701, student_id: 3, class_id: 10, student: { id: 3, user_id: 303, name: 'Rizky Pratama', nisn: '00610003', class_id: 10, is_active: true }, type: 'pulang_tatib', letter_date: today, uploaded_by: 400, uploader_name: 'Siswa Inti Kelas', evidence_file_url: '#', note: 'Pulang lebih awal karena sakit', created_at: new Date().toISOString() },
     { id: 702, student_id: 1, class_id: 10, student: { id: 1, user_id: 301, name: 'Ahmad Fauzi', nisn: '00610001', class_id: 10, is_active: true }, type: 'dispensasi', letter_date: today, uploaded_by: 400, uploader_name: 'Siswa Inti Kelas', evidence_file_url: '#', note: 'Lomba OSN', created_at: new Date().toISOString() },
   ],
-  meta: { page: 1, limit: 20, total_items: 2, total_pages: 1 },
+  meta: { page: 1, limit: 20, total: 2, total_pages: 1 },
 };
 
 export const mockSubmitResponse: SubmitScheduleAttendancesResponse = {
@@ -136,7 +137,7 @@ export const mockAlphaWarnings: AlphaWarningListResponse = {
     { id: 1, student_id: 3, student: { id: 3, user_id: 303, name: 'Rizky Pratama', nisn: '00610003', class_id: 10, is_active: true }, academic_year_id: 1, threshold: 3, triggered_at: new Date().toISOString() },
     { id: 2, student_id: 5, student: { id: 5, user_id: 305, name: 'Andi Wijaya', nisn: '00610005', class_id: 10, is_active: true }, academic_year_id: 1, threshold: 5, triggered_at: new Date().toISOString() },
   ],
-  meta: { page: 1, limit: 20, total_items: 2, total_pages: 1 },
+  meta: { page: 1, limit: 20, total: 2, total_pages: 1 },
 };
 
 export function ok<T>(data: T, message = 'OK (dummy)') {

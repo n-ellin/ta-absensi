@@ -132,7 +132,7 @@ export interface StudentAttendanceSummaryStats {
 export interface PaginationMeta {
   page: number;
   limit: number;
-  total_items: number;
+  total: number;
   total_pages: number;
 }
 

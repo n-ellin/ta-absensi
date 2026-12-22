@@ -1,0 +1,61 @@
+/* Penggaris alpha: 1 kotak = 1 hari, lebar ruas mengikuti jarak antar ambang (3, 2, 4 hari). */
+.alpha-ruler {
+  display: grid;
+  grid-template-columns: 3fr 2fr 4fr;
+  gap: 4px;
+  padding: 20px;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-xl);
+}
+.alpha-ruler[data-level="3"] { --level: var(--color-amber-outline-border); }
+.alpha-ruler[data-level="5"] { --level: var(--color-amber-deep); }
+.alpha-ruler[data-level="9"] { --level: var(--color-danger-strong); }
+
+.alpha-ruler__step {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 0 0 8px;
+  border: 0;
+  background: none;
+  color: var(--color-text-subtle);
+  text-align: right;
+  border-radius: var(--radius-sm);
+}
+.alpha-ruler__step:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 4px;
+}
+.alpha-ruler__days { display: flex; gap: 4px; }
+.alpha-ruler__days i {
+  flex: 1;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--color-neutral-bg);
+  transition: background-color 160ms ease;
+}
+.alpha-ruler__days i.is-filled { background: var(--level); }
+.alpha-ruler__step:hover .alpha-ruler__days i:not(.is-filled) { background: var(--color-border); }
+.alpha-ruler__label { font-size: 13px; line-height: 1.4; }
+.alpha-ruler__label strong {
+  display: block;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.alpha-ruler__step[aria-pressed="true"] { color: var(--color-text-primary); font-weight: 600; }
+.alpha-ruler__step[aria-pressed="true"] strong { color: var(--level); }
+
+.alpha-note { margin: 0; max-width: 72ch; font-size: 13px; color: var(--color-text-subtle); }
+
+@media (max-width: 600px) {
+  .alpha-ruler { padding: 14px; gap: 3px; }
+  .alpha-ruler__days { gap: 3px; }
+  .alpha-ruler__label strong { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .alpha-ruler__days i { transition: none; }
+}

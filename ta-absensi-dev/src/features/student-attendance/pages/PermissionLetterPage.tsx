@@ -9,13 +9,17 @@ import { useToast } from '@/components/ui/Toast';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { StudentAttendanceService } from '../services/studentAttendanceService';
 import type { PermissionLetterListFilter, PermissionLetterListResponse } from '../interface';
-import { getErrorMessage } from '../utils';
+import { fileUrl, getErrorMessage, todayIso } from '../utils';
+import { currentClassId, useMaster, useMasterSync } from '@/features/master-data/data/store';
 import { canUploadPermissionLetter } from '../utils/roles';
 
 export default function PermissionLetterPage() {
   const { user } = useAuth();
   const canUpload = user?.roles.some(canUploadPermissionLetter) ?? false;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIso();
+  useMasterSync();
+  const classId = useMaster(currentClassId);
+  const siswa = useMaster((s) => s.siswa);
   const [filter, setFilter] = useState<PermissionLetterListFilter>({ page: 1, limit: 20 });
   const [data, setData] = useState<PermissionLetterListResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -50,7 +54,7 @@ export default function PermissionLetterPage() {
     e.preventDefault();
     setFormError(null);
     const sid = Number(studentId);
-    if (!Number.isInteger(sid) || sid <= 0) { setFormError('ID siswa wajib diisi (angka).'); return; }
+    if (!Number.isInteger(sid) || sid <= 0) { setFormError('Pilih siswa terlebih dahulu.'); return; }
     if (!file) { setFormError('File bukti surat wajib diunggah.'); return; }
     const okType = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(file.type);
     if (!okType) { setFormError('Format file harus JPG, PNG, WEBP, atau PDF.'); return; }
@@ -99,7 +103,16 @@ export default function PermissionLetterPage() {
             {formError && <div className="mb-3"><Alert variant="danger">{formError}</Alert></div>}
             <form onSubmit={onSubmit} className="row g-3">
               <div className="col-12 col-md-3">
-                <Input label="ID Siswa" containerClassName="" type="number" value={studentId} onChange={(e) => setStudentId(e.target.value)} placeholder="Contoh: 12" required />
+                <Select
+                  label="Siswa"
+                  options={[
+                    { value: "", label: "Pilih siswa" },
+                    // ID demo berbentuk "s12"; ID server sudah angka.
+                    ...siswa.filter((s) => s.kelasId === classId && s.aktif).map((s) => ({ value: s.id.replace(/\D/g, ""), label: s.nama })),
+                  ]}
+                  value={studentId}
+                  onChange={(e) => setStudentId(e.target.value)}
+                />
               </div>
               <div className="col-12 col-md-3">
                 <Select label="Tipe" options={[{ value: "pulang_tatib", label: "Izin Pulang (Tatib)" }, { value: "dispensasi", label: "Dispensasi" }]} value={type} onChange={(e) => setType(e.target.value as 'pulang_tatib' | 'dispensasi')} />
@@ -139,14 +152,14 @@ export default function PermissionLetterPage() {
                 { key: "Tipe", header: "Tipe", render: (item) => (<><span className="badge text-bg-secondary">{item.type === 'pulang_tatib' ? 'Pulang (Tatib)' : 'Dispensasi'}</span></>) },
                 { key: "Pengunggah", header: "Pengunggah", render: (item) => item.uploader_name || `#${item.uploaded_by}` },
                 { key: "Catatan", header: "Catatan", render: (item) => item.note || <span style={{ color: 'var(--color-text-subtle)' }}>-</span> },
-                { key: "Bukti", header: "Bukti", align: "right" as const, render: (item) => item.evidence_file_url ? <a href={item.evidence_file_url} target="_blank" rel="noreferrer">Lihat</a> : '-' },
+                { key: "Bukti", header: "Bukti", align: "right" as const, render: (item) => item.evidence_file_url ? <a href={fileUrl(item.evidence_file_url)} target="_blank" rel="noreferrer">Lihat</a> : '-' },
               ]}
             />
           )}
         </div>
         {data?.meta && (
           <div className="card-footer bg-white border-top d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 py-3" style={{ borderColor: 'var(--color-line)' }}>
-            <div className="small" style={{ color: 'var(--color-text-subtle)' }}>Total {data.meta.total_items}</div>
+            <div className="small" style={{ color: 'var(--color-text-subtle)' }}>Total {data.meta.total}</div>
             <Pagination page={data.meta.page} pages={Math.max(1, data.meta.total_pages)} onPage={(page) => setFilter((f) => ({ ...f, page }))} />
           </div>
         )}

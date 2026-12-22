@@ -60,14 +60,14 @@ function filterAttendancesForStudent(data: StudentAttendanceListResponse): Stude
     student: { id: sid, user_id: sid, name: currentUser()?.name ?? 'Siswa', nisn: '00610099', class_id: i.class_id, is_active: true },
   }));
   const summary = finalItems.reduce((acc, it) => { acc.total++; (acc as any)[it.status] = ((acc as any)[it.status] ?? 0) + 1; return acc; }, { total: 0, hadir: 0, izin: 0, sakit: 0, alpha: 0, dispensasi: 0 });
-  return { ...data, items: finalItems, summary, meta: { ...data.meta, total_items: finalItems.length, total_pages: 1 } };
+  return { ...data, items: finalItems, summary, meta: { ...data.meta, total: finalItems.length, total_pages: 1 } };
 }
 
 function filterLeaveForStudent(data: LeaveRequestListResponse): LeaveRequestListResponse {
   const sid = myStudentId();
   const items = data.items.filter((i) => i.student_id === sid || i.student?.user_id === sid);
   const finalItems = items.length ? items : data.items.slice(0, 1).map((i) => ({ ...i, student_id: sid, student: { ...(i.student ?? { id: sid, user_id: sid, name: currentUser()?.name ?? 'Siswa', nisn: '00610099', class_id: i.class_id, is_active: true }), id: sid, user_id: sid, name: currentUser()?.name ?? 'Siswa' } }));
-  return { ...data, items: finalItems, meta: { ...data.meta, total_items: finalItems.length, total_pages: 1 } };
+  return { ...data, items: finalItems, meta: { ...data.meta, total: finalItems.length, total_pages: 1 } };
 }
 
 export const StudentAttendanceService = {
@@ -101,7 +101,7 @@ export const StudentAttendanceService = {
       if (isStudentRole()) {
         const sid = myStudentId();
         const mine = mockRecap.items.find((i) => i.student_id === sid || i.user_id === sid) ?? { ...mockRecap.items[0], student_id: sid, user_id: sid, student_name: currentUser()?.name ?? 'Siswa' };
-        const data: StudentAttendanceRecapResponse = { ...mockRecap, items: [{ ...mine, student_id: sid, user_id: sid, student_name: currentUser()?.name ?? mine.student_name }], meta: { ...mockRecap.meta, total_items: 1, total_pages: 1 } };
+        const data: StudentAttendanceRecapResponse = { ...mockRecap, items: [{ ...mine, student_id: sid, user_id: sid, student_name: currentUser()?.name ?? mine.student_name }], meta: { ...mockRecap.meta, total: 1, total_pages: 1 } };
         return ok<StudentAttendanceRecapResponse>(data);
       }
       return ok<StudentAttendanceRecapResponse>(mockRecap);
@@ -128,8 +128,12 @@ export const StudentAttendanceService = {
     return res.data;
   },
 
-  async listAlphaWarnings(_params: { class_id?: number; page?: number; limit?: number }) {
-    if (USE_DUMMY) { await delay(); return ok<AlphaWarningListResponse>(mockAlphaWarnings); }
+  async listAlphaWarnings(_params: { threshold?: number; academic_year_id?: number; class_id?: number; page?: number; limit?: number }) {
+    if (USE_DUMMY) {
+      await delay();
+      const items = mockAlphaWarnings.items.filter((i) => i.threshold >= (_params.threshold ?? 0));
+      return ok<AlphaWarningListResponse>({ items, meta: { ...mockAlphaWarnings.meta, total: items.length } });
+    }
     const res = await api.get<ApiResponse<AlphaWarningListResponse>>('/attendances/alpha-warnings', { params: cleanParams(_params) });
     return res.data;
   },

@@ -1,20 +1,18 @@
 import { Pagination } from "@/components/ui/Pagination";
 import { Select } from "@/components/ui/select";
 import { DatePicker } from "@/components/ui/DatePicker";
-import { Input } from "@/components/ui/Input";
 import { Table } from "@/components/ui/Table";
 import { Button } from "@/components/ui/Button";
 import { Link } from 'react-router-dom';
 import { Alert } from '@/components/ui/Alert';
+import { ReportFilter } from '@/features/reporting/ReportFilter';
 import { useAttendanceRecap } from '../hooks/useAttendanceRecap';
-import { formatPercent } from '../utils';
+import { formatPercent, todayIso } from '../utils';
 import { useSessionRoles } from '@/core/dummy/session';
 
 function defaultRange() {
-  const now = new Date();
-  const from = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
-  const to = now.toISOString().slice(0, 10);
-  return { from, to };
+  const to = todayIso();
+  return { from: to.slice(0, 8) + '01', to };
 }
 
 export default function AttendanceRecapPage() {
@@ -60,7 +58,7 @@ export default function AttendanceRecapPage() {
             </div>
             {canSeeClassFilter && (
               <div className="col-12 col-md-3">
-                <Input label="ID Kelas (opsional)" containerClassName="" type="number" placeholder="Mis. 10" value={filter.class_id ?? ''} onChange={(e) => setFilter((f) => ({ ...f, page: 1, class_id: e.target.value ? Number(e.target.value) : undefined }))} />
+                <ReportFilter list="classes" label="Kelas" value={String(filter.class_id ?? '')} change={(id) => setFilter((f) => ({ ...f, page: 1, class_id: id ? Number(id) : undefined }))} />
               </div>
             )}
           </div>
@@ -126,7 +124,7 @@ export default function AttendanceRecapPage() {
         </div>
         {data?.meta && (
           <div className="card-footer bg-white border-top d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 py-3" style={{ borderColor: 'var(--color-line)' }}>
-            <div className="small" style={{ color: 'var(--color-text-subtle)' }}>Periode {data.date_from} s/d {data.date_to} • Total {data.meta.total_items} siswa</div>
+            <div className="small" style={{ color: 'var(--color-text-subtle)' }}>Periode {data.date_from} s/d {data.date_to} • Total {data.meta.total} siswa</div>
             <Pagination page={data.meta.page} pages={Math.max(1, data.meta.total_pages)} onPage={(page) => setFilter((f) => ({ ...f, page }))} />
           </div>
         )}

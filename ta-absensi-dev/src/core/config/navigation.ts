@@ -16,6 +16,7 @@ import {
   QrCode,
   RefreshCw,
   Shield,
+  TriangleAlert,
   Upload,
   UserCheck,
   Users,
@@ -157,6 +158,13 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
         path: "/absensi-kelas",
         icon: ClipboardCheck,
         roles: [ROLES.GURU_MAPEL, ROLES.WALI_KELAS],
+      },
+      {
+        id: "peringatan-alpha",
+        label: "Peringatan Alpha",
+        path: "/peringatan-alpha",
+        icon: TriangleAlert,
+        roles: [ROLES.ADMIN, ROLES.WAKA_KURIKULUM, ROLES.WAKA_KESISWAAN, ROLES.WALI_KELAS],
       },
       {
         id: "riwayat-absensi",

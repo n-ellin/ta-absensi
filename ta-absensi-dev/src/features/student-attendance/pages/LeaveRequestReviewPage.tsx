@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { useToast } from '@/components/ui/Toast';
 import { useLeaveRequests } from '../hooks/useLeaveRequests';
-import { getErrorMessage } from '../utils';
+import { fileUrl, getErrorMessage, todayIso } from '../utils';
 import { StudentAttendanceService } from '../services/studentAttendanceService';
 import type { LeaveRequestResponse } from '../interface';
 
@@ -16,7 +16,7 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 export default function LeaveRequestReviewPage() {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIso();
   const [date, setDate] = useState(today);
   const { classToday, loading, error, reload } = useLeaveRequests({ date, page: 1, limit: 100 }, 'classToday');
   const [actionError, setActionError] = useState<string | null>(null);
@@ -97,7 +97,7 @@ export default function LeaveRequestReviewPage() {
                 { key: "Alasan / Bukti", header: "Alasan / Bukti", render: (item) => (
                       <>
                         <div>{item.reason || <span style={{ color: 'var(--color-text-subtle)' }}>-</span>}</div>
-                        {item.evidence_file_url && <a href={item.evidence_file_url} target="_blank" rel="noreferrer">Lihat bukti</a>}
+                        {item.evidence_file_url && <a href={fileUrl(item.evidence_file_url)} target="_blank" rel="noreferrer">Lihat bukti</a>}
                       </>
                     ) },
                 { key: "Status", header: "Status", render: (item) => (<><StatusBadge status={item.status} /></>) },

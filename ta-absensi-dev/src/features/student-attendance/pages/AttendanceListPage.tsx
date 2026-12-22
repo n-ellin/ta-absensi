@@ -1,7 +1,6 @@
 import { Pagination } from "@/components/ui/Pagination";
 import { Select } from "@/components/ui/select";
 import { DatePicker } from "@/components/ui/DatePicker";
-import { Input } from "@/components/ui/Input";
 import { Table } from "@/components/ui/Table";
 import { Button } from "@/components/ui/Button";
 import { useState } from 'react';
@@ -9,8 +8,9 @@ import { Link, useLocation } from 'react-router-dom';
 import { Alert } from '@/components/ui/Alert';
 import { Modal } from '@/components/ui/Modal/Modal';
 import { useToast } from '@/components/ui/Toast';
+import { ReportFilter } from '@/features/reporting/ReportFilter';
 import { useAttendanceList } from '../hooks/useAttendanceList';
-import { formatDateId, formatTime, getErrorMessage, STATUS_BADGE_CLASS, STATUS_LABEL } from '../utils';
+import { formatDateId, formatTime, getErrorMessage, STATUS_BADGE_CLASS, STATUS_LABEL, todayIso } from '../utils';
 import type { AttendanceStatus, StudentAttendanceResponse } from '../interface';
 import { StudentAttendanceService } from '../services/studentAttendanceService';
 
@@ -32,7 +32,7 @@ export default function AttendanceListPage() {
   const canEdit = schoolView
     ? roles.includes("admin") || roles.includes("waka_kurikulum")
     : roles.includes("guru_mapel") || roles.includes("wali_kelas");
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIso();
   const { filter, setFilter, data, loading, error, reload } = useAttendanceList({ page: 1, limit: 20, date: today });
   const [editing, setEditing] = useState<StudentAttendanceResponse | null>(null);
   const [newStatus, setNewStatus] = useState<AttendanceStatus>('hadir');
@@ -101,7 +101,7 @@ export default function AttendanceListPage() {
               <Select label="Status" options={STATUS_OPTIONS} value={filter.status ?? ''} onChange={(e) => setFilter((f) => ({ ...f, page: 1, status: e.target.value as AttendanceStatus | '' }))} />
             </div>
             <div className="col-12 col-md-3">
-              <Input label="ID Kelas (opsional)" containerClassName="" type="number" placeholder="Mis. 10" value={filter.class_id ?? ''} onChange={(e) => setFilter((f) => ({ ...f, page: 1, class_id: e.target.value ? Number(e.target.value) : undefined }))} />
+              <ReportFilter list="classes" label="Kelas" value={String(filter.class_id ?? '')} change={(id) => setFilter((f) => ({ ...f, page: 1, class_id: id ? Number(id) : undefined }))} />
             </div>
             <div className="col-12 col-md-3">
               <Button variant="custom" className="btn btn-outline-secondary w-100" onClick={() => setFilter((f) => ({ ...f, page: 1, date: today, status: '', class_id: undefined, schedule_id: undefined, student_id: undefined, preset: '' }))}>Reset</Button>
@@ -164,7 +164,7 @@ export default function AttendanceListPage() {
         </div>
         {data?.meta && (
           <div className="card-footer bg-white border-top d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 py-3" style={{ borderColor: 'var(--color-line)' }}>
-            <div className="small" style={{ color: 'var(--color-text-subtle)' }}>Total {data.meta.total_items} data • Halaman {data.meta.page} / {Math.max(1, data.meta.total_pages)}</div>
+            <div className="small" style={{ color: 'var(--color-text-subtle)' }}>Total {data.meta.total} data • Halaman {data.meta.page} / {Math.max(1, data.meta.total_pages)}</div>
             <Pagination page={data.meta.page} pages={Math.max(1, data.meta.total_pages)} onPage={(page) => setFilter((f) => ({ ...f, page }))} />
           </div>
         )}
