@@ -7,12 +7,9 @@ import { TeachingDayList } from "../components/grid/TeachingDayList";
 import { TeachingGrid } from "../components/grid/TeachingGrid";
 import type { TeachingWeek } from "../interface/schedule";
 import {
-  addDaysIso,
   fetchTeachingWeek,
-  mondayOfIso,
-  TEACHING_ANCHOR_WEEK,
 } from "../services/teachingService";
-import { formatFullDate } from "../utils/date";
+import { addDaysIso, formatFullDate, INITIAL_DATE, mondayOfIso } from "../utils/date";
 
 const OUTLINE_BTN = "btn h-10 gap-2 d-inline-flex align-items-center bg-white";
 const OUTLINE_BTN_STYLE: CSSProperties = {
@@ -66,7 +63,7 @@ type TeachingView = "harian" | "mingguan";
 
 export default function TeachingSchedulePage() {
   const navigate = useNavigate();
-  const [cursorDate, setCursorDate] = useState(TEACHING_ANCHOR_WEEK);
+  const [cursorDate, setCursorDate] = useState(INITIAL_DATE);
   const [view, setView] = useState<TeachingView>("mingguan");
   const [week, setWeek] = useState<TeachingWeek | null>(null);
   const [loading, setLoading] = useState(true);
@@ -96,7 +93,7 @@ export default function TeachingSchedulePage() {
   };
 
   const goAnchor = () => {
-    setCursorDate(TEACHING_ANCHOR_WEEK);
+    setCursorDate(INITIAL_DATE);
   };
 
   const openJurnal = () => navigate("/jurnal-mengajar");
@@ -216,6 +213,7 @@ export default function TeachingSchedulePage() {
             <TeachingGrid
               week={week}
               view={view}
+              selectedDate={cursorDate}
               loading={loading}
               onIsiJurnal={openJurnal}
             />

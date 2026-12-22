@@ -7,13 +7,16 @@ import { useAuth } from "@/features/auth/hooks/useAuth";
 import { NonaktifSlotDialog } from "../components/pattern/NonaktifSlotDialog";
 import { PatternFilterBar } from "../components/pattern/PatternFilterBar";
 import { PatternSlotDialog } from "../components/pattern/PatternSlotDialog";
+import { ScheduleConfirmDialog } from "../components/shared/ScheduleConfirmDialog";
 import { ScheduleBadge } from "../components/shared/ScheduleBadge";
 import {
   ScheduleDataTable,
   type ScheduleTableColumn,
 } from "../components/shared/ScheduleDataTable";
+import { useOpenDetail } from "../hooks/useOpenDetail";
 import { usePatternSlots } from "../hooks/usePatternSlots";
 import type { PatternSlot } from "../interface/schedule";
+import { fetchPatternSlot } from "../services/patternService";
 
 const OUTLINE_BTN = "btn h-10 gap-2 d-inline-flex align-items-center bg-white";
 const OUTLINE_BTN_STYLE: CSSProperties = {
@@ -57,6 +60,8 @@ export default function WeeklyPatternPage() {
 
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<PatternSlot | null>(null);
+  const openEdit = useOpenDetail(fetchPatternSlot, setEditing);
+  const [deleting, setDeleting] = useState<PatternSlot | null>(null);
   const [confirming, setConfirming] = useState<PatternSlot | null>(null);
 
   const columns = useMemo<ScheduleTableColumn<PatternSlot>[]>(
@@ -94,7 +99,7 @@ export default function WeeklyPatternPage() {
             {
               key: "aksi",
               header: "Aksi",
-              width: "215px",
+              width: "290px",
               align: "start" as const,
               render: (row: PatternSlot) => (
                 <div className="d-flex align-items-center gap-2">
@@ -104,7 +109,7 @@ export default function WeeklyPatternPage() {
                       className={OUTLINE_BTN}
                       style={OUTLINE_BTN_STYLE}
                       aria-label={`Ubah slot ${row.subject} ${row.day}`}
-                      onClick={() => setEditing(row)}
+                      onClick={() => void openEdit(row)}
                     >
                       Ubah
                     </Button>
@@ -122,6 +127,17 @@ export default function WeeklyPatternPage() {
                       }
                     >
                       {row.status === "aktif" ? "Nonaktifkan" : "Aktifkan"}
+                    </Button>
+                  )}
+                  {canManage && (
+                    <Button variant="custom"
+                      type="button"
+                      className={OUTLINE_BTN}
+                      style={{ ...OUTLINE_BTN_STYLE, color: "var(--color-danger)" }}
+                      aria-label={`Hapus slot ${row.subject} ${row.day}`}
+                      onClick={() => setDeleting(row)}
+                    >
+                      Hapus
                     </Button>
                   )}
                 </div>
@@ -211,6 +227,23 @@ export default function WeeklyPatternPage() {
           onSave={pattern.saveSlot}
         />
       )}
+
+      <ScheduleConfirmDialog
+        open={deleting !== null}
+        onClose={() => setDeleting(null)}
+        onConfirm={() => {
+          if (deleting) void pattern.removeSlot(deleting.id);
+          setDeleting(null);
+        }}
+        title="Hapus slot pola ini?"
+        description={
+          deleting
+            ? `${deleting.subject} kelas ${deleting.className}, ${deleting.day} ${deleting.timeLabel}. Jadwal mendatang dari slot ini yang belum terpakai ikut terhapus dan tidak bisa dikembalikan. Pilih Nonaktifkan bila hanya ingin menghentikannya.`
+            : undefined
+        }
+        confirmLabel="Hapus Slot"
+        variant="danger"
+      />
 
       {confirming && (
         <NonaktifSlotDialog

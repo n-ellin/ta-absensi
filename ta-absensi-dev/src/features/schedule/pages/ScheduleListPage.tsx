@@ -18,8 +18,10 @@ import {
   ScheduleDataTable,
   type ScheduleTableColumn,
 } from "../components/shared/ScheduleDataTable";
+import { useOpenDetail } from "../hooks/useOpenDetail";
 import { useScheduleList } from "../hooks/useScheduleList";
 import type { ScheduleItem } from "../interface/schedule";
+import { fetchSchedule } from "../services/scheduleService";
 
 const ICON_BTN =
   "d-inline-flex h-8 w-10 align-items-center justify-content-center border-1 bg-white transition-colors";
@@ -51,6 +53,7 @@ export default function ScheduleListPage() {
   }, [successMessage, toast, clearSuccess]);
 
   const [editing, setEditing] = useState<ScheduleItem | null>(null);
+  const openEdit = useOpenDetail(fetchSchedule, setEditing);
   const [deletingRow, setDeletingRow] = useState<ScheduleItem | null>(null);
   const [deleteByDateOpen, setDeleteByDateOpen] = useState(false);
   const [addActivityOpen, setAddActivityOpen] = useState(false);
@@ -112,7 +115,7 @@ export default function ScheduleListPage() {
                       className={`${ICON_BTN} border-[#282333] hover:bg-[#F9F5F5]`}
                       style={{ ...ICON_BTN_STYLE, color: "#282333" }}
                       aria-label={`Ubah jadwal ${row.subject} ${row.dateLabel}`}
-                      onClick={() => setEditing(row)}
+                      onClick={() => void openEdit(row)}
                     >
                       <Pencil size={14} aria-hidden="true" />
                     </Button>

@@ -58,6 +58,23 @@ export function todayIso(): string {
   return toIsoDate(new Date());
 }
 
+export function addDaysIso(iso: string, days: number): string {
+  const date = toDate(iso);
+  date.setDate(date.getDate() + days);
+  return toIsoDate(date);
+}
+
+export function mondayOfIso(iso: string): string {
+  const date = toDate(iso);
+  const offset = (date.getDay() + 6) % 7;
+  date.setDate(date.getDate() - offset);
+  return toIsoDate(date);
+}
+
+/** Data dummy hanya terisi pada minggu 12 Oktober 2026; API asli dibuka pada hari ini. */
+export const INITIAL_DATE =
+  import.meta.env.VITE_USE_DUMMY === "true" ? "2026-10-12" : todayIso();
+
 /** "07.00" → menit sejak tengah malam; null bila format salah. */
 export function parseTime(value: string): number | null {
   const match = /^(\d{2})[.:](\d{2})$/.exec(value.trim());

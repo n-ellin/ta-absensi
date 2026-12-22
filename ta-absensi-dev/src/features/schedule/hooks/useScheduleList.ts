@@ -25,7 +25,7 @@ const INITIAL_DATA: PagedSchedules = {
   pageSize: 10,
 };
 
-function getErrorMessage(err: unknown, fallback: string): string {
+export function getErrorMessage(err: unknown, fallback: string): string {
   if (typeof err === "object" && err !== null) {
     const e = err as { response?: { data?: { message?: string } }; message?: string };
     return e.response?.data?.message ?? e.message ?? fallback;
@@ -145,15 +145,11 @@ export function useScheduleList() {
     async (id: string, patch: SchedulePatch) => {
       setError(null);
       setSuccessMessage(null);
-      const current = data.items.find((item) => item.id === id);
-      await updateSchedule(id, {
-        ...patch,
-        updatedAt: patch.updatedAt ?? current?.updatedAt,
-      });
+      await updateSchedule(id, patch);
       setSuccessMessage("Jadwal berhasil diperbarui.");
       await load();
     },
-    [data.items, load],
+    [load],
   );
 
   const createActivity = useCallback(

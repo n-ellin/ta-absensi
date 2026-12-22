@@ -1,6 +1,7 @@
 import { ActivityAttendance } from "../components/ActivityAttendance";
+import { ActivityRecap } from "../components/ActivityRecap";
 import { Button } from "@/components/ui/Button";
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { Input } from "@/components/ui/Input";
@@ -14,8 +15,11 @@ import {
   ScheduleDataTable,
   type ScheduleTableColumn,
 } from "../components/shared/ScheduleDataTable";
+import { useOpenDetail } from "../hooks/useOpenDetail";
+import { getErrorMessage } from "../hooks/useScheduleList";
 import { useSchoolActivities } from "../hooks/useSchoolActivities";
 import type { SchoolActivityItem } from "../interface/schedule";
+import { fetchSchoolActivity } from "../services/activityService";
 import { formatShortDate } from "../utils/date";
 
 const OUTLINE_BTN = "btn h-10 gap-2 d-inline-flex align-items-center bg-white";
@@ -57,7 +61,52 @@ const tabStyle = (active: boolean): CSSProperties => ({
   border: "none",
 });
 
-type ActivityTab = "daftar" | "absensi";
+type ActivityTab = "daftar" | "absensi" | "rekap";
+const TABS: Record<ActivityTab, string> = {
+  daftar: "Daftar Kegiatan",
+  absensi: "Absensi Kegiatan",
+  rekap: "Rekap Absensi",
+};
+
+function ActivityTabs({ tabs, value, onChange }: {
+  tabs: ActivityTab[];
+  value: ActivityTab;
+  onChange: (tab: ActivityTab) => void;
+}) {
+  return (
+    <div role="tablist" aria-label="Tampilan kegiatan sekolah" style={TAB_BAR_STYLE}>
+      {tabs.map((tab) => (
+        <Button variant="custom"
+          key={tab}
+          type="button"
+          role="tab"
+          aria-selected={value === tab}
+          className="btn"
+          style={tabStyle(value === tab)}
+          onClick={() => onChange(tab)}
+        >
+          {TABS[tab]}
+        </Button>
+      ))}
+    </div>
+  );
+}
+
+function HomeroomActivityPage({ wali }: { wali: boolean }) {
+  const [tab, setTab] = useState<ActivityTab>("absensi");
+  return (
+    <div className="container-fluid px-0 d-flex flex-column gap-3">
+      <div className="page-header">
+        <div>
+          <h1 className="page-header__title">Kegiatan Sekolah</h1>
+          <p className="page-header__subtitle">Isi ceklis kegiatan kelas Anda dan lihat rekapnya.</p>
+        </div>
+      </div>
+      <ActivityTabs tabs={["absensi", "rekap"]} value={tab} onChange={setTab} />
+      {tab === "rekap" ? <ActivityRecap /> : <ActivityAttendance staff={false} correct={false} wali={wali} />}
+    </div>
+  );
+}
 
 export default function SchoolActivityPage() {
   const { user } = useAuth();
@@ -65,7 +114,7 @@ export default function SchoolActivityPage() {
 
   const staff = hasAnyRole(user?.roles, [ROLES.ADMIN, ROLES.WAKA_KURIKULUM, ROLES.WAKA_KESISWAAN]);
   const wali = hasAnyRole(user?.roles, [ROLES.WALI_KELAS]);
-  if (!staff) return <><h1>Kegiatan Sekolah</h1><ActivityAttendance staff={false} correct={false} wali={wali} /></>;
+  if (!staff) return <HomeroomActivityPage wali={wali} />;
   return <StaffActivityPage canManage={canManage} wali={wali} />;
 }
 
@@ -89,12 +138,13 @@ function StaffActivityPage({ canManage, wali }: { canManage: boolean; wali: bool
   const [savingEdit, setSavingEdit] = useState(false);
   const [canceling, setCanceling] = useState<SchoolActivityItem | null>(null);
 
-  const openEdit = (row: SchoolActivityItem) => {
+  const showEdit = useCallback((row: SchoolActivityItem) => {
     setEditing(row);
     setEditName(row.name);
     setEditStart(row.timeStart);
     setEditEnd(row.timeEnd);
-  };
+  }, []);
+  const openEdit = useOpenDetail(fetchSchoolActivity, showEdit);
 
   const handleSaveEdit = async () => {
     if (!editing || !editName.trim()) return;
@@ -104,8 +154,11 @@ function StaffActivityPage({ canManage, wali }: { canManage: boolean; wali: bool
         name: editName.trim(),
         timeStart: editStart,
         timeEnd: editEnd,
+        updatedAt: editing.updatedAt,
       });
       setEditing(null);
+    } catch (err) {
+      toast(getErrorMessage(err, "Gagal menyimpan perubahan."), "danger");
     } finally {
       setSavingEdit(false);
     }
@@ -168,7 +221,7 @@ function StaffActivityPage({ canManage, wali }: { canManage: boolean; wali: bool
                     type="button"
                     className={OUTLINE_BTN}
                     style={OUTLINE_BTN_STYLE}
-                    onClick={() => openEdit(row)}
+                    onClick={() => void openEdit(row)}
                   >
                     Edit
                   </Button>
@@ -186,7 +239,7 @@ function StaffActivityPage({ canManage, wali }: { canManage: boolean; wali: bool
           ]
         : []),
     ],
-    [canManage],
+    [canManage, openEdit],
   );
 
   const total = items.length;
@@ -216,30 +269,11 @@ function StaffActivityPage({ canManage, wali }: { canManage: boolean; wali: bool
         )}
       </div>
 
-      <div role="tablist" aria-label="Tampilan kegiatan sekolah" style={TAB_BAR_STYLE}>
-        <Button variant="custom"
-          type="button"
-          role="tab"
-          aria-selected={tab === "daftar"}
-          className="btn"
-          style={tabStyle(tab === "daftar")}
-          onClick={() => setTab("daftar")}
-        >
-          Daftar Kegiatan
-        </Button>
-        <Button variant="custom"
-          type="button"
-          role="tab"
-          aria-selected={tab === "absensi"}
-          className="btn"
-          style={tabStyle(tab === "absensi")}
-          onClick={() => setTab("absensi")}
-        >
-          Absensi Kegiatan
-        </Button>
-      </div>
+      <ActivityTabs tabs={["daftar", "absensi", "rekap"]} value={tab} onChange={setTab} />
 
-      {tab === "absensi" ? (
+      {tab === "rekap" ? (
+        <ActivityRecap />
+      ) : tab === "absensi" ? (
         <ActivityAttendance staff correct={canManage} wali={wali} />
       ) : (
         <>

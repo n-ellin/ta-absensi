@@ -8,6 +8,7 @@ import {
 } from "../interface/schedule";
 import {
   addPatternSlot,
+  deletePatternSlot,
   fetchPatternOptions,
   fetchPatternSlots,
   togglePatternSlot,
@@ -66,8 +67,7 @@ export function usePatternSlots() {
       setError(null);
       setSuccessMessage(null);
       if (id) {
-        const current = items.find((slot) => slot.id === id);
-        await updatePatternSlot(id, draft, current?.updatedAt);
+        await updatePatternSlot(id, draft, draft.updatedAt);
         setSuccessMessage("Slot pola jadwal berhasil diperbarui.");
       } else {
         await addPatternSlot(draft);
@@ -75,7 +75,7 @@ export function usePatternSlots() {
       }
       await load();
     },
-    [items, load],
+    [load],
   );
 
   const toggleSlot = useCallback(
@@ -94,6 +94,21 @@ export function usePatternSlots() {
     [items, load],
   );
 
+  const removeSlot = useCallback(
+    async (id: string) => {
+      setError(null);
+      setSuccessMessage(null);
+      try {
+        await deletePatternSlot(id);
+        setSuccessMessage("Slot pola jadwal berhasil dihapus.");
+        await load();
+      } catch (err) {
+        setError(getErrorMessage(err, "Gagal menghapus slot pola."));
+      }
+    },
+    [load],
+  );
+
   return {
     filters,
     updateFilters,
@@ -105,6 +120,7 @@ export function usePatternSlots() {
     options,
     saveSlot,
     toggleSlot,
+    removeSlot,
     reload: load,
   };
 }

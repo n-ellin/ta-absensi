@@ -10,8 +10,9 @@ import type {
 
 export interface TeachingGridProps {
   week: TeachingWeek | null;
-  /** "harian" menampilkan satu kolom (Senin pada minggu terpilih). */
+  /** "harian" menampilkan satu kolom: selectedDate (Minggu tidak punya kolom, jatuh ke Senin). */
   view: "harian" | "mingguan";
+  selectedDate: string;
   loading: boolean;
   onIsiJurnal: () => void;
 }
@@ -85,6 +86,7 @@ function renderCellContent(
 export function TeachingGrid({
   week,
   view,
+  selectedDate,
   loading,
   onIsiJurnal,
 }: TeachingGridProps) {
@@ -97,7 +99,10 @@ export function TeachingGrid({
   }
 
   const isMingguan = view === "mingguan";
-  const days = isMingguan ? week.days : week.days.slice(0, 1);
+  const firstDay = isMingguan
+    ? 0
+    : Math.max(0, week.days.findIndex((day) => day.date === selectedDate));
+  const days = isMingguan ? week.days : week.days.slice(firstDay, firstDay + 1);
 
   return (
     <div className="overflow-hidden rounded-[16px] border border-[#D1C7D1] bg-white">
@@ -131,7 +136,7 @@ export function TeachingGrid({
                   {slot.timeLabel}
                 </td>
                 {days.map((day, dayIndex) => {
-                  const cell = week.cells[slotIndex]?.[dayIndex] ?? {
+                  const cell = week.cells[slotIndex]?.[firstDay + dayIndex] ?? {
                     kind: "kosong",
                   };
                   return (

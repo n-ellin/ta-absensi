@@ -2,6 +2,8 @@ import { Button } from "@/components/ui/Button";
 import { useState } from "react";
 import { Modal } from "@/components/ui/Modal/Modal";
 import { Select } from "@/components/ui/select";
+import { useToast } from "@/components/ui/Toast";
+import { getErrorMessage } from "../../hooks/useScheduleList";
 import { Input } from "@/components/ui/Input";
 import type { ScheduleItem } from "../../interface/schedule";
 import { emailOf } from "../../services/scheduleService";
@@ -22,6 +24,7 @@ export interface EditScheduleModalProps {
       className: string;
       subject: string;
       teacher: string;
+      updatedAt?: string;
     },
   ) => Promise<void>;
 }
@@ -71,8 +74,11 @@ export function EditScheduleModal({
         className,
         subject,
         teacher,
+        updatedAt: item.updatedAt,
       });
       onClose();
+    } catch (err) {
+      useToast.getState().show(getErrorMessage(err, "Gagal menyimpan perubahan."), "danger");
     } finally {
       setSaving(false);
     }

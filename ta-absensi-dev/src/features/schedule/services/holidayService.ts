@@ -10,12 +10,13 @@ import type {
   HolidayFilterOptions,
   HolidayFilters,
 } from "../interface/schedule";
-import { toDate } from "../utils/date";
+import { INITIAL_DATE, toDate } from "../utils/date";
 
 const USE_DUMMY = import.meta.env.VITE_USE_DUMMY === "true";
 const delay = (ms = 150) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-export const INITIAL_LAST_SYNC = "1 Desember 2026, 08.00 WIB";
+// BE tidak mengirim waktu sinkron terakhir; yang diketahui hanya sinkron pada sesi ini.
+export const INITIAL_LAST_SYNC = USE_DUMMY ? "1 Desember 2026, 08.00 WIB" : "belum diketahui";
 
 const DAY_NAMES = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 const MONTH_NAMES = [
@@ -92,7 +93,7 @@ export async function fetchHolidays(filters: HolidayFilters): Promise<Holiday[]>
 
 export async function fetchHolidayOptions(): Promise<HolidayFilterOptions> {
   return {
-    years: ["2025", "2026", "2027"],
+    years: [-1, 0, 1].map((offset) => String(Number(INITIAL_DATE.slice(0, 4)) + offset)),
     months: MONTH_NAMES.map((label, index) => ({
       value: String(index + 1),
       label,

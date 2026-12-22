@@ -2,6 +2,8 @@ import { Button } from "@/components/ui/Button";
 import { useState } from "react";
 import type { CSSProperties } from "react";
 import { Modal } from "@/components/ui/Modal/Modal";
+import { useToast } from "@/components/ui/Toast";
+import { getErrorMessage } from "../../hooks/useScheduleList";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/select";
 import {
@@ -87,11 +89,13 @@ export function PatternSlotDialog({
           className,
           subject,
           teacher,
-          ...(isEdit ? { effectiveFrom } : {}),
+          ...(isEdit ? { effectiveFrom, updatedAt: slot?.updatedAt } : {}),
         },
         slot?.id,
       );
       onClose();
+    } catch (err) {
+      useToast.getState().show(getErrorMessage(err, "Gagal menyimpan perubahan."), "danger");
     } finally {
       setSaving(false);
     }

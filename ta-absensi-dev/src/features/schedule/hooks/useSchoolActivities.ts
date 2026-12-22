@@ -68,15 +68,14 @@ export function useSchoolActivities() {
   );
 
   const editActivity = useCallback(
-    async (id: string, draft: { name: string; timeStart: string; timeEnd: string }) => {
+    async (id: string, draft: { name: string; timeStart: string; timeEnd: string; updatedAt?: string }) => {
       setError(null);
       setSuccessMessage(null);
-      const current = items.find((i) => i.id === id);
-      await updateSchoolActivity(id, { ...draft, updatedAt: current?.updatedAt });
+      await updateSchoolActivity(id, draft);
       setSuccessMessage("Kegiatan sekolah berhasil diperbarui.");
       await load();
     },
-    [items, load],
+    [load],
   );
 
   const cancelActivity = useCallback(

@@ -26,7 +26,10 @@ const delay = (ms = 180) => new Promise<void>((resolve) => setTimeout(resolve, m
 let dummyStore = buildDummySchedules();
 let cachedOptions: ScheduleFilterOptions | null = null;
 
-export const emailOf = dummyEmailOf;
+export function emailOf(teacher: string): string {
+  if (USE_DUMMY) return dummyEmailOf(teacher);
+  return cachedOptions?.teacherItems?.find((t) => t.label === teacher)?.email ?? "";
+}
 
 function toDotTime(t: string): string {
   return t.slice(0, 5).replace(":", ".");
@@ -192,6 +195,17 @@ export async function fetchSchedules(
     page: payload.meta?.page ?? page,
     pageSize: payload.meta?.limit ?? pageSize,
   };
+}
+
+export async function fetchSchedule(id: string): Promise<ScheduleItem> {
+  if (USE_DUMMY) {
+    await delay();
+    const item = dummyStore.find((row) => row.id === id);
+    if (!item) throw new Error("Jadwal tidak ditemukan.");
+    return item;
+  }
+  const response = await api.get<ApiEnvelope<BeScheduleResponse>>(`/schedules/${id}`);
+  return mapSchedule(response.data.data);
 }
 
 export async function updateSchedule(id: string, patch: SchedulePatch): Promise<void> {

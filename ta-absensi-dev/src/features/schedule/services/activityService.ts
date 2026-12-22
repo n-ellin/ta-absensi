@@ -103,6 +103,17 @@ export async function fetchSchoolActivities(
   return (response.data.data?.items ?? []).map(mapActivity);
 }
 
+export async function fetchSchoolActivity(id: string): Promise<SchoolActivityItem> {
+  if (USE_DUMMY) {
+    await delay();
+    const item = dummyStore.find((row) => row.id === id);
+    if (!item) throw new Error("Kegiatan tidak ditemukan.");
+    return item;
+  }
+  const response = await api.get<ApiEnvelope<BeSchoolActivityResponse>>(`/school-activities/${id}`);
+  return mapActivity(response.data.data);
+}
+
 export async function createSchoolActivity(draft: SchoolActivityDraft): Promise<void> {
   if (USE_DUMMY) {
     await delay();

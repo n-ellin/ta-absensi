@@ -18,7 +18,7 @@ import {
   type PatternSlot,
   type PatternSlotDraft,
 } from "../interface/schedule";
-import { timeRangeLabel } from "../utils/date";
+import { timeRangeLabel, todayIso } from "../utils/date";
 
 const USE_DUMMY = import.meta.env.VITE_USE_DUMMY === "true";
 const delay = (ms = 160) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -54,7 +54,8 @@ function mapTemplate(row: BeScheduleTemplateResponse): PatternSlot {
     teacherId: row.teacher_id,
     teacher: row.teacher?.name ?? `#${row.teacher_id}`,
     status: row.is_active ? "aktif" : "nonaktif",
-    effectiveFrom: "2026-10-12",
+    // BE tidak menyimpan tanggal efektif; form ubah mulai dari hari ini.
+    effectiveFrom: todayIso(),
     updatedAt: row.updated_at,
   };
 }
@@ -159,6 +160,17 @@ export async function fetchPatternSlots(filters: PatternFilters): Promise<Patter
   return items;
 }
 
+export async function fetchPatternSlot(id: string): Promise<PatternSlot> {
+  if (USE_DUMMY) {
+    await delay();
+    const item = dummyStore.find((row) => row.id === id);
+    if (!item) throw new Error("Slot pola tidak ditemukan.");
+    return item;
+  }
+  const response = await api.get<ApiEnvelope<BeScheduleTemplateResponse>>(`/schedule-templates/${id}`);
+  return mapTemplate(response.data.data);
+}
+
 export async function addPatternSlot(draft: PatternSlotDraft): Promise<void> {
   if (USE_DUMMY) {
     await delay();
@@ -261,6 +273,18 @@ export async function togglePatternSlot(
   return response.data;
 }
 
+export async function deletePatternSlot(id: string): Promise<void> {
+  if (USE_DUMMY) {
+    await delay();
+    dummyStore = dummyStore.filter((slot) => slot.id !== id);
+    return;
+  }
+  await api.delete(`/schedule-templates/${id}`);
+}
+
 export function patternTeacherOption(teacher: string): string {
-  return `${teacher} (${dummyEmailOf(teacher)})`;
+  const email = USE_DUMMY
+    ? dummyEmailOf(teacher)
+    : cachedOptions?.teacherItems?.find((t) => t.label === teacher)?.email;
+  return email ? `${teacher} (${email})` : teacher;
 }

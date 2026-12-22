@@ -1,3 +1,5 @@
+import { addDaysIso, INITIAL_DATE, mondayOfIso } from "../utils/date";
+
 export type ScheduleType = "pelajaran" | "kegiatan";
 
 export interface SelectOptionItem {
@@ -42,8 +44,8 @@ export interface ScheduleFilters {
 
 export const EMPTY_FILTERS: ScheduleFilters = {
   search: "",
-  startDate: "2026-10-12",
-  endDate: "2026-10-18",
+  startDate: mondayOfIso(INITIAL_DATE),
+  endDate: addDaysIso(mondayOfIso(INITIAL_DATE), 6),
   className: "",
   subject: "",
   type: "",
@@ -175,6 +177,7 @@ export interface PatternSlotDraft {
   teacher: string;
   /** Hanya dipakai mode Edit ("Tanggal Mulai Efektif"). */
   effectiveFrom?: string;
+  updatedAt?: string;
 }
 
 // --- Hari Libur ---
@@ -201,7 +204,7 @@ export interface HolidayFilters {
 }
 
 export const EMPTY_HOLIDAY_FILTERS: HolidayFilters = {
-  year: "2026",
+  year: INITIAL_DATE.slice(0, 4),
   month: "",
   source: "",
   status: "",
