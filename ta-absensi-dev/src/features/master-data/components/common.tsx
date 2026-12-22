@@ -1,8 +1,9 @@
 import { Table } from "@/components/ui/Table";
 import { useAuthStore } from "@/core/store/authStore";
 import { Dropdown } from "@/components/ui/Dropdown";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link, Outlet, useSearchParams } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { isAxiosError } from "axios";
+import { Link, Outlet, useLocation, useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   ChevronLeft,
@@ -37,7 +38,7 @@ export function Guard({ allow, message }: { allow: Role[]; message?: string }) {
   return <AccessDenied message={msg ?? `Peran ${ROLE_LABEL[roles[0]] ?? ""} tidak punya akses.`} />;
 }
 
-import { useMaster, useMasterSync } from "../data/store";
+import { useMaster, useMasterSync, type Collection } from "../data/store";
 
 // ---------- State simulasi (?state=loading|empty|error|stale|noaccount) ----------
 export type Sim = "" | "loading" | "empty" | "error" | "stale" | "noaccount";
@@ -238,6 +239,47 @@ export function NotFound({ text, to, back }: { text: string; to: string; back: s
       <Alert variant="danger" icon={<TriangleAlert size={18} />}>{text}</Alert>
     </div>
   );
+}
+
+/** Muat data terbaru (GET /:id) sebelum halaman detail/ubah tampil. `load` harus stabil. */
+export function DetailGate({ load, children }: { load: (id: string) => Promise<void>; children: ReactNode }) {
+  const { id = "" } = useParams();
+  const { pathname } = useLocation();
+  const token = useAuthStore((s) => s.token);
+  const demo = !token || token.startsWith("dummy-token-");
+  const [result, setResult] = useState<{ pathname: string; error?: string }>();
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (demo) return;
+    let cancelled = false;
+    setResult(undefined);
+    load(id)
+      .then(() => { if (!cancelled) setResult({ pathname }); })
+      .catch((err) => {
+        if (!cancelled) setResult({ pathname, error: (isAxiosError(err) && err.response?.data?.message) || "Gagal memuat data. Coba lagi." });
+      });
+    return () => { cancelled = true; };
+  }, [demo, load, id, pathname, attempt]);
+
+  if (demo) return <>{children}</>;
+  if (result?.pathname !== pathname)
+    return (
+      <div className="p-4 placeholder-glow" role="status" aria-busy="true" aria-label="Memuat data">
+        {[0, 1, 2].map((i) => <div key={i} className="placeholder col-12 rounded mb-2 py-3" />)}
+      </div>
+    );
+  if (result.error)
+    return (
+      <Alert variant="danger" action={{ label: "Coba Lagi", onClick: () => setAttempt((n) => n + 1) }}>
+        {result.error}
+      </Alert>
+    );
+  return <>{children}</>;
+}
+
+export function MasterDetail({ entity, children }: { entity: Collection; children: ReactNode }) {
+  const load = useCallback((id: string) => useMaster.getState().refresh(entity, id), [entity]);
+  return <DetailGate load={load}>{children}</DetailGate>;
 }
 
 export function StaleBanner({ onReload }: { onReload: () => void }) {

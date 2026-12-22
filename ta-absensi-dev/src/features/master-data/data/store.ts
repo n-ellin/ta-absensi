@@ -7,7 +7,7 @@ import { masterDataService } from "../services/masterDataService";
 
 // Data DUMMY Epic 3 (tanpa API). Perubahan hanya bertahan selama sesi browser.
 export interface Mapel { updatedAt?: string; id: string; kode: string; nama: string; aktif: boolean; dipakai: boolean }
-export interface Kelas { waliUserId?: string; yearId?: number; updatedAt?: string; id: string; nama: string; tingkat: number; tahun: string; waliKelas: string | null; aktif: boolean }
+export interface Kelas { waliUserId?: string; yearId?: number; tahunAktif?: boolean; updatedAt?: string; id: string; nama: string; tingkat: number; tahun: string; waliKelas: string | null; aktif: boolean }
 export interface Siswa { userId?: string; id: string; nama: string; nisn: string; kelasId: string | null; aktif: boolean; email: string; siswaInti: boolean; posisi?: import("@/features/homeroom/types/homeroom").Position; updatedAt: string }
 export interface Guru { userId?: string; updatedAt?: string; id: string; nama: string; nip: string; email: string; mapelIds: string[]; aktif: boolean }
 export interface AkunGuru { id: string; nama: string; email: string }
@@ -79,8 +79,10 @@ interface MasterStore {
   upsert: <K extends Collection>(key: K, item: MasterStore[K][number]) => void;
   save: <K extends Collection>(key: K, item: MasterStore[K][number]) => Promise<boolean>;
   remove: (key: Collection, id: string) => Promise<boolean>;
+  /** Ambil satu data terbaru dari server; data yang sudah dihapus (404) ikut hilang dari daftar. */
+  refresh: (key: Collection, id: string) => Promise<void>;
 }
-type Collection = "mapel" | "kelas" | "siswa" | "guru" | "tahun";
+export type Collection = "mapel" | "kelas" | "siswa" | "guru" | "tahun";
 
 const paths = {mapel: "/subjects", kelas: "/classes", tahun: "/academic-years", guru: "/teachers", siswa: "/students"};
 function mutationError(err: unknown) {
@@ -107,15 +109,23 @@ export const useMaster = create<MasterStore>((set, get) => ({
       return;
     }
     if (get().loading && get().loadedForToken === token) return;
-    set({ loading: true, error: null, loadedForToken: token, mapel: [], kelas: [], siswa: [], guru: [], tahun: [], candidates: [] });
+    // Muat ulang pada sesi yang sama mempertahankan data lama supaya form tidak berkedip "tidak ditemukan".
+    const cleared = get().loadedForToken === token ? {} : { mapel: [], kelas: [], siswa: [], guru: [], tahun: [], candidates: [] };
+    set({ loading: true, error: null, loadedForToken: token, ...cleared });
+    const roles = useAuthStore.getState().user?.roles ?? [];
+    const classes = masterDataService.listClasses();
+    // Siswa hanya menerima kelasnya sendiri dari GET /classes.
+    const students = roles.some((r) => r === "siswa" || r === "siswa_inti")
+      ? classes.then(([own]) => (own ? masterDataService.listMembers(own.id) : []))
+      : masterDataService.listStudents();
     const [ayRes, subRes, clsRes, tchRes, candRes, stuRes, scheduleRes] = await Promise.allSettled([
       masterDataService.listAcademicYears(),
       masterDataService.listSubjects(),
-      masterDataService.listClasses(),
+      classes,
       masterDataService.listTeachers(),
       masterDataService.listTeacherCandidates(),
-      masterDataService.listStudents(),
-      useAuthStore.getState().user?.roles?.includes("guru_mapel") ? masterDataService.taughtClasses() : Promise.resolve([]),
+      students,
+      roles.includes("guru_mapel") ? masterDataService.taughtClasses() : Promise.resolve([]),
     ]);
     if (useAuthStore.getState().token !== token) return;
     set({
@@ -168,6 +178,20 @@ export const useMaster = create<MasterStore>((set, get) => ({
     }
     set((s) => ({ [key]: (s[key] as { id: string }[]).filter((x) => x.id !== id) }) as Partial<MasterStore>);
     return true;
+  },
+  refresh: async (key, id) => {
+    const token = useAuthStore.getState().token;
+    if (get().loadedForToken !== token) void get().fetchAll(token);
+    // Tunggu daftar selesai dimuat supaya tidak menimpa detail yang lebih baru.
+    if (get().loading) await new Promise<void>((resolve) => {
+      const stop = useMaster.subscribe((s) => { if (!s.loading) { stop(); resolve(); } });
+    });
+    try {
+      get().upsert(key, await masterDataService.detail(key, paths[key], id));
+    } catch (err) {
+      if (!isAxiosError(err) || err.response?.status !== 404) throw err;
+      set((s) => ({ [key]: (s[key] as { id: string }[]).filter((x) => x.id !== id) }) as Partial<MasterStore>);
+    }
   },
 }));
 
