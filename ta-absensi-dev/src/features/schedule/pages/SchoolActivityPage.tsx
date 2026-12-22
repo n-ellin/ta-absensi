@@ -1,3 +1,4 @@
+import { ActivityAttendance } from "../components/ActivityAttendance";
 import { Button } from "@/components/ui/Button";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { DatePicker } from "@/components/ui/DatePicker";
@@ -62,6 +63,13 @@ export default function SchoolActivityPage() {
   const { user } = useAuth();
   const canManage = hasAnyRole(user?.roles, [ROLES.ADMIN, ROLES.WAKA_KURIKULUM]);
 
+  const staff = hasAnyRole(user?.roles, [ROLES.ADMIN, ROLES.WAKA_KURIKULUM, ROLES.WAKA_KESISWAAN]);
+  const wali = hasAnyRole(user?.roles, [ROLES.WALI_KELAS]);
+  if (!staff) return <><h1>Kegiatan Sekolah</h1><ActivityAttendance staff={false} correct={false} wali={wali} /></>;
+  return <StaffActivityPage canManage={canManage} wali={wali} />;
+}
+
+function StaffActivityPage({ canManage, wali }: { canManage: boolean; wali: boolean }) {
   const act = useSchoolActivities();
   const { filters, updateFilters, items, classes, loading, error, successMessage, clearSuccess } = act;
   const toast = useToast((s) => s.show);
@@ -232,12 +240,7 @@ export default function SchoolActivityPage() {
       </div>
 
       {tab === "absensi" ? (
-        <div className="rounded-[12px] border border-[var(--color-border-light)] bg-[var(--color-bg-card)] p-5 text-center">
-          <p className="mb-1 fw-semibold text-[var(--color-brand-primary)]">Absensi Kegiatan Sekolah</p>
-          <p className="mb-0 text-sm text-[var(--color-text-subtle)]">
-            Halaman absensi kegiatan sekolah akan tersedia di tab ini pada tahap integrasi Epic 08.
-          </p>
-        </div>
+        <ActivityAttendance staff correct={canManage} wali={wali} />
       ) : (
         <>
           <div className="rounded-[12px] border border-[var(--color-border-light)] bg-[var(--color-bg-card)] p-3 d-flex flex-wrap align-items-center gap-2">

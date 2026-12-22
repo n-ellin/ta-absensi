@@ -206,6 +206,7 @@ export function HomeroomDashboard({ state }: { state: DashboardState }) {
                 </div>
                 <Destination
                   className="db-action"
+                  to="/kegiatan-sekolah"
                   label={e.name}
                   description={`Absensi kegiatan ${e.name} untuk kelas ${state.className} (${e.time}).`}
                 >

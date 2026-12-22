@@ -41,6 +41,7 @@ const teachers = {
 const events = {
   label: "Kegiatan Sekolah",
   hint: "Jadwal kegiatan",
+  to: "/kegiatan-sekolah",
   icon: Flag,
 };
 const recap = { label: "Rekap Terpadu", to: "/rekap-terpadu", hint: "4 domain", icon: LayoutGrid };
@@ -117,7 +118,7 @@ export const homeroomLinks: Shortcut[] = [
     icon: QrCode,
     to: "/generate-qr",
   },
-  { label: "Riwayat Kegiatan Kelas", hint: "Absensi kegiatan", icon: History },
+  { label: "Riwayat Kegiatan Kelas", hint: "Absensi kegiatan", to: "/kegiatan-sekolah", icon: History },
   {
     label: "Kelola Kelas",
     hint: "Siswa dan pengurus",
