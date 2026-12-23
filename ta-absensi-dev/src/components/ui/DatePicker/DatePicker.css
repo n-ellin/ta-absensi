@@ -1,9 +1,9 @@
 .dp {
   --dp-ink: #282333;
-  --dp-soft: #f9f5f5;
-  --dp-line: #e8e3e8;
-  --dp-dim: #807583;
-  --dp-tint: #ede8ed;
+  --dp-soft: #f9f5f6;
+  --dp-line: #ebe3eb;
+  --dp-dim: #83748a;
+  --dp-tint: #ede8ee;
   width: 100%;
   min-width: 0;
   color: var(--dp-ink);
@@ -32,12 +32,12 @@
 .dp .dp-trigger {
   width: 100%;
   height: 40px;
-  gap: 8px;
+  gap: 9px;
   padding: 0 12px;
-  border: 1px solid var(--color-border);
+  border: 1px solid #d7cbd9;
   border-radius: 10px;
   background: white;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .dp-trigger span {
@@ -49,14 +49,14 @@
 }
 
 .dp-trigger svg { flex: none; color: var(--dp-dim); }
-.dp .dp-muted { color: var(--color-text-placeholder); }
-.dp .dp-trigger:is(:hover, [aria-expanded="true"]):enabled { border-color: var(--color-text-secondary); }
-.dp:not(.dp-range) .dp-trigger[aria-expanded="true"] { box-shadow: 0 0 0 3px #80758333; }
-.dp .dp-trigger[aria-invalid="true"] { border-color: var(--color-danger); }
-.dp-trigger[aria-invalid="true"] svg:first-child, .dp-error { color: var(--color-danger); }
+.dp .dp-muted { color: #aa9cad; }
+.dp .dp-trigger:is(:hover, [aria-expanded="true"]):enabled { border-color: #594e63; }
+.dp:not(.dp-range) .dp-trigger[aria-expanded="true"] { box-shadow: 0 0 0 3px #594e6330; }
+.dp .dp-trigger[aria-invalid="true"] { border-color: #c63f39; }
+.dp-trigger[aria-invalid="true"] svg:first-child, .dp-error { color: #c63f39; }
 .dp-error { margin-top: 6px; font-size: 12px; }
-.dp .dp-trigger:disabled { background: #f0edef; border-color: #e2dde2; }
-.dp-trigger:disabled > * { color: var(--color-text-disabled); }
+.dp .dp-trigger:disabled { background: #f0edf1; border-color: #eee9ef; }
+.dp-trigger:disabled > * { color: #c6bbc9; }
 
 .dp-panel {
   position: fixed;
@@ -65,11 +65,11 @@
   box-sizing: border-box;
   width: min(312px, 100vw - 16px);
   padding: 16px;
-  border: 1px solid var(--color-border-subtle);
+  border: 1px solid #ded5e0;
   border-radius: 16px;
   color: var(--dp-ink);
   background: white;
-  box-shadow: var(--shadow-popover);
+  box-shadow: 0 8px 24px #2823331a;
   font: 500 12px/1.5 "Poppins", sans-serif;
   overflow: auto;
   overscroll-behavior: contain;
@@ -92,11 +92,10 @@
 .dp-nav { height: 32px; }
 .dp-range .dp-nav { height: 28px; }
 .dp-nav strong { font-size: 14px; font-weight: 600; }
-.dp-range .dp-nav strong { font-size: 13px; }
 .dp-nav button, .dp-presets button, .dp-summary {
   border: 1px solid var(--dp-line);
   background: var(--dp-soft);
-  color: var(--color-text-secondary);
+  color: #594e63;
 }
 .dp-nav button { width: 28px; height: 28px; }
 .dp-presets { justify-content: flex-start; gap: 6px; font-size: 11px; }
@@ -132,9 +131,9 @@
   color: var(--dp-dim);
 }
 .dp-grid button { height: 34px; font-weight: 400; }
-.dp-range .dp-grid { column-gap: 0; }
-.dp-range .dp-grid span { height: 24px; margin-bottom: 4px; }
-.dp-range .dp-grid button { height: 32px; font-weight: 400; }
+.dp-range .dp-grid { column-gap: 0; margin-top: 4px; }
+.dp-range .dp-grid span { height: 32px; }
+.dp-range .dp-grid button { height: 32px; font-weight: 500; }
 .dp-panel button:enabled:hover { background: var(--dp-tint); }
 .dp-grid .dp-inside { border-radius: 0; background: var(--dp-tint); }
 .dp-grid .dp-start { border-radius: 8px 0 0 8px; }
@@ -147,11 +146,11 @@
 .dp-panel .dp-grid .dp-edge { font-weight: 600; }
 .dp-actions { margin-top: 16px; }
 .dp-actions button { height: 30px; padding: 0 10px; }
-.dp-actions button:first-child { margin-right: auto; color: var(--color-text-secondary); }
+.dp-actions button:first-child { margin-right: auto; color: #594e63; }
 .dp-range .dp-actions { margin-top: 10px; padding-top: 18px; border-top: 1px solid var(--dp-line); }
 .dp-range .dp-actions button { height: 32px; }
 .dp-range .dp-actions button:first-child { padding: 0; color: var(--dp-dim); }
-.dp-actions .dp-cancel { border: 1px solid var(--color-border); padding: 0 12px; }
+.dp-actions .dp-cancel { border: 1px solid #d7cbd9; padding: 0 12px; }
 .dp-actions .dp-apply { padding: 0 14px; }
 .dp-actions .dp-apply:enabled:hover { background: #443b53; }
 .dp-actions .dp-apply:disabled { opacity: .45; }

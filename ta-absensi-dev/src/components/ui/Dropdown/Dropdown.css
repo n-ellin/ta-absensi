@@ -11,8 +11,7 @@
 .ui-dropdown__label {
   display: block;
   font-size: 0.8125rem;
-  font-weight: 500;
-  line-height: 20px;
+  font-weight: 600;
   color: var(--color-text-primary, #282333);
   margin-bottom: 0.375rem;
 }
@@ -50,7 +49,7 @@
 .ui-dropdown__control:focus-visible {
   outline: none;
   border-color: var(--color-border-focus, #514857);
-  box-shadow: var(--focus-ring);
+  box-shadow: 0 0 0 4px rgba(128, 117, 131, 0.2);
 }
 
 .ui-dropdown__control--error {
@@ -60,12 +59,12 @@
 .ui-dropdown__control--error.ui-dropdown__control--open,
 .ui-dropdown__control--error:focus-visible {
   border-color: var(--color-danger, #a05252);
-  box-shadow: 0 0 0 3px rgba(160, 82, 82, 0.2);
+  box-shadow: 0 0 0 4px rgba(160, 82, 82, 0.2);
 }
 
 .ui-dropdown__control--disabled {
   background-color: #f0edef;
-  border-color: #e2dde2;
+  border-color: var(--color-border-disabled, #ece7ec);
   color: var(--color-text-disabled, #c4bdc5);
   cursor: not-allowed;
 }
@@ -83,14 +82,6 @@
   font-weight: 500;
 }
 
-.ui-dropdown__control--sm {
-  font-size: 12.5px;
-}
-
-.ui-dropdown__filter-label {
-  color: var(--color-text-muted);
-}
-
 .ui-dropdown__value-area {
   flex: 1 1 auto;
   min-width: 0;
@@ -101,7 +92,7 @@
 }
 
 .ui-dropdown__placeholder {
-  color: var(--color-text-placeholder);
+  color: #a39aa5;
   font-weight: 400;
   white-space: nowrap;
   overflow: hidden;
@@ -159,11 +150,11 @@
   align-items: center;
   gap: 0.25rem;
   max-width: 100%;
-  padding: 0.125rem 0.625rem;
-  background-color: var(--color-border-subtle);
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  color: var(--color-text-secondary);
+  padding: 0.125rem 0.5rem;
+  background-color: var(--color-neutral-bg, #ece8ee);
+  border: 1px solid var(--color-neutral-border, #ddd6df);
+  border-radius: 6px;
+  color: var(--color-text-primary, #282333);
   font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.4;
@@ -245,7 +236,7 @@
   background-color: var(--color-bg-card, #ffffff);
   border: 1px solid var(--color-border, #d1c7d1);
   border-radius: 12px;
-  box-shadow: var(--shadow-popover);
+  box-shadow: 0 8px 24px 0 rgba(40, 35, 51, 0.1);
 }
 
 .ui-dropdown__menu--searchable {

@@ -5,7 +5,6 @@ export type AlertVariant =
   | "warning"
   | "success"
   | "info"
-  | "neutral"
   | "holiday";
 
 export interface AlertAction {

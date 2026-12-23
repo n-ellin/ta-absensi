@@ -9,22 +9,22 @@
   display: inline-flex;
   align-items: center;
   width: 40px;
-  height: 24px;
+  height: 22px;
   padding: 2px;
   border-radius: 999px;
   border: none;
-  background: var(--color-border);
+  background: #d4d4d8;
   cursor: pointer;
   transition: background-color 0.2s ease;
 }
 
 .ui-toggle--sm {
-  width: 36px;
-  height: 20px;
+  width: 34px;
+  height: 18px;
 }
 
 .ui-toggle.is-checked {
-  background: var(--color-brand-primary);
+  background: #1e1b2e;
 }
 
 .ui-toggle:disabled {
@@ -33,8 +33,8 @@
 }
 
 .ui-toggle__thumb {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   border-radius: 999px;
   background: #ffffff;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
@@ -42,12 +42,12 @@
 }
 
 .ui-toggle--sm .ui-toggle__thumb {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
 }
 
 .ui-toggle.is-checked .ui-toggle__thumb {
-  transform: translateX(16px);
+  transform: translateX(18px);
 }
 
 .ui-toggle--sm.is-checked .ui-toggle__thumb {
@@ -56,6 +56,6 @@
 
 .ui-toggle__label {
   font-size: 13px;
-  color: var(--color-text-primary);
+  color: #1e1b2e;
   user-select: none;
 }

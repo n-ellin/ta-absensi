@@ -1,17 +1,13 @@
-import { AlertTriangle, Inbox } from "lucide-react";
-import { Button } from "@/components/ui/Button";
-import "./StateBox.css";
+import { Alert } from "@/components/ui/Alert";
 
 // State umum daftar/halaman: kosong, memuat (skeleton), gagal.
 export function StateBox({
   kind,
   text,
-  description,
   onRetry,
 }: {
   kind: "empty" | "loading" | "error";
   text?: string;
-  description?: string;
   onRetry?: () => void;
 }) {
   if (kind === "loading")
@@ -21,28 +17,25 @@ export function StateBox({
           <div
             key={i}
             className="placeholder col-12 rounded mb-2 py-3"
-            style={{ backgroundColor: "var(--color-border-subtle)" }}
+            style={{ backgroundColor: "#e5e7eb" }}
           />
         ))}
       </div>
     );
-
-  const isError = kind === "error";
-  const Icon = isError ? AlertTriangle : Inbox;
+  if (kind === "error")
+    return (
+      <Alert variant="danger">
+        {text ?? "Gagal memuat data."}{" "}
+        {onRetry && (
+          <button type="button" className="btn btn-link btn-sm p-0" onClick={onRetry}>
+            Coba lagi
+          </button>
+        )}
+      </Alert>
+    );
   return (
-    <div className={`ui-state ui-state--${kind}`} role={isError ? "alert" : undefined}>
-      <span className="ui-state__tile">
-        <Icon size={28} aria-hidden="true" />
-      </span>
-      <p className="ui-state__title">
-        {text ?? (isError ? "Gagal memuat data." : "Belum ada data.")}
-      </p>
-      {description && <p className="ui-state__desc">{description}</p>}
-      {isError && onRetry && (
-        <Button type="button" variant="outline" className="ui-state__action" onClick={onRetry}>
-          Coba lagi
-        </Button>
-      )}
+    <div className="text-center text-secondary small py-5">
+      {text ?? "Belum ada data."}
     </div>
   );
 }

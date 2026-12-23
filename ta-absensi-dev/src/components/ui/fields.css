@@ -35,16 +35,12 @@
     box-shadow var(--dur-fast) var(--ease-out);
 }
 
-.ui-field__control[type="file"] {
-  padding-block: 6px;
-}
-
 .ui-field__control::placeholder {
-  color: var(--color-text-placeholder);
+  color: #a39aa5;
   opacity: 1;
 }
 
-/* Matikan outline global index.css dan shadow Bootstrap; cincin fokus dipasang di bawah */
+/* Satu garis saja saat fokus: matikan outline global index.css dan shadow Bootstrap */
 .ui-field .input-group .ui-field__control:focus,
 .ui-field .input-group .ui-field__control:focus-visible,
 .ui-search__input:focus,
@@ -57,17 +53,6 @@
   box-shadow: none;
 }
 
-/* Cincin fokus 3px sesuai Figma; form auth di Figma hanya garis */
-.ui-field .input-group {
-  border-radius: var(--radius-md);
-}
-
-:is(.ui-field:not(.ui-field--error) .input-group:focus-within,
-  .ui-field:not(.ui-field--error) .ui-textarea:focus,
-  .ui-search__input:focus):not(:is(.auth-card-form, .auth-form) *) {
-  box-shadow: var(--focus-ring);
-}
-
 /* Sama seperti form login: seluruh kotak ikut berubah saat fokus */
 .ui-field:not(.ui-field--error) .input-group:focus-within
   :is(.ui-field__control, .input-group-text) {
@@ -75,14 +60,6 @@
 }
 
 /* Ikon/aksi di dalam satu kotak: hilangkan garis batas yang berdekatan */
-.ui-field .input-group-text {
-  background-color: var(--color-bg-card);
-}
-
-.ui-field .input-group > .ui-field__control.border-start-0 {
-  padding-inline-start: 0;
-}
-
 .ui-field .input-group > .ui-field__control.border-start-0,
 .ui-field .input-group > .input-group-text.border-start-0 {
   border-inline-start-width: 0;
@@ -129,7 +106,7 @@
 
 .ui-field--locked .ui-field__control,
 .ui-field--locked .input-group-text {
-  background-color: var(--color-bg-soft);
+  background-color: #f3f1f5;
   border-color: var(--color-border);
   color: var(--color-text-secondary);
 }
@@ -200,12 +177,13 @@
 }
 
 .ui-search__input::placeholder {
-  color: var(--color-text-placeholder);
+  color: #a39aa5;
   opacity: 1;
 }
 
 .ui-search__input:focus {
   border-color: var(--color-border-focus);
+  box-shadow: none;
 }
 
 .ui-search__input:disabled {
@@ -234,36 +212,16 @@
   background-color: var(--color-bg-soft);
 }
 
-/* Select native: sama dengan input */
-.ui-select {
-  height: var(--control-height);
-  padding: 0 36px 0 12px;
-  border-color: var(--color-border);
-  border-radius: var(--radius-md);
-  font-size: 14px;
-  color: var(--color-text-primary);
-}
-
-.ui-field .ui-select:focus {
-  outline: none;
-  border-color: var(--color-border-focus);
-  box-shadow: none;
-}
-
-.ui-field--error .ui-select {
-  border-color: var(--color-danger);
-}
-
-/* Textarea: radius 10, padding 12px, teks 14/21, tinggi minimal 80px */
+/* Textarea: radius 10, padding 10px 12px, tinggi minimal 80px */
 .ui-textarea {
   width: 100%;
   min-height: 80px;
-  padding: 12px;
+  padding: 10px 12px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background-color: var(--color-bg-card);
-  font-size: 14px;
-  line-height: 21px;
+  font-size: 13px;
+  line-height: 20px;
   color: var(--color-text-primary);
   resize: vertical;
   outline: 0;
@@ -272,12 +230,13 @@
 }
 
 .ui-textarea::placeholder {
-  color: var(--color-text-placeholder);
+  color: #a39aa5;
   opacity: 1;
 }
 
 .ui-textarea:focus {
   border-color: var(--color-border-focus);
+  box-shadow: none;
 }
 
 .ui-field--error .ui-textarea:focus {
@@ -355,13 +314,7 @@
   color: var(--color-warning);
 }
 
-.ui-banner--neutral {
-  background-color: var(--color-border-subtle);
-  border-color: var(--color-border);
-  color: var(--color-text-secondary);
-}
-
-.ui-banner--danger {
+.ui-banner--error {
   background-color: #f4e7e7;
   border-color: #e5c5c5;
   color: var(--color-danger);
@@ -382,7 +335,7 @@
   padding: 12px 16px;
   border: 1px solid transparent;
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-popover);
+  box-shadow: 0 8px 24px rgb(40 35 51 / 12%);
   font-size: 13px;
   font-weight: 500;
   line-height: 20px;
