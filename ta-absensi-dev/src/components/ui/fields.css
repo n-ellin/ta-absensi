@@ -314,10 +314,16 @@
   color: var(--color-warning);
 }
 
-.ui-banner--error {
+.ui-banner--danger {
+  padding: 14px;
   background-color: #f4e7e7;
   border-color: #e5c5c5;
   color: var(--color-danger);
+}
+
+.ui-banner--danger .ui-banner__icon svg {
+  width: 20px;
+  height: 20px;
 }
 
 .ui-banner--holiday {
