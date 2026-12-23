@@ -1,3 +1,4 @@
+import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { Input } from "@/components/ui/Input";
@@ -6,9 +7,9 @@ import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Lock, Pencil, X } from "lucide-react";
+import { Info, Lock, Pencil } from "lucide-react";
 import { useToast } from "@/components/ui/Toast";
-import { newId, useMaster, type Guru, type Mapel } from "../data/store";
+import { newId, useMaster, type Guru } from "../data/store";
 import {
   ButtonLink,
   Card,
@@ -16,7 +17,6 @@ import {
   FilterBar,
   FilterSelect,
   FormPageShell,
-  InfoCallout,
   ListState,
   NotFound,
   PageHeader,
@@ -98,7 +98,7 @@ export function GuruList() {
   ];
 
   return (
-    <div className="md-page">
+    <div className="md-page md-page--list">
       <PageHeader
         title="Daftar Guru"
         action={
@@ -121,7 +121,7 @@ export function GuruList() {
       <Card>
         <ListState sim={sim} entity="guru" emptyText="Data guru tidak ditemukan">
           <DataTable columns={cols} rows={pg.slice} offset={pg.offset} empty="Data guru tidak ditemukan" />
-          <Pagination {...pg} total={rows.length} shown={pg.slice.length} unit="guru" onPage={pg.setPage} />
+          <Pagination {...pg} shown={pg.slice.length} unit="guru" onPage={pg.setPage} />
         </ListState>
       </Card>
     </div>
@@ -191,13 +191,10 @@ export function GuruForm() {
     nav("/data-master/guru");
   };
 
-  const add = (m: string) =>
-    m && !selected.includes(m) && setValue("mapelIds", [...selected, m], { shouldValidate: true });
-
   return (
     <FormPageShell
       backTo="/data-master/guru"
-      title={isEdit ? "Ubah Data Guru" : "Tambah Data Guru"}
+      title={data ? `Ubah Data Guru — ${data.nama}` : "Tambah Data Guru"}
     >
       {sim === "stale" && isEdit && (
         <div className="mb-3">
@@ -206,9 +203,9 @@ export function GuruForm() {
       )}
       {noAccount && (
         <div className="mb-3">
-          <InfoCallout>
+          <Alert variant="info" icon={<Info size={16} />}>
             Belum ada akun Guru Mata Pelajaran yang tersedia. Minta Admin menambahkannya lewat Manajemen Akun.
-          </InfoCallout>
+          </Alert>
         </div>
       )}
 
@@ -236,7 +233,7 @@ export function GuruForm() {
               <div className="md-field__hint">Diubah lewat Manajemen Akun</div>
             </div>
           </>
-        ) : (
+        ) : !noAccount && (
           <div className="md-field">
             <label className="md-field__label">
               Pilih Akun Guru <span className="md-field__req">*</span>
@@ -252,82 +249,47 @@ export function GuruForm() {
                   triggerRef={field.ref}
                   placeholder="Pilih akun guru"
                   error={fieldState.error?.message}
-                  disabled={noAccount}
-                  options={akun.map((a) => ({ value: a.id, label: a.nama }))}
+                  options={akun.map((a) => ({ value: a.id, label: a.nama, description: a.email }))}
                 />
               )}
             />
           </div>
         )}
 
-        <div className="md-field">
-          <label className="md-field__label">
-            NIP <span className="md-field__req">*</span>
-          </label>
-          <Input
-            type="text"
-            inputMode="numeric"
-            placeholder="Masukkan NIP"
-            containerClassName="mb-0"
-            error={errors.nip?.message}
-            {...register("nip")}
-          />
-        </div>
-
-        <div className="md-field">
-          <label className="md-field__label">
-            Mata Pelajaran <span className="md-field__req">*</span>
-          </label>
-          <Dropdown
-            value=""
-            onChange={add}
-            placeholder="Tambah mata pelajaran"
-            error={errors.mapelIds?.message}
-            options={mapel
-              .filter((m: Mapel) => !selected.includes(m.id))
-              .map((m) => ({
-                value: m.id,
-                label: m.aktif ? m.nama : m.nama + " (tidak aktif)",
-              }))}
-          />
-
-          {selected.length === 0 ? (
-            <p className="md-mapel-chips__empty">
-              Belum ada mata pelajaran dipilih. Pilih dari daftar di atas.
-            </p>
-          ) : (
-            <div className="md-mapel-chips">
-              {selected.map((m) => {
-                const nama = mapel.find((x) => x.id === m)?.nama ?? m;
-                return (
-                  <span className="md-mapel-chip" key={m}>
-                    <span className="md-mapel-chip__label">{nama}</span>
-                    <Button variant="custom"
-                      type="button"
-                      className="md-mapel-chip__remove"
-                      aria-label={`Hapus ${nama}`}
-                      title={`Hapus ${nama}`}
-                      onClick={() =>
-                        setValue(
-                          "mapelIds",
-                          selected.filter((x) => x !== m),
-                          { shouldValidate: true },
-                        )
-                      }
-                    >
-                      <X size={13} />
-                    </Button>
-                  </span>
-                );
-              })}
+        {!noAccount && (
+          <>
+            <div className="md-field">
+              <label className="md-field__label">
+                NIP <span className="md-field__req">*</span>
+              </label>
+              <Input
+                type="text"
+                inputMode="numeric"
+                placeholder="Masukkan NIP"
+                containerClassName="mb-0"
+                error={errors.nip?.message}
+                {...register("nip")}
+              />
             </div>
-          )}
-          {selected.length > 0 && (
-            <p className="md-mapel-chips__count">
-              {selected.length} mata pelajaran dipilih
-            </p>
-          )}
-        </div>
+
+            <div className="md-field">
+              <label className="md-field__label">
+                Mata Pelajaran <span className="md-field__req">*</span>
+              </label>
+              <Dropdown
+                multiple
+                value={selected}
+                onChange={(next) => setValue("mapelIds", next, { shouldValidate: true })}
+                placeholder="Pilih mata pelajaran"
+                error={errors.mapelIds?.message}
+                options={mapel.map((m) => ({
+                  value: m.id,
+                  label: m.aktif ? m.nama : m.nama + " (tidak aktif)",
+                }))}
+              />
+            </div>
+          </>
+        )}
 
         <div className="md-form-actions">
           <Button variant="custom"

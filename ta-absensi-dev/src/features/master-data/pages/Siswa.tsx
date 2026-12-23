@@ -1,3 +1,4 @@
+import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Dropdown } from "@/components/ui/Dropdown";
@@ -16,7 +17,6 @@ import {
   DataTable,
   FilterBar,
   FilterSelect,
-  InfoCallout,
   ListState,
   NotFound,
   PageHeader,
@@ -40,7 +40,6 @@ export function SiswaList() {
   const { siswa, kelas } = useMaster();
   const token = useAuthStore((s) => s.token);
   const demo = !token || token.startsWith("dummy-token-");
-  const canWrite = useHasRole("admin", "waka_kurikulum");
   const [sim] = useSim();
   const [q, setQ] = useState("");
   const dq = useDebouncedValue(q.trim(), 300);
@@ -78,7 +77,7 @@ export function SiswaList() {
     {
       header: "Kelas",
       align: "center",
-      render: (s) => <TagPill>{kelasNama(kelas, s.kelasId)}</TagPill>,
+      render: (s) => <TagPill warn={s.kelasId === null}>{kelasNama(kelas, s.kelasId)}</TagPill>,
     },
     { header: "Status", align: "center", badge: true, render: (s) => <StatusBadge aktif={s.aktif} /> },
     {
@@ -92,14 +91,10 @@ export function SiswaList() {
   ];
 
   return (
-    <div className="md-page">
+    <div className="md-page md-page--list">
       <PageHeader
         title="Daftar Siswa"
-        subtitle={
-          canWrite
-            ? "Data siswa baru muncul otomatis saat siswa mendaftar"
-            : "Mode lihat saja"
-        }
+        subtitle="Data siswa baru muncul otomatis saat siswa mendaftar"
       />
       <FilterBar>
         <SearchBox value={q} onChange={setQ} placeholder="Cari nama atau NISN..." />
@@ -125,7 +120,7 @@ export function SiswaList() {
       <Card>
         <ListState sim={sim} entity="siswa">
           <DataTable columns={cols} rows={pg.slice} offset={pg.offset} empty="Siswa tidak ditemukan" />
-          <Pagination {...pg} total={rows.length} shown={pg.slice.length} unit="siswa" onPage={pg.setPage} />
+          <Pagination {...pg} shown={pg.slice.length} unit="siswa" onPage={pg.setPage} />
         </ListState>
       </Card>
     </div>
@@ -224,13 +219,12 @@ export function SiswaDetail({ edit }: { edit: boolean }) {
         )}
       </div>
 
-      {sim === "stale" && editing && (
-        <div className="mb-3">
-          <StaleBanner onReload={() => setSim("")} />
-        </div>
-      )}
-
       <div className="md-form-card">
+        {sim === "stale" && editing && (
+          <div className="mb-3">
+            <StaleBanner onReload={() => setSim("")} />
+          </div>
+        )}
         <div className="md-card-section-head">
           <div className="md-card-section-head__left">
             <span className="md-icon-box">
@@ -325,18 +319,18 @@ export function SiswaDetail({ edit }: { edit: boolean }) {
 
           {data.kelasId === null && !kelasId && (
             <div className="mb-3">
-              <InfoCallout>
+              <Alert variant="info" icon={<Info size={16} />}>
                 Siswa tanpa kelas akan dinonaktifkan otomatis oleh sistem jika tetap tanpa kelas selama 1 bulan.
-              </InfoCallout>
+              </Alert>
             </div>
           )}
 
           {editing && data.siswaInti && kelasChanged && (
             <div className="mb-3">
-              <InfoCallout>
+              <Alert variant="info" icon={<Info size={16} />}>
                 Mengubah atau mengosongkan kelas siswa ini akan otomatis mencabut posisi &amp; peran Siswa Inti
                 (Pengurus Kelas) yang sedang dipegang.
-              </InfoCallout>
+              </Alert>
             </div>
           )}
 

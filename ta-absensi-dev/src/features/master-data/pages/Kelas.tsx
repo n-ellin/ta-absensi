@@ -41,7 +41,6 @@ import {
   FilterBar,
   FilterSelect,
   FormPageShell,
-  InfoCallout,
   ListState,
   NotFound,
   PageHeader,
@@ -131,7 +130,7 @@ export function KelasList() {
   ];
 
   return (
-    <div className="md-page">
+    <div className="md-page md-page--list">
       <div className="md-tabs">
         <span className="md-tab is-active">Data Kelas</span>
         <Link to="/manajemen-wali-kelas" className="md-tab">
@@ -178,7 +177,7 @@ export function KelasList() {
       <Card>
         <ListState sim={sim} entity="kelas">
           <DataTable columns={cols} rows={pg.slice} offset={pg.offset} empty="Kelas tidak ditemukan" />
-          <Pagination {...pg} total={rows.length} shown={pg.slice.length} unit="kelas" onPage={pg.setPage} />
+          <Pagination {...pg} shown={pg.slice.length} unit="kelas" onPage={pg.setPage} />
         </ListState>
       </Card>
     </div>
@@ -224,15 +223,17 @@ export function KelasDetail({
   ];
 
   return (
-    <div className="md-page">
+    <div className="md-page md-page--detail">
       <div>
-        <BackLink to={backTo} current={k.nama}>
-          Daftar Kelas
-        </BackLink>
+        {!hideStudents && (
+          <BackLink to={backTo} current={k.nama}>
+            Daftar Kelas
+          </BackLink>
+        )}
         <div className="md-detail-head mb-0">
           <div className="md-detail-head__left">
             <h1 className="page-header__title">{k.nama}</h1>
-            <StatusBadge aktif={k.aktif} />
+            {hideStudents ? <BackLink to={backTo} /> : <StatusBadge aktif={k.aktif} />}
           </div>
           {canEdit && (
             <div className="page-header__action-row">
@@ -298,9 +299,11 @@ export function KelasDetail({
           <div className="fw-bold mb-1" style={{ fontSize: "0.9375rem", color: "#282333" }}>
             {k.waliKelas ?? "Belum Ditentukan"}
           </div>
-          <div className="text-secondary" style={{ fontSize: "0.8125rem" }}>
-            Diatur di Manajemen Wali Kelas
-          </div>
+          {!hideStudents && (
+            <div className="text-secondary" style={{ fontSize: "0.8125rem" }}>
+              Diatur di Manajemen Wali Kelas
+            </div>
+          )}
         </Card>
       </div>
 
@@ -344,18 +347,19 @@ export function KelasDetail({
           }
           title={
             modal === "del"
-              ? "Hapus Kelas Permanen?"
+              ? "Hapus Kelas?"
               : modal === "off"
                 ? "Nonaktifkan Kelas?"
                 : "Aktifkan Kelas?"
           }
           description={
             modal === "del"
-              ? "Kelas kosong ini akan dihapus permanen dan tidak dapat dikembalikan."
+              ? "Penghapusan ini permanen dan tidak bisa dibatalkan."
               : modal === "off"
                 ? "Data ini akan disembunyikan dari pilihan di fitur lain (Jadwal, Data Siswa), tapi riwayat tetap tersimpan."
-                : "Kelas akan kembali aktif dan tersedia untuk penempatan siswa."
+                : undefined
           }
+          descriptionTone={modal === "del" ? "danger" : "warning"}
           confirmLabel={
             modal === "del" ? "Hapus Permanen" : modal === "off" ? "Nonaktifkan" : "Aktifkan"
           }
@@ -416,7 +420,7 @@ export function KelasForm() {
   const onSubmit = async (v: FormVal) => {
     if (sim === "stale") return;
     if (kelas.some((k) => k.id !== id && norm(k.nama) === norm(v.nama))) {
-      setError("nama", { message: "Nama kelas sudah digunakan pada tahun ajaran aktif" });
+      setError("nama", { message: "Nama Kelas sudah dipakai pada tahun ajaran ini" });
       return;
     }
     if (!await save("kelas", {
@@ -434,7 +438,7 @@ export function KelasForm() {
   return (
     <FormPageShell
       backTo="/data-master/kelas"
-      title={existing ? "Ubah Kelas" : "Tambah Kelas"}
+      title={existing ? "Ubah Data Kelas" : "Tambah Kelas"}
     >
       {sim === "stale" && (
         <div className="mb-3">
@@ -451,10 +455,9 @@ export function KelasForm() {
             type="text"
             placeholder="Contoh : X RPL 1"
             containerClassName="mb-0"
-            className={errors.nama ? "is-invalid" : ""}
+            error={errors.nama?.message}
             {...register("nama")}
           />
-          {errors.nama && <div className="md-field__error">{errors.nama.message}</div>}
         </div>
 
         <div className="md-field">
@@ -472,7 +475,7 @@ export function KelasForm() {
                 triggerRef={field.ref}
                 placeholder="Pilih Tingkat"
                 error={fieldState.error?.message}
-                options={["10", "11", "12"].map((value) => ({ value, label: "Tingkat " + value }))}
+                options={["10", "11", "12"].map((value) => ({ value, label: value }))}
               />
             )}
           />
@@ -549,7 +552,7 @@ export function KelasDiajar() {
   ];
 
   return (
-    <div className="md-page">
+    <div className="md-page md-page--list">
       <PageHeader title="Kelas yang Diajar" />
       <FilterBar>
         <SearchBox value={q} onChange={setQ} placeholder="Cari nama kelas..." />
@@ -691,6 +694,7 @@ export function SiswaKelasSaya() {
       s.kelasId === classId &&
       (!q || norm(s.nama).includes(norm(q)) || s.nisn.includes(q)),
   );
+  const total = siswa.filter((s) => s.kelasId === classId).length;
   const pg = usePaged(rows, q);
   const cols: Column<Siswa>[] = [
     { header: "NO", render: () => null },
@@ -700,15 +704,43 @@ export function SiswaKelasSaya() {
   ];
 
   return (
-    <div className="md-page">
-      <PageHeader title={`Siswa Kelas ${k?.nama ?? ""}`} />
-      <InfoCallout>Akses lihat-saja untuk daftar siswa di kelas perwalian Anda.</InfoCallout>
+    <div className="md-page md-page--list">
+      <PageHeader title="Siswa Kelas" />
+      <div className="md-tabs">
+        <span className="md-tab is-active">Siswa Kelas</span>
+        <Link to="/kelas" className="md-tab">
+          Anggota &amp; Siswa Inti
+        </Link>
+      </div>
       <FilterBar>
         <SearchBox value={q} onChange={setQ} placeholder="Cari nama atau NISN..." />
       </FilterBar>
       <Card>
-        <ListState sim={sim} entity="siswa" emptyText="Belum ada siswa di kelas Anda">
-          <DataTable columns={cols} rows={pg.slice} offset={pg.offset} empty="Siswa tidak ditemukan" />
+        {k && (
+          <div
+            className="d-flex align-items-center justify-content-between px-4 py-3"
+            style={{ borderBottom: "1px solid #f0ebf0" }}
+          >
+            <div className="d-flex align-items-center gap-3">
+              <span className="md-icon-box">
+                <Users size={18} />
+              </span>
+              <span className="fw-bold" style={{ fontSize: "0.9375rem", color: "#282333" }}>
+                Siswa kelas ({total} siswa)
+              </span>
+            </div>
+            <span className="fw-bold" style={{ fontSize: "0.875rem", color: "#282333" }}>
+              {k.tahun}
+            </span>
+          </div>
+        )}
+        <ListState sim={sim} entity="siswa" emptyText="Belum ada siswa di kelas ini">
+          <DataTable
+            columns={cols}
+            rows={pg.slice}
+            offset={pg.offset}
+            empty={!k ? "Anda belum ditugaskan sebagai wali kelas" : total ? "Siswa tidak ditemukan" : "Belum ada siswa di kelas ini"}
+          />
           <Pagination {...pg} total={rows.length} shown={pg.slice.length} unit="siswa" onPage={pg.setPage} />
         </ListState>
       </Card>

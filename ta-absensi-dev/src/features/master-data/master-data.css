@@ -8,6 +8,33 @@
   gap: 16px;
 }
 
+/* Halaman daftar section 03; .md-page polos juga dipakai section lain */
+.md-page--list {
+  gap: 10px;
+}
+
+.md-page--list > .page-header,
+.md-page--list > .page-header + .md-tabs {
+  margin-bottom: 15px;
+}
+
+.md-page--list > .page-header:has(+ .md-tabs) {
+  margin-bottom: 0;
+}
+
+.md-page--list > .md-tabs:first-child {
+  margin-bottom: 15px;
+}
+
+.md-page--list > .md-filter-card {
+  padding: 16px;
+}
+
+.md-page--list .md-search {
+  flex-basis: 320px;
+  max-width: 360px;
+}
+
 /* Top Tabs (Daftar Kelas: Data Kelas / Wali Kelas) */
 .md-tabs {
   display: flex;
@@ -345,6 +372,12 @@
   white-space: nowrap;
 }
 
+.md-tag-pill--warn {
+  background-color: var(--color-amber-callout-bg);
+  border-color: var(--color-amber-callout-border);
+  color: var(--color-amber-callout-text);
+}
+
 .md-tag-list {
   display: inline-flex;
   flex-wrap: wrap;
@@ -555,107 +588,26 @@
   color: var(--color-danger-alert);
 }
 
-/* Pilih banyak mata pelajaran */
-.md-mapel-add {
-  position: relative;
-}
-
-.md-mapel-add__icon {
-  position: absolute;
-  left: 13px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--color-text-muted);
-  pointer-events: none;
-}
-
-.md-mapel-add__select {
-  padding-left: 38px;
-}
-
-.md-mapel-chips {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.md-mapel-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  max-width: 100%;
-  padding: 4px 5px 4px 12px;
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-md);
-  background-color: var(--color-bg-card);
-  color: var(--color-text-primary);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  line-height: 1.25;
-  transition: border-color var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out);
-}
-
-.md-mapel-chip:hover {
-  border-color: var(--color-border-strong);
-  background-color: var(--color-bg-soft);
-}
-
-.md-mapel-chip__label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.md-mapel-chip__remove {
-  flex: 0 0 auto;
-  width: 22px;
-  height: 22px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--color-text-muted);
-  cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
-}
-
-.md-mapel-chip__remove:hover {
-  background-color: var(--color-danger-bg-soft);
-  color: var(--color-danger-strong);
-}
-
-.md-mapel-chip__remove:focus-visible {
-  outline: 2px solid var(--color-border-focus);
-  outline-offset: 1px;
-}
-
-.md-mapel-chips__empty,
-.md-mapel-chips__count {
-  margin: 8px 0 0;
-  font-size: 0.75rem;
-}
-
-.md-mapel-chips__empty {
-  color: var(--color-text-muted);
-}
-
-.md-mapel-chips__count {
-  color: var(--color-text-subtle);
-}
-
 .md-form-actions {
   display: flex;
   justify-content: flex-end;
   align-items: center;
   gap: 10px;
   margin-top: 24px;
+}
+
+/* .ac-form (Manajemen Akun) punya ukurannya sendiri */
+.md-form-shell:not(.ac-form) {
+  max-width: 720px;
+}
+
+.md-form-shell:not(.ac-form) .md-field {
+  margin-bottom: 20px;
+}
+
+:is(.md-form-shell:not(.ac-form), .md-detail-shell) .md-form-actions {
+  gap: 12px;
+  margin-top: 32px;
 }
 
 /* Toggle Switch (Figma dark pill) */
@@ -702,34 +654,6 @@
 
 .md-toggle.is-on .md-toggle__knob {
   transform: translateX(20px);
-}
-
-/* Callouts */
-.md-callout {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 12px 16px;
-  border-radius: var(--radius-md);
-  font-size: 0.8125rem;
-  line-height: 1.45;
-}
-
-.md-callout--info {
-  background-color: var(--color-info-callout-bg);
-  border: 1px solid var(--color-info-callout-border);
-  color: var(--color-info-callout-text);
-}
-
-.md-callout--warn {
-  background-color: var(--color-amber-callout-bg);
-  border: 1px solid var(--color-amber-callout-border);
-  color: var(--color-amber-callout-text);
-}
-
-.md-callout__icon {
-  flex-shrink: 0;
-  margin-top: 1px;
 }
 
 /* Detail Pages (Detail Siswa, Detail Kelas, Kelas Saya) */
@@ -837,6 +761,31 @@
   color: var(--color-brand-primary);
 }
 
+@media (min-width: 768px) {
+  .md-page--detail {
+    gap: 24px;
+  }
+  .md-form-shell:not(.ac-form) .md-form-card {
+    padding: 32px;
+  }
+  .md-detail-shell .md-form-card {
+    padding: 24px;
+  }
+  .md-detail-shell > .md-breadcrumb-back {
+    margin-bottom: 12px;
+  }
+  .md-detail-shell > .md-detail-head {
+    margin-bottom: 24px;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .md-page--list .md-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+
 /* Figma Confirmation Modal */
 .md-modal-backdrop {
   position: fixed;
@@ -856,6 +805,10 @@
   border-radius: var(--radius-xl);
   padding: 24px;
   box-shadow: 0 20px 50px rgba(40, 35, 51, 0.22);
+}
+
+.md-modal--confirm {
+  max-width: 576px;
 }
 
 .md-modal__head {

@@ -54,7 +54,9 @@ export function Classroom() {
     }
   }
 
-  if (!room || (!wali && sim === "empty")) return <EmptyBox title="Anda belum tergabung di kelas" />;
+  if (!room || (!wali && sim === "empty")) return wali
+    ? <EmptyBox title="Anda belum ditugaskan sebagai wali kelas" hint="" />
+    : <EmptyBox title="Anda belum tergabung di kelas manapun." hint="Hubungi Wali Kelas Anda." />;
   const rows = inviting && !demo ? eligible.data ?? [] : (inviting ? siswa.filter(s => s.kelasId !== room.id) : members)
     .filter(s => matches(query, s.nama, wali ? s.nisn : ""));
   const columns: Column<Siswa>[] = wali ? [

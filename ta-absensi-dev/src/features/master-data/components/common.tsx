@@ -8,7 +8,6 @@ import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
-  Info,
   Plus,
   SearchX,
   TriangleAlert,
@@ -212,24 +211,6 @@ export function ToggleSwitch({
   );
 }
 
-export function InfoCallout({ children }: { children: ReactNode }) {
-  return (
-    <div className="md-callout md-callout--info">
-      <Info size={16} className="md-callout__icon" />
-      <div>{children}</div>
-    </div>
-  );
-}
-
-export function WarnCallout({ children }: { children: ReactNode }) {
-  return (
-    <div className="md-callout md-callout--warn">
-      <TriangleAlert size={16} className="md-callout__icon" />
-      <div>{children}</div>
-    </div>
-  );
-}
-
 export function NotFound({ text, to, back }: { text: string; to: string; back: string }) {
   return (
     <div className="md-page">
@@ -289,7 +270,7 @@ export function StaleBanner({ onReload }: { onReload: () => void }) {
       icon={<TriangleAlert size={18} />}
       action={{ label: "Muat Ulang", onClick: onReload }}
     >
-      Data telah diubah pihak lain. Muat ulang halaman untuk melihat versi terbaru.
+      Data telah diubah pihak lain, muat ulang halaman
     </Alert>
   );
 }
@@ -308,8 +289,8 @@ export function StatusBadge({
   );
 }
 
-export function TagPill({ children }: { children: ReactNode }) {
-  return <span className="md-tag-pill">{children}</span>;
+export function TagPill({ children, warn }: { children: ReactNode; warn?: boolean }) {
+  return <span className={`md-tag-pill${warn ? " md-tag-pill--warn" : ""}`}>{children}</span>;
 }
 
 // ---------- Daftar: state, tabel responsif, paginasi ----------
@@ -459,6 +440,7 @@ export function usePaged<T>(rows: T[], resetKey: string) {
   const slice = useMemo(() => rows.slice((safe - 1) * PER_PAGE, safe * PER_PAGE), [rows, safe]);
   return {
     slice,
+    total: rows.length,
     page: safe,
     pages,
     offset: (safe - 1) * PER_PAGE,
@@ -608,6 +590,7 @@ export function ConfirmModal({
   name,
   aktif,
   description,
+  descriptionTone = "warning",
   confirmLabel,
   confirmTone = "danger",
   confirmIcon,
@@ -619,7 +602,8 @@ export function ConfirmModal({
   title: string;
   name: string;
   aktif?: boolean;
-  description: string;
+  description?: string;
+  descriptionTone?: "warning" | "danger";
   confirmLabel: string;
   confirmTone?: "danger" | "success";
   confirmIcon?: ReactNode;
@@ -642,7 +626,7 @@ export function ConfirmModal({
       aria-modal="true"
       onClick={() => dismiss(onClose)}
     >
-      <div className={`md-modal presence-dialog ${cls}`} onClick={(e) => e.stopPropagation()}>
+      <div className={`md-modal md-modal--confirm presence-dialog ${cls}`} onClick={(e) => e.stopPropagation()}>
         <div className="md-modal__head">
           <span
             className={`md-modal__icon${
@@ -659,7 +643,11 @@ export function ConfirmModal({
           {aktif !== undefined && <StatusBadge aktif={aktif} />}
         </div>
 
-        <WarnCallout>{description}</WarnCallout>
+        {description && (
+          <Alert variant={descriptionTone} icon={<TriangleAlert size={16} />}>
+            {description}
+          </Alert>
+        )}
 
         <div className="md-modal__footer">
           <Button variant="custom" type="button" className="md-btn md-btn--outline" onClick={() => dismiss(onClose)}>

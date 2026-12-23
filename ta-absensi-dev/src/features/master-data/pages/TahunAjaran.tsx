@@ -7,7 +7,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Pencil, Trash2, TriangleAlert } from "lucide-react";
+import { Info, Pencil, Trash2, TriangleAlert } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { useToast } from "@/components/ui/Toast";
 import { useHasRole } from "@/core/dummy/session";
@@ -18,7 +18,6 @@ import {
   ConfirmModal,
   DataTable,
   FormPageShell,
-  InfoCallout,
   ListState,
   NotFound,
   PageHeader,
@@ -26,7 +25,6 @@ import {
   StaleBanner,
   StatusBadge,
   ToggleSwitch,
-  WarnCallout,
   norm,
   usePaged,
   useServerList,
@@ -104,7 +102,7 @@ export function TahunAjaranList() {
   ];
 
   return (
-    <div className="md-page">
+    <div className="md-page md-page--list">
       <PageHeader
         title="Daftar Tahun Ajaran"
         action={
@@ -122,10 +120,10 @@ export function TahunAjaranList() {
       />
 
       {!isAdmin && (
-        <InfoCallout>
+        <Alert variant="info" icon={<Info size={16} />}>
           Pembuatan tahun ajaran baru dan kenaikan kelas dilakukan lewat tombol Next Semester / Naik
           Kelas (Epic 10). Koreksi metadata manual Tahun Ajaran dilakukan oleh Admin.
-        </InfoCallout>
+        </Alert>
       )}
 
       {delErr && (
@@ -142,7 +140,6 @@ export function TahunAjaranList() {
 
       <Pagination
         {...pg}
-        total={tahun.length}
         shown={pg.slice.length}
         unit="tahun ajaran"
         onPage={pg.setPage}
@@ -152,12 +149,13 @@ export function TahunAjaranList() {
       {delTarget && (
         <ConfirmModal
           open
-          name={delTarget.nama}
+          name={`${delTarget.nama} · ${delTarget.semester}`}
           aktif={delTarget.aktif}
           confirmIcon={<Trash2 size={14} />}
           title="Hapus Tahun Ajaran?"
-          description="Tahun ajaran yang belum memiliki data terkait akan dihapus permanen."
-          confirmLabel="Hapus"
+          description="Penghapusan ini permanen dan tidak bisa dibatalkan."
+          descriptionTone="danger"
+          confirmLabel="Hapus Permanen"
           onClose={() => setDelTarget(null)}
           onConfirm={async () => {
             if (!await remove("tahun", delTarget.id)) return;
@@ -347,10 +345,10 @@ export function TahunAjaranForm() {
 
         {aktifVal && (
           <div className="mb-3">
-            <WarnCallout>
+            <Alert variant="warning" icon={<TriangleAlert size={16} />}>
               Mengaktifkan tahun ajaran ini akan otomatis menonaktifkan tahun ajaran yang sedang
               aktif.
-            </WarnCallout>
+            </Alert>
           </div>
         )}
 

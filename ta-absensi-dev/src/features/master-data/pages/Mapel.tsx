@@ -114,7 +114,7 @@ export function MapelList() {
   ];
 
   return (
-    <div className="md-page">
+    <div className="md-page md-page--list">
       <PageHeader
         title="Daftar Mata Pelajaran"
         action={
@@ -144,7 +144,6 @@ export function MapelList() {
           <DataTable columns={cols} rows={pg.slice} offset={pg.offset} empty="Mata pelajaran tidak ditemukan" />
           <Pagination
             {...pg}
-            total={rows.length}
             shown={pg.slice.length}
             unit="mata pelajaran"
             onPage={pg.setPage}
@@ -184,6 +183,7 @@ export function MapelList() {
               fail: "Mata pelajaran sedang dipakai dan tidak dapat dihapus. Nonaktifkan mata pelajaran ini.",
             }[act.kind]
           }
+          descriptionTone={act.kind === "del" || act.kind === "fail" ? "danger" : "warning"}
           confirmLabel={
             {
               off: "Nonaktifkan",
@@ -282,12 +282,10 @@ export function MapelForm() {
             type="text"
             placeholder="Contoh: MTK-10"
             containerClassName="mb-0"
-            className={errors.kode ? "is-invalid" : ""}
+            error={errors.kode?.message}
             {...register("kode")}
           />
-          {errors.kode ? (
-            <div className="md-field__error">{errors.kode.message}</div>
-          ) : (
+          {!errors.kode && (
             <div className="md-field__hint">
               Kode unik mata pelajaran untuk identifikasi jadwal dan kurikulum.
             </div>
@@ -302,10 +300,9 @@ export function MapelForm() {
             type="text"
             placeholder="Contoh: Matematika"
             containerClassName="mb-0"
-            className={errors.nama ? "is-invalid" : ""}
+            error={errors.nama?.message}
             {...register("nama")}
           />
-          {errors.nama && <div className="md-field__error">{errors.nama.message}</div>}
         </div>
 
         <ToggleSwitch
@@ -352,7 +349,7 @@ export function MapelSaya() {
   ];
 
   return (
-    <div className="md-page">
+    <div className="md-page md-page--list">
       <PageHeader title="Mata Pelajaran" />
       <FilterBar>
         <SearchBox value={q} onChange={setQ} placeholder="Cari kode atau nama mata pelajaran..." />

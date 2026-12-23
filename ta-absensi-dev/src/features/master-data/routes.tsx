@@ -46,7 +46,7 @@ const routes: RouteObject[] = [
     children: [{ path: "/data-master/tahun-ajaran", element: <TahunAjaranList /> }],
   },
   {
-    element: <Guard allow={["admin"]} message="Hanya Admin yang dapat menambah atau mengubah Tahun Ajaran secara manual." />,
+    element: <Guard allow={["admin"]} message="Penambahan, pengubahan, dan penghapusan Tahun Ajaran manual hanya dapat diakses oleh Admin." />,
     children: [
       { path: "/data-master/tahun-ajaran/tambah", element: <TahunAjaranForm /> },
       { path: "/data-master/tahun-ajaran/:id/ubah", element: <MasterDetail entity="tahun"><TahunAjaranForm /></MasterDetail> },
