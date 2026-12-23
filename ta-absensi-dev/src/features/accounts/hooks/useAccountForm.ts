@@ -31,9 +31,7 @@ export function useAccountForm() {
       : !z.email().safeParse(address).success
         ? "Format surel tidak valid"
         : duplicate
-          ? id
-            ? "Surel sudah terdaftar. Gunakan surel lain"
-            : "Surel sudah terdaftar"
+          ? "Surel sudah terdaftar. Gunakan surel lain"
           : "",
     roles: !roles.length ? "Pilih minimal 1 peran" : "",
   };

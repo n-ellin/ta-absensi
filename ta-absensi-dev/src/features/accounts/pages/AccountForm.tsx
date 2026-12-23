@@ -1,16 +1,15 @@
+import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
-import { Info, Mail, TriangleAlert } from "lucide-react";
+import { Info, TriangleAlert, UserCheck } from "lucide-react";
 import { Input } from "@/components/ui/Input";
 import {
   BackLink,
   ButtonLink,
-  InfoCallout,
   NotFound,
   StaleBanner,
-  WarnCallout,
 } from "@/features/master-data/components/common";
 import { useAccountForm } from "../hooks/useAccountForm";
-import { Actions, Dialog } from "../components/Dialog";
+import { Actions, Dialog, Initials } from "../components/Dialog";
 import { RoleOptions } from "../components/Roles";
 import { base, isStudent } from "../types";
 
@@ -36,9 +35,9 @@ export function AccountForm() {
   return (
     <>
       {a && <BackLink to={f.back} />}
-      <div className="md-form-shell ac-form">
-        <h1 className={"page-header__title mb-4 " + (!a ? "text-center" : "")}>
-          {a ? "Ubah Data Akun: " + a.name : "Tambah Akun Staf"}
+      <div className={"md-form-shell ac-form" + (a ? " ac-form--edit" : "")}>
+        <h1 className={"page-header__title" + (!a ? " text-center" : "")}>
+          {a ? "Ubah Data Akun — " + a.name : "Tambah Akun Staf"}
         </h1>
         <form
           className="md-form-card"
@@ -78,10 +77,12 @@ export function AccountForm() {
             </div>
           ))}
           {a ? (
-            <small className="ac-warning">
-              <TriangleAlert size={14} /> Mengubah surel akan memutus tautan
-              akun Google yang lama
-            </small>
+            !f.errors?.email && (
+              <small className="ac-note ac-warning">
+                <TriangleAlert size={14} />
+                Mengubah surel akan memutus tautan akun Google yang lama
+              </small>
+            )
           ) : (
             <>
               <fieldset className="md-field">
@@ -89,21 +90,21 @@ export function AccountForm() {
                   Pilih Peran (boleh lebih dari satu)
                 </legend>
                 <RoleOptions value={f.roles} onChange={f.setRoles} />
+                <div className="md-field__hint">
+                  <Info size={14} /> Peran Wali Kelas diatur lewat Manajemen
+                  Wali Kelas
+                </div>
                 {f.errors?.roles && (
                   <div className="md-field__error" role="alert">
                     {f.errors.roles}
                   </div>
                 )}
-                <div className="md-field__hint">
-                  <Info size={14} /> Peran Wali Kelas diatur lewat Manajemen
-                  Wali Kelas
-                </div>
               </fieldset>
-              <InfoCallout>
+              <Alert variant="info" icon={<Info size={16} />}>
                 Pengguna akan membuat kata sandi sendiri lewat menu lupa kata
                 sandi, atau langsung masuk pakai akun Google dengan surel yang
                 sama.
-              </InfoCallout>
+              </Alert>
             </>
           )}
           <footer className="md-form-actions">
@@ -119,25 +120,32 @@ export function AccountForm() {
       {a && f.confirm && (
         <Dialog
           title="Ubah Surel Akun?"
-          icon={<Mail />}
+          icon={<UserCheck />}
           wide
           onClose={() => f.setConfirm(false)}
         >
           {(close) => (
             <>
-              <div className="ac-box">
-                <strong>{a.name}</strong>
-                <div>Surel lama: {a.email}</div>Surel baru:{" "}
-                {f.email.trim().toLowerCase()}
+              <div className="ac-box ac-summary">
+                <Initials name={a.name} />
+                <div>
+                  <strong>{a.name}</strong>
+                  <div>Surel lama: {a.email}</div>
+                  <div>Surel baru: {f.email.trim().toLowerCase()}</div>
+                </div>
               </div>
-              <WarnCallout>
+              <Alert variant="warning" icon={<TriangleAlert size={16} />}>
                 Mengubah surel akan memutus tautan akun Google yang lama, dan
                 kode OTP berikutnya dikirim ke surel baru.
-              </WarnCallout>
+              </Alert>
               <Actions
                 close={close}
                 confirm={f.commit}
-                label="Ya, Ubah Surel"
+                label={
+                  <>
+                    <UserCheck size={16} /> Ya, Ubah Surel
+                  </>
+                }
               />
             </>
           )}

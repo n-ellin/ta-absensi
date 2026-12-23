@@ -13,6 +13,9 @@ import {
 import { useAccount } from "./useAccounts";
 import { isAssignable } from "./useRoles";
 
+const REASON_REQUIRED = "Alasan wajib dipilih";
+const ROLE_REQUIRED = "Akun harus memiliki minimal 1 peran";
+
 export function useAccountActions(
   a: Account,
   action: AccountAction,
@@ -54,7 +57,7 @@ export function useAccountActions(
         return setError(
           "Peran Guru Mata Pelajaran tidak dapat dicabut karena masih memiliki jadwal mengajar aktif. Alihkan atau selesaikan penugasannya di Jadwal Mengajar terlebih dahulu.",
         );
-      if (!roles.length) return setError("Akun harus memiliki minimal 1 peran");
+      if (!roles.length) return setError(ROLE_REQUIRED);
       if (revoked.length && !confirm) return setConfirm(true);
       const nextRoles = [...roles, ...a.roles.filter((r) => !isAssignable(r))];
       if (demo) {
@@ -69,7 +72,7 @@ export function useAccountActions(
       }
       toast.show("Peran akun berhasil diperbarui");
     } else if (action === "status") {
-      if (a.active && !reason) return setError("Alasan wajib dipilih");
+      if (a.active && !reason) return setError(REASON_REQUIRED);
       if (demo) {
         save({
           ...a,
@@ -126,6 +129,8 @@ export function useAccountActions(
     confirm,
     setConfirm,
     error,
+    reasonError: error === REASON_REQUIRED ? error : undefined,
+    rolesError: error === ROLE_REQUIRED ? error : undefined,
     setError,
     revoked,
     submit,

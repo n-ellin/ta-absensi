@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/Button";
+import { X } from "lucide-react";
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { usePresence } from "@/hooks/usePresence";
 
@@ -9,6 +10,7 @@ type Props = {
   children: (close: () => void) => ReactNode;
   drawer?: boolean;
   wide?: boolean;
+  centered?: boolean;
 };
 export function Dialog({
   title,
@@ -17,6 +19,7 @@ export function Dialog({
   children,
   drawer,
   wide,
+  centered,
 }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(true);
@@ -49,6 +52,7 @@ export function Dialog({
             ? "ac-drawer presence-drawer"
             : "md-modal ac-modal presence-dialog") +
           (wide ? " ac-wide" : "") +
+          (centered ? " ac-centered" : "") +
           " is-" +
           state
         }
@@ -58,13 +62,25 @@ export function Dialog({
           <h2 className="md-modal__title">{title}</h2>
           {drawer && (
             <Button variant="custom" type="button" aria-label="Tutup panel" onClick={close}>
-              ×
+              <X size={20} />
             </Button>
           )}
         </header>
         {children(close)}
       </section>
     </dialog>
+  );
+}
+
+export function Initials({ name }: { name: string }) {
+  return (
+    <span className="ac-avatar">
+      {name
+        .split(" ")
+        .slice(0, 2)
+        .map((n) => n[0])
+        .join("")}
+    </span>
   );
 }
 
@@ -77,7 +93,7 @@ export function Actions({
 }: {
   close: () => void;
   confirm?: () => void;
-  label?: string;
+  label?: ReactNode;
   danger?: boolean;
   disabled?: boolean;
 }) {

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ChevronRight } from "lucide-react";
+import { Archive, ChevronRight } from "lucide-react";
 import { useHasRole } from "@/core/dummy/session";
 import {
   ButtonLink,
@@ -42,12 +42,10 @@ export function AccountList() {
           onRetry={list.retry}
         >
           {!list.total || sim === "empty" ? (
-            <>
-              <EmptyBox title="Akun tidak ditemukan" />
-              <p className="text-center small">
-                Coba ubah kata kunci atau filter pencarian
-              </p>
-            </>
+            <EmptyBox
+              title="Akun tidak ditemukan"
+              hint="Coba ubah kata kunci atau filter pencarian"
+            />
           ) : (
             <>
               <DataTable<Account>
@@ -57,14 +55,7 @@ export function AccountList() {
                   {
                     header: "Nama",
                     primary: true,
-                    render: (a) => (
-                      <>
-                        {a.name}{" "}
-                        {a.archived && (
-                          <span className="md-tag-pill">Arsip</span>
-                        )}
-                      </>
-                    ),
+                    render: (a) => a.name,
                   },
                   { header: "Surel", render: (a) => a.email },
                   {
@@ -75,7 +66,16 @@ export function AccountList() {
                     header: "Status",
                     align: "center",
                     badge: true,
-                    render: (a) => <StatusBadge aktif={a.active} />,
+                    render: (a) => (
+                      <div className="ac-tags flex-nowrap justify-content-center">
+                        <StatusBadge aktif={a.active} />
+                        {a.archived && (
+                          <span className="md-tag-pill">
+                            <Archive size={14} /> Arsip
+                          </span>
+                        )}
+                      </div>
+                    ),
                   },
                   {
                     header: "Aksi",

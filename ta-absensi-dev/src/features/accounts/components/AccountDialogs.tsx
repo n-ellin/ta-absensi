@@ -1,16 +1,23 @@
-import { Button } from "@/components/ui/Button";
+import { Alert } from "@/components/ui/Alert";
 import { Dropdown } from "@/components/ui/Dropdown";
+import { ErrorText } from "@/components/ui/ErrorText";
 import { Input } from "@/components/ui/Input";
-import { Shield, Trash2, UserMinus, UserCheck, UserX } from "lucide-react";
 import {
-  InfoCallout,
-  WarnCallout,
-} from "@/features/master-data/components/common";
+  CircleAlert,
+  CircleCheck,
+  Info,
+  ShieldCheck,
+  Trash2,
+  TriangleAlert,
+  UserMinus,
+  UserCheck,
+  UserX,
+} from "lucide-react";
 import { useAccountActions } from "../hooks/useAccountActions";
 import type { Account, AccountAction } from "../types";
 import { RoleOptions, RoleTags } from "./Roles";
 import { labels } from "../roles";
-import { Dialog, Actions } from "./Dialog";
+import { Dialog, Actions, Initials } from "./Dialog";
 
 const access = {
   admin:
@@ -35,28 +42,29 @@ export function AccountDialogs({
   deactivate,
 }: Props) {
   const f = useAccountActions(a, action, onClose);
-  const error = f.error && (
-    <div role="alert" className="ac-alert">
+  const error = f.error && !f.reasonError && !f.rolesError && (
+    <Alert className="ac-alert" icon={<CircleAlert />}>
       {f.error}
-    </div>
+    </Alert>
   );
   const deleting = action === "delete";
+  const hasHistory = deleting && !!a.history && !!f.error && a.active;
   const verb = a.active ? "Nonaktifkan" : "Aktifkan";
   if (action === "roles")
     return (
-      <Dialog title="Kelola Peran" icon={<Shield />} drawer onClose={onClose}>
+      <Dialog title="Kelola Peran" icon={<ShieldCheck />} drawer onClose={onClose}>
         {(close) => (
           <>
             <div className="ac-body">
               {f.student ? (
                 <>
-                  <InfoCallout>
+                  <Alert variant="info" icon={<Info size={16} />}>
                     Peran akun siswa tidak dapat diubah dari halaman ini dan
                     tidak dapat digabung dengan peran staf.
-                  </InfoCallout>
+                  </Alert>
                   <div className="ac-box ac-between">
                     <RoleTags roles={a.roles} detail />
-                    Otomatis dari registrasi
+                    <small>Otomatis dari registrasi</small>
                   </div>
                 </>
               ) : (
@@ -73,18 +81,19 @@ export function AccountDialogs({
                       f.setError("");
                     }}
                   />
+                  <ErrorText message={f.rolesError} />
                   {f.self && (
                     <small>
                       Tidak dapat mengubah peran Admin pada akun sendiri
                     </small>
                   )}
+                  <hr />
                   {a.roles.includes("wali_kelas") && (
                     <>
-                      <hr />
                       Peran lain (dikelola di luar halaman ini)
                       <div className="ac-box ac-between">
                         <RoleTags roles={["wali_kelas"]} detail />
-                        Diatur di Manajemen Wali Kelas
+                        <small>Diatur di Manajemen Wali Kelas</small>
                       </div>
                     </>
                   )}
@@ -101,7 +110,7 @@ export function AccountDialogs({
                         ))}
                       </ul>
                     ) : (
-                      <p>Belum ada peran dipilih</p>
+                      <p className="mt-2 mb-0">Belum ada peran dipilih</p>
                     )}
                   </div>
                 </>
@@ -116,24 +125,29 @@ export function AccountDialogs({
               <Dialog
                 title="Cabut Peran?"
                 icon={<UserMinus />}
+                centered
                 onClose={() => f.setConfirm(false)}
               >
                 {(cancel) => (
                   <>
-                    Yakin mencabut peran{" "}
-                    {f.revoked.map((r) => labels[r]).join(", ")} dari akun ini?
+                    <p className="text-center">
+                      Yakin mencabut peran{" "}
+                      {f.revoked.map((r) => labels[r]).join(", ")} dari akun
+                      ini?
+                    </p>
                     <div className="ac-box">
                       <div className="ac-between">
                         Nama akun <strong>{a.name}</strong>
                       </div>
+                      <hr />
                       <div className="ac-between">
                         Peran yang dicabut <RoleTags roles={f.revoked} />
                       </div>
                     </div>
-                    <div className="ac-alert">
+                    <Alert className="ac-alert" icon={<TriangleAlert />}>
                       Akses dari peran ini langsung ditutup pada permintaan
                       berikutnya, tanpa pengguna perlu masuk ulang.
-                    </div>
+                    </Alert>
                     <Actions
                       close={cancel}
                       confirm={f.submit}
@@ -158,44 +172,46 @@ export function AccountDialogs({
       {(close) => (
         <>
           {deleting && (
-            <div className="ac-alert">
+            <Alert className="ac-alert" icon={<TriangleAlert />}>
               Penghapusan ini permanen dan tidak bisa dibatalkan. Hanya bisa
               dilakukan jika akun belum memiliki riwayat apa pun.
-            </div>
+            </Alert>
           )}
-          <div className="ac-box d-flex align-items-center gap-2">
-            <span className="ac-avatar">
-              {a.name
-                .split(" ")
-                .slice(0, 2)
-                .map((n) => n[0])
-                .join("")}
-            </span>
+          <div className={"ac-summary " + (deleting ? "my-3" : "ac-box")}>
+            <Initials name={a.name} />
             <div>
-              <div className="ac-tags">
+              <div className={deleting ? "d-grid gap-1" : "ac-tags"}>
                 <strong>{a.name}</strong>
-                <RoleTags roles={a.roles} />
+                <RoleTags roles={a.roles} detail />
               </div>
               {!deleting && <small>{a.email}</small>}
+              {!a.active && a.nisn && (
+                <small className="d-block">{a.nisn}</small>
+              )}
             </div>
           </div>
           {deleting ? (
-            <label className="d-block">
-              Ketik ulang surel akun untuk konfirmasi
-              <Input
-                className="mt-1"
-                containerClassName="mb-0"
-                placeholder={"contoh: " + a.email}
-                value={f.email}
-                onChange={(e) => f.setEmail(e.target.value)}
-              />
-            </label>
+            <Input
+              label="Ketik ulang surel akun untuk konfirmasi"
+              containerClassName="mb-0"
+              placeholder={"contoh: " + a.email}
+              value={f.email}
+              onChange={(e) => f.setEmail(e.target.value)}
+              rightElement={
+                f.email === a.email && (
+                  <span className="px-3 text-success">
+                    <CircleCheck size={16} aria-label="Surel cocok" />
+                  </span>
+                )
+              }
+            />
           ) : (
             a.active && (
               <>
                 <Dropdown
                   label="Alasan Menonaktifkan *"
                   placeholder="Pilih alasan"
+                  error={f.reasonError}
                   value={f.reason}
                   onChange={(value) => {
                     f.setReason(value);
@@ -206,33 +222,54 @@ export function AccountDialogs({
                   )}
                 />
                 {!!a.scheduled && (
-                  <WarnCallout>
+                  <Alert
+                    variant="warning"
+                    className="ac-alert"
+                    icon={<TriangleAlert size={16} />}
+                  >
                     Guru ini masih memiliki {a.scheduled} jadwal mengajar aktif
                     pada tahun ajaran berjalan. Disarankan mengalihkan jadwal di
                     Jadwal Mengajar terlebih dahulu sebelum menonaktifkan akun
                     agar kelas tidak kehilangan pengampu.
-                  </WarnCallout>
+                  </Alert>
                 )}
-                <div className="ac-alert">
+                <Alert className="ac-alert" icon={<TriangleAlert />}>
                   Akun tidak akan bisa login dan seluruh sesi aktifnya langsung
                   berakhir.
-                </div>
+                </Alert>
               </>
             )
           )}
           {error}
-          {deleting && a.history && f.error && a.active && (
-            <Button variant="custom" className="md-btn md-btn--outline" onClick={deactivate}>
-              Nonaktifkan akun ini
-            </Button>
+          {hasHistory ? (
+            <Actions
+              close={close}
+              confirm={deactivate}
+              label={
+                <>
+                  <UserX size={16} /> Nonaktifkan akun ini
+                </>
+              }
+            />
+          ) : (
+            <Actions
+              close={close}
+              confirm={f.submit}
+              label={
+                deleting ? (
+                  "Hapus Permanen"
+                ) : a.active ? (
+                  verb
+                ) : (
+                  <>
+                    <UserCheck size={16} /> {verb}
+                  </>
+                )
+              }
+              danger={deleting || a.active}
+              disabled={deleting && f.email !== a.email}
+            />
           )}
-          <Actions
-            close={close}
-            confirm={f.submit}
-            label={deleting ? "Hapus Permanen" : verb}
-            danger={deleting || a.active}
-            disabled={deleting && f.email !== a.email}
-          />
         </>
       )}
     </Dialog>

@@ -36,17 +36,17 @@ export function RoleOptions({
   useEffect(() => void load(), [load]);
   return (
     <div className="ac-options">
-      {options.map(({ role: r, label, description }) => (
-        <label key={r} className="ui-dropdown__option">
+      {options.map(({ role: r, label }) => (
+        <label key={r}>
           <Checkbox
             checked={value.includes(r)}
             disabled={self && r === "admin"}
             onChange={() => onChange(toggle(value, r))}
           />
-          <span>
-            {labels[r] ?? label ?? r}
-            {description && <small className="d-block text-secondary">{description}</small>}
-          </span>
+          {labels[r] ?? label ?? r}
+          {self && r === "admin" && (
+            <LockKeyhole size={14} className="ms-auto" aria-hidden="true" />
+          )}
         </label>
       ))}
     </div>

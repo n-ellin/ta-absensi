@@ -3,9 +3,11 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Archive,
+  History,
   LockKeyhole,
   Pencil,
   Shield,
+  ShieldCheck,
   Trash2,
   UserCheck,
   UserRound,
@@ -111,7 +113,8 @@ export function AccountDetail() {
           </div>
         </div>
         {a.archived && (
-          <small>
+          <small className="ac-note">
+            <History size={14} />
             Diarsipkan otomatis pada 31 Juli 2026 karena sudah 1 bulan nonaktif
             sejak lulus
           </small>
@@ -128,14 +131,17 @@ export function AccountDetail() {
               <>
                 <hr />
                 <div className="ac-between">
-                  NISN <code>{a.nisn ?? "-"}</code>
+                  NISN 
+                  <span className="ac-nisn">
+                    {a.nisn ?? "-"} <LockKeyhole size={12} />
+                  </span>
                 </div>
               </>
             )}
           </Card>
           <Card padded>
             <h2 className="ac-heading">
-              <Shield /> Peran Akun Ini
+              <ShieldCheck /> Peran Akun Ini
             </h2>
             <RoleTags roles={a.roles} detail />
             {student ? (
@@ -150,7 +156,7 @@ export function AccountDetail() {
         {!a.active && (
           <section className="ac-inactive">
             <div className="ac-between">
-              <strong>
+              <strong className="ac-tags">
                 <TriangleAlert size={16} /> Informasi Nonaktif
               </strong>
               <small>
