@@ -22,10 +22,10 @@ export function PasswordLayout({ flow, step, children }: Props) {
     <div className={`password-flow password-${flow} stage-${step}`}>
       {!change && step < 3 && (
         <div className="password-mobile">
+          {step === 0 && <div><img src={logo} height="59" alt="" />E- Absensi</div>}
           <Link to={step === 0 ? config.exitPath : config.paths.start}>
             <ArrowLeft size={16} /> Kembali
           </Link>
-          {step === 0 && <div><img src={logo} height="59" alt="" />E- Absensi</div>}
         </div>
       )}
       <div className="password-panel">

@@ -38,8 +38,8 @@ export function PasswordStrength({
   return (
     <div aria-live="polite" id={id}>
       <div
-        className="d-flex justify-content-between align-items-center mb-2"
-        style={{ fontSize: "0.8125rem" }}
+        className="d-flex justify-content-between align-items-center"
+        style={{ fontSize: "0.8125rem", lineHeight: "20px", marginBottom: 6 }}
       >
         <span className="fw-medium" style={{ color: "var(--color-brand-primary)" }}>
           Kekuatan kata sandi
@@ -71,8 +71,8 @@ export function PasswordStrength({
       )}
 
       <ul
-        className="list-unstyled mb-0 d-flex flex-column gap-1"
-        style={{ fontSize: "0.8125rem" }}
+        className="list-unstyled mb-0 d-flex flex-column"
+        style={{ fontSize: "0.8125rem", lineHeight: "20px", gap: 6 }}
       >
         {rules.map((rule) => {
           const ok = rule.test(value);

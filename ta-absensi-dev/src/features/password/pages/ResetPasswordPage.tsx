@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { CircleCheck } from "lucide-react";
+import { Alert } from "@/components/ui/Alert";
 import { PasswordLayout } from "../components/PasswordLayout";
 import { ResetPasswordForm } from "../components/ResetPasswordForm";
 import { ResetPasswordSuccess } from "../components/ResetPasswordSuccess";
@@ -34,10 +36,12 @@ export default function ResetPasswordPage({
   return (
     <PasswordLayout flow={flow} step={isDone ? 3 : 2}>
       {isDone && flow === "change" ? (
-        <div role="status" className="password-success">
+        <>
           <h1>Ganti Kata Sandi</h1>
-          <p className="alert alert-success">{config.success.description}</p>
-        </div>
+          <Alert variant="success" icon={<CircleCheck size={16} />}>
+            {config.success.description}
+          </Alert>
+        </>
       ) : isDone ? (
         <ResetPasswordSuccess
           description={config.success.description}

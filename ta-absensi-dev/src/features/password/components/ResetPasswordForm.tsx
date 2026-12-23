@@ -39,7 +39,7 @@ export function ResetPasswordForm({ email, onSuccess, change }: ResetPasswordFor
       </AuthFormHeader>
 
       {serverError && (
-        <Alert variant="danger" icon={<TriangleAlert size={16} />}>
+        <Alert variant="danger" icon={<TriangleAlert size={16} />} className="auth-form__alert">
           {serverError}
         </Alert>
       )}
@@ -60,11 +60,13 @@ export function ResetPasswordForm({ email, onSuccess, change }: ResetPasswordFor
       />
 
       {showStrength && (
-        <PasswordStrength
-          id={RULES_ID}
-          value={password}
-          rules={RESET_PASSWORD_RULES}
-        />
+        <div className="mb-3">
+          <PasswordStrength
+            id={RULES_ID}
+            value={password}
+            rules={RESET_PASSWORD_RULES}
+          />
+        </div>
       )}
 
       <PasswordInput

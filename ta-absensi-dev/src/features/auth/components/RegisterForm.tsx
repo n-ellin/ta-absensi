@@ -73,7 +73,7 @@ export function RegisterForm() {
         maxLength={10}
         containerClassName="mb-0"
         disabled={isSubmitting}
-        helperText="Tepat 10 digit angka NISN"
+        helperText={isSubmitting ? undefined : "Tepat 10 digit angka NISN"}
         error={errors.nisn?.message}
         {...register("nisn")}
       />
@@ -94,7 +94,7 @@ export function RegisterForm() {
         onFocus={() => setShowStrength(true)}
       />
 
-      {(showStrength || password.length > 0) && (
+      {!isSubmitting && (showStrength || password.length > 0) && (
         <PasswordStrength id={PASSWORD_RULES_ID} value={password} />
       )}
 
@@ -117,12 +117,14 @@ export function RegisterForm() {
         {isSubmitting ? "Memproses..." : "Daftar"}
       </Button>
 
-      <p className="auth-card-form__footer">
-        Sudah punya akun?{" "}
-        <Link to="/login" className="auth-card-form__link">
-          Masuk
-        </Link>
-      </p>
+      {!isSubmitting && (
+        <p className="auth-card-form__footer">
+          Sudah punya akun?{" "}
+          <Link to="/login" className="auth-card-form__link">
+            Masuk
+          </Link>
+        </p>
+      )}
 
       <p className="auth-card-form__note">
         Guru dan staf mendapatkan akun dari Admin Sekolah.

@@ -80,7 +80,7 @@ export function CompleteGoogleProfileForm() {
         {isSubmitting ? "Memproses..." : "Selesaikan Pendaftaran"}
       </Button>
 
-      {isSessionExpired ? (
+      {isSessionExpired && !mobile ? (
         <Button
           type="button"
           variant="outline"
@@ -89,7 +89,7 @@ export function CompleteGoogleProfileForm() {
         >
           Kembali
         </Button>
-      ) : (mobile || serverError) && (
+      ) : (mobile || serverError || errors.nisn) && (
         <div className="text-center">
           <Button variant="custom"
             type="button"

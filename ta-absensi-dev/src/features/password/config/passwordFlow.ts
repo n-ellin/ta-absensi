@@ -20,7 +20,7 @@ export const PASSWORD_FLOWS: Record<PasswordFlow, PasswordFlowConfig> = {
       backLabel: "Kembali ke Login",
     },
     success: {
-      description: "Silakan masuk menggunakan kata sandi baru Anda.",
+      description: "Silakan masuk dengan kata sandi baru Anda.",
       buttonLabel: "Kembali ke Halaman Masuk",
     },
   },

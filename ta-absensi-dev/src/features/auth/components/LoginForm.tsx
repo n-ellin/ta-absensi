@@ -41,9 +41,11 @@ export function LoginForm() {
     <form onSubmit={onSubmit} noValidate className="auth-card-form">
       <div className="auth-card-form__header">
         <h1 className="auth-card-form__title">Masuk ke E-Absensi</h1>
-        <p className="auth-card-form__subtitle">
-          Masuk ke akun Anda untuk melanjutkan
-        </p>
+        {!isSubmitting && (
+          <p className="auth-card-form__subtitle d-none d-sm-block">
+            Masuk ke akun Anda untuk melanjutkan
+          </p>
+        )}
       </div>
 
       {alert && (
@@ -78,11 +80,13 @@ export function LoginForm() {
         {...register("password")}
       />
 
-      <div className="d-flex justify-content-end">
-        <Link to="/forgot-password" className="auth-card-form__link">
-          Lupa Kata Sandi?
-        </Link>
-      </div>
+      {!isSubmitting && (
+        <div className="d-flex justify-content-end">
+          <Link to="/forgot-password" className="auth-card-form__link">
+            Lupa Kata Sandi?
+          </Link>
+        </div>
+      )}
 
       <Button
         type="submit"
@@ -108,18 +112,20 @@ export function LoginForm() {
         />
       )}
 
+      {!isSubmitting && (
+        <p className="auth-card-form__footer">
+          Siswa baru?{" "}
+          <Link to="/register" className="auth-card-form__link">
+            Daftar Akun
+          </Link>
+        </p>
+      )}
       {errors.email?.type === "invalid_format" && (
         <p className="auth-card-form__note d-none d-lg-block">
           Baru dibuatkan akun staf oleh Admin? Gunakan Lupa Kata Sandi atau
           Login dengan Google.
         </p>
       )}
-      <p className="auth-card-form__footer">
-        Siswa baru?{" "}
-        <Link to="/register" className="auth-card-form__link">
-          Daftar Akun
-        </Link>
-      </p>
     </form>
   );
 }

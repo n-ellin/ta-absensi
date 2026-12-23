@@ -1,7 +1,6 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
-  ArrowLeft,
-  Key,
+  Info,
   Mail,
   MailCheck,
   ShieldCheck,
@@ -29,7 +28,6 @@ export function ForgotPasswordForm({
   flow = "forgot",
   accountEmail,
 }: ForgotPasswordFormProps) {
-  const navigate = useNavigate();
   const config = PASSWORD_FLOWS[flow];
   const isEmailLocked = config.usesAccountEmail;
   const {
@@ -47,27 +45,31 @@ export function ForgotPasswordForm({
     defaultEmail: accountEmail,
   });
 
+  const statusAlert =
+    status.type === "sent" ? (
+      <Alert variant="info" icon={<Info size={16} />} className="auth-form__alert">
+        {config.start.sentMessage}
+      </Alert>
+    ) : status.type === "rate_limited" ? (
+      <Alert variant="warning" icon={<TriangleAlert size={16} />} className="auth-form__alert">
+        Terlalu banyak permintaan. Silakan tunggu beberapa saat sebelum mencoba lagi.
+      </Alert>
+    ) : status.type === "failed" ? (
+      <Alert variant="danger" icon={<TriangleAlert size={16} />} className="auth-form__alert">
+        {status.message}
+      </Alert>
+    ) : null;
+
   return (
     <form onSubmit={onSubmit} noValidate className="auth-form">
       <AuthFormHeader
-        icon={
-          isEmailLocked ? (
-            <ShieldCheck size={26} />
-          ) : (
-            // Ikon kunci horizontal seperti Figma: lucide Key diputar 45°
-            <Key size={26} style={{ transform: "rotate(45deg)" }} />
-          )
-        }
+        icon={isEmailLocked ? <ShieldCheck size={26} /> : <MailCheck size={26} />}
         title={config.start.title}
       >
         {config.start.description}
       </AuthFormHeader>
 
-      {status.type === "sent" && (
-        <Alert variant="info" icon={<MailCheck size={16} />}>
-          {config.start.sentMessage}
-        </Alert>
-      )}
+      {!isEmailLocked && statusAlert}
 
       <Input
         label={isEmailLocked ? "Surel akun Anda" : "Surel"}
@@ -78,38 +80,17 @@ export function ForgotPasswordForm({
         spellCheck={false}
         // PRD: form terkunci saat submit. Pada Ganti Kata Sandi selalu dikunci.
         readOnly={isEmailLocked || isSubmitting || status.type === "sent"}
-        className={isEmailLocked ? "auth-form__input--locked" : undefined}
+        locked={isEmailLocked}
         error={errors.email?.message}
         {...(isEmailLocked ? { value: maskEmail(accountEmail ?? "") } : register("email"))}
       />
 
-      {status.type === "rate_limited" && (
-        <Alert
-          variant="warning"
-          icon={
-            <TriangleAlert
-              size={16}
-              fill="currentColor"
-              stroke="var(--color-warning-bg)"
-            />
-          }
-        >
-          Terlalu banyak permintaan. Silakan tunggu beberapa saat sebelum mencoba lagi.
-        </Alert>
-      )}
-
-      {status.type === "failed" && (
-        <Alert variant="danger" icon={<TriangleAlert size={16} />}>
-          {status.message}
-        </Alert>
-      )}
-
-      {isEmailLocked && (
-        <p className="session-note">
+      {isEmailLocked && (statusAlert ?? (
+        <Alert variant="warning" icon={<TriangleAlert size={16} />} className="mb-3">
           Setelah kata sandi diganti, seluruh sesi login Anda di perangkat lain akan
           otomatis berakhir, sedangkan sesi pada perangkat ini tetap aktif.
-        </p>
-      )}
+        </Alert>
+      ))}
       <Button
         type="submit"
         className={`auth-form__btn ${isCooldown ? "is-cooldown" : ""}`}
@@ -124,15 +105,11 @@ export function ForgotPasswordForm({
         ) : "Kirim Kode Verifikasi"}
       </Button>
 
-      {!isEmailLocked && <Button
-        type="button"
-        variant="outline"
-        className="auth-form__btn mt-2"
-        onClick={() => navigate(config.exitPath)}
-      >
-        <ArrowLeft size={16} />
-        {config.start.backLabel}
-      </Button>}
+      {!isEmailLocked && (
+        <Link to={config.exitPath} className="auth-form__back">
+          {config.start.backLabel}
+        </Link>
+      )}
     </form>
   );
 }
