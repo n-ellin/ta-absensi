@@ -41,7 +41,7 @@
 
 .hr-search, .hr-officer { display: grid; gap: 10px; }
 .hr-officer { gap: 16px; }
-.hr-person, .hr-line, .hr-page h2, .hr-dialog h2, .hr-selected, .hr-dialog footer {
+.hr-person, .hr-line, .hr-page h2, .hr-dialog h2, .hr-summary, .hr-selected, .hr-dialog footer {
   display: flex;
   align-items: center;
   gap: 10px;

@@ -8,10 +8,10 @@ import { Card, EmptyBox, FilterBar, ListState, SearchBox, StatusBadge, useSim, t
 import { ClassInfoCards, RosterHead } from "@/features/master-data/components/ClassInfo";
 import { masterDataService } from "@/features/master-data/services/masterDataService";
 import { useData, useDemo } from "@/features/reporting/shared";
-import { invite } from "../services/homeroomService";
+import { invite, positionOf } from "../services/homeroomService";
 import { matches } from "../hooks/useHomeroom";
 import { Officers } from "../components/Officers";
-import { Person, Table } from "../components/Shared";
+import { Person, Progress, Table } from "../components/Shared";
 
 const tabs = ["Anggota", "Undang Siswa", "Siswa Inti"];
 
@@ -25,6 +25,7 @@ export function Classroom() {
   const [query, setQuery] = useState("");
   const show = useToast(s => s.show);
   const members = siswa.filter(s => s.kelasId === room?.id);
+  const count = members.filter(s => s.siswaInti).length;
   const inviting = wali && tab === 1;
 
   const demo = useDemo();
@@ -66,6 +67,7 @@ export function Classroom() {
   </section>;
   const rows = inviting && !demo ? eligible.data ?? [] : (inviting ? siswa.filter(s => s.kelasId !== room.id) : members)
     .filter(s => matches(query, s.nama, wali ? s.nisn : ""));
+  const posisi = (s: Siswa) => positionOf(s) ? <span className="hr-pill">{positionOf(s)}</span> : null;
   const columns: Column<Siswa>[] = inviting ? [
     { header: "Nama siswa", primary: true, render: s => <Person name={s.nama} /> },
     { header: "NISN", render: s => s.nisn },
@@ -76,8 +78,9 @@ export function Classroom() {
     { header: "Nama", primary: true, render: s => s.nama },
     ...(wali ? [
       { header: "NISN", render: (s: Siswa) => s.nisn },
-      { header: "Status", badge: true, desktopHide: true, render: (s: Siswa) => <StatusBadge aktif={s.aktif} /> },
+      { header: "Status", badge: true, desktopHide: true, render: (s: Siswa) => <span className="d-inline-flex gap-1">{posisi(s)}<StatusBadge aktif={s.aktif} /></span> },
     ] : []),
+    { header: "Posisi", badge: true, mobileHide: wali, render: posisi },
   ];
   const roster = <RosterHead title={wali ? `Anggota kelas (${members.length} siswa)` : "Teman Sekelas"} tahun={room.tahun} />;
 
@@ -96,6 +99,10 @@ export function Classroom() {
           <span>Tingkat {room.tingkat}</span>
           <span>Wali Kelas: {room.waliKelas ?? "Belum Ditentukan"}</span>
         </div>
+        {wali && <div className="hr-box hr-summary">
+          <small>Siswa Inti terisi</small><Progress count={count} />
+          <span className={"hr-pill " + (count === 4 ? "hr-ok" : "hr-warn")}>{count === 4 ? "Lengkap" : "Belum lengkap"}</span>
+        </div>}
         {wali && <FilterBar>
           <SearchBox value={query} onChange={setQuery} placeholder="Cari nama atau NISN..." />
         </FilterBar>}
