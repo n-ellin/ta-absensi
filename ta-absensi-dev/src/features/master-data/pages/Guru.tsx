@@ -42,7 +42,7 @@ export function GuruList() {
   const canWrite = useHasRole("admin", "waka_kurikulum");
   const token = useAuthStore((s) => s.token);
   const demo = !token || token.startsWith("dummy-token-");
-  const [sim] = useSim();
+  const [sim] = useSim("mapel");
   const [q, setQ] = useState("");
   const dq = useDebouncedValue(q.trim(), 300);
   const [mf, setMf] = useState("");
@@ -119,7 +119,7 @@ export function GuruList() {
         />
       </FilterBar>
       <Card>
-        <ListState sim={sim} entity="guru" emptyText="Data guru tidak ditemukan">
+        <ListState sim={srvPg.sim || sim} onRetry={srvPg.retry} entity="guru" emptyText="Data guru tidak ditemukan">
           <DataTable columns={cols} rows={pg.slice} offset={pg.offset} empty="Data guru tidak ditemukan" />
           <Pagination {...pg} shown={pg.slice.length} unit="guru" onPage={pg.setPage} />
         </ListState>
@@ -139,7 +139,7 @@ export function GuruForm() {
   const { id } = useParams();
   const isEdit = !!id;
   const { guru, mapel, save, candidates } = useMaster();
-  const [sim, setSim] = useSim();
+  const [sim, setSim] = useSim("mapel", ...(isEdit ? [] : ["candidates" as const]));
   const toast = useToast();
   const nav = useNavigate();
   const data = guru.find((g) => g.id === id);
@@ -161,6 +161,9 @@ export function GuruForm() {
   const akun = candidates.filter((a) => !guru.some((g) => g.email === a.email));
   if (isEdit && !data) {
     return <NotFound text="Data guru tidak ditemukan" to="/data-master/guru" back="Daftar Guru" />;
+  }
+  if (sim === "error") {
+    return <Card><ListState sim={sim} entity="guru">{null}</ListState></Card>;
   }
   const noAccount = !isEdit && (sim === "noaccount" || akun.length === 0);
 

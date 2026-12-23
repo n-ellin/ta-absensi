@@ -40,7 +40,7 @@ export function SiswaList() {
   const { siswa, kelas } = useMaster();
   const token = useAuthStore((s) => s.token);
   const demo = !token || token.startsWith("dummy-token-");
-  const [sim] = useSim();
+  const [sim] = useSim("kelas");
   const [q, setQ] = useState("");
   const dq = useDebouncedValue(q.trim(), 300);
   const [kf, setKf] = useState("");
@@ -118,7 +118,7 @@ export function SiswaList() {
         />
       </FilterBar>
       <Card>
-        <ListState sim={sim} entity="siswa">
+        <ListState sim={srvPg.sim || sim} entity="siswa" onRetry={srvPg.retry}>
           <DataTable columns={cols} rows={pg.slice} offset={pg.offset} empty="Siswa tidak ditemukan" />
           <Pagination {...pg} shown={pg.slice.length} unit="siswa" onPage={pg.setPage} />
         </ListState>
@@ -142,7 +142,7 @@ export function SiswaDetail({ edit }: { edit: boolean }) {
   const { id } = useParams();
   const { siswa, kelas, save } = useMaster();
   const canWrite = useHasRole("admin", "waka_kurikulum");
-  const [sim, setSim] = useSim();
+  const [sim, setSim] = useSim("kelas");
   const toast = useToast();
   const nav = useNavigate();
   const data = siswa.find((s) => s.id === id);
@@ -160,10 +160,10 @@ export function SiswaDetail({ edit }: { edit: boolean }) {
     values: data && { nama: data.nama, nisn: data.nisn, kelasId: data.kelasId ?? "" },
   });
 
-  if (sim === "loading") {
+  if (sim === "loading" || sim === "error") {
     return (
       <Card>
-        <ListState sim="loading" entity="siswa">
+        <ListState sim={sim} entity="siswa">
           <></>
         </ListState>
       </Card>

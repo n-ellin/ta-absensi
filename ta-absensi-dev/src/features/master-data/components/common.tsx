@@ -37,14 +37,15 @@ export function Guard({ allow, message }: { allow: Role[]; message?: string }) {
   return <AccessDenied message={msg ?? `Peran ${ROLE_LABEL[roles[0]] ?? ""} tidak punya akses.`} />;
 }
 
-import { useMaster, useMasterSync, type Collection } from "../data/store";
+import { useMaster, useMasterSync, type Collection, type Source } from "../data/store";
 
 // ---------- State simulasi (?state=loading|empty|error|stale|noaccount) ----------
 export type Sim = "" | "loading" | "empty" | "error" | "stale" | "noaccount";
-export function useSim() {
+/** `needs`: data yang wajib ada di halaman ini; bila salah satunya gagal dimuat, state menjadi "error". */
+export function useSim(...needs: Source[]) {
   useMasterSync();
   const loading = useMaster((s) => s.loading);
-  const error = useMaster((s) => s.error);
+  const error = useMaster((s) => !!s.error || s.failed.some((key) => needs.includes(key)));
   const [params, setParams] = useSearchParams();
   const token = useAuthStore(s => s.token);
   const demo = !token || token.startsWith("dummy-token-");
@@ -298,11 +299,14 @@ export function ListState({
   sim,
   entity,
   emptyText,
+  onRetry,
   children,
 }: {
   sim: Sim;
   entity: string;
   emptyText?: string;
+  /** Muat ulang daftar milik halaman; master data selalu ikut dimuat ulang. */
+  onRetry?: () => void;
   children: ReactNode;
 }) {
   const [, setSim] = useSim();
@@ -320,7 +324,7 @@ export function ListState({
         <p className="fw-semibold mb-1">Gagal memuat data {entity}. Coba lagi.</p>
         <p className="text-secondary small">Periksa koneksi, lalu muat ulang data.</p>
         <div style={{ maxWidth: 160 }} className="mx-auto">
-          <Button onClick={() => setSim("")}>Coba Lagi</Button>
+          <Button onClick={() => { onRetry?.(); setSim(""); }}>Coba Lagi</Button>
         </div>
       </div>
     );
@@ -351,6 +355,7 @@ export interface Column<T> {
   primary?: boolean;
   badge?: boolean;
   mobileHide?: boolean;
+  desktopHide?: boolean;
   align?: "left" | "center" | "end";
 }
 
@@ -374,6 +379,7 @@ export function DataTable<T extends { id: string }>({
   empty: string;
 }) {
   if (!rows.length) return <EmptyBox title={empty} />;
+  const desktop = columns.filter((c) => !c.desktopHide);
   const primary = columns.find((c) => c.primary) ?? columns[0];
   const badge = columns.find((c) => c.badge);
   const action = columns.find((c) => c.header === "Aksi");
@@ -386,7 +392,7 @@ export function DataTable<T extends { id: string }>({
         <Table className="md-table">
           <thead>
             <tr>
-              {columns.map((c) => (
+              {desktop.map((c) => (
                 <th key={c.header} className={getColClass(c as Column<unknown>)}>
                   {c.header}
                 </th>
@@ -396,7 +402,7 @@ export function DataTable<T extends { id: string }>({
           <tbody>
             {rows.map((r, i) => (
               <tr key={r.id}>
-                {columns.map((c) => {
+                {desktop.map((c) => {
                   const isNo = c.header === "NO" || c.header === "No";
                   const cls = `${getColClass(c as Column<unknown>)}${c.primary ? " md-table__primary" : ""}`;
                   return (
@@ -466,7 +472,7 @@ export function useServerList<T>(
   const [rows, setRows] = useState<T[]>([]);
   const [total, setTotal] = useState(0);
   const [pages, setPages] = useState(1);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(enabled);
   const [error, setError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -504,8 +510,7 @@ export function useServerList<T>(
     page,
     offset: (page - 1) * PER_PAGE,
     setPage,
-    loading,
-    error,
+    sim: (loading ? "loading" : error ? "error" : "") as Sim,
     retry: () => setReloadKey((k) => k + 1),
   };
 }

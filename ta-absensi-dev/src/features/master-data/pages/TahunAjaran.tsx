@@ -133,7 +133,7 @@ export function TahunAjaranList() {
       )}
 
       <Card>
-        <ListState sim={sim} entity="tahun ajaran">
+        <ListState sim={srvPg.sim || sim} entity="tahun ajaran" onRetry={srvPg.retry}>
           <DataTable columns={cols} rows={pg.slice} offset={pg.offset} empty="Tahun ajaran tidak ditemukan" />
         </ListState>
       </Card>

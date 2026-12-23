@@ -9,7 +9,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Ban, CheckCircle2, Pencil, Trash2 } from "lucide-react";
 import { useToast } from "@/components/ui/Toast";
-import { GURU_MAPEL_SAYA, newId, useMaster, type Mapel } from "../data/store";
+import { useMapelSaya } from "../hooks/useMapelSaya";
+import { newId, useMaster, type Mapel } from "../data/store";
 import {
   ButtonLink,
   Card,
@@ -140,7 +141,7 @@ export function MapelList() {
       </FilterBar>
 
       <Card>
-        <ListState sim={sim} entity="mata pelajaran">
+        <ListState sim={srvPg.sim || sim} entity="mata pelajaran" onRetry={srvPg.retry}>
           <DataTable columns={cols} rows={pg.slice} offset={pg.offset} empty="Mata pelajaran tidak ditemukan" />
           <Pagination
             {...pg}
@@ -330,18 +331,7 @@ export function MapelForm() {
 
 // Guru mapel: mata pelajaran saya (hanya lihat)
 export function MapelSaya() {
-  const token = useAuthStore(s => s.token);
-  const demo = !token || token.startsWith("dummy-token-");
-  const uid = useAuthStore(s => s.user?.id);
-  const ownSubjects = useMaster(s => s.guru.find(g => g.userId === String(uid))?.mapelIds);
-  const { mapel } = useMaster();
-  const [sim] = useSim();
-  const [q, setQ] = useState("");
-  const rows = mapel.filter(
-    (m) =>
-      (demo ? GURU_MAPEL_SAYA : ownSubjects ?? []).includes(m.id) &&
-      (!q || norm(m.nama).includes(norm(q)) || norm(m.kode).includes(norm(q))),
-  );
+  const { sim, q, setQ, rows } = useMapelSaya();
   const cols: Column<Mapel>[] = [
     { header: "NO", render: () => null },
     { header: "Kode", primary: true, render: (m) => m.kode },

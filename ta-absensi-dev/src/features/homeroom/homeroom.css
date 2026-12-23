@@ -12,11 +12,15 @@
   font-weight: 600;
 }
 
+.hr-page > h1 { margin: 0; }
 .hr-page header p { margin: 0; color: #655d6d; }
 .hr-page b, .hr-dialog b { font-weight: 600; }
 .hr-page small, .hr-dialog small { display: block; color: #6c6575; font-size: 12px; }
 .hr-page .md-search { max-width: none; min-width: 0; }
 .hr-page .md-tab { height: 38px; }
+.hr-page .md-info-grid { gap: 24px; }
+.hr-page .md-filter-card { padding: 16px; }
+.hr-page .md-filter-card .md-search { flex-basis: 320px; max-width: 360px; }
 
 .hr-box, .hr-dialog {
   background: var(--color-bg-card);
@@ -25,6 +29,8 @@
 }
 
 .hr-box { padding: 18px; }
+.hr-page .hr-room { display: grid; gap: 4px; padding: 16px; font-size: 12px; color: var(--color-text-secondary); }
+.hr-page .hr-room h1 { margin: 0; font-size: 16px; color: var(--color-text-primary); }
 .hr-grid, .hr-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .hr-filters { position: relative; z-index: 1; grid-template-columns: 1.35fr 1fr 1fr 1fr; padding: 14px; gap: 12px; }
 .hr-filters .ui-dropdown,
@@ -35,17 +41,13 @@
 
 .hr-search, .hr-officer { display: grid; gap: 10px; }
 .hr-officer { gap: 16px; }
-.hr-person, .hr-line, .hr-page h2, .hr-dialog h2, .hr-summary, .hr-selected, .hr-dialog footer {
+.hr-person, .hr-line, .hr-page h2, .hr-dialog h2, .hr-selected, .hr-dialog footer {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.hr-summary { gap: 32px; }
-.hr-summary > :first-child { margin-right: auto; }
-.hr-summary b, .hr-summary .hr-progress { font-size: 16px; }
 .hr-page h2, .hr-dialog h2 { font-size: 15px; font-weight: 600; margin-bottom: 16px; }
-.hr-box h2 { padding-bottom: 14px; border-bottom: 1px solid #eee9ef; }
 .hr-person { text-align: left; overflow-wrap: anywhere; }
 .hr-person > :first-child {
   display: grid;
@@ -89,13 +91,10 @@
 
 @media (max-width: 720px) {
   .hr-page h1 { font-size: 21px; }
+  .hr-page .md-filter-card .md-search { flex-basis: 100%; max-width: none; }
   .hr-page .md-tab { flex: 1; white-space: nowrap; padding: 0 5px; font-size: 12px; }
   .hr-grid, .hr-filters { grid-template-columns: minmax(0, 1fr); }
   .hr-box { padding: 13px; }
-  .hr-summary { display: grid; gap: 10px; }
-  .hr-summary > :not(:first-child) { display: flex; gap: 6px; align-items: center; }
-  .hr-summary small { margin-right: auto; }
-  .hr-summary .hr-progress > span { display: none; }
   .hr-officer .md-btn { flex: 1; padding-inline: 6px; }
   .hr-dialog { margin: auto 0 0; width: 100%; max-width: none; border-radius: 20px 20px 0 0; }
   .hr-dialog > div { padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }

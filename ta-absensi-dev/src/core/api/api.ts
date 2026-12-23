@@ -52,6 +52,9 @@ function redirectTo(path: string, state?: Record<string, unknown>) {
   }
 }
 
+// Halaman Manajemen Akun dan Data Master menampilkan state gagal + "Coba Lagi" sendiri untuk pembacaan data.
+const INLINE_ERROR_PAGES = /^\/(manajemen-akun|data-master|kelas|kelas-saya|kelas-diajar|mata-pelajaran|mapel-saya)(\/|$)/;
+
 // ---- Response: refresh / logout / error page ----
 api.interceptors.response.use(
   (response) => response,
@@ -103,7 +106,8 @@ api.interceptors.response.use(
     // Server mati / gangguan jaringan / 5xx → halaman error
     // Permintaan latar belakang tidak boleh melempar pengguna keluar dari halaman yang sedang dibuka.
     const isBackground = original?.method === "get" && /^\/(notifications|auth\/me$|reports\/export\/\d+$)/.test(original.url ?? "");
-    if (!isBackground && (!error.response || (status ?? 0) >= 500)) {
+    const showsInlineError = original?.method === "get" && INLINE_ERROR_PAGES.test(window.location.pathname);
+    if (!isBackground && !showsInlineError && (!error.response || (status ?? 0) >= 500)) {
       redirectTo(status === 503 ? "/error/503" : "/error/500");
     }
 

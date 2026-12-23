@@ -9,14 +9,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
   Ban,
-  Building2,
   CheckCircle2,
   ChevronRight,
   Info,
   Lock,
   Pencil,
   Trash2,
-  UserCheck,
   Users,
 } from "lucide-react";
 import { useToast } from "@/components/ui/Toast";
@@ -25,8 +23,8 @@ import {
   KELAS_DIAJAR_SAYA,
   currentClassId,
 
+  YEAR_ROLES,
   newId,
-  useMasterSync,
   useMaster,
   type Kelas,
   type Siswa,
@@ -37,7 +35,6 @@ import {
   Card,
   ConfirmModal,
   DataTable,
-  EmptyBox,
   FilterBar,
   FilterSelect,
   FormPageShell,
@@ -57,6 +54,7 @@ import {
   type Column,
 } from "../components/common";
 
+import { ClassInfoCards, RosterHead } from "../components/ClassInfo";
 import { masterDataService } from "../services/masterDataService";
 
 export function KelasList() {
@@ -64,7 +62,8 @@ export function KelasList() {
   const token = useAuthStore((s) => s.token);
   const demo = !token || token.startsWith("dummy-token-");
   const canEdit = useHasRole("admin", "waka_kurikulum");
-  const [sim] = useSim();
+  const canFilterYear = useHasRole(...YEAR_ROLES);
+  const [sim] = useSim("siswa");
   const [q, setQ] = useState("");
   const dq = useDebouncedValue(q.trim(), 300);
   const [tf, setTf] = useState("");
@@ -157,12 +156,14 @@ export function KelasList() {
           onChange={setTf}
           options={["10", "11", "12"].map((v) => ({ value: v, label: `Tingkat ${v}` }))}
         />
-        <FilterSelect
-          label="Tahun ajaran"
-          value={yf}
-          onChange={setYf}
-          options={tahun.map((t) => ({ value: t.nama, label: t.nama }))}
-        />
+        {canFilterYear && (
+          <FilterSelect
+            label="Tahun ajaran"
+            value={yf}
+            onChange={setYf}
+            options={tahun.map((t) => ({ value: t.nama, label: t.nama }))}
+          />
+        )}
         <FilterSelect
           label="Status"
           value={sf}
@@ -175,7 +176,7 @@ export function KelasList() {
       </FilterBar>
 
       <Card>
-        <ListState sim={sim} entity="kelas">
+        <ListState sim={srvPg.sim || sim} entity="kelas" onRetry={srvPg.retry}>
           <DataTable columns={cols} rows={pg.slice} offset={pg.offset} empty="Kelas tidak ditemukan" />
           <Pagination {...pg} shown={pg.slice.length} unit="kelas" onPage={pg.setPage} />
         </ListState>
@@ -194,7 +195,7 @@ export function KelasDetail({
   const { id } = useParams();
   const nav = useNavigate();
   const toast = useToast();
-  useMasterSync();
+  const [sim] = useSim(hideStudents ? "taughtIds" : "siswa");
   const { kelas, siswa, save, remove, loadedForToken, loading } = useMaster();
   const canEdit = useHasRole("admin", "waka_kurikulum") && !hideStudents;
   const [modal, setModal] = useState<"off" | "on" | "del" | null>(null);
@@ -206,6 +207,7 @@ export function KelasDetail({
   const anggota = k ? siswa.filter((s) => s.kelasId === k.id) : [];
   const pg = usePaged(anggota, k?.id ?? "");
   if (token && !token.startsWith("dummy-token-") && (loading || loadedForToken !== token)) return <p role="status">Memuat kelas…</p>;
+  if (sim === "error") return <Card><ListState sim={sim} entity="kelas">{null}</ListState></Card>;
   if (!k) return <NotFound text="Kelas tidak ditemukan" to={backTo} back="Daftar Kelas" />;
 
   const cols: Column<Siswa>[] = [
@@ -262,69 +264,11 @@ export function KelasDetail({
         </div>
       </div>
 
-      <div className="md-info-grid">
-        <Card padded>
-          <div className="md-card-section-head">
-            <div className="md-card-section-head__left">
-              <span className="md-icon-box">
-                <Building2 size={18} />
-              </span>
-              <span className="fw-bold" style={{ fontSize: "0.9375rem", color: "#282333" }}>
-                Informasi Kelas
-              </span>
-            </div>
-          </div>
-          <div className="md-kv-row">
-            <span className="md-kv-row__k">Tingkat</span>
-            <span className="md-kv-row__v">{k.tingkat}</span>
-          </div>
-          <div className="md-kv-row">
-            <span className="md-kv-row__k">Tahun Ajaran</span>
-            <span className="md-kv-row__v">{k.tahun.replace("/", " / ")}</span>
-          </div>
-        </Card>
-
-        <Card padded>
-          <div className="md-card-section-head">
-            <div className="md-card-section-head__left">
-              <span className="md-icon-box">
-                <UserCheck size={18} />
-              </span>
-              <span className="fw-bold" style={{ fontSize: "0.9375rem", color: "#282333" }}>
-                Wali Kelas
-              </span>
-            </div>
-            <Lock size={15} className="text-secondary" />
-          </div>
-          <div className="fw-bold mb-1" style={{ fontSize: "0.9375rem", color: "#282333" }}>
-            {k.waliKelas ?? "Belum Ditentukan"}
-          </div>
-          {!hideStudents && (
-            <div className="text-secondary" style={{ fontSize: "0.8125rem" }}>
-              Diatur di Manajemen Wali Kelas
-            </div>
-          )}
-        </Card>
-      </div>
+      <ClassInfoCards kelas={k} hint={!hideStudents} />
 
       {!hideStudents && (
         <Card>
-          <div
-            className="d-flex align-items-center justify-content-between px-4 py-3"
-            style={{ borderBottom: "1px solid #f0ebf0" }}
-          >
-            <div className="d-flex align-items-center gap-3">
-              <span className="md-icon-box">
-                <Users size={18} />
-              </span>
-              <span className="fw-bold" style={{ fontSize: "0.9375rem", color: "#282333" }}>
-                Anggota kelas ({anggota.length} siswa)
-              </span>
-            </div>
-            <span className="fw-bold" style={{ fontSize: "0.875rem", color: "#282333" }}>
-              {k.tahun}
-            </span>
-          </div>
+          <RosterHead title={`Anggota kelas (${anggota.length} siswa)`} tahun={k.tahun} />
           <DataTable columns={cols} rows={pg.slice} offset={pg.offset} empty="Belum ada siswa di kelas ini" />
           <Pagination {...pg} total={anggota.length} shown={pg.slice.length} unit="siswa" onPage={pg.setPage} />
         </Card>
@@ -392,7 +336,7 @@ export function KelasForm() {
   const { id } = useParams();
   const nav = useNavigate();
   const toast = useToast();
-  const [sim, setSim] = useSim();
+  const [sim, setSim] = useSim(...(id ? [] : ["tahun" as const]));
   const { kelas, save, tahun } = useMaster();
   const existing = id ? kelas.find((k) => k.id === id) : undefined;
 
@@ -413,6 +357,10 @@ export function KelasForm() {
 
   if (id && !existing) {
     return <NotFound text="Kelas tidak ditemukan" to="/data-master/kelas" back="Daftar Kelas" />;
+  }
+
+  if (sim === "error") {
+    return <Card><ListState sim={sim} entity="kelas">{null}</ListState></Card>;
   }
 
   const aktifVal = watch("aktif");
@@ -525,7 +473,7 @@ export function KelasDiajar() {
   const demo = !token || token.startsWith("dummy-token-");
   const taughtIds = useMaster(s => s.taughtIds);
   const { kelas } = useMaster();
-  const [sim] = useSim();
+  const [sim] = useSim("kelas", "taughtIds");
   const [q, setQ] = useState("");
   const [tf, setTf] = useState("");
 
@@ -572,121 +520,10 @@ export function KelasDiajar() {
   );
 }
 
-export function KelasSaya() {
-  const classId = useMaster(currentClassId);
-  const { kelas, siswa } = useMaster();
-  const [sim] = useSim();
-  const isWali = useHasRole("wali_kelas");
-  const k = kelas.find((x) => x.id === classId);
-  const anggota = siswa.filter((s) => s.kelasId === classId);
-  const pg = usePaged(anggota, classId);
-
-  const cols: Column<Siswa>[] = [
-    { header: "No", render: () => null },
-    { header: "Nama", primary: true, render: (s) => s.nama },
-    ...(isWali
-      ? [
-          { header: "NISN", align: "center" as const, render: (s: Siswa) => s.nisn },
-          {
-            header: "Status",
-            align: "center" as const,
-            badge: true,
-            render: (s: Siswa) => <StatusBadge aktif={s.aktif} />,
-          },
-        ]
-      : []),
-  ];
-
-  return (
-    <div className="md-page">
-      <PageHeader title={k?.nama ?? "Kelas Saya"} />
-      <ListState
-        sim={sim}
-        entity="kelas"
-        emptyText={
-          isWali
-            ? "Anda belum ditugaskan sebagai wali kelas"
-            : "Anda belum terdaftar di kelas manapun"
-        }
-      >
-        {!k ? (
-          <EmptyBox title="Kelas tidak ditemukan" />
-        ) : (
-          <>
-            <div className="md-info-grid">
-              <Card padded>
-                <div className="md-card-section-head">
-                  <div className="md-card-section-head__left">
-                    <span className="md-icon-box">
-                      <Building2 size={18} />
-                    </span>
-                    <span className="fw-bold" style={{ fontSize: "0.9375rem", color: "#282333" }}>
-                      Informasi Kelas
-                    </span>
-                  </div>
-                </div>
-                <div className="md-kv-row">
-                  <span className="md-kv-row__k">Tingkat</span>
-                  <span className="md-kv-row__v">{k.tingkat}</span>
-                </div>
-                <div className="md-kv-row">
-                  <span className="md-kv-row__k">Tahun Ajaran</span>
-                  <span className="md-kv-row__v">{k.tahun.replace("/", " / ")}</span>
-                </div>
-              </Card>
-
-              <Card padded>
-                <div className="md-card-section-head">
-                  <div className="md-card-section-head__left">
-                    <span className="md-icon-box">
-                      <UserCheck size={18} />
-                    </span>
-                    <span className="fw-bold" style={{ fontSize: "0.9375rem", color: "#282333" }}>
-                      Wali Kelas
-                    </span>
-                  </div>
-                  <Lock size={15} className="text-secondary" />
-                </div>
-                <div className="fw-bold mb-1" style={{ fontSize: "0.9375rem", color: "#282333" }}>
-                  {k.waliKelas ?? "-"}
-                </div>
-                <div className="text-secondary" style={{ fontSize: "0.8125rem" }}>
-                  Diatur di Manajemen Wali Kelas
-                </div>
-              </Card>
-            </div>
-
-            <Card>
-              <div
-                className="d-flex align-items-center justify-content-between px-4 py-3"
-                style={{ borderBottom: "1px solid #f0ebf0" }}
-              >
-                <div className="d-flex align-items-center gap-3">
-                  <span className="md-icon-box">
-                    <Users size={18} />
-                  </span>
-                  <span className="fw-bold" style={{ fontSize: "0.9375rem", color: "#282333" }}>
-                    {isWali ? `Anggota kelas (${anggota.length} siswa)` : "Teman Sekelas"}
-                  </span>
-                </div>
-                <span className="fw-bold" style={{ fontSize: "0.875rem", color: "#282333" }}>
-                  {k.tahun}
-                </span>
-              </div>
-              <DataTable columns={cols} rows={pg.slice} offset={pg.offset} empty="Belum ada siswa di kelas ini" />
-              <Pagination {...pg} total={anggota.length} shown={pg.slice.length} unit="siswa" onPage={pg.setPage} />
-            </Card>
-          </>
-        )}
-      </ListState>
-    </div>
-  );
-}
-
 export function SiswaKelasSaya() {
   const classId = useMaster(currentClassId);
   const { siswa, kelas } = useMaster();
-  const [sim] = useSim();
+  const [sim] = useSim("kelas", "siswa");
   const [q, setQ] = useState("");
   const k = kelas.find((x) => x.id === classId);
   const rows = siswa.filter(
@@ -716,24 +553,7 @@ export function SiswaKelasSaya() {
         <SearchBox value={q} onChange={setQ} placeholder="Cari nama atau NISN..." />
       </FilterBar>
       <Card>
-        {k && (
-          <div
-            className="d-flex align-items-center justify-content-between px-4 py-3"
-            style={{ borderBottom: "1px solid #f0ebf0" }}
-          >
-            <div className="d-flex align-items-center gap-3">
-              <span className="md-icon-box">
-                <Users size={18} />
-              </span>
-              <span className="fw-bold" style={{ fontSize: "0.9375rem", color: "#282333" }}>
-                Siswa kelas ({total} siswa)
-              </span>
-            </div>
-            <span className="fw-bold" style={{ fontSize: "0.875rem", color: "#282333" }}>
-              {k.tahun}
-            </span>
-          </div>
-        )}
+        {k && <RosterHead title={`Siswa kelas (${total} siswa)`} tahun={k.tahun} />}
         <ListState sim={sim} entity="siswa" emptyText="Belum ada siswa di kelas ini">
           <DataTable
             columns={cols}

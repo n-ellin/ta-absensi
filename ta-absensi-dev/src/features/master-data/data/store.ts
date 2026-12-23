@@ -3,6 +3,7 @@ import { isAxiosError } from "axios";
 import { useEffect } from "react";
 import { create } from "zustand";
 import { useAuthStore } from "@/core/store/authStore";
+import type { Role } from "@/core/dummy/session";
 import { masterDataService } from "../services/masterDataService";
 
 // Data DUMMY Epic 3 (tanpa API). Perubahan hanya bertahan selama sesi browser.
@@ -69,11 +70,16 @@ const tahun: TahunAjaran[] = [
   { id: "t4", nama: "2027/2028", semester: "Semester 2", mulai: "2027-07-12", selesai: "2028-06-17", aktif: false, terkait: false },
 ];
 
+/** Peran yang boleh membaca GET /academic-years; peran lain ditolak 403. */
+export const YEAR_ROLES: Role[] = ["admin", "waka_kurikulum"];
+
 interface MasterStore {
   mapel: Mapel[]; kelas: Kelas[]; siswa: Siswa[]; guru: Guru[]; tahun: TahunAjaran[];
   candidates: AkunGuru[]; taughtIds: string[];
   loading: boolean;
   error: string | null;
+  /** Data yang gagal dimuat pada fetchAll terakhir. */
+  failed: Source[];
   loadedForToken: string | null;
   fetchAll: (token: string | null) => Promise<void>;
   upsert: <K extends Collection>(key: K, item: MasterStore[K][number]) => void;
@@ -83,6 +89,7 @@ interface MasterStore {
   refresh: (key: Collection, id: string) => Promise<void>;
 }
 export type Collection = "mapel" | "kelas" | "siswa" | "guru" | "tahun";
+export type Source = Collection | "candidates" | "taughtIds";
 
 const paths = {mapel: "/subjects", kelas: "/classes", tahun: "/academic-years", guru: "/teachers", siswa: "/students"};
 function mutationError(err: unknown) {
@@ -95,6 +102,7 @@ export const useMaster = create<MasterStore>((set, get) => ({
   candidates: AKUN_GURU, taughtIds: [],
   loading: false,
   error: null,
+  failed: [],
   loadedForToken: null,
   fetchAll: async (token) => {
     const demo = !token || token.startsWith("dummy-token-");
@@ -104,6 +112,7 @@ export const useMaster = create<MasterStore>((set, get) => ({
         candidates: AKUN_GURU,
         loading: false,
         error: null,
+        failed: [],
         loadedForToken: token,
       });
       return;
@@ -111,15 +120,16 @@ export const useMaster = create<MasterStore>((set, get) => ({
     if (get().loading && get().loadedForToken === token) return;
     // Muat ulang pada sesi yang sama mempertahankan data lama supaya form tidak berkedip "tidak ditemukan".
     const cleared = get().loadedForToken === token ? {} : { mapel: [], kelas: [], siswa: [], guru: [], tahun: [], candidates: [] };
-    set({ loading: true, error: null, loadedForToken: token, ...cleared });
+    set({ loading: true, error: null, failed: [], loadedForToken: token, ...cleared });
     const roles = useAuthStore.getState().user?.roles ?? [];
     const classes = masterDataService.listClasses();
     // Siswa hanya menerima kelasnya sendiri dari GET /classes.
     const students = roles.some((r) => r === "siswa" || r === "siswa_inti")
       ? classes.then(([own]) => (own ? masterDataService.listMembers(own.id) : []))
       : masterDataService.listStudents();
+    const canReadYears = roles.some((r) => YEAR_ROLES.includes(r as Role));
     const [ayRes, subRes, clsRes, tchRes, candRes, stuRes, scheduleRes] = await Promise.allSettled([
-      masterDataService.listAcademicYears(),
+      canReadYears ? masterDataService.listAcademicYears() : Promise.resolve([]),
       masterDataService.listSubjects(),
       classes,
       masterDataService.listTeachers(),
@@ -128,7 +138,13 @@ export const useMaster = create<MasterStore>((set, get) => ({
       roles.includes("guru_mapel") ? masterDataService.taughtClasses() : Promise.resolve([]),
     ]);
     if (useAuthStore.getState().token !== token) return;
+    const results: Record<Source, PromiseSettledResult<unknown>> = {
+      tahun: ayRes, mapel: subRes, kelas: clsRes, guru: tchRes, siswa: stuRes,
+      candidates: candRes, taughtIds: scheduleRes,
+    };
+    const failed = (Object.keys(results) as Source[]).filter((key) => results[key].status === "rejected");
     set({
+      failed,
       taughtIds: scheduleRes.status === "fulfilled" ? scheduleRes.value : [],
       tahun: ayRes.status === "fulfilled" ? ayRes.value : get().tahun,
       mapel: subRes.status === "fulfilled" ? subRes.value : get().mapel,
@@ -137,7 +153,7 @@ export const useMaster = create<MasterStore>((set, get) => ({
       candidates: candRes.status === "fulfilled" ? candRes.value : get().candidates,
       siswa: stuRes.status === "fulfilled" ? stuRes.value : get().siswa,
       loading: false,
-      error: [ayRes, subRes, clsRes, tchRes, stuRes].every((r) => r.status === "rejected")
+      error: [...(canReadYears ? [ayRes] : []), subRes, clsRes, tchRes, stuRes].every((r) => r.status === "rejected")
         ? "Gagal memuat master data"
         : null,
       loadedForToken: token,
