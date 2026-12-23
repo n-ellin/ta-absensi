@@ -9,6 +9,7 @@ import {
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   ChevronDown,
+  ChevronRight,
   KeyRound,
   LogOut,
   Menu,
@@ -327,12 +328,16 @@ const LayoutContent = ({
               {activeBreadcrumb.map((crumb, idx) => (
                 <span
                   key={`${crumb}-${idx}`}
-                  className="d-inline-flex align-items-center gap-2"
+                  className="app-header__breadcrumb-item"
                 >
-                  {idx > 0 && (
-                    <span className="app-header__breadcrumb-sep">&rsaquo;</span>
-                  )}
-                  <span className="app-header__breadcrumb-current">
+                  {idx > 0 && <ChevronRight size={14} aria-hidden="true" />}
+                  <span
+                    className={
+                      idx === activeBreadcrumb.length - 1
+                        ? "app-header__breadcrumb-current"
+                        : undefined
+                    }
+                  >
                     {crumb}
                   </span>
                 </span>
@@ -385,7 +390,7 @@ const LayoutContent = ({
                     </div>
                     <div
                       className="text-truncate"
-                      style={{ fontSize: "0.75rem", color: "#5e5562" }}
+                      style={{ fontSize: "0.75rem", color: "var(--color-text-caption)" }}
                     >
                       {roleLabel}
                     </div>

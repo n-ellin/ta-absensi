@@ -88,7 +88,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 
         <div className="input-group">
           {icon && (
-            <span className="input-group-text bg-white text-secondary border-end-0">
+            <span className="input-group-text text-secondary border-end-0">
               {icon}
             </span>
           )}
@@ -106,7 +106,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           />
 
           {resolvedRightElement && (
-            <span className="input-group-text bg-white border-start-0 p-0">
+            <span className="input-group-text border-start-0 p-0">
               {resolvedRightElement}
             </span>
           )}

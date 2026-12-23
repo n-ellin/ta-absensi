@@ -30,6 +30,8 @@ export interface DropdownBaseProps {
   helperText?: string;
   disabled?: boolean;
   variant?: "field" | "filter";
+  /** Teks filter: md = 14px (bawaan), sm = 12,5px */
+  size?: "sm" | "md";
   filterLabel?: string;
   menuAlign?: "left" | "right";
   emptyText?: string;
@@ -77,6 +79,7 @@ export function Dropdown(props: DropdownProps) {
     helperText,
     disabled = false,
     variant = "field",
+    size = "md",
     filterLabel,
     menuAlign = "left",
     emptyText = "Tidak ada pilihan",
@@ -341,6 +344,7 @@ export function Dropdown(props: DropdownProps) {
   const controlClasses = [
     "ui-dropdown__control",
     variant === "filter" ? "ui-dropdown__control--filter" : "",
+    size === "sm" ? "ui-dropdown__control--sm" : "",
     open ? "ui-dropdown__control--open" : "",
     error ? "ui-dropdown__control--error" : "",
     disabled ? "ui-dropdown__control--disabled" : "",
@@ -366,11 +370,10 @@ export function Dropdown(props: DropdownProps) {
       const selected = selectedOptions[0];
       return (
         <span className="ui-dropdown__single-value">
-          {selected
-            ? filterLabel
-              ? `${filterLabel}: ${selected.label}`
-              : selected.label
-            : baseTitle}
+          {selected && filterLabel && (
+            <span className="ui-dropdown__filter-label">{filterLabel} : </span>
+          )}
+          {selected ? selected.label : baseTitle}
         </span>
       );
     }

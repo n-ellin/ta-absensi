@@ -49,7 +49,7 @@ export function Modal({
       <>
         <div className="modal-backdrop fade show ui-modal-backdrop" />
         <div
-          className="modal fade show d-block ui-modal"
+          className="modal fade show d-block ui-modal ui-modal--sheet"
           tabIndex={-1}
           role="dialog"
           aria-modal="true"

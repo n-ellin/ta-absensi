@@ -70,13 +70,13 @@ export function Pagination({
         {list.map((item, idx) =>
           item === "dots" ? (
             <span key={`d-${idx}`} className="ui-page-dots">
-              ...
+              …
             </span>
           ) : (
             <button
               key={item}
               type="button"
-              className={`ui-page-btn${item === page ? " is-active" : ""}`}
+              className={`ui-page-btn ui-page-btn--number${item === page ? " is-active" : ""}`}
               onClick={() => onPage(item)}
             >
               {item}
@@ -98,26 +98,26 @@ export function Pagination({
       <div className="ui-pagination__controls--mobile">
         <button
           type="button"
-          className="ui-page-btn"
+          className="ui-page-btn ui-page-btn--icon"
           disabled={page <= 1}
           onClick={() => onPage(page - 1)}
           aria-label="Halaman sebelumnya"
         >
-          <ChevronLeft size={14} /> Sebelumnya
+          <ChevronLeft size={18} />
         </button>
 
         <span className="ui-pagination__mobile-status">
-          {page} / {pages}
+          Halaman {page} dari {pages}
         </span>
 
         <button
           type="button"
-          className="ui-page-btn"
+          className="ui-page-btn ui-page-btn--icon"
           disabled={page >= pages}
           onClick={() => onPage(page + 1)}
           aria-label="Halaman berikutnya"
         >
-          Berikutnya <ChevronRight size={14} />
+          <ChevronRight size={18} />
         </button>
       </div>
     </div>

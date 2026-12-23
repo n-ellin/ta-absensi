@@ -1,0 +1,60 @@
+.ui-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.ui-state__tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: var(--radius-xl);
+  background-color: var(--color-bg-soft);
+  color: var(--color-text-secondary);
+}
+
+.ui-state--error .ui-state__tile {
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.ui-state .ui-state__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  color: var(--color-text-primary);
+}
+
+.ui-state .ui-state__desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--color-text-secondary);
+}
+
+.ui-state .ui-state__action {
+  width: auto !important; /* Button memakai w-100 */
+}
+
+@media (max-width: 575.98px) {
+  .ui-state {
+    gap: 8px;
+    padding: 28px 20px;
+  }
+
+  .ui-state .ui-state__title {
+    font-size: 14px;
+    line-height: 21px;
+  }
+
+  .ui-state .ui-state__desc {
+    font-size: 12px;
+    line-height: 18px;
+  }
+}

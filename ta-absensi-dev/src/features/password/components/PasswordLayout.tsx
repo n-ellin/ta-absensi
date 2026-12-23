@@ -29,7 +29,7 @@ export function PasswordLayout({ flow, step, children }: Props) {
         </div>
       )}
       <div className="password-panel">
-        <Stepper steps={steps} currentStep={step} />
+        <Stepper steps={steps} currentStep={step} size={change ? "sm" : "md"} />
         <div className="password-body">{children}</div>
       </div>
     </div>

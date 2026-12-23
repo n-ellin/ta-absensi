@@ -59,7 +59,7 @@ export function DatePicker(props: DatePickerProps) {
   const count = Math.ceil((offset + new Date(y, m + 1, 0).getDate()) / 7) * 7;
   const [today, setToday] = useState(() => new Date());
   const title = range ? "Pilih rentang tanggal" : "Pilih tanggal";
-  const display = [format(saved.start), format(saved.end)].filter(Boolean).join(" – ");
+  const display = [format(saved.start), format(saved.end)].filter(Boolean).join(" — ");
   const invalid = range && !!end && end < start;
 
   // The browser top layer keeps the calendar above tables and scrollable dialogs.
@@ -139,9 +139,9 @@ export function DatePicker(props: DatePickerProps) {
           setMonth(saved.start ? parse(saved.start) : now);
         }}
       >
-        <Calendar size={16} />
+        <Calendar size={18} />
         <span className={display ? undefined : "dp-muted"}>{display || props.placeholder || title + "..."}</span>
-        <ChevronDown size={14} />
+        <ChevronDown size={18} />
       </button>
       {props.error && <div id={uid + "-error"} className="dp-error">{props.error}</div>}
       <div

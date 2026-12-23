@@ -29,6 +29,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
 
     const classes = [
       "form-select",
+      "ui-select",
       icon ? "border-start-0" : "",
       error ? "is-invalid" : "",
       className,
@@ -37,11 +38,11 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
       .join(" ");
 
     return (
-      <div className="mb-3">
+      <div className={`ui-field${error ? " ui-field--error" : ""} mb-3`}>
         {label && (
           <label
             htmlFor={selectId}
-            className="form-label small fw-semibold mb-1"
+            className="ui-field__label"
           >
             {label}
           </label>
@@ -49,7 +50,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
 
         <div className="input-group">
           {icon && (
-            <span className="input-group-text bg-white text-secondary border-end-0">
+            <span className="input-group-text text-secondary border-end-0">
               {icon}
             </span>
           )}
