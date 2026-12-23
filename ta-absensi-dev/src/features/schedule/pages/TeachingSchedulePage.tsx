@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/Button";
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { TeachingDayList } from "../components/grid/TeachingDayList";
 import { TeachingGrid } from "../components/grid/TeachingGrid";
@@ -61,7 +61,7 @@ const viewBtn = (active: boolean) => ({
 
 type TeachingView = "harian" | "mingguan";
 
-export default function TeachingSchedulePage() {
+export default function TeachingSchedulePage({ kelas = false }: { kelas?: boolean }) {
   const navigate = useNavigate();
   const [cursorDate, setCursorDate] = useState(INITIAL_DATE);
   const [view, setView] = useState<TeachingView>("mingguan");
@@ -96,40 +96,15 @@ export default function TeachingSchedulePage() {
     setCursorDate(INITIAL_DATE);
   };
 
+  const holiday = week?.days.find((day) => day.date === cursorDate)?.holiday;
+
   const openJurnal = () => navigate("/jurnal-mengajar");
 
   return (
-    <div className="container-fluid px-0 d-flex flex-column gap-3">
-      <div className="page-header d-none d-md-flex">
-        <div>
-          <h1 className="page-header__title">Jadwal Mengajar</h1>
-          <p className="page-header__subtitle">
-            Pilih minggu atau beralih ke tampilan harian untuk melihat jam mengajar Anda.
-          </p>
-        </div>
-        <div role="tablist" aria-label="Mode tampilan jadwal" style={VIEW_TAB_STYLE}>
-          <Button variant="custom"
-            type="button"
-            role="tab"
-            className={viewBtn(view === "harian").className}
-            style={viewBtn(view === "harian").style}
-            aria-selected={view === "harian"}
-            onClick={() => setView("harian")}
-          >
-            Harian
-          </Button>
-          <Button variant="custom"
-            type="button"
-            role="tab"
-            className={viewBtn(view === "mingguan").className}
-            style={viewBtn(view === "mingguan").style}
-            aria-selected={view === "mingguan"}
-            onClick={() => setView("mingguan")}
-          >
-            Mingguan
-          </Button>
-        </div>
-      </div>
+    <div className="container-fluid px-0 d-flex flex-column gap-3 gap-md-4">
+      <h1 className="page-header__title d-none d-md-block">
+        {kelas ? "Jadwal Kelas" : "Jadwal Mengajar"}
+      </h1>
 
       <div className="d-none d-md-flex flex-wrap align-items-center gap-2">
         <Button variant="custom"
@@ -161,9 +136,31 @@ export default function TeachingSchedulePage() {
           Minggu Berikutnya
           <ChevronRight size={15} aria-hidden="true" />
         </Button>
+        <div role="tablist" aria-label="Mode tampilan jadwal" style={VIEW_TAB_STYLE}>
+          <Button variant="custom"
+            type="button"
+            role="tab"
+            className={viewBtn(view === "harian").className}
+            style={viewBtn(view === "harian").style}
+            aria-selected={view === "harian"}
+            onClick={() => setView("harian")}
+          >
+            Harian
+          </Button>
+          <Button variant="custom"
+            type="button"
+            role="tab"
+            className={viewBtn(view === "mingguan").className}
+            style={viewBtn(view === "mingguan").style}
+            aria-selected={view === "mingguan"}
+            onClick={() => setView("mingguan")}
+          >
+            Mingguan
+          </Button>
+        </div>
       </div>
 
-      <div className="d-flex d-md-none flex-column gap-2">
+      <div className="d-flex d-md-none flex-column gap-3">
         <div className="d-flex align-items-center gap-2">
           <Button variant="custom"
             type="button"
@@ -209,12 +206,23 @@ export default function TeachingSchedulePage() {
 
       {!error && (
         <>
+          {holiday && !loading && (
+            <Alert
+              variant="holiday"
+              className="d-md-none"
+              icon={<CalendarDays size={18} aria-hidden="true" />}
+            >
+              Hari Libur: {holiday}
+            </Alert>
+          )}
+
           <div className="d-none d-md-block">
             <TeachingGrid
               week={week}
               view={view}
               selectedDate={cursorDate}
               loading={loading}
+              kelas={kelas}
               onIsiJurnal={openJurnal}
             />
           </div>
@@ -224,6 +232,7 @@ export default function TeachingSchedulePage() {
               week={week}
               loading={loading}
               selectedDate={cursorDate}
+              kelas={kelas}
               onIsiJurnal={openJurnal}
             />
           </div>

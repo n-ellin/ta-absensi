@@ -41,15 +41,25 @@ export function ScheduleToolbar({
   onAddActivity,
 }: ScheduleToolbarProps) {
   return (
-    <div className="page-header">
-      <div>
+    <div className="d-flex flex-column gap-3 gap-md-4">
+      <div className="page-header align-items-center">
         <h1 className="page-header__title">Daftar Jadwal Harian</h1>
-        <p className="page-header__subtitle">
-          Kelola slot pelajaran, kegiatan khusus, dan perubahan jadwal per tanggal.
-        </p>
+        {canImport && (
+          <Button variant="custom"
+            type="button"
+            className="btn btn-dark h-10 gap-2 d-inline-flex align-items-center"
+            style={IMPORT_BTN_STYLE}
+            onClick={onImport}
+          >
+            <Plus size={14} aria-hidden="true" />
+            Import Pola Jadwal
+          </Button>
+        )}
       </div>
-      {(canImport || canBulkDelete || canAddActivity) && (
-        <div className="page-header__action-row">
+      {(canBulkDelete || canAddActivity) && (
+        <div
+          className={`page-header__action-row ${canImport ? "justify-content-md-end" : ""}`}
+        >
           {canBulkDelete && (
             <Button variant="custom"
               type="button"
@@ -57,7 +67,7 @@ export function ScheduleToolbar({
               style={OUTLINE_BTN_STYLE}
               onClick={onDeleteByDate}
             >
-              Hapus per Tanggal
+              Hapus Jadwal per Tanggal
             </Button>
           )}
           {canAddActivity && (
@@ -67,19 +77,7 @@ export function ScheduleToolbar({
               style={OUTLINE_BTN_STYLE}
               onClick={onAddActivity}
             >
-              <Plus size={14} aria-hidden="true" />
-              Kegiatan Khusus
-            </Button>
-          )}
-          {canImport && (
-            <Button variant="custom"
-              type="button"
-              className="btn btn-dark h-10 gap-2 d-inline-flex align-items-center"
-              style={IMPORT_BTN_STYLE}
-              onClick={onImport}
-            >
-              <Plus size={14} aria-hidden="true" />
-              Import Pola Jadwal
+              + Tambah Kegiatan Khusus
             </Button>
           )}
         </div>

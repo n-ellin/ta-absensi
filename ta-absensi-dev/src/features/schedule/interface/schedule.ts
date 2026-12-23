@@ -231,6 +231,7 @@ export interface TeachingCell {
   /** Nama mata pelajaran / nama kegiatan ("Class Meeting"). */
   subject?: string;
   className?: string;
+  teacher?: string;
   /** Tampilkan tombol "Isi Jurnal" pada sel ini. */
   jurnal?: boolean;
 }

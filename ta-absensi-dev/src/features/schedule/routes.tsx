@@ -54,7 +54,7 @@ const scheduleRoutes: RouteObject[] = [
   guard(
     "/jadwal-kelas",
     [ROLES.WALI_KELAS, ROLES.SISWA_INTI, ROLES.SISWA],
-    <TeachingSchedulePage />,
+    <TeachingSchedulePage kelas />,
   ),
 ];
 

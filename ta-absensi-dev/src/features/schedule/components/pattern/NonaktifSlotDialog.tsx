@@ -1,8 +1,10 @@
 import { Button } from "@/components/ui/Button";
 import { useState } from "react";
 import type { CSSProperties } from "react";
+import { Alert } from "@/components/ui/Alert";
 import { Modal } from "@/components/ui/Modal/Modal";
 import type { PatternSlot } from "../../interface/schedule";
+import { SummaryRow } from "../shared/SummaryRow";
 
 // Inline style: bootstrap (unlayered) menimpa font-size/radius/padding/
 // warna kelas Tailwind pada elemen <Button variant="custom" class="btn">.
@@ -30,15 +32,6 @@ export interface NonaktifSlotDialogProps {
   onConfirm: (id: string) => Promise<void>;
 }
 
-function SummaryRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="d-flex align-items-center justify-content-between gap-3">
-      <span className="text-xs text-[#514857]">{label}</span>
-      <span className="text-xs fw-semibold text-[#282333]">{value}</span>
-    </div>
-  );
-}
-
 export function NonaktifSlotDialog({
   slot,
   onClose,
@@ -64,6 +57,7 @@ export function NonaktifSlotDialog({
       onClose={onClose}
       title="Nonaktifkan Pola Jadwal Mingguan?"
       description="Konfirmasi penonaktifan slot pola mingguan berikut:"
+      variant="dialog"
       size="md"
       footer={
         <>
@@ -103,13 +97,11 @@ export function NonaktifSlotDialog({
         <SummaryRow label="Mata Pelajaran" value={slot.subject} />
         <SummaryRow label="Guru Pengampu" value={slot.teacher} />
       </div>
-      <div className="rounded-[10px] border border-[#D98585] bg-[#FDF1F1] px-3 py-2.5">
-        <p className="mb-0 text-xs text-[#8C2A2A]">
-          Pola ini akan diubah statusnya menjadi Tidak Aktif. Jadwal harian
-          masa depan tanpa riwayat absensi/jurnal akan dihapus otomatis,
-          sementara jadwal masa lalu tetap utuh demi integritas rekap.
-        </p>
-      </div>
+      <Alert>
+        Pola ini akan diubah statusnya menjadi Tidak Aktif. Jadwal harian
+        masa depan tanpa riwayat absensi/jurnal akan dihapus otomatis,
+        sementara jadwal masa lalu tetap utuh demi integritas rekap.
+      </Alert>
     </Modal>
   );
 }

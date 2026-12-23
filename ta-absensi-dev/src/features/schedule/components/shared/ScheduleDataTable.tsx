@@ -17,6 +17,8 @@ export interface ScheduleDataTableProps<T> {
   data: T[];
   rowKey: (row: T, index: number) => string;
   showIndex?: boolean;
+  /** Jumlah baris di halaman-halaman sebelumnya. */
+  indexOffset?: number;
   selectable?: boolean;
   selectedKeys?: Set<string>;
   allSelected?: boolean;
@@ -39,6 +41,7 @@ export function ScheduleDataTable<T>({
   data,
   rowKey,
   showIndex = false,
+  indexOffset = 0,
   selectable = false,
   selectedKeys,
   allSelected = false,
@@ -195,7 +198,7 @@ export function ScheduleDataTable<T>({
                         <div className="d-inline-flex align-items-center justify-content-center gap-2">
                           {showIndex && (
                             <span className="fw-semibold text-[#1D1B1B]">
-                              {index + 1}
+                              {indexOffset + index + 1}
                             </span>
                           )}
                           {selectable && (
@@ -203,7 +206,7 @@ export function ScheduleDataTable<T>({
                               className="m-0"
                               checked={checked}
                               onChange={() => onToggleRow?.(key)}
-                              aria-label={`Pilih baris ${index + 1}`}
+                              aria-label={`Pilih baris ${indexOffset + index + 1}`}
                             />
                           )}
                         </div>

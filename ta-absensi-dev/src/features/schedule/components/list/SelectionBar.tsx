@@ -23,13 +23,14 @@ export function SelectionBar({
 
   return (
     <div
-      className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#D9AB51] bg-[#FEF7E8] px-4 py-2.5"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#D9AB51] bg-[#FEF7E8] px-4 py-2.5"
       role="status"
     >
       <span className="text-xs font-medium text-[#946114]">{message}</span>
       <div className="flex items-center gap-2">
         <Button variant="custom"
           type="button"
+          style={{ fontSize: "12px" }}
           className="h-8 rounded-lg border border-[#D1C7D1] bg-white px-3 text-xs font-medium text-[#282333] hover:bg-[#F9F5F5]"
           onClick={onClear}
         >
@@ -37,7 +38,8 @@ export function SelectionBar({
         </Button>
         <Button variant="custom"
           type="button"
-          className={`h-8 rounded-lg px-3 text-xs font-medium ${
+          style={{ fontSize: "12px" }}
+          className={`h-8 rounded-lg border-0 px-3 text-xs font-medium ${
             canConvert && !mixedDates
               ? "bg-[#282333] text-white hover:bg-[#514857]"
               : "cursor-not-allowed bg-[#EAE7EB] text-[#807583]"

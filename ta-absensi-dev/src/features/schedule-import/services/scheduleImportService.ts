@@ -6,12 +6,12 @@ import { createHeaderWorkbook, readFirstSheet } from "./xlsx";
 const USE_DUMMY = import.meta.env.VITE_USE_DUMMY === "true";
 
 export const REQUIRED_HEADERS = [
-  "Tanggal",
-  "Jam_Mulai",
-  "Jam_Selesai",
-  "Nama_Kelas",
-  "Kode_Mata_Pelajaran",
-  "Email_Guru",
+  "Hari",
+  "Jam Mulai",
+  "Jam Selesai",
+  "Nama Kelas",
+  "Kode Mapel",
+  "Email Guru",
 ] as const;
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 export const SESSION_TTL_MS = 10 * 60 * 1000;

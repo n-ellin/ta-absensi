@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/Button";
 import { useState } from "react";
 import type { CSSProperties } from "react";
+import { Alert } from "@/components/ui/Alert";
 import { Modal } from "@/components/ui/Modal/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { getErrorMessage } from "../../hooks/useScheduleList";
@@ -151,7 +152,6 @@ export function PatternSlotDialog({
         options={PATTERN_DAYS.map((value) => ({ value, label: value }))}
         value={day}
         onChange={(e) => setDay(e.target.value as PatternDay)}
-        className="mb-2"
       />
       <div className="row g-2">
         <div className="col-sm-6">
@@ -161,7 +161,6 @@ export function PatternSlotDialog({
             value={timeStart}
             error={errors.timeStart}
             onChange={(e) => setTimeStart(e.target.value)}
-            wrapperClassName="mb-2"
           />
         </div>
         <div className="col-sm-6">
@@ -171,28 +170,28 @@ export function PatternSlotDialog({
             value={timeEnd}
             error={errors.timeEnd}
             onChange={(e) => setTimeEnd(e.target.value)}
-            wrapperClassName="mb-2"
           />
         </div>
       </div>
       <Select
         label={isEdit ? "Kelas (TA Aktif)" : "Kelas"}
+        placeholder="Pilih kelas"
         options={classes.map((value) => ({ value, label: value }))}
         value={className}
         error={errors.className}
         onChange={(e) => setClassName(e.target.value)}
-        className="mb-2"
       />
       <Select
         label={isEdit ? "Mata Pelajaran" : "Mata pelajaran"}
+        placeholder="Pilih mata pelajaran"
         options={subjects.map((value) => ({ value, label: value }))}
         value={subject}
         error={errors.subject}
         onChange={(e) => setSubject(e.target.value)}
-        className="mb-2"
       />
       <Select
         label={isEdit ? "Guru Pengampu" : "Guru pengampu"}
+        placeholder="Pilih guru"
         options={teachers.map((value) => ({
           value,
           label: patternTeacherOption(value),
@@ -200,7 +199,6 @@ export function PatternSlotDialog({
         value={teacher}
         error={errors.teacher}
         onChange={(e) => setTeacher(e.target.value)}
-        className="mb-2"
       />
       {isEdit ? (
         <>
@@ -211,15 +209,12 @@ export function PatternSlotDialog({
             min={todayIso()}
             error={errors.effectiveFrom}
             onChange={(e) => setEffectiveFrom(e.target.value)}
-            wrapperClassName="mb-2"
           />
-          <div className="rounded-[10px] border border-[var(--color-info-border-soft)] bg-[var(--color-info-bg-soft)] px-3 py-2.5">
-            <p className="mb-0 text-xs text-[var(--color-info-strong)]">
-              Jadwal masa lalu (date &lt; today) dan jadwal hari ini yang sudah
-              memiliki absensi/kehadiran guru/jurnal tidak akan diubah demi
-              integritas rekap.
-            </p>
-          </div>
+          <Alert variant="info">
+            Jadwal masa lalu (date &lt; today) dan jadwal hari ini yang sudah
+            memiliki absensi/kehadiran guru/jurnal tidak akan diubah demi
+            integritas rekap.
+          </Alert>
         </>
       ) : (
         <p className="text-[12px] text-[var(--color-text-subtle)] mb-0 mt-1">

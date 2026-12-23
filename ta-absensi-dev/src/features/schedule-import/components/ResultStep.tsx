@@ -14,16 +14,16 @@ export function ResultStep({ flow, onViewSchedule }: { flow: ScheduleImport; onV
     return (
       <section className="imp-card imp-state border" role="alert">
         <span className="imp-circle imp-tone-danger"><CircleAlert size={32} /></span>
-        <h2 className="imp-state__title">Import gagal diproses. Coba lagi.</h2>
+        <h2 className="imp-state__title">Impor gagal diproses. Coba lagi.</h2>
         <p className="imp-muted imp-state__text">
           Terjadi kendala saat menyimpan data ke server. Berkas validasi Anda tersimpan sementara.
         </p>
         <div className="imp-buttons">
           <ActionButton isLoading={flow.busy === "import"} onClick={flow.startImport}>
-            <RotateCw size={16} /> Coba Lagi
+            <RotateCw size={16} /> Coba lagi
           </ActionButton>
           <ActionButton variant="outline" disabled={flow.busy !== null} onClick={() => flow.restart(1)}>
-            <Upload size={16} /> Unggah Ulang
+            <Upload size={16} /> Unggah ulang
           </ActionButton>
         </div>
       </section>
@@ -44,16 +44,15 @@ export function ResultStep({ flow, onViewSchedule }: { flow: ScheduleImport; onV
         <p className="imp-muted imp-state__text">
           Jadwal yang berhasil telah aktif dan dapat langsung digunakan pada sistem absensi dan jurnal harian SMK.
         </p>
-        <p className="small fw-semibold">Mode simulasi: belum ada data yang disimpan ke server.</p>
         <div className="d-flex flex-wrap justify-content-center gap-2 mb-4">
           <span className="imp-badge imp-tone-success">{imported} berhasil</span>
           <span className="imp-badge imp-tone-warning">{skipped} dilewati</span>
           <span className="imp-badge imp-tone-danger">{failed} gagal</span>
         </div>
         <div className="imp-buttons">
-          <ActionButton onClick={onViewSchedule}><CalendarDays size={16} /> Lihat Jadwal</ActionButton>
+          <ActionButton onClick={onViewSchedule}><CalendarDays size={16} /> Lihat jadwal</ActionButton>
           <ActionButton variant="outline" onClick={() => flow.restart(0)}>
-            <FileUp size={16} /> Impor File Lain
+            <FileUp size={16} /> Impor file lain
           </ActionButton>
         </div>
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 border-top w-100 mt-4 pt-3">

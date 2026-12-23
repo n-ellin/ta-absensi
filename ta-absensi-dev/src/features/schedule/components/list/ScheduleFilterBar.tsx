@@ -1,7 +1,6 @@
-import { Search } from "lucide-react";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { Dropdown } from "@/components/ui/Dropdown";
-import { Input } from "@/components/ui/Input";
+import { SearchField } from "@/components/ui/SearchField";
 import type { ScheduleFilterOptions, ScheduleFilters } from "../../interface/schedule";
 
 export interface ScheduleFilterBarProps {
@@ -20,24 +19,20 @@ export function ScheduleFilterBar({
       className="rounded-[16px] bg-white d-flex flex-wrap align-items-center gap-2.5"
       style={{
         padding: "12px 16px",
-        marginBottom: "12px",
         border: "1px solid rgba(202,197,204,0.7)",
       }}
     >
-      <Input
-        type="search"
+      <SearchField
+        className="flex-[1_1_300px] md:max-w-[420px]"
         placeholder="Cari mata pelajaran atau guru..."
-        aria-label="Cari mata pelajaran atau guru"
-        icon={<Search size={14} aria-hidden="true" />}
-        className="py-2"
-        wrapperClassName="mb-0 flex-grow-1"
-        style={{ fontSize: "13px", minHeight: "40px", minWidth: "240px" }}
+        ariaLabel="Cari mata pelajaran atau guru"
         value={filters.search}
-        onChange={(e) => onChange({ search: e.target.value })}
+        onChange={(search) => onChange({ search })}
       />
 
       <DatePicker
         mode="range"
+        className="w-auto"
         value={{
           start: filters.startDate ?? "",
           end: filters.endDate ?? "",

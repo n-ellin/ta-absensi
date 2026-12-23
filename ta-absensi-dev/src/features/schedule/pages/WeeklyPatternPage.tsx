@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/Button";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
+import { Alert } from "@/components/ui/Alert";
 import { useToast } from "@/components/ui/Toast";
 import { hasAnyRole, ROLES } from "@/core/config/navigation";
 import { useAuth } from "@/features/auth/hooks/useAuth";
@@ -154,14 +155,9 @@ export default function WeeklyPatternPage() {
     total > 0 ? `Menampilkan 1 sampai ${total} dari ${total} item` : undefined;
 
   return (
-    <div className="container-fluid px-0 d-flex flex-column gap-3">
+    <div className="container-fluid px-0 d-flex flex-column gap-3 gap-md-4">
       <div className="page-header">
-        <div>
-          <h1 className="page-header__title">Pola Jadwal Mingguan</h1>
-          <p className="page-header__subtitle">
-            2026/2027, Semester 1 — berlaku mulai hari ini ke depan; jadwal masa lalu tetap utuh.
-          </p>
-        </div>
+        <h1 className="page-header__title">Pola Jadwal Mingguan — 2026/2027 — Semester 1</h1>
         <div className="page-header__action-row">
           {canImport && (
             <Button variant="custom"
@@ -192,11 +188,9 @@ export default function WeeklyPatternPage() {
         onChange={updateFilters}
       />
 
-      <div className="rounded-[10px] border border-[var(--color-info-border-soft)] bg-[var(--color-info-bg-soft)] px-3 py-2.5">
-        <p className="mb-0 text-xs fw-medium text-[var(--color-info-strong)]">
-          Perubahan slot berlaku mulai hari ini ke depan; jadwal yang sudah berlalu tidak berubah.
-        </p>
-      </div>
+      <Alert variant="info">
+        Berlaku mulai hari ini ke depan; jadwal masa lalu tetap utuh.
+      </Alert>
 
       <ScheduleDataTable<PatternSlot>
         columns={columns}

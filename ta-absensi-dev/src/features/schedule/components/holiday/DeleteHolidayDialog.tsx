@@ -1,8 +1,10 @@
 import { Button } from "@/components/ui/Button";
 import { useState } from "react";
 import type { CSSProperties } from "react";
+import { Alert } from "@/components/ui/Alert";
 import { Modal } from "@/components/ui/Modal/Modal";
 import type { Holiday } from "../../interface/schedule";
+import { SummaryRow } from "../shared/SummaryRow";
 import { formatShortDate } from "../../utils/date";
 import { holidaySourceLabel } from "../../services/holidayService";
 
@@ -36,15 +38,6 @@ export interface DeleteHolidayDialogProps {
   onConfirm: (id: string) => Promise<void>;
 }
 
-function SummaryRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="d-flex align-items-center justify-content-between gap-3">
-      <span className="text-xs text-[#807583]">{label}</span>
-      <span className="text-xs fw-semibold text-[#282333]">{value}</span>
-    </div>
-  );
-}
-
 export function DeleteHolidayDialog({
   holiday,
   onClose,
@@ -68,6 +61,7 @@ export function DeleteHolidayDialog({
       onClose={onClose}
       title="Hapus Hari Libur Sekolah?"
       description="Hanya hari libur internal bersumber Sekolah yang dapat dihapus permanen."
+      variant="dialog"
       size="md"
       footer={
         <>
@@ -106,12 +100,10 @@ export function DeleteHolidayDialog({
         <SummaryRow label="Nama Hari Libur" value={holiday.name} />
         <SummaryRow label="Sumber" value={holidaySourceLabel(holiday.source)} />
       </div>
-      <div className="rounded-[10px] border border-[#D98585] bg-[#FDF1F1] px-3 py-2.5">
-        <p className="mb-0 text-xs text-[#9E2A2A]">
-          Menghapus hari libur ini akan otomatis men-generate kembali jadwal
-          pelajaran harian dari Pola Mingguan untuk tanggal tersebut.
-        </p>
-      </div>
+      <Alert>
+        Menghapus hari libur ini akan otomatis men-generate kembali jadwal
+        pelajaran harian dari Pola Mingguan untuk tanggal tersebut.
+      </Alert>
     </Modal>
   );
 }

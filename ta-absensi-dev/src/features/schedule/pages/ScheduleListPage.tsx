@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/Button";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
 import { Pencil, Trash2 } from "lucide-react";
+import { Alert } from "@/components/ui/Alert";
 import { Pagination } from "@/components/ui/Pagination";
 import { useToast } from "@/components/ui/Toast";
 import { hasAnyRole, ROLES } from "@/core/config/navigation";
@@ -22,6 +23,7 @@ import { useOpenDetail } from "../hooks/useOpenDetail";
 import { useScheduleList } from "../hooks/useScheduleList";
 import type { ScheduleItem } from "../interface/schedule";
 import { fetchSchedule } from "../services/scheduleService";
+import { formatFullDate } from "../utils/date";
 
 const ICON_BTN =
   "d-inline-flex h-8 w-10 align-items-center justify-content-center border-1 bg-white transition-colors";
@@ -135,7 +137,14 @@ export default function ScheduleListPage() {
               ),
             },
           ]
-        : []),
+        : [
+            {
+              key: "tipe",
+              header: "Tipe",
+              width: "120px",
+              render: (row: ScheduleItem) => (row.type === "kegiatan" ? "Kegiatan" : "Pelajaran"),
+            },
+          ]),
     ],
     [canRowEdit, canRowDelete, canRowActions],
   );
@@ -143,7 +152,7 @@ export default function ScheduleListPage() {
   const selectedDateLabel = selectedItems[0]?.dateLabel;
 
   return (
-    <div className="container-fluid px-0 d-flex flex-column gap-3">
+    <div className="container-fluid px-0 d-flex flex-column gap-3 gap-md-4">
       <ScheduleToolbar
         canImport={canImport}
         canBulkDelete={canBulkDelete}
@@ -153,53 +162,56 @@ export default function ScheduleListPage() {
         onAddActivity={() => setAddActivityOpen(true)}
       />
 
-      <ScheduleFilterBar
-        filters={filters}
-        options={options}
-        onChange={updateFilters}
-      />
-
-      {selectedItems.length > 0 && (
-        <SelectionBar
-          count={selectedItems.length}
-          dateCount={list.selectedDateCount}
-          firstDateLabel={selectedDateLabel}
-          canConvert={canBulkConvert}
-          onClear={list.clearSelection}
-          onConvert={() => setConvertOpen(true)}
+      <div className="d-flex flex-column gap-2.5">
+        <ScheduleFilterBar
+          filters={filters}
+          options={options}
+          onChange={updateFilters}
         />
-      )}
 
-      <ScheduleDataTable<ScheduleItem>
-        columns={columns}
-        data={data.items}
-        rowKey={(row) => row.id}
-        showIndex
-        selectable={canBulkDelete || canBulkConvert}
-        selectedKeys={new Set(selectedItems.map((item) => item.id))}
-        allSelected={list.allPageSelected}
-        onToggleAll={list.toggleAllPage}
-        onToggleRow={(id) => {
-          const item = data.items.find((row) => row.id === id);
-          if (item) list.toggleRow(item);
-        }}
-        loading={loading}
-        error={error}
-        onRetry={() => void list.reload()}
-        emptyMessage="Belum ada jadwal pada rentang tanggal ini"
-        footer={
-          <Pagination
-            page={list.page}
-            pages={totalPages}
-            onPage={list.changePage}
-            total={data.total}
-            offset={offset}
-            shown={data.items.length}
-            unit="jadwal"
-            className="w-100"
+        {selectedItems.length > 0 && (
+          <SelectionBar
+            count={selectedItems.length}
+            dateCount={list.selectedDateCount}
+            firstDateLabel={selectedDateLabel}
+            canConvert={canBulkConvert}
+            onClear={list.clearSelection}
+            onConvert={() => setConvertOpen(true)}
           />
-        }
-      />
+        )}
+
+        <ScheduleDataTable<ScheduleItem>
+          columns={columns}
+          data={data.items}
+          rowKey={(row) => row.id}
+          showIndex={canRowActions}
+          indexOffset={offset}
+          selectable={canBulkDelete || canBulkConvert}
+          selectedKeys={new Set(selectedItems.map((item) => item.id))}
+          allSelected={list.allPageSelected}
+          onToggleAll={list.toggleAllPage}
+          onToggleRow={(id) => {
+            const item = data.items.find((row) => row.id === id);
+            if (item) list.toggleRow(item);
+          }}
+          loading={loading}
+          error={error}
+          onRetry={() => void list.reload()}
+          emptyMessage="Belum ada jadwal pada rentang tanggal ini"
+          footer={
+            <Pagination
+              page={list.page}
+              pages={totalPages}
+              onPage={list.changePage}
+              total={data.total}
+              offset={offset}
+              shown={data.items.length}
+              unit="jadwal"
+              className="w-100"
+            />
+          }
+        />
+      </div>
 
       {editing && (
         <EditScheduleModal
@@ -221,15 +233,25 @@ export default function ScheduleListPage() {
           if (target) void list.removeRows([target.id]);
           setDeletingRow(null);
         }}
-        title="Hapus jadwal ini?"
-        description={
-          deletingRow
-            ? `${deletingRow.subject} — ${deletingRow.dateLabel}, ${deletingRow.timeLabel} (${deletingRow.className})`
-            : undefined
-        }
-        confirmLabel="Hapus"
+        title="Hapus jadwal?"
+        confirmLabel="Hapus permanen"
         variant="danger"
-      />
+      >
+        {deletingRow && (
+          <>
+            <div className="rounded-[10px] border border-[#E8E3E8] bg-[#F9F5F5] p-3 d-flex flex-column gap-1 mb-3 text-[13px]">
+              <div className="d-flex align-items-start justify-content-between gap-3">
+                <strong>{deletingRow.subject}</strong>
+                <ScheduleBadge>{deletingRow.className}</ScheduleBadge>
+              </div>
+              <span>{formatFullDate(deletingRow.date)}</span>
+              <span>{deletingRow.timeLabel}</span>
+              <span>Guru: {deletingRow.teacher}</span>
+            </div>
+            <Alert>Penghapusan ini permanen dan tidak bisa dibatalkan.</Alert>
+          </>
+        )}
+      </ScheduleConfirmDialog>
 
       {deleteByDateOpen && (
         <DeleteByDateModal

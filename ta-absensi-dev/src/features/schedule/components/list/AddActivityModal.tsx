@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/Button";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { Modal } from "@/components/ui/Modal/Modal";
 import { Select } from "@/components/ui/select";
 import { Input } from "@/components/ui/Input";
@@ -16,6 +16,13 @@ export interface AddActivityModalProps {
     className: string;
   }) => Promise<void>;
 }
+
+const DIALOG_BTN_STYLE: CSSProperties = {
+  fontSize: "13px",
+  fontWeight: 600,
+  padding: "8px 14px",
+  borderRadius: "10px",
+};
 
 export function AddActivityModal({
   classes,
@@ -74,7 +81,8 @@ export function AddActivityModal({
         <>
           <Button variant="custom"
             type="button"
-            className="btn btn-outline-secondary flex-grow-1 py-2 fw-semibold"
+            className="btn btn-outline-secondary"
+            style={DIALOG_BTN_STYLE}
             onClick={onClose}
             disabled={saving}
           >
@@ -82,7 +90,8 @@ export function AddActivityModal({
           </Button>
           <Button variant="custom"
             type="button"
-            className="btn btn-dark flex-grow-1 py-2 fw-semibold"
+            className="btn btn-dark"
+            style={DIALOG_BTN_STYLE}
             onClick={() => void handleSubmit()}
             disabled={saving}
           >
@@ -97,64 +106,47 @@ export function AddActivityModal({
         </>
       }
     >
-      <div className="row g-2">
-        <div className="col-sm-6">
-          <Input
-            label="Tanggal"
-            type="date"
-            value={date}
-            error={errors.date}
-            onChange={(e) => {
-              setDate(e.target.value);
-              setErrors((prev) => ({ ...prev, date: "" }));
-            }}
-            wrapperClassName="mb-2"
-          />
-        </div>
-        <div className="col-sm-6">
-          <Input
-            label="Nama kegiatan"
-            placeholder="Upacara Bendera"
-            value={name}
-            error={errors.name}
-            onChange={(e) => setName(e.target.value)}
-            wrapperClassName="mb-2"
-          />
-        </div>
-        <div className="col-sm-3">
-          <Input
-            label="Jam mulai"
-            placeholder="07.00"
-            value={timeStart}
-            error={errors.timeStart}
-            onChange={(e) => setTimeStart(e.target.value)}
-            wrapperClassName="mb-2"
-          />
-        </div>
-        <div className="col-sm-3">
-          <Input
-            label="Jam selesai"
-            placeholder="09.00"
-            value={timeEnd}
-            error={errors.timeEnd}
-            onChange={(e) => setTimeEnd(e.target.value)}
-            wrapperClassName="mb-2"
-          />
-        </div>
-        <div className="col-sm-6">
-          <Select
-            label="Kelas peserta"
-            options={[
-              { value: "", label: "Semua kelas aktif (12)" },
-              ...classes.map((value) => ({ value, label: value })),
-            ]}
-            value={className}
-            error={errors.className}
-            onChange={(e) => setClassName(e.target.value)}
-            className="mb-2"
-          />
-        </div>
-      </div>
+      <Input
+        label="Tanggal"
+        type="date"
+        value={date}
+        error={errors.date}
+        onChange={(e) => {
+          setDate(e.target.value);
+          setErrors((prev) => ({ ...prev, date: "" }));
+        }}
+      />
+      <Input
+        label="Nama kegiatan"
+        placeholder="Upacara Bendera"
+        value={name}
+        error={errors.name}
+        onChange={(e) => setName(e.target.value)}
+      />
+      <Input
+        label="Jam mulai"
+        placeholder="07.00"
+        value={timeStart}
+        error={errors.timeStart}
+        onChange={(e) => setTimeStart(e.target.value)}
+      />
+      <Input
+        label="Jam selesai"
+        placeholder="09.00"
+        value={timeEnd}
+        error={errors.timeEnd}
+        onChange={(e) => setTimeEnd(e.target.value)}
+      />
+      <Select
+        label="Kelas peserta"
+        options={[
+          { value: "", label: "Semua kelas aktif" },
+          ...classes.map((value) => ({ value, label: value })),
+        ]}
+        value={className}
+        error={errors.className}
+        onChange={(e) => setClassName(e.target.value)}
+      />
     </Modal>
   );
 }

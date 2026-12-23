@@ -22,6 +22,8 @@ export interface TeachingDayListProps {
   loading: boolean;
   /** ISO yyyy-mm-dd — tanggal yang ditampilkan (navigasi ‹ › mobile). */
   selectedDate: string;
+  /** Jadwal kelas (wali, siswa): tampilkan guru, tanpa tombol jurnal. */
+  kelas?: boolean;
   onIsiJurnal: () => void;
 }
 
@@ -38,12 +40,15 @@ export function TeachingDayList({
   week,
   loading,
   selectedDate,
+  kelas = false,
   onIsiJurnal,
 }: TeachingDayListProps) {
   if (loading || !week) {
     return (
-      <div className="rounded-[16px] border border-[#D1C7D1] bg-white px-4 py-10 text-center text-sm text-secondary">
-        Memuat data…
+      <div className="placeholder-glow d-flex flex-column gap-3" role="status" aria-label="Memuat jadwal">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="placeholder rounded-[16px]" style={{ height: "100px", backgroundColor: "#E8E3E8", opacity: 1 }} />
+        ))}
       </div>
     );
   }
@@ -54,7 +59,7 @@ export function TeachingDayList({
       slot,
       cell: dayIndex >= 0 ? week.cells[index]?.[dayIndex] : undefined,
     }))
-    .filter((row) => row.cell && row.cell.kind !== "kosong");
+    .filter((row) => row.cell && row.cell.kind !== "kosong" && row.cell.kind !== "libur");
 
   if (rows.length === 0) {
     return (
@@ -89,10 +94,16 @@ export function TeachingDayList({
                   <span className="text-sm font-medium text-[#282333]">
                     {cell?.subject}
                   </span>
-                  <span className="text-base font-semibold text-[#282333]">
-                    {cell?.className}
+                  <span
+                    className={
+                      kelas
+                        ? "text-[13px] text-[#514857]"
+                        : "text-base font-semibold text-[#282333]"
+                    }
+                  >
+                    {kelas ? cell?.teacher : cell?.className}
                   </span>
-                  {cell?.jurnal && (
+                  {cell?.jurnal && !kelas && (
                     <Button variant="custom"
                       type="button"
                       className="btn mt-1 w-100"
@@ -113,11 +124,6 @@ export function TeachingDayList({
                     Kegiatan
                   </ScheduleBadge>
                 </>
-              )}
-              {kind === "libur" && (
-                <span className="text-sm font-medium text-[#282333]">
-                  Hari Libur
-                </span>
               )}
             </div>
           </div>

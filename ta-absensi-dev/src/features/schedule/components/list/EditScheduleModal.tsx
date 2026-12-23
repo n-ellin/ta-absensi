@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/Button";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { Modal } from "@/components/ui/Modal/Modal";
 import { Select } from "@/components/ui/select";
 import { useToast } from "@/components/ui/Toast";
@@ -28,6 +28,13 @@ export interface EditScheduleModalProps {
     },
   ) => Promise<void>;
 }
+
+const DIALOG_BTN_STYLE: CSSProperties = {
+  fontSize: "13px",
+  fontWeight: 600,
+  padding: "8px 14px",
+  borderRadius: "10px",
+};
 
 export function EditScheduleModal({
   item,
@@ -95,7 +102,8 @@ export function EditScheduleModal({
         <>
           <Button variant="custom"
             type="button"
-            className="btn btn-outline-secondary flex-grow-1 py-2 fw-semibold"
+            className="btn btn-outline-secondary"
+            style={DIALOG_BTN_STYLE}
             onClick={onClose}
             disabled={saving}
           >
@@ -103,7 +111,8 @@ export function EditScheduleModal({
           </Button>
           <Button variant="custom"
             type="button"
-            className="btn btn-dark flex-grow-1 py-2 fw-semibold"
+            className="btn btn-dark"
+            style={DIALOG_BTN_STYLE}
             onClick={() => void handleSubmit()}
             disabled={saving}
           >
@@ -118,55 +127,50 @@ export function EditScheduleModal({
         </>
       }
     >
-      <div className="row g-2">
-        <div className="col-sm-6">
+      <div className="row gx-3">
+        <div className="col-12">
           <Input
             label="Tanggal"
             type="date"
             value={date}
             error={errors.date}
             onChange={(e) => setDate(e.target.value)}
-            wrapperClassName="mb-2"
           />
         </div>
-        <div className="col-sm-3">
+        <div className="col-sm-6">
           <Input
             label="Jam mulai"
             placeholder="08.40"
             value={timeStart}
             error={errors.timeStart}
             onChange={(e) => setTimeStart(e.target.value)}
-            wrapperClassName="mb-2"
           />
         </div>
-        <div className="col-sm-3">
+        <div className="col-sm-6">
           <Input
             label="Jam selesai"
             placeholder="09.25"
             value={timeEnd}
             error={errors.timeEnd}
             onChange={(e) => setTimeEnd(e.target.value)}
-            wrapperClassName="mb-2"
           />
         </div>
-        <div className="col-sm-6">
+        <div className="col-12">
           <Select
             label="Kelas"
             options={classes.map((value) => ({ value, label: value }))}
             value={className}
             error={errors.className}
             onChange={(e) => setClassName(e.target.value)}
-            className="mb-2"
           />
         </div>
-        <div className="col-sm-6">
+        <div className="col-12">
           <Select
             label="Mata pelajaran"
             options={subjects.map((value) => ({ value, label: value }))}
             value={subject}
             error={errors.subject}
             onChange={(e) => setSubject(e.target.value)}
-            className="mb-2"
           />
         </div>
         <div className="col-12">
@@ -176,7 +180,6 @@ export function EditScheduleModal({
             value={teacher}
             error={errors.teacher}
             onChange={(e) => setTeacher(e.target.value)}
-            className="mb-1"
           />
           {teacher && (
             <p className="text-secondary small mb-0">{emailOf(teacher)}</p>

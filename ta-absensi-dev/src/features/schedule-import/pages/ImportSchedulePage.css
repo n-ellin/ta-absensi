@@ -82,7 +82,7 @@
   .imp-title { font-size: 1.75rem; }
   .imp-card { padding: 16px 20px; }
   .imp-card__title, .imp-state__title { font-size: 1.125rem; }
-  .imp-stepper { justify-content: center; padding: 16px; }
+  .imp-stepper { justify-content: center; padding: 16px; margin-bottom: 8px; }
   .imp-step { flex: 0 1 auto; flex-direction: row; font-size: .8125rem; gap: 8px; }
   .imp-step + .imp-step::before { content: ""; width: 24px; height: 1px; margin: 0 4px; background: var(--color-border); }
   .imp-table { display: table; border-collapse: collapse; }

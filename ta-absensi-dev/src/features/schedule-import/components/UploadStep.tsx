@@ -98,7 +98,6 @@ export function UploadStep({ flow }: { flow: ScheduleImport }) {
         )}
         <StatusAlert tone="success">
           Validasi selesai: {result.valid.length} valid, {result.skipped.length} dilewati, {result.errors.length} error.
-          Angka dan isi baris di bawah adalah data simulasi, bukan isi file Anda.
         </StatusAlert>
         <ValidationSummary result={result} />
         <div className="imp-footer">
@@ -182,7 +181,7 @@ export function UploadStep({ flow }: { flow: ScheduleImport }) {
                   </span>
                 </div>
                 <Button variant="custom" type="button" className="btn imp-soft-btn" onClick={pick}>
-                  <RefreshCw size={14} /> {error ? "Ganti" : "Ganti File"}
+                  <RefreshCw size={14} /> {error ? "Ganti" : "Ganti file"}
                 </Button>
                 <Button variant="custom" type="button" className="btn btn-link btn-sm text-danger" onClick={() => flow.selectFile(null)}>
                   Hapus

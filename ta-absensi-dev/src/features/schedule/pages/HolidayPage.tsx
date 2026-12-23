@@ -1,12 +1,13 @@
 import { Button } from "@/components/ui/Button";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { Alert } from "@/components/ui/Alert";
+import { Toggle } from "@/components/ui/Toggle";
 import { useToast } from "@/components/ui/Toast";
 import { hasAnyRole, ROLES } from "@/core/config/navigation";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { DeleteHolidayDialog } from "../components/holiday/DeleteHolidayDialog";
 import { HolidayDialog } from "../components/holiday/HolidayDialog";
 import { HolidayFilterBar } from "../components/holiday/HolidayFilterBar";
-import { HolidayStatusToggle } from "../components/holiday/HolidayStatusToggle";
 import { ScheduleBadge } from "../components/shared/ScheduleBadge";
 import {
   ScheduleDataTable,
@@ -106,11 +107,11 @@ export default function HolidayPage() {
         align: "start",
         render: (row) =>
           canEdit ? (
-            <HolidayStatusToggle
-              active={row.active}
+            <Toggle
+              checked={row.active}
               disabled={loading}
-              name={row.name}
-              onToggle={() => void holidays.toggleStatus(row.id)}
+              ariaLabel={`Status libur ${row.name}`}
+              onChange={() => void holidays.toggleStatus(row.id)}
             />
           ) : (
             <ScheduleBadge variant={row.active ? "success" : "default"}>
@@ -163,14 +164,9 @@ export default function HolidayPage() {
     total > 0 ? `Menampilkan 1 sampai ${total} dari ${total} item` : undefined;
 
   return (
-    <div className="container-fluid px-0 d-flex flex-column gap-3">
+    <div className="container-fluid px-0 d-flex flex-column gap-3 gap-md-4">
       <div className="page-header">
-        <div>
-          <h1 className="page-header__title">Kelola Hari Libur</h1>
-          <p className="page-header__subtitle">
-            Sinkronkan kalender nasional dan atur libur khusus sekolah.
-          </p>
-        </div>
+        <h1 className="page-header__title">Kelola Hari Libur</h1>
         <div className="page-header__action-row">
           {canSync && (
             <Button variant="custom"
@@ -208,11 +204,9 @@ export default function HolidayPage() {
         onChange={updateFilters}
       />
 
-      <div className="rounded-[10px] border border-[var(--color-info-border-soft)] bg-[var(--color-info-bg-soft)] px-3 py-2.5">
-        <p className="mb-0 text-xs fw-medium text-[var(--color-info-strong)]">
-          {`Sinkron terakhir: ${lastSync}. Tetap KBM: nonaktifkan status. Ada kegiatan wajib: biarkan aktif, tambah kegiatan khusus. Libur mendadak: tambah hari libur.`}
-        </p>
-      </div>
+      <Alert variant="info">
+        {`Sinkron terakhir: ${lastSync}. Tetap KBM: nonaktifkan status. Ada kegiatan wajib: biarkan aktif, tambah kegiatan khusus. Libur mendadak: tambah hari libur.`}
+      </Alert>
 
       <ScheduleDataTable<Holiday>
         columns={columns}

@@ -119,6 +119,7 @@ export async function fetchTeachingWeek(startIso: string): Promise<TeachingWeek>
             scheduleId: String(row.id),
             subject: row.subject?.name ?? "Mata Pelajaran",
             className: row.class?.name ?? `#${row.class_id}`,
+            teacher: row.teacher?.name,
             jurnal: row.date === todayIso(),
           };
   }

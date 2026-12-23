@@ -1,5 +1,6 @@
 import { ActivityAttendance } from "../components/ActivityAttendance";
 import { ActivityRecap } from "../components/ActivityRecap";
+import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { DatePicker } from "@/components/ui/DatePicker";
@@ -11,6 +12,7 @@ import { hasAnyRole, ROLES } from "@/core/config/navigation";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { AddActivityModal } from "../components/list/AddActivityModal";
 import { ScheduleConfirmDialog } from "../components/shared/ScheduleConfirmDialog";
+import { SummaryRow } from "../components/shared/SummaryRow";
 import {
   ScheduleDataTable,
   type ScheduleTableColumn,
@@ -20,7 +22,7 @@ import { getErrorMessage } from "../hooks/useScheduleList";
 import { useSchoolActivities } from "../hooks/useSchoolActivities";
 import type { SchoolActivityItem } from "../interface/schedule";
 import { fetchSchoolActivity } from "../services/activityService";
-import { formatShortDate } from "../utils/date";
+import { formatDateLabel, formatShortDate } from "../utils/date";
 
 const OUTLINE_BTN = "btn h-10 gap-2 d-inline-flex align-items-center bg-white";
 const OUTLINE_BTN_STYLE: CSSProperties = {
@@ -247,14 +249,11 @@ function StaffActivityPage({ canManage, wali }: { canManage: boolean; wali: bool
     total > 0 ? `Menampilkan 1 sampai ${total} dari ${total} item` : undefined;
 
   return (
-    <div className="container-fluid px-0 d-flex flex-column gap-3">
+    <div className="container-fluid px-0 d-flex flex-column gap-3 gap-md-4">
+      <ActivityTabs tabs={["daftar", "absensi", "rekap"]} value={tab} onChange={setTab} />
+
       <div className="page-header">
-        <div>
-          <h1 className="page-header__title">Kegiatan Sekolah</h1>
-          <p className="page-header__subtitle">
-            Kelola agenda kegiatan wajib sekolah dan pantau status absensinya.
-          </p>
-        </div>
+        <h1 className="page-header__title">Kegiatan Sekolah</h1>
         {tab === "daftar" && canManage && (
           <div className="page-header__action-row">
             <Button variant="custom"
@@ -269,8 +268,6 @@ function StaffActivityPage({ canManage, wali }: { canManage: boolean; wali: bool
         )}
       </div>
 
-      <ActivityTabs tabs={["daftar", "absensi", "rekap"]} value={tab} onChange={setTab} />
-
       {tab === "rekap" ? (
         <ActivityRecap />
       ) : tab === "absensi" ? (
@@ -280,6 +277,7 @@ function StaffActivityPage({ canManage, wali }: { canManage: boolean; wali: bool
           <div className="rounded-[12px] border border-[var(--color-border-light)] bg-[var(--color-bg-card)] p-3 d-flex flex-wrap align-items-center gap-2">
             <DatePicker
               mode="range"
+              className="w-auto"
               value={{
                 start: filters.startDate ?? "",
                 end: filters.endDate ?? "",
@@ -329,32 +327,16 @@ function StaffActivityPage({ canManage, wali }: { canManage: boolean; wali: bool
         <Modal
           open
           onClose={() => setEditing(null)}
-          title="Edit Kegiatan Sekolah"
+          title={`Edit Kegiatan Sekolah — ${editing.name}`}
+          description="Perbarui nama kegiatan atau jam pelaksanaan."
           variant="dialog"
-          size="sm"
-        >
-          <div className="d-flex flex-column gap-3">
-            <Input
-              label="Nama Kegiatan"
-              value={editName}
-              onChange={(e) => setEditName(e.target.value)}
-            />
-            <div className="d-flex gap-2">
-              <Input
-                label="Jam Mulai"
-                value={editStart}
-                onChange={(e) => setEditStart(e.target.value)}
-              />
-              <Input
-                label="Jam Selesai"
-                value={editEnd}
-                onChange={(e) => setEditEnd(e.target.value)}
-              />
-            </div>
-            <div className="d-flex justify-content-end gap-2 mt-2">
+          size="md"
+          footer={
+            <>
               <Button variant="custom"
                 type="button"
-                className="btn btn-outline-secondary"
+                className={OUTLINE_BTN}
+                style={OUTLINE_BTN_STYLE}
                 onClick={() => setEditing(null)}
                 disabled={savingEdit}
               >
@@ -362,14 +344,38 @@ function StaffActivityPage({ canManage, wali }: { canManage: boolean; wali: bool
               </Button>
               <Button variant="custom"
                 type="button"
-                className="btn btn-dark"
+                className={DARK_BTN}
+                style={DARK_BTN_STYLE}
                 onClick={() => void handleSaveEdit()}
                 disabled={savingEdit || !editName.trim()}
               >
-                {savingEdit ? "Menyimpan..." : "Simpan"}
+                {savingEdit ? "Menyimpan..." : "Simpan Perubahan"}
               </Button>
+            </>
+          }
+        >
+          <Input
+            label="Nama Kegiatan"
+            value={editName}
+            onChange={(e) => setEditName(e.target.value)}
+          />
+          <div className="row gx-3">
+            <div className="col-6">
+              <Input
+                label="Jam Mulai"
+                value={editStart}
+                onChange={(e) => setEditStart(e.target.value)}
+              />
+            </div>
+            <div className="col-6">
+              <Input
+                label="Jam Selesai"
+                value={editEnd}
+                onChange={(e) => setEditEnd(e.target.value)}
+              />
             </div>
           </div>
+          <Input label="Kelas Peserta" value={editing.classesLabel} locked containerClassName="" />
         </Modal>
       )}
 
@@ -381,15 +387,30 @@ function StaffActivityPage({ canManage, wali }: { canManage: boolean; wali: bool
           if (target) void act.cancelActivity(target.id);
           setCanceling(null);
         }}
-        title="Batalkan kegiatan sekolah?"
-        description={
-          canceling
-            ? `${canceling.name} — ${formatShortDate(canceling.date)}, ${canceling.timeLabel}`
-            : undefined
-        }
-        confirmLabel="Batalkan Kegiatan"
+        title="Batalkan & Hapus Kegiatan Sekolah?"
+        description="Konfirmasi pembatalan kegiatan sekolah berikut:"
+        confirmLabel="Batalkan & Hapus"
         variant="danger"
-      />
+      >
+        {canceling && (
+          <>
+            <div className="rounded-[10px] border border-[#E8E3E8] bg-[#F9F5F5] p-3 d-flex flex-column gap-1.5 mb-3">
+              <SummaryRow label="Nama Kegiatan" value={canceling.name} />
+              <SummaryRow
+                label="Tanggal & Jam"
+                value={`${formatDateLabel(canceling.date)} · ${canceling.timeLabel}`}
+              />
+              <SummaryRow label="Kelas Peserta" value={canceling.classesLabel} />
+              <SummaryRow label="Sumber" value={canceling.sourceLabel} />
+            </div>
+            <Alert>
+              Notifikasi pembatalan kegiatan akan dikirim ke seluruh Siswa dan
+              Wali Kelas peserta. Jika kegiatan hasil konversi, slot pelajaran
+              akan kembali ke mapel & guru aslinya.
+            </Alert>
+          </>
+        )}
+      </ScheduleConfirmDialog>
     </div>
   );
 }

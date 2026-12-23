@@ -1,9 +1,11 @@
 import { Button } from "@/components/ui/Button";
 import { useState } from "react";
 import type { CSSProperties } from "react";
+import { Alert } from "@/components/ui/Alert";
 import { Modal } from "@/components/ui/Modal/Modal";
 import { Input } from "@/components/ui/Input";
 import type { Holiday, HolidayDraft } from "../../interface/schedule";
+import { getErrorMessage } from "../../hooks/useScheduleList";
 import { formatLongDate } from "../../utils/date";
 
 export interface HolidayDialogProps {
@@ -43,9 +45,7 @@ export function HolidayDialog({ holiday, onClose, onSave }: HolidayDialogProps) 
       onClose();
     } catch (err) {
       // Duplikat tanggal (E4-Err-18) ditampilkan di bawah field Tanggal.
-      if (err instanceof Error && err.message) {
-        setErrors({ date: err.message });
-      }
+      setErrors({ [isEdit ? "name" : "date"]: getErrorMessage(err, "Gagal menyimpan hari libur.") });
     } finally {
       setSaving(false);
     }
@@ -106,32 +106,22 @@ export function HolidayDialog({ holiday, onClose, onSave }: HolidayDialogProps) 
     >
       {isEdit && holiday ? (
         <>
-          <div className="mb-2">
-            <label className="d-block mb-1 text-xs font-medium text-[#282333]">
-              Tanggal
-            </label>
-            <div className="d-flex align-items-center justify-content-between rounded-[10px] border border-[#E8E3E8] bg-[#F3EFF3] px-3 py-2">
-              <span className="text-[13px] text-[#807583]">
-                {formatLongDate(holiday.date)}
-              </span>
-              <span className="text-[11px] font-medium text-[#807583]">
-                Terkunci
-              </span>
-            </div>
-          </div>
+          <Input
+            label="Tanggal"
+            value={formatLongDate(holiday.date)}
+            locked
+            rightElement={<span className="px-3 small">Terkunci</span>}
+          />
           <Input
             label="Nama Hari Libur"
             value={name}
             error={errors.name}
             onChange={(e) => setName(e.target.value)}
-            wrapperClassName="mb-2"
           />
-          <div className="rounded-[10px] border border-[#BFDBFD] bg-[#EFF5FE] px-3 py-2.5">
-            <p className="mb-0 text-xs text-[#1E4C8A]">
-              Perubahan nama hari libur langsung diperbarui pada Banner Hari
-              Libur di seluruh layar jadwal pengguna.
-            </p>
-          </div>
+          <Alert variant="info">
+            Perubahan nama hari libur langsung diperbarui pada Banner Hari
+            Libur di seluruh layar jadwal pengguna.
+          </Alert>
         </>
       ) : (
         <>
@@ -141,14 +131,12 @@ export function HolidayDialog({ holiday, onClose, onSave }: HolidayDialogProps) 
             value={date}
             error={errors.date}
             onChange={(e) => setDate(e.target.value)}
-            wrapperClassName="mb-2"
           />
           <Input
             label="Nama hari libur"
             value={name}
             error={errors.name}
             onChange={(e) => setName(e.target.value)}
-            wrapperClassName="mb-2"
           />
           <p className="text-[13px] text-[#282333] mb-0">
             Jadwal pelajaran tanpa riwayat pada tanggal ini dibatalkan.
