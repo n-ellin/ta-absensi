@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { getErrorCode, getErrorMessage } from "@/features/schedule/utils/error";
 import {
   SESSION_TTL_MS, checkFile, commitImport, downloadTemplate, isSimulated, validateSchedule,
 } from "../services/scheduleImportService";
@@ -57,29 +58,37 @@ export function useScheduleImport() {
       if (!file) return;
       clearValidation();
       setError(null);
-      const outcome = await validateSchedule(file);
-      if (!isCurrent()) return;
-      if (outcome.status === "ok") setResult(outcome.result);
-      else if (outcome.status === "empty") setEmpty(true);
-      else setError(outcome.error);
+      try {
+        const outcome = await validateSchedule(file);
+        if (!isCurrent()) return;
+        if (outcome.status === "ok") setResult(outcome.result);
+        else if (outcome.status === "empty") setEmpty(true);
+        else setError(outcome.error);
+      } catch (err) {
+        if (!isCurrent()) return;
+        const message = getErrorMessage(err, "Validasi gagal diproses. Coba lagi.");
+        const kind = getErrorCode(err) === "IMPORT_FILE_INVALID" ? "header" : "server";
+        setError({ kind, alert: message, detail: message });
+      }
     });
 
   const startImport = () =>
     exclusive("import", async (isCurrent) => {
       if (!result?.valid.length) return;
-      if (isSimulated("expired") || Date.now() - result.validatedAt > SESSION_TTL_MS) {
+      const expire = () => {
         setResult(null);
         setImportStatus(null);
         setExpired(true);
         setStep(1);
-        return;
-      }
+      };
+      if (isSimulated("expired") || Date.now() - result.validatedAt > SESSION_TTL_MS) return expire();
       try {
         await commitImport(++attempts.current.import);
         if (!isCurrent()) return;
         setImportStatus("success");
-      } catch {
+      } catch (err) {
         if (!isCurrent()) return;
+        if (getErrorCode(err) === "IMPORT_NOT_VALIDATED") return expire();
         setImportStatus("failed");
       }
       setStep(2);

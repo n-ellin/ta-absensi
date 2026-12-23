@@ -1,8 +1,10 @@
+import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { useState, type CSSProperties } from "react";
 import { Modal } from "@/components/ui/Modal/Modal";
 import { Select } from "@/components/ui/select";
 import { Input } from "@/components/ui/Input";
+import { useModalAction } from "../../hooks/useModalAction";
 
 export interface DeleteByDateModalProps {
   classes: string[];
@@ -26,21 +28,15 @@ export function DeleteByDateModal({
 }: DeleteByDateModalProps) {
   const [date, setDate] = useState(defaultDate ?? "");
   const [className, setClassName] = useState("");
-  const [error, setError] = useState<string | undefined>(undefined);
-  const [saving, setSaving] = useState(false);
+  const [dateError, setDateError] = useState<string | undefined>(undefined);
+  const { saving, error, run } = useModalAction(onClose, "Gagal menghapus jadwal. Coba lagi.");
 
   const handleSubmit = async () => {
     if (!date) {
-      setError("Tanggal target wajib diisi.");
+      setDateError("Tanggal target wajib diisi.");
       return;
     }
-    setSaving(true);
-    try {
-      await onConfirm(date, className);
-      onClose();
-    } finally {
-      setSaving(false);
-    }
+    await run(() => onConfirm(date, className));
   };
 
   return (
@@ -79,14 +75,15 @@ export function DeleteByDateModal({
         </>
       }
     >
+      {error && <Alert className="mb-3">{error}</Alert>}
       <Input
         label="Tanggal target"
         type="date"
         value={date}
-        error={error}
+        error={dateError}
         onChange={(e) => {
           setDate(e.target.value);
-          setError(undefined);
+          setDateError(undefined);
         }}
       />
       <Select

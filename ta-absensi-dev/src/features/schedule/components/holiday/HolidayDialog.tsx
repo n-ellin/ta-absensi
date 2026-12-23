@@ -5,7 +5,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Modal } from "@/components/ui/Modal/Modal";
 import { Input } from "@/components/ui/Input";
 import type { Holiday, HolidayDraft } from "../../interface/schedule";
-import { getErrorMessage } from "../../hooks/useScheduleList";
+import { useModalAction } from "../../hooks/useModalAction";
 import { formatLongDate } from "../../utils/date";
 
 export interface HolidayDialogProps {
@@ -30,7 +30,12 @@ export function HolidayDialog({ holiday, onClose, onSave }: HolidayDialogProps) 
   const [date, setDate] = useState(holiday?.date ?? "");
   const [name, setName] = useState(holiday?.name ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [saving, setSaving] = useState(false);
+  const { saving, error, errorCode, run } = useModalAction(
+    onClose,
+    "Gagal menyimpan hari libur. Coba lagi.",
+  );
+  // Duplikat tanggal (E4-Err-18) ditampilkan di bawah field Tanggal.
+  const duplicate = errorCode === "SCHOOL_HOLIDAY_CONFLICT" && !isEdit;
 
   const handleSubmit = async () => {
     const next: Record<string, string> = {};
@@ -39,16 +44,7 @@ export function HolidayDialog({ holiday, onClose, onSave }: HolidayDialogProps) 
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
-    setSaving(true);
-    try {
-      await onSave({ date, name: name.trim() }, holiday?.id);
-      onClose();
-    } catch (err) {
-      // Duplikat tanggal (E4-Err-18) ditampilkan di bawah field Tanggal.
-      setErrors({ [isEdit ? "name" : "date"]: getErrorMessage(err, "Gagal menyimpan hari libur.") });
-    } finally {
-      setSaving(false);
-    }
+    await run(() => onSave({ date, name: name.trim() }, holiday?.id));
   };
 
   return (
@@ -104,6 +100,7 @@ export function HolidayDialog({ holiday, onClose, onSave }: HolidayDialogProps) 
         </>
       }
     >
+      {error && !duplicate && <Alert className="mb-3">{error}</Alert>}
       {isEdit && holiday ? (
         <>
           <Input
@@ -129,7 +126,7 @@ export function HolidayDialog({ holiday, onClose, onSave }: HolidayDialogProps) 
             label="Tanggal"
             type="date"
             value={date}
-            error={errors.date}
+            error={errors.date ?? (duplicate ? error : undefined)}
             onChange={(e) => setDate(e.target.value)}
           />
           <Input

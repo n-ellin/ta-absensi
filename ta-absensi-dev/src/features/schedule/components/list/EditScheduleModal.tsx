@@ -1,10 +1,10 @@
+import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { useState, type CSSProperties } from "react";
 import { Modal } from "@/components/ui/Modal/Modal";
 import { Select } from "@/components/ui/select";
-import { useToast } from "@/components/ui/Toast";
-import { getErrorMessage } from "../../hooks/useScheduleList";
 import { Input } from "@/components/ui/Input";
+import { useModalAction } from "../../hooks/useModalAction";
 import type { ScheduleItem } from "../../interface/schedule";
 import { emailOf } from "../../services/scheduleService";
 import { parseTime } from "../../utils/date";
@@ -51,7 +51,7 @@ export function EditScheduleModal({
   const [subject, setSubject] = useState(item.subject);
   const [teacher, setTeacher] = useState(item.teacher);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [saving, setSaving] = useState(false);
+  const { saving, error, run } = useModalAction(onClose, "Gagal menyimpan perubahan. Coba lagi.");
 
   const validate = (): boolean => {
     const next: Record<string, string> = {};
@@ -72,9 +72,8 @@ export function EditScheduleModal({
 
   const handleSubmit = async () => {
     if (!validate()) return;
-    setSaving(true);
-    try {
-      await onSave(item.id, {
+    await run(() =>
+      onSave(item.id, {
         date,
         timeStart,
         timeEnd,
@@ -82,13 +81,8 @@ export function EditScheduleModal({
         subject,
         teacher,
         updatedAt: item.updatedAt,
-      });
-      onClose();
-    } catch (err) {
-      useToast.getState().show(getErrorMessage(err, "Gagal menyimpan perubahan."), "danger");
-    } finally {
-      setSaving(false);
-    }
+      }),
+    );
   };
 
   return (
@@ -127,6 +121,7 @@ export function EditScheduleModal({
         </>
       }
     >
+      {error && <Alert className="mb-3">{error}</Alert>}
       <div className="row gx-3">
         <div className="col-12">
           <Input

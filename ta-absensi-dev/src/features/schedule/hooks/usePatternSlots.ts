@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useToast } from "@/components/ui/Toast";
 import {
   EMPTY_PATTERN_FILTERS,
   type PatternFilterOptions,
@@ -14,14 +15,8 @@ import {
   togglePatternSlot,
   updatePatternSlot,
 } from "../services/patternService";
-
-function getErrorMessage(err: unknown, fallback: string): string {
-  if (typeof err === "object" && err !== null) {
-    const e = err as { response?: { data?: { message?: string } }; message?: string };
-    return e.response?.data?.message ?? e.message ?? fallback;
-  }
-  return fallback;
-}
+import { getErrorMessage } from "../utils/error";
+import { useLoadOptions } from "./useLoadOptions";
 
 export function usePatternSlots() {
   const [filters, setFilters] = useState<PatternFilters>(EMPTY_PATTERN_FILTERS);
@@ -51,11 +46,7 @@ export function usePatternSlots() {
     void load();
   }, [load]);
 
-  useEffect(() => {
-    void fetchPatternOptions()
-      .then(setOptions)
-      .catch(() => {});
-  }, []);
+  useLoadOptions(fetchPatternOptions, setOptions);
 
   const updateFilters = useCallback((patch: Partial<PatternFilters>) => {
     setSuccessMessage(null);
@@ -64,7 +55,6 @@ export function usePatternSlots() {
 
   const saveSlot = useCallback(
     async (draft: PatternSlotDraft, id?: string) => {
-      setError(null);
       setSuccessMessage(null);
       if (id) {
         await updatePatternSlot(id, draft, draft.updatedAt);
@@ -80,31 +70,30 @@ export function usePatternSlots() {
 
   const toggleSlot = useCallback(
     async (id: string) => {
-      setError(null);
       setSuccessMessage(null);
       const current = items.find((slot) => slot.id === id);
-      try {
-        await togglePatternSlot(id, current?.status === "aktif", current?.updatedAt);
-        setSuccessMessage("Status slot pola berhasil diperbarui.");
-        await load();
-      } catch (err) {
-        setError(getErrorMessage(err, "Gagal mengubah status slot pola."));
-      }
+      await togglePatternSlot(id, current?.status === "aktif", current?.updatedAt);
+      setSuccessMessage("Status slot pola berhasil diperbarui.");
+      await load();
     },
     [items, load],
   );
 
+  /** Aktifkan langsung dari tabel; tanpa modal, jadi pesan gagal tampil sebagai toast. */
+  const activateSlot = useCallback(
+    (id: string) =>
+      toggleSlot(id).catch((err) =>
+        useToast.getState().show(getErrorMessage(err, "Gagal mengaktifkan slot pola."), "danger"),
+      ),
+    [toggleSlot],
+  );
+
   const removeSlot = useCallback(
     async (id: string) => {
-      setError(null);
       setSuccessMessage(null);
-      try {
-        await deletePatternSlot(id);
-        setSuccessMessage("Slot pola jadwal berhasil dihapus.");
-        await load();
-      } catch (err) {
-        setError(getErrorMessage(err, "Gagal menghapus slot pola."));
-      }
+      await deletePatternSlot(id);
+      setSuccessMessage("Slot pola jadwal berhasil dihapus.");
+      await load();
     },
     [load],
   );
@@ -120,6 +109,7 @@ export function usePatternSlots() {
     options,
     saveSlot,
     toggleSlot,
+    activateSlot,
     removeSlot,
     reload: load,
   };

@@ -1,9 +1,9 @@
 import { Button } from "@/components/ui/Button";
-import { useState } from "react";
 import type { CSSProperties } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { Modal } from "@/components/ui/Modal/Modal";
 import type { PatternSlot } from "../../interface/schedule";
+import { useModalAction } from "../../hooks/useModalAction";
 import { SummaryRow } from "../shared/SummaryRow";
 
 // Inline style: bootstrap (unlayered) menimpa font-size/radius/padding/
@@ -37,17 +37,7 @@ export function NonaktifSlotDialog({
   onClose,
   onConfirm,
 }: NonaktifSlotDialogProps) {
-  const [saving, setSaving] = useState(false);
-
-  const handleConfirm = async () => {
-    setSaving(true);
-    try {
-      await onConfirm(slot.id);
-      onClose();
-    } finally {
-      setSaving(false);
-    }
-  };
+  const { saving, error, run } = useModalAction(onClose, "Gagal menonaktifkan pola. Coba lagi.");
 
   const clock = (value: string) => value.replace(".", ":");
 
@@ -74,7 +64,7 @@ export function NonaktifSlotDialog({
             type="button"
             className="btn d-inline-flex align-items-center gap-2"
             style={DANGER_BTN_STYLE}
-            onClick={() => void handleConfirm()}
+            onClick={() => void run(() => onConfirm(slot.id))}
             disabled={saving}
           >
             {saving && (
@@ -88,6 +78,7 @@ export function NonaktifSlotDialog({
         </>
       }
     >
+      {error && <Alert className="mb-3">{error}</Alert>}
       <div className="rounded-[10px] border border-[#E8E3E8] bg-[#F9F5F5] p-3 d-flex flex-column gap-1.5 mb-3">
         <SummaryRow
           label="Hari & Jam"

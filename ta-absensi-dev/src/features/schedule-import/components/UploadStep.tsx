@@ -177,7 +177,7 @@ export function UploadStep({ flow }: { flow: ScheduleImport }) {
                   <strong className="d-block text-break">{file.name}</strong>
                   <span className="imp-muted me-2">{formatSize(file.size)}</span>
                   <span className={`imp-badge imp-tone-${error ? "danger" : "success"}`}>
-                    {error ? "Ditolak" : "Siap divalidasi"}
+                    {error?.kind === "server" ? "Belum divalidasi" : error ? "Ditolak" : "Siap divalidasi"}
                   </span>
                 </div>
                 <Button variant="custom" type="button" className="btn imp-soft-btn" onClick={pick}>
@@ -200,7 +200,9 @@ export function UploadStep({ flow }: { flow: ScheduleImport }) {
             <Info size={14} className="flex-shrink-0" />
             {error.kind === "header"
               ? `Pastikan kolom sesuai template: ${REQUIRED_HEADERS.join(", ")}`
-              : "Pastikan file berformat .xlsx, tidak kosong, dan maksimal 5 MB"}
+              : error.kind === "server"
+                ? "File Anda masih tersimpan di halaman ini. Coba validasi ulang."
+                : "Pastikan file berformat .xlsx, tidak kosong, dan maksimal 5 MB"}
           </p>
         ) : (
           <div className="imp-note">

@@ -161,9 +161,8 @@ export async function fetchSchedules(
     };
   }
 
-  const opts = cachedOptions ?? (await fetchFilterOptions().catch(() => null));
-  const classId = opts?.classItems?.find((c) => c.label === filters.className)?.id;
-  const subjectId = opts?.subjectItems?.find((s) => s.label === filters.subject)?.id;
+  const classId = cachedOptions?.classItems?.find((c) => c.label === filters.className)?.id;
+  const subjectId = cachedOptions?.subjectItems?.find((s) => s.label === filters.subject)?.id;
 
   const response = await api.get<ApiEnvelope<BeScheduleListPayload>>("/schedules", {
     params: {
@@ -321,7 +320,7 @@ export async function addActivity(draft: ActivityDraft): Promise<void> {
 }
 
 /** Ubah slot terpilih menjadi kegiatan sekolah (POST /school-activities/from-schedules). */
-export async function convertToActivity(ids: string[], name = "Kegiatan Khusus"): Promise<void> {
+export async function convertToActivity(ids: string[], name: string): Promise<void> {
   if (USE_DUMMY) {
     await delay();
     const target = new Set(ids);
@@ -338,4 +337,16 @@ export async function convertToActivity(ids: string[], name = "Kegiatan Khusus")
     name,
   });
   return response.data;
+}
+
+/** Hapus kegiatan dan kembalikan seluruh jadwalnya menjadi pelajaran. */
+export async function revertActivity(item: ScheduleItem): Promise<void> {
+  if (USE_DUMMY) {
+    await delay();
+    const original = new Map(buildDummySchedules().map((row) => [row.id, row]));
+    dummyStore = dummyStore.map((row) => (row.id === item.id ? original.get(row.id) ?? row : row));
+    return;
+  }
+
+  await api.post(`/school-activities/${item.schoolActivityId}/revert`);
 }

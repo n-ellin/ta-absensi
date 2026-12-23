@@ -1,6 +1,6 @@
 import { useCallback, useRef } from "react";
 import { useToast } from "@/components/ui/Toast";
-import { getErrorMessage } from "./useScheduleList";
+import { getErrorMessage } from "../utils/error";
 
 /** Buka dialog ubah dengan data terbaru dari server (GET /:id), bukan salinan dari tabel. */
 export function useOpenDetail<T extends { id: string }>(

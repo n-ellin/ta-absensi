@@ -15,8 +15,11 @@ import {
   deleteSchedules,
   fetchFilterOptions,
   fetchSchedules,
+  revertActivity,
   updateSchedule,
 } from "../services/scheduleService";
+import { getErrorMessage } from "../utils/error";
+import { useLoadOptions } from "./useLoadOptions";
 
 const INITIAL_DATA: PagedSchedules = {
   items: [],
@@ -25,15 +28,8 @@ const INITIAL_DATA: PagedSchedules = {
   pageSize: 10,
 };
 
-export function getErrorMessage(err: unknown, fallback: string): string {
-  if (typeof err === "object" && err !== null) {
-    const e = err as { response?: { data?: { message?: string } }; message?: string };
-    return e.response?.data?.message ?? e.message ?? fallback;
-  }
-  return fallback;
-}
-
-export function useScheduleList() {
+/** `withOptions`: muat pilihan kelas, mapel, dan guru; server menolaknya untuk waka kesiswaan. */
+export function useScheduleList(withOptions: boolean) {
   const [filters, setFilters] = useState<ScheduleFilters>(EMPTY_FILTERS);
   const [page, setPage] = useState(1);
   const [pageSize] = useState(10);
@@ -65,13 +61,7 @@ export function useScheduleList() {
     void load();
   }, [load]);
 
-  useEffect(() => {
-    void fetchFilterOptions()
-      .then(setOptions)
-      .catch(() => {
-        // Biarkan filter tetap usable walau opsi dropdown gagal dimuat.
-      });
-  }, []);
+  useLoadOptions(fetchFilterOptions, setOptions, withOptions);
 
   const updateFilters = useCallback((patch: Partial<ScheduleFilters>) => {
     setSuccessMessage(null);
@@ -115,23 +105,17 @@ export function useScheduleList() {
 
   const removeRows = useCallback(
     async (ids: string[]) => {
-      setError(null);
       setSuccessMessage(null);
-      try {
-        await deleteSchedules(ids);
-        clearSelection();
-        setSuccessMessage("Jadwal berhasil dihapus.");
-        await load();
-      } catch (err) {
-        setError(getErrorMessage(err, "Gagal menghapus jadwal."));
-      }
+      await deleteSchedules(ids);
+      clearSelection();
+      setSuccessMessage("Jadwal berhasil dihapus.");
+      await load();
     },
     [clearSelection, load],
   );
 
   const removeByDate = useCallback(
     async (date: string, className: string) => {
-      setError(null);
       setSuccessMessage(null);
       const removed = await deleteByDate(date, className);
       setSuccessMessage(`${removed} jadwal berhasil dihapus.`);
@@ -143,7 +127,6 @@ export function useScheduleList() {
 
   const saveEdit = useCallback(
     async (id: string, patch: SchedulePatch) => {
-      setError(null);
       setSuccessMessage(null);
       await updateSchedule(id, patch);
       setSuccessMessage("Jadwal berhasil diperbarui.");
@@ -154,7 +137,6 @@ export function useScheduleList() {
 
   const createActivity = useCallback(
     async (draft: ActivityDraft) => {
-      setError(null);
       setSuccessMessage(null);
       await addActivity(draft);
       setSuccessMessage("Kegiatan khusus berhasil ditambahkan.");
@@ -163,18 +145,27 @@ export function useScheduleList() {
     [load],
   );
 
-  const convertSelected = useCallback(async () => {
-    setError(null);
-    setSuccessMessage(null);
-    try {
-      await convertToActivity([...selected.keys()]);
-      clearSelection();
+  const convertSelected = useCallback(
+    async (name: string) => {
+      setSuccessMessage(null);
+      await convertToActivity([...selected.keys()], name);
       setSuccessMessage("Slot jadwal terpilih berhasil diubah menjadi kegiatan.");
       await load();
-    } catch (err) {
-      setError(getErrorMessage(err, "Gagal mengubah jadwal menjadi kegiatan."));
-    }
-  }, [selected, clearSelection, load]);
+      clearSelection(); // terakhir: modal masih menampilkan jadwal terpilih
+    },
+    [selected, clearSelection, load],
+  );
+
+  const revertRow = useCallback(
+    async (item: ScheduleItem) => {
+      setSuccessMessage(null);
+      await revertActivity(item);
+      clearSelection();
+      setSuccessMessage("Kegiatan berhasil dikembalikan ke jadwal pelajaran.");
+      await load();
+    },
+    [clearSelection, load],
+  );
 
   const selectedItems = [...selected.values()];
   const selectedDates = new Set(selectedItems.map((item) => item.date));
@@ -202,6 +193,7 @@ export function useScheduleList() {
     saveEdit,
     createActivity,
     convertSelected,
+    revertRow,
     reload: load,
   };
 }

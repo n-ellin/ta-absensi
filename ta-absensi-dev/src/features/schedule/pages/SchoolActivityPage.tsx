@@ -18,7 +18,7 @@ import {
   type ScheduleTableColumn,
 } from "../components/shared/ScheduleDataTable";
 import { useOpenDetail } from "../hooks/useOpenDetail";
-import { getErrorMessage } from "../hooks/useScheduleList";
+import { useModalAction } from "../hooks/useModalAction";
 import { useSchoolActivities } from "../hooks/useSchoolActivities";
 import type { SchoolActivityItem } from "../interface/schedule";
 import { fetchSchoolActivity } from "../services/activityService";
@@ -137,33 +137,33 @@ function StaffActivityPage({ canManage, wali }: { canManage: boolean; wali: bool
   const [editName, setEditName] = useState("");
   const [editStart, setEditStart] = useState("");
   const [editEnd, setEditEnd] = useState("");
-  const [savingEdit, setSavingEdit] = useState(false);
+  const {
+    saving: savingEdit,
+    error: editError,
+    run: runEdit,
+    clearError: clearEditError,
+  } = useModalAction(() => setEditing(null), "Gagal menyimpan perubahan. Coba lagi.");
   const [canceling, setCanceling] = useState<SchoolActivityItem | null>(null);
 
   const showEdit = useCallback((row: SchoolActivityItem) => {
+    clearEditError();
     setEditing(row);
     setEditName(row.name);
     setEditStart(row.timeStart);
     setEditEnd(row.timeEnd);
-  }, []);
+  }, [clearEditError]);
   const openEdit = useOpenDetail(fetchSchoolActivity, showEdit);
 
   const handleSaveEdit = async () => {
     if (!editing || !editName.trim()) return;
-    setSavingEdit(true);
-    try {
-      await act.editActivity(editing.id, {
+    await runEdit(() =>
+      act.editActivity(editing.id, {
         name: editName.trim(),
         timeStart: editStart,
         timeEnd: editEnd,
         updatedAt: editing.updatedAt,
-      });
-      setEditing(null);
-    } catch (err) {
-      toast(getErrorMessage(err, "Gagal menyimpan perubahan."), "danger");
-    } finally {
-      setSavingEdit(false);
-    }
+      }),
+    );
   };
 
   const columns = useMemo<ScheduleTableColumn<SchoolActivityItem>[]>(
@@ -354,6 +354,7 @@ function StaffActivityPage({ canManage, wali }: { canManage: boolean; wali: bool
             </>
           }
         >
+          {editError && <Alert className="mb-3">{editError}</Alert>}
           <Input
             label="Nama Kegiatan"
             value={editName}
@@ -379,20 +380,15 @@ function StaffActivityPage({ canManage, wali }: { canManage: boolean; wali: bool
         </Modal>
       )}
 
-      <ScheduleConfirmDialog
-        open={canceling !== null}
-        onClose={() => setCanceling(null)}
-        onConfirm={() => {
-          const target = canceling;
-          if (target) void act.cancelActivity(target.id);
-          setCanceling(null);
-        }}
-        title="Batalkan & Hapus Kegiatan Sekolah?"
-        description="Konfirmasi pembatalan kegiatan sekolah berikut:"
-        confirmLabel="Batalkan & Hapus"
-        variant="danger"
-      >
-        {canceling && (
+      {canceling && (
+        <ScheduleConfirmDialog
+          onClose={() => setCanceling(null)}
+          onConfirm={() => act.cancelActivity(canceling.id)}
+          title="Batalkan & Hapus Kegiatan Sekolah?"
+          description="Konfirmasi pembatalan kegiatan sekolah berikut:"
+          confirmLabel="Batalkan & Hapus"
+          variant="danger"
+        >
           <>
             <div className="rounded-[10px] border border-[#E8E3E8] bg-[#F9F5F5] p-3 d-flex flex-column gap-1.5 mb-3">
               <SummaryRow label="Nama Kegiatan" value={canceling.name} />
@@ -409,8 +405,8 @@ function StaffActivityPage({ canManage, wali }: { canManage: boolean; wali: bool
               akan kembali ke mapel & guru aslinya.
             </Alert>
           </>
-        )}
-      </ScheduleConfirmDialog>
+        </ScheduleConfirmDialog>
+      )}
     </div>
   );
 }

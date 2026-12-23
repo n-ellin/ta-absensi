@@ -1,17 +1,17 @@
 import { Button } from "@/components/ui/Button";
 import type { CSSProperties, ReactNode } from "react";
+import { Alert } from "@/components/ui/Alert";
 import { Modal } from "@/components/ui/Modal/Modal";
+import { useModalAction } from "../../hooks/useModalAction";
 
 export interface ScheduleConfirmDialogProps {
-  open: boolean;
   onClose: () => void;
-  onConfirm: () => void;
+  onConfirm: () => Promise<unknown>;
   title: string;
   description?: string;
   confirmLabel?: string;
   cancelLabel?: string;
   variant?: "default" | "danger";
-  loading?: boolean;
   /** Terisi = modal berjudul kiri dengan isi dan tombol di kaki modal. */
   children?: ReactNode;
 }
@@ -24,7 +24,6 @@ const DIALOG_BTN_STYLE: CSSProperties = {
 };
 
 export function ScheduleConfirmDialog({
-  open,
   onClose,
   onConfirm,
   title,
@@ -32,9 +31,9 @@ export function ScheduleConfirmDialog({
   confirmLabel = "Konfirmasi",
   cancelLabel = "Batal",
   variant = "default",
-  loading = false,
   children,
 }: ScheduleConfirmDialogProps) {
+  const { saving, error, run } = useModalAction(onClose, "Permintaan gagal diproses. Coba lagi.");
   const btnWidth = children ? "" : "w-100";
   const btnStyle = children ? DIALOG_BTN_STYLE : undefined;
   const actions = (
@@ -45,7 +44,7 @@ export function ScheduleConfirmDialog({
         className={`btn btn-outline-secondary ${btnWidth}`}
         style={btnStyle}
         onClick={onClose}
-        disabled={loading}
+        disabled={saving}
       >
         {cancelLabel}
       </Button>
@@ -53,9 +52,12 @@ export function ScheduleConfirmDialog({
         type="button"
         className={`btn ${btnWidth} ${variant === "danger" ? "btn-danger" : "btn-dark"}`}
         style={btnStyle}
-        onClick={onConfirm}
-        disabled={loading}
+        onClick={() => void run(onConfirm)}
+        disabled={saving}
       >
+        {saving && (
+          <span className="spinner-border spinner-border-sm me-1" aria-hidden="true" />
+        )}
         {confirmLabel}
       </Button>
     </>
@@ -64,7 +66,7 @@ export function ScheduleConfirmDialog({
   if (children)
     return (
       <Modal
-        open={open}
+        open
         onClose={onClose}
         title={title}
         description={description}
@@ -72,13 +74,17 @@ export function ScheduleConfirmDialog({
         variant="dialog"
         footer={actions}
       >
+        {error && <Alert className="mb-3">{error}</Alert>}
         {children}
       </Modal>
     );
 
   return (
-    <Modal open={open} onClose={onClose} title={title} description={description}>
-      {actions}
+    <Modal open onClose={onClose} title={title} description={description}>
+      <div className="w-100">
+        {error && <Alert className="mb-3 text-start">{error}</Alert>}
+        <div className="d-flex gap-2">{actions}</div>
+      </div>
     </Modal>
   );
 }

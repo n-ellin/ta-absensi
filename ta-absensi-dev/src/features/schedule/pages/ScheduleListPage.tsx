@@ -1,15 +1,17 @@
 import { Button } from "@/components/ui/Button";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2, Undo2 } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Pagination } from "@/components/ui/Pagination";
 import { useToast } from "@/components/ui/Toast";
 import { hasAnyRole, ROLES } from "@/core/config/navigation";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { AddActivityModal } from "../components/list/AddActivityModal";
+import { ConvertActivityModal } from "../components/list/ConvertActivityModal";
 import { DeleteByDateModal } from "../components/list/DeleteByDateModal";
 import { EditScheduleModal } from "../components/list/EditScheduleModal";
+import { RevertActivityDialog } from "../components/list/RevertActivityDialog";
 import { ScheduleFilterBar } from "../components/list/ScheduleFilterBar";
 import { ScheduleToolbar } from "../components/list/ScheduleToolbar";
 import { SelectionBar } from "../components/list/SelectionBar";
@@ -43,7 +45,7 @@ export default function ScheduleListPage() {
   const canBulkConvert = canManage;
   const canRowActions = canRowEdit || canRowDelete;
 
-  const list = useScheduleList();
+  const list = useScheduleList(canManage);
   const { data, loading, error, successMessage, clearSuccess, options, filters, updateFilters, selectedItems } =
     list;
   const toast = useToast((s) => s.show);
@@ -57,6 +59,7 @@ export default function ScheduleListPage() {
   const [editing, setEditing] = useState<ScheduleItem | null>(null);
   const openEdit = useOpenDetail(fetchSchedule, setEditing);
   const [deletingRow, setDeletingRow] = useState<ScheduleItem | null>(null);
+  const [reverting, setReverting] = useState<ScheduleItem | null>(null);
   const [deleteByDateOpen, setDeleteByDateOpen] = useState(false);
   const [addActivityOpen, setAddActivityOpen] = useState(false);
   const [convertOpen, setConvertOpen] = useState(false);
@@ -106,7 +109,7 @@ export default function ScheduleListPage() {
             {
               key: "aksi",
               header: "Aksi",
-              width: "116px",
+              width: "162px",
               separator: true,
               align: "center" as const,
               render: (row: ScheduleItem) => (
@@ -120,6 +123,18 @@ export default function ScheduleListPage() {
                       onClick={() => void openEdit(row)}
                     >
                       <Pencil size={14} aria-hidden="true" />
+                    </Button>
+                  )}
+                  {canManage && row.type === "kegiatan" && (
+                    <Button variant="custom"
+                      type="button"
+                      className={`${ICON_BTN} border-[#282333] hover:bg-[#F9F5F5]`}
+                      style={{ ...ICON_BTN_STYLE, color: "#282333" }}
+                      title="Kembalikan ke jadwal pelajaran"
+                      aria-label={`Kembalikan ${row.subject} ${row.dateLabel} ke jadwal pelajaran`}
+                      onClick={() => setReverting(row)}
+                    >
+                      <Undo2 size={14} aria-hidden="true" />
                     </Button>
                   )}
                   {canRowDelete && (
@@ -146,7 +161,7 @@ export default function ScheduleListPage() {
             },
           ]),
     ],
-    [canRowEdit, canRowDelete, canRowActions],
+    [canManage, canRowEdit, canRowDelete, canRowActions],
   );
 
   const selectedDateLabel = selectedItems[0]?.dateLabel;
@@ -166,6 +181,7 @@ export default function ScheduleListPage() {
         <ScheduleFilterBar
           filters={filters}
           options={options}
+          showOptions={canManage}
           onChange={updateFilters}
         />
 
@@ -225,19 +241,14 @@ export default function ScheduleListPage() {
         />
       )}
 
-      <ScheduleConfirmDialog
-        open={deletingRow !== null}
-        onClose={() => setDeletingRow(null)}
-        onConfirm={() => {
-          const target = deletingRow;
-          if (target) void list.removeRows([target.id]);
-          setDeletingRow(null);
-        }}
-        title="Hapus jadwal?"
-        confirmLabel="Hapus permanen"
-        variant="danger"
-      >
-        {deletingRow && (
+      {deletingRow && (
+        <ScheduleConfirmDialog
+          onClose={() => setDeletingRow(null)}
+          onConfirm={() => list.removeRows([deletingRow.id])}
+          title="Hapus jadwal?"
+          confirmLabel="Hapus permanen"
+          variant="danger"
+        >
           <>
             <div className="rounded-[10px] border border-[#E8E3E8] bg-[#F9F5F5] p-3 d-flex flex-column gap-1 mb-3 text-[13px]">
               <div className="d-flex align-items-start justify-content-between gap-3">
@@ -250,8 +261,16 @@ export default function ScheduleListPage() {
             </div>
             <Alert>Penghapusan ini permanen dan tidak bisa dibatalkan.</Alert>
           </>
-        )}
-      </ScheduleConfirmDialog>
+        </ScheduleConfirmDialog>
+      )}
+
+      {reverting && (
+        <RevertActivityDialog
+          item={reverting}
+          onClose={() => setReverting(null)}
+          onConfirm={list.revertRow}
+        />
+      )}
 
       {deleteByDateOpen && (
         <DeleteByDateModal
@@ -270,21 +289,13 @@ export default function ScheduleListPage() {
         />
       )}
 
-      <ScheduleConfirmDialog
-        open={convertOpen}
-        onClose={() => setConvertOpen(false)}
-        onConfirm={() => {
-          setConvertOpen(false);
-          void list.convertSelected();
-        }}
-        title="Ubah jadi kegiatan?"
-        description={
-          selectedItems.length > 0
-            ? `${selectedItems.length} slot jadwal pada ${selectedDateLabel ?? ""} akan diubah menjadi kegiatan.`
-            : undefined
-        }
-        confirmLabel="Ubah"
-      />
+      {convertOpen && (
+        <ConvertActivityModal
+          items={selectedItems}
+          onClose={() => setConvertOpen(false)}
+          onConfirm={list.convertSelected}
+        />
+      )}
     </div>
   );
 }

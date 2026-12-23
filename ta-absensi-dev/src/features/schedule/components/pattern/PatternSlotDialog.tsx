@@ -3,8 +3,7 @@ import { useState } from "react";
 import type { CSSProperties } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { Modal } from "@/components/ui/Modal/Modal";
-import { useToast } from "@/components/ui/Toast";
-import { getErrorMessage } from "../../hooks/useScheduleList";
+import { useModalAction } from "../../hooks/useModalAction";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/select";
 import {
@@ -23,7 +22,7 @@ export interface PatternSlotDialogProps {
   subjects: string[];
   teachers: string[];
   onClose: () => void;
-  onSave: (draft: PatternSlotDraft) => Promise<void>;
+  onSave: (draft: PatternSlotDraft, id?: string) => Promise<void>;
 }
 
 // Inline style: bootstrap (unlayered) menimpa font-size/radius/padding
@@ -54,7 +53,7 @@ export function PatternSlotDialog({
     slot?.effectiveFrom ?? todayIso(),
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [saving, setSaving] = useState(false);
+  const { saving, error, run } = useModalAction(onClose, "Gagal menyimpan perubahan. Coba lagi.");
 
   const validate = (): boolean => {
     const next: Record<string, string> = {};
@@ -80,9 +79,8 @@ export function PatternSlotDialog({
 
   const handleSubmit = async () => {
     if (!validate()) return;
-    setSaving(true);
-    try {
-      await onSave(
+    await run(() =>
+      onSave(
         {
           day,
           timeStart,
@@ -93,13 +91,8 @@ export function PatternSlotDialog({
           ...(isEdit ? { effectiveFrom, updatedAt: slot?.updatedAt } : {}),
         },
         slot?.id,
-      );
-      onClose();
-    } catch (err) {
-      useToast.getState().show(getErrorMessage(err, "Gagal menyimpan perubahan."), "danger");
-    } finally {
-      setSaving(false);
-    }
+      ),
+    );
   };
 
   return (
@@ -147,6 +140,7 @@ export function PatternSlotDialog({
         </>
       }
     >
+      {error && <Alert className="mb-3">{error}</Alert>}
       <Select
         label="Hari"
         options={PATTERN_DAYS.map((value) => ({ value, label: value }))}

@@ -1,8 +1,10 @@
+import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { useState, type CSSProperties } from "react";
 import { Modal } from "@/components/ui/Modal/Modal";
 import { Select } from "@/components/ui/select";
 import { Input } from "@/components/ui/Input";
+import { useModalAction } from "../../hooks/useModalAction";
 import { parseTime, todayIso } from "../../utils/date";
 
 export interface AddActivityModalProps {
@@ -35,7 +37,7 @@ export function AddActivityModal({
   const [timeEnd, setTimeEnd] = useState("09.00");
   const [className, setClassName] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [saving, setSaving] = useState(false);
+  const { saving, error, run } = useModalAction(onClose, "Gagal menyimpan kegiatan. Coba lagi.");
 
   const validate = (): boolean => {
     const next: Record<string, string> = {};
@@ -55,19 +57,15 @@ export function AddActivityModal({
 
   const handleSubmit = async () => {
     if (!validate()) return;
-    setSaving(true);
-    try {
-      await onConfirm({
+    await run(() =>
+      onConfirm({
         date,
         name: name.trim(),
         timeStart,
         timeEnd,
         className: className || "Semua Kelas",
-      });
-      onClose();
-    } finally {
-      setSaving(false);
-    }
+      }),
+    );
   };
 
   return (
@@ -106,6 +104,7 @@ export function AddActivityModal({
         </>
       }
     >
+      {error && <Alert className="mb-3">{error}</Alert>}
       <Input
         label="Tanggal"
         type="date"

@@ -1,5 +1,5 @@
 export type Step = 0 | 1 | 2;
-export type FileErrorKind = "format" | "size" | "empty" | "unreadable" | "header";
+export type FileErrorKind = "format" | "size" | "empty" | "unreadable" | "header" | "server";
 
 export interface FileError {
   kind: FileErrorKind;

@@ -6,12 +6,15 @@ import type { ScheduleFilterOptions, ScheduleFilters } from "../../interface/sch
 export interface ScheduleFilterBarProps {
   filters: ScheduleFilters;
   options: ScheduleFilterOptions;
+  /** Sembunyikan filter Kelas dan Mapel bila peran tidak boleh membaca pilihannya. */
+  showOptions: boolean;
   onChange: (patch: Partial<ScheduleFilters>) => void;
 }
 
 export function ScheduleFilterBar({
   filters,
   options,
+  showOptions,
   onChange,
 }: ScheduleFilterBarProps) {
   return (
@@ -42,27 +45,31 @@ export function ScheduleFilterBar({
         }
       />
 
-      <Dropdown
-        variant="filter"
-        filterLabel="Kelas"
-        value={filters.className}
-        options={[
-          { value: "", label: "Semua" },
-          ...options.classes.map((value) => ({ value, label: value })),
-        ]}
-        onChange={(value) => onChange({ className: value })}
-      />
+      {showOptions && (
+        <>
+          <Dropdown
+            variant="filter"
+            filterLabel="Kelas"
+            value={filters.className}
+            options={[
+              { value: "", label: "Semua" },
+              ...options.classes.map((value) => ({ value, label: value })),
+            ]}
+            onChange={(value) => onChange({ className: value })}
+          />
 
-      <Dropdown
-        variant="filter"
-        filterLabel="Mapel"
-        value={filters.subject}
-        options={[
-          { value: "", label: "Semua" },
-          ...options.subjects.map((value) => ({ value, label: value })),
-        ]}
-        onChange={(value) => onChange({ subject: value })}
-      />
+          <Dropdown
+            variant="filter"
+            filterLabel="Mapel"
+            value={filters.subject}
+            options={[
+              { value: "", label: "Semua" },
+              ...options.subjects.map((value) => ({ value, label: value })),
+            ]}
+            onChange={(value) => onChange({ subject: value })}
+          />
+        </>
+      )}
 
       <Dropdown
         variant="filter"

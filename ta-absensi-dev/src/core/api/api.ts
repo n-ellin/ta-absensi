@@ -52,8 +52,11 @@ function redirectTo(path: string, state?: Record<string, unknown>) {
   }
 }
 
-// Halaman Manajemen Akun dan Data Master menampilkan state gagal + "Coba Lagi" sendiri untuk pembacaan data.
-const INLINE_ERROR_PAGES = /^\/(manajemen-akun|data-master|kelas|kelas-saya|kelas-diajar|mata-pelajaran|mapel-saya)(\/|$)/;
+// Halaman Manajemen Akun, Data Master, dan Jadwal menampilkan state gagal + "Coba Lagi" sendiri untuk pembacaan data.
+const INLINE_ERROR_PAGES = /^\/(manajemen-akun|data-master|kelas|kelas-saya|kelas-diajar|mata-pelajaran|mapel-saya|jadwal|jadwal-mengajar|jadwal-kelas|kegiatan-sekolah)(\/|$)/;
+// Simpan/hapus dari halaman jadwal menampilkan pesan gagal di modalnya, supaya isian pengguna tidak hilang.
+const INLINE_WRITE_PAGES = /^\/(jadwal|kegiatan-sekolah)(\/|$)/;
+const INLINE_WRITE_URLS = /^\/(schedules|schedule-templates|school-holidays|school-activities|activity-attendances)(\/|$)/;
 
 // ---- Response: refresh / logout / error page ----
 api.interceptors.response.use(
@@ -106,7 +109,10 @@ api.interceptors.response.use(
     // Server mati / gangguan jaringan / 5xx → halaman error
     // Permintaan latar belakang tidak boleh melempar pengguna keluar dari halaman yang sedang dibuka.
     const isBackground = original?.method === "get" && /^\/(notifications|auth\/me$|reports\/export\/\d+$)/.test(original.url ?? "");
-    const showsInlineError = original?.method === "get" && INLINE_ERROR_PAGES.test(window.location.pathname);
+    const showsInlineError =
+      original?.method === "get"
+        ? INLINE_ERROR_PAGES.test(window.location.pathname)
+        : INLINE_WRITE_PAGES.test(window.location.pathname) && INLINE_WRITE_URLS.test(original?.url ?? "");
     if (!isBackground && !showsInlineError && (!error.response || (status ?? 0) >= 500)) {
       redirectTo(status === 503 ? "/error/503" : "/error/500");
     }

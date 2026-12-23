@@ -124,7 +124,7 @@ export default function WeeklyPatternPage() {
                       onClick={() =>
                         row.status === "aktif"
                           ? setConfirming(row)
-                          : void pattern.toggleSlot(row.id)
+                          : void pattern.activateSlot(row.id)
                       }
                     >
                       {row.status === "aktif" ? "Nonaktifkan" : "Aktifkan"}
@@ -222,22 +222,16 @@ export default function WeeklyPatternPage() {
         />
       )}
 
-      <ScheduleConfirmDialog
-        open={deleting !== null}
-        onClose={() => setDeleting(null)}
-        onConfirm={() => {
-          if (deleting) void pattern.removeSlot(deleting.id);
-          setDeleting(null);
-        }}
-        title="Hapus slot pola ini?"
-        description={
-          deleting
-            ? `${deleting.subject} kelas ${deleting.className}, ${deleting.day} ${deleting.timeLabel}. Jadwal mendatang dari slot ini yang belum terpakai ikut terhapus dan tidak bisa dikembalikan. Pilih Nonaktifkan bila hanya ingin menghentikannya.`
-            : undefined
-        }
-        confirmLabel="Hapus Slot"
-        variant="danger"
-      />
+      {deleting && (
+        <ScheduleConfirmDialog
+          onClose={() => setDeleting(null)}
+          onConfirm={() => pattern.removeSlot(deleting.id)}
+          title="Hapus slot pola ini?"
+          description={`${deleting.subject} kelas ${deleting.className}, ${deleting.day} ${deleting.timeLabel}. Jadwal mendatang dari slot ini yang belum terpakai ikut terhapus dan tidak bisa dikembalikan. Pilih Nonaktifkan bila hanya ingin menghentikannya.`}
+          confirmLabel="Hapus Slot"
+          variant="danger"
+        />
+      )}
 
       {confirming && (
         <NonaktifSlotDialog

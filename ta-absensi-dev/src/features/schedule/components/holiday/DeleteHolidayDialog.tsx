@@ -1,9 +1,9 @@
 import { Button } from "@/components/ui/Button";
-import { useState } from "react";
 import type { CSSProperties } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { Modal } from "@/components/ui/Modal/Modal";
 import type { Holiday } from "../../interface/schedule";
+import { useModalAction } from "../../hooks/useModalAction";
 import { SummaryRow } from "../shared/SummaryRow";
 import { formatShortDate } from "../../utils/date";
 import { holidaySourceLabel } from "../../services/holidayService";
@@ -43,17 +43,7 @@ export function DeleteHolidayDialog({
   onClose,
   onConfirm,
 }: DeleteHolidayDialogProps) {
-  const [saving, setSaving] = useState(false);
-
-  const handleConfirm = async () => {
-    setSaving(true);
-    try {
-      await onConfirm(holiday.id);
-      onClose();
-    } finally {
-      setSaving(false);
-    }
-  };
+  const { saving, error, run } = useModalAction(onClose, "Gagal menghapus hari libur. Coba lagi.");
 
   return (
     <Modal
@@ -78,7 +68,7 @@ export function DeleteHolidayDialog({
             type="button"
             className="btn d-inline-flex align-items-center gap-2"
             style={DANGER_BTN_STYLE}
-            onClick={() => void handleConfirm()}
+            onClick={() => void run(() => onConfirm(holiday.id))}
             disabled={saving}
           >
             {saving && (
@@ -92,6 +82,7 @@ export function DeleteHolidayDialog({
         </>
       }
     >
+      {error && <Alert className="mb-3">{error}</Alert>}
       <div className="rounded-[10px] border border-[#E8E3E8] bg-[#F9F5F5] p-3 d-flex flex-column gap-1.5 mb-3">
         <SummaryRow
           label="Tanggal"

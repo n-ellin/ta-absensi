@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useToast } from "@/components/ui/Toast";
 import {
   EMPTY_HOLIDAY_FILTERS,
   type Holiday,
@@ -16,20 +17,14 @@ import {
   toggleHoliday,
   updateHoliday,
 } from "../services/holidayService";
-
-function getErrorMessage(err: unknown, fallback: string): string {
-  if (typeof err === "object" && err !== null) {
-    const e = err as { response?: { data?: { message?: string } }; message?: string };
-    return e.response?.data?.message ?? e.message ?? fallback;
-  }
-  return fallback;
-}
+import { getErrorMessage } from "../utils/error";
 
 export function useHolidays() {
   const [filters, setFilters] = useState<HolidayFilters>(EMPTY_HOLIDAY_FILTERS);
   const [items, setItems] = useState<Holiday[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const toast = useToast((s) => s.show);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [lastSync, setLastSync] = useState(INITIAL_LAST_SYNC);
   const [options, setOptions] = useState<HolidayFilterOptions>({
@@ -64,7 +59,6 @@ export function useHolidays() {
 
   const saveHoliday = useCallback(
     async (draft: HolidayDraft, id?: string) => {
-      setError(null);
       setSuccessMessage(null);
       if (id) {
         const current = items.find((h) => h.id === id);
@@ -81,22 +75,16 @@ export function useHolidays() {
 
   const removeHoliday = useCallback(
     async (id: string) => {
-      setError(null);
       setSuccessMessage(null);
-      try {
-        await deleteHoliday(id);
-        setSuccessMessage("Hari libur berhasil dihapus.");
-        await load();
-      } catch (err) {
-        setError(getErrorMessage(err, "Gagal menghapus hari libur."));
-      }
+      await deleteHoliday(id);
+      setSuccessMessage("Hari libur berhasil dihapus.");
+      await load();
     },
     [load],
   );
 
   const toggleStatus = useCallback(
     async (id: string) => {
-      setError(null);
       setSuccessMessage(null);
       const current = items.find((h) => h.id === id);
       try {
@@ -104,14 +92,13 @@ export function useHolidays() {
         setSuccessMessage("Status hari libur berhasil diperbarui.");
         await load();
       } catch (err) {
-        setError(getErrorMessage(err, "Gagal mengubah status hari libur."));
+        toast(getErrorMessage(err, "Gagal mengubah status hari libur."), "danger");
       }
     },
-    [items, load],
+    [items, load, toast],
   );
 
   const sync = useCallback(async () => {
-    setError(null);
     setSuccessMessage(null);
     try {
       const stamp = await syncNationalHolidays(
@@ -121,9 +108,9 @@ export function useHolidays() {
       setSuccessMessage("Sinkronisasi hari libur nasional selesai.");
       await load();
     } catch (err) {
-      setError(getErrorMessage(err, "Gagal menyinkronkan hari libur nasional."));
+      toast(getErrorMessage(err, "Gagal menyinkronkan hari libur nasional."), "danger");
     }
-  }, [filters.year, load]);
+  }, [filters.year, load, toast]);
 
   return {
     filters,
