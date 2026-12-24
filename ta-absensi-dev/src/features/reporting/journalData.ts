@@ -1,5 +1,5 @@
 import { dateString } from "./shared";
-export type Named = { id: number; name: string };
+export type Named = { id: number; name: string; user_id?: number };
 export interface Entry {
   schedule_id: number;
   date: string;

@@ -53,10 +53,10 @@ function redirectTo(path: string, state?: Record<string, unknown>) {
 }
 
 // Halaman Manajemen Akun, Data Master, Jadwal, Absensi Siswa, dan Kehadiran Guru menampilkan state gagal + "Coba Lagi" sendiri untuk pembacaan data.
-const INLINE_ERROR_PAGES = /^\/(manajemen-akun|data-master|kelas|kelas-saya|kelas-diajar|mata-pelajaran|mapel-saya|jadwal|jadwal-mengajar|jadwal-kelas|kegiatan-sekolah|attendance|absensi-siswa|absensi-kelas|peringatan-alpha|permission-letters|unggah-surat|tinjau-izin|izin-sakit|riwayat-absensi|my-attendance|leave-requests|kehadiran-guru|kehadiran|generate-qr)(\/|$)/;
+const INLINE_ERROR_PAGES = /^\/(manajemen-akun|data-master|kelas|kelas-saya|kelas-diajar|mata-pelajaran|mapel-saya|jadwal|jadwal-mengajar|jadwal-kelas|kegiatan-sekolah|attendance|absensi-siswa|absensi-kelas|peringatan-alpha|permission-letters|unggah-surat|tinjau-izin|izin-sakit|riwayat-absensi|my-attendance|leave-requests|kehadiran-guru|kehadiran|generate-qr|kelola-jurnal|rekap-jurnal|jurnal-mengajar)(\/|$)/;
 // Simpan/hapus dari halaman jadwal, absensi siswa, dan kehadiran guru menampilkan pesan gagal di tempatnya, supaya isian pengguna tidak hilang.
-const INLINE_WRITE_PAGES = /^\/(jadwal|kegiatan-sekolah|attendance|absensi-siswa|absensi-kelas|permission-letters|unggah-surat|tinjau-izin|izin-sakit|leave-requests|kehadiran-guru|kehadiran|generate-qr)(\/|$)/;
-const INLINE_WRITE_URLS = /^\/(schedules|schedule-templates|school-holidays|school-activities|activity-attendances|attendances|leave-requests|permission-letters|teacher-attendance)(\/|$)/;
+const INLINE_WRITE_PAGES = /^\/(jadwal|kegiatan-sekolah|attendance|absensi-siswa|absensi-kelas|permission-letters|unggah-surat|tinjau-izin|izin-sakit|leave-requests|kehadiran-guru|kehadiran|generate-qr|kelola-jurnal|rekap-jurnal|jurnal-mengajar)(\/|$)/;
+const INLINE_WRITE_URLS = /^\/(schedules|schedule-templates|school-holidays|school-activities|activity-attendances|attendances|leave-requests|permission-letters|teacher-attendance|journals)(\/|$)/;
 
 // ---- Response: refresh / logout / error page ----
 api.interceptors.response.use(
