@@ -53,8 +53,8 @@ export function ResultView({
             <div>
               <strong className="mg-note__title">Langkah berikutnya</strong>
               <span className="mg-note__text">
-                Admin menetapkan Wali Kelas baru di Epic 9 (Manajemen Wali Kelas) dan membuat kelas tingkat X di
-                Epic 3 (Data Kelas), serta menindaklanjuti kasus khusus pasca-migrasi bila ada.
+                Admin menetapkan Wali Kelas baru di menu Manajemen Wali Kelas dan membuat kelas tingkat X
+                di menu Data Master › Kelas, serta menindaklanjuti kasus khusus pasca-migrasi bila ada.
               </span>
             </div>
           </div>

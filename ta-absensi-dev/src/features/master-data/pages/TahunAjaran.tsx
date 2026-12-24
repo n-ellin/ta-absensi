@@ -122,7 +122,7 @@ export function TahunAjaranList() {
       {!isAdmin && (
         <Alert variant="info" icon={<Info size={16} />}>
           Pembuatan tahun ajaran baru dan kenaikan kelas dilakukan lewat tombol Next Semester / Naik
-          Kelas (Epic 10). Koreksi metadata manual Tahun Ajaran dilakukan oleh Admin.
+          Kelas di menu Migrasi Tahun Ajaran. Koreksi metadata manual Tahun Ajaran dilakukan oleh Admin.
         </Alert>
       )}
 
