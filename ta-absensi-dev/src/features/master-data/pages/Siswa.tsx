@@ -22,6 +22,7 @@ import {
   PageHeader,
   Pagination,
   SearchBox,
+  SaveError,
   StaleBanner,
   StatusBadge,
   TagPill,
@@ -194,7 +195,7 @@ export function SiswaDetail({ edit }: { edit: boolean }) {
       nisn: v.nisn,
       kelasId: v.kelasId || null,
       siswaInti: kelasChanged ? false : data.siswaInti,
-    })) return;
+    }, (message) => setError("root.server", { message }))) return;
     toast.show("Data siswa berhasil diperbarui");
     nav("/data-master/siswa");
   };
@@ -242,7 +243,8 @@ export function SiswaDetail({ edit }: { edit: boolean }) {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} noValidate>
+        <SaveError message={errors.root?.server?.message} />
+      <form onSubmit={handleSubmit(onSubmit)} noValidate>
           <div className="md-field">
             <label className="md-field__label">
               Nama Lengkap {editing && <span className="md-field__req">*</span>}

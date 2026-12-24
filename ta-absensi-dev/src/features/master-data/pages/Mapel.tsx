@@ -24,6 +24,7 @@ import {
   PageHeader,
   Pagination,
   SearchBox,
+  SaveError,
   StaleBanner,
   StatusBadge,
   ToggleSwitch,
@@ -257,7 +258,7 @@ export function MapelForm() {
       kode: v.kode.trim(),
       nama: v.nama.trim(),
       aktif: v.aktif,
-    })) return;
+    }, (message) => setError("root.server", { message }))) return;
     toast.show("Mata pelajaran berhasil disimpan");
     nav("/data-master/mata-pelajaran");
   };
@@ -273,6 +274,7 @@ export function MapelForm() {
         </div>
       )}
 
+      <SaveError message={errors.root?.server?.message} />
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <div className="md-field">
           <label className="md-field__label">

@@ -22,6 +22,7 @@ import {
   NotFound,
   PageHeader,
   Pagination,
+  SaveError,
   StaleBanner,
   StatusBadge,
   ToggleSwitch,
@@ -238,7 +239,7 @@ export function TahunAjaranForm() {
       selesai: v.selesai || "",
       aktif: v.aktif,
       terkait: existing?.terkait ?? false,
-    })) return;
+    }, (message) => setError("root.server", { message }))) return;
     toast.show("Tahun ajaran berhasil disimpan");
     nav("/data-master/tahun-ajaran");
   };
@@ -254,6 +255,7 @@ export function TahunAjaranForm() {
         </div>
       )}
 
+      <SaveError message={errors.root?.server?.message} />
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <div className="md-field">
           <label className="md-field__label">

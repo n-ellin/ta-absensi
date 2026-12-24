@@ -276,6 +276,16 @@ export function StaleBanner({ onReload }: { onReload: () => void }) {
   );
 }
 
+/** Sebab server menolak simpan, tampil di form supaya isian bisa dibetulkan (02-07). */
+export function SaveError({ message }: { message?: string }) {
+  if (!message) return null;
+  return (
+    <Alert variant="danger" className="mb-3" icon={<TriangleAlert size={16} />}>
+      {message}
+    </Alert>
+  );
+}
+
 export function StatusBadge({
   aktif,
   labels = ["Aktif", "Tidak Aktif"],

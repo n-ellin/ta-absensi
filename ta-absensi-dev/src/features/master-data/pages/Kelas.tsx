@@ -44,6 +44,7 @@ import {
   PageHeader,
   Pagination,
   SearchBox,
+  SaveError,
   StaleBanner,
   StatusBadge,
   ToggleSwitch,
@@ -380,7 +381,7 @@ export function KelasForm() {
       tahun: existing?.tahun ?? tahun.find(t => t.aktif)?.nama ?? "",
       waliKelas: existing?.waliKelas ?? null,
       aktif: v.aktif,
-    })) return;
+    }, (message) => setError("root.server", { message }))) return;
     toast.show("Kelas berhasil disimpan");
     nav("/data-master/kelas");
   };
@@ -396,6 +397,7 @@ export function KelasForm() {
         </div>
       )}
 
+      <SaveError message={errors.root?.server?.message} />
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <div className="md-field">
           <label className="md-field__label">

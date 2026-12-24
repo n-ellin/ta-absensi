@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { create } from "zustand";
 import { useAuthStore } from "@/core/store/authStore";
 import type { Role } from "@/core/dummy/session";
+import { getServerMessage } from "@/features/auth/utils/authError";
 import { masterDataService } from "../services/masterDataService";
 
 // Data DUMMY Epic 3 (tanpa API). Perubahan hanya bertahan selama sesi browser.
@@ -86,7 +87,8 @@ interface MasterStore {
   loadedForToken: string | null;
   fetchAll: (token: string | null) => Promise<void>;
   upsert: <K extends Collection>(key: K, item: MasterStore[K][number]) => void;
-  save: <K extends Collection>(key: K, item: MasterStore[K][number]) => Promise<boolean>;
+  /** `onError` menerima sebab penolakan server; tanpa itu tampil sebagai toast. */
+  save: <K extends Collection>(key: K, item: MasterStore[K][number], onError?: (message: string) => void) => Promise<boolean>;
   remove: (key: Collection, id: string) => Promise<boolean>;
   /** Ambil satu data terbaru dari server; data yang sudah dihapus (404) ikut hilang dari daftar. */
   refresh: (key: Collection, id: string) => Promise<void>;
@@ -95,8 +97,9 @@ export type Collection = "mapel" | "kelas" | "siswa" | "guru" | "tahun";
 export type Source = Collection | "candidates" | "taughtIds";
 
 const paths = {mapel: "/subjects", kelas: "/classes", tahun: "/academic-years", guru: "/teachers", siswa: "/students"};
-function mutationError(err: unknown) {
-  useToast.getState().show((isAxiosError(err) && err.response?.data?.message) || "Gagal menyimpan perubahan", "danger");
+const showToast = (message: string) => useToast.getState().show(message, "danger");
+function mutationError(err: unknown, report = showToast) {
+  report(getServerMessage(err, "Gagal menyimpan perubahan"));
   return false;
 }
 
@@ -177,7 +180,7 @@ export const useMaster = create<MasterStore>((set, get) => ({
         return { tahun: (next as TahunAjaran[]).map((t) => (t.id === item.id ? t : { ...t, aktif: false })) };
       return { [key]: next } as Partial<MasterStore>;
     }),
-  save: async (key, item) => {
+  save: async (key, item, onError) => {
     const token = useAuthStore.getState().token;
     if (!token || token.startsWith("dummy-token-")) { get().upsert(key,item); return true; }
     const previous = get()[key].find(row => row.id === item.id);
@@ -198,7 +201,7 @@ export const useMaster = create<MasterStore>((set, get) => ({
         set({ stale: key });
         return false;
       }
-      return mutationError(err);
+      return mutationError(err, onError);
     }
   },
   remove: async (key, id) => {

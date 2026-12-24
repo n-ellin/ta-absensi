@@ -22,6 +22,7 @@ import {
   PageHeader,
   Pagination,
   SearchBox,
+  SaveError,
   StaleBanner,
   StatusBadge,
   TagPill,
@@ -190,6 +191,7 @@ export function GuruForm() {
             mapelIds: v.mapelIds,
             aktif: true,
           },
+      (message) => setError("root.server", { message }),
     )) return;
     toast.show("Data guru berhasil disimpan");
     nav("/data-master/guru");
@@ -213,6 +215,7 @@ export function GuruForm() {
         </div>
       )}
 
+      <SaveError message={errors.root?.server?.message} />
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         {isEdit ? (
           <>
