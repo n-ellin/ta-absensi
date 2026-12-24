@@ -114,6 +114,7 @@ Ringkasan kasus dari [TESTING-PLAN.md](TESTING-PLAN.md) untuk dicentang saat pen
 - [ ] **T05-13** · Absen Sekarang · Guru
 - [ ] **T05-02** · Rekap dan ekspor · Wali Kelas
 - [ ] **T05-03** · Ajukan izin/sakit · Siswa
+- [ ] **T05-17** · Izin saat tidak ada jadwal · Siswa
 - [ ] **T05-16** · Kotak unggah bukti · Siswa
 - [ ] **T05-04** · Setujui/tolak · Wali Kelas
 - [ ] **T05-05** · Surat pulang tatib/dispensasi · Siswa Inti
@@ -296,6 +297,7 @@ Ringkasan kasus dari [TESTING-PLAN.md](TESTING-PLAN.md) untuk dicentang saat pen
 ### Alur normal
 
 - [ ] **T14-01** · Dashboard siswa · Siswa
+- [ ] **T14-08** · Batas baris jadwal · Siswa
 - [ ] **T14-02** · Dashboard pengurus · Siswa Inti
 - [ ] **T14-03** · Dashboard guru · Guru
 - [ ] **T14-07** · Status jam di dashboard guru · Guru
