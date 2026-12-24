@@ -120,6 +120,7 @@ export function AccountDialogs({
               close={close}
               confirm={f.student ? undefined : f.submit}
               label="Simpan"
+              disabled={f.rejected}
             />
             {f.confirm && (
               <Dialog
@@ -152,6 +153,7 @@ export function AccountDialogs({
                       close={cancel}
                       confirm={f.submit}
                       danger
+                      disabled={f.rejected}
                       label="Ya, Cabut"
                     />
                   </>
@@ -265,7 +267,7 @@ export function AccountDialogs({
                 )
               }
               danger={deleting || a.active}
-              disabled={deleting && f.email !== a.email}
+              disabled={(deleting && f.email !== a.email) || f.rejected}
             />
           )}
         </>

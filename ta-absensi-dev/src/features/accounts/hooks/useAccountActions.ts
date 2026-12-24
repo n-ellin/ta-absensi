@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/components/ui/Toast";
+import type { Role } from "@/core/dummy/session";
 import { useAuthStore } from "@/core/store/authStore";
+import { getServerMessage } from "@/features/auth/utils/authError";
 import { useSim } from "@/features/master-data/components/common";
 import { accountService } from "../services/accountService";
 import {
@@ -27,17 +29,34 @@ export function useAccountActions(
   const [sim] = useSim();
   const navigate = useNavigate();
   const toast = useToast();
-  const [reason, setReason] = useState("");
-  const [email, setEmail] = useState("");
-  const [roles, setRoles] = useState(
+  const [reason, setReasonState] = useState("");
+  const [email, setEmailState] = useState("");
+  const [roles, setRolesState] = useState(
     a.roles.filter(isAssignable),
   );
   const [confirm, setConfirm] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setErrorRaw] = useState("");
+  // Setelah server menolak, tombol aksi di dialog dinonaktifkan (02-34, 02-39).
+  const [rejected, setRejected] = useState(false);
   const student = isStudent(a);
   const revoked = a.roles.filter(
     (r) => isAssignable(r) && !roles.includes(r),
   );
+  function setError(value: string) {
+    setErrorRaw(value);
+  }
+  function setReason(value: string) {
+    setReasonState(value);
+    setRejected(false);
+  }
+  function setEmail(value: string) {
+    setEmailState(value);
+    setRejected(false);
+  }
+  function setRoles(value: Role[]) {
+    setRolesState(value);
+    setRejected(false);
+  }
   async function submit() {
     if (!account || sim === "noaccount")
       return setError("Akun ini sudah dihapus");
@@ -66,8 +85,11 @@ export function useAccountActions(
         try {
           const updated = await accountService.updateRoles(a.id, nextRoles);
           save(updated);
-        } catch {
-          return setError("Gagal memperbarui peran akun");
+        } catch (err) {
+          setRejected(true);
+          return setError(
+            getServerMessage(err, "Gagal memperbarui peran akun"),
+          );
         }
       }
       toast.show("Peran akun berhasil diperbarui");
@@ -91,8 +113,11 @@ export function useAccountActions(
             deactivation_reason: a.active ? reason : undefined,
           });
           save(updated);
-        } catch {
-          return setError("Gagal memperbarui status akun");
+        } catch (err) {
+          setRejected(true);
+          return setError(
+            getServerMessage(err, "Gagal memperbarui status akun"),
+          );
         }
       }
       toast.show(
@@ -107,8 +132,9 @@ export function useAccountActions(
       if (!demo) {
         try {
           await accountService.remove(a.id);
-        } catch {
-          return setError("Gagal menghapus akun");
+        } catch (err) {
+          setRejected(true);
+          return setError(getServerMessage(err, "Gagal menghapus akun"));
         }
       }
       remove(a.id);
@@ -129,6 +155,7 @@ export function useAccountActions(
     confirm,
     setConfirm,
     error,
+    rejected,
     reasonError: error === REASON_REQUIRED ? error : undefined,
     rolesError: error === ROLE_REQUIRED ? error : undefined,
     setError,
