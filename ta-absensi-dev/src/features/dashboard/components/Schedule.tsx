@@ -1,110 +1,95 @@
-import {
-  CalendarDays,
-  GraduationCap,
-  Info,
-  QrCode,
-  ScanLine,
-} from "lucide-react";
+import { CalendarDays, CalendarX, GraduationCap, Info, QrCode, ScanLine } from "lucide-react";
 import { Link } from "react-router-dom";
-import { lessons, teaching } from "../data";
-import type { DashboardState } from "../types";
-import { Badge, Empty, More, Panel } from "./Widgets";
+import type { Lesson, Load } from "../types";
+import { Empty, More, Panel, StatusBadge } from "./Widgets";
 
 export function Schedule({
-  state,
-  kind,
+  load,
+  title,
+  className,
+  empty,
+  more = false,
 }: {
-  state: DashboardState;
-  kind: "student" | "teacher" | "homeroom";
+  load: Load<Lesson[] | null>;
+  title: string;
+  className?: string;
+  empty: string;
+  more?: boolean;
 }) {
-  const teacher = kind === "teacher";
-  const title = teacher
-    ? "Jadwal Mengajar Hari Ini"
-    : kind === "homeroom"
-      ? "Jadwal Kelas Hari Ini: " + state.className
-      : "Jadwal Hari Ini";
-  const rows = teacher ? teaching : lessons;
   return (
     <Panel
+      load={load}
       title={title}
-      state={state}
-      id={teacher ? "teaching" : "schedule"}
       icon={CalendarDays}
-      extra={
-        kind === "student" && (
-          <small className="db-end">{state.className}</small>
+      skeletonRows={4}
+      extra={className && <small className="db-end">{className}</small>}
+    >
+      {(rows) =>
+        !rows ? (
+          <Empty icon={GraduationCap}>Anda belum tergabung di kelas manapun</Empty>
+        ) : !rows.length ? (
+          <Empty icon={CalendarX}>{empty}</Empty>
+        ) : (
+          <>
+            {rows.map((row) => (
+              <div key={row.id} className="db-line db-lesson">
+                <strong>{row.time}</strong>
+                <div>
+                  {row.subject}
+                  <small>{row.detail}</small>
+                </div>
+                <StatusBadge status={row.status} tone={row.tone} />
+              </div>
+            ))}
+            {more && <More to="/jadwal-kelas">Lihat Jadwal Lengkap</More>}
+          </>
         )
       }
-    >
-      {!teacher && !state.className ? (
-        <Empty icon={GraduationCap}>
-          Anda belum tergabung di kelas mana pun
-        </Empty>
-      ) : state.empty || state.holiday ? (
-        <Empty icon={CalendarDays}>
-          {!teacher
-            ? "Tidak ada jadwal pada hari ini"
-            : state.holiday
-              ? "Tidak ada jadwal mengajar pada hari ini"
-              : "Belum ada jadwal mengajar untuk Anda"}
-        </Empty>
-      ) : (
-        <>
-          {rows.map((row) => (
-            <div key={row.time} className="db-line db-lesson">
-              <strong>{row.time}</strong>
-              <div>
-                {row.subject}
-                <small>
-                  {kind === "homeroom" && row.status === "Kegiatan"
-                    ? "Seluruh kelas"
-                    : row.detail}
-                </small>
-              </div>
-              <Badge tone={row.tone}>{row.status}</Badge>
-            </div>
-          ))}
-          {!teacher && (
-            <More description="Menampilkan jadwal pelajaran mingguan dan perubahan jam mengajar kelas Anda.">
-              Lihat Jadwal Lengkap
-            </More>
-          )}
-        </>
-      )}
     </Panel>
   );
 }
-export function QuickQR({ scan = false }: { scan?: boolean }) {
-  const Icon = scan ? ScanLine : QrCode;
+
+const CameraNote = () => (
+  <small className="db-camera db-desktop">
+    <Info size={13} aria-hidden="true" /> Gunakan kamera ponsel untuk memindai QR di kelas.
+  </small>
+);
+
+export function ScanCard() {
   return (
-    <section className={"db-card db-qr db-blue" + (scan ? " db-scan" : "")}>
+    <section className="db-card db-qr db-scan db-blue">
       <div className="db-qr-copy">
-        <span>
-          <Icon size={23} aria-hidden="true" />
-        </span>
+        <span><ScanLine size={24} aria-hidden="true" /></span>
         <div>
-          <h2>
-            {scan ? "Scan QR Cepat" : "Jam ini perlu konfirmasi kehadiran guru"}
-          </h2>
-          <small>
-            {scan
-              ? "Pindai QR kelas pengganti di luar jadwal Anda"
-              : lessons[0].subject +
-                " · " +
-                lessons[0].detail +
-                " · " +
-                lessons[0].time}
-          </small>
+          <h2>Scan QR Cepat</h2>
+          <small>Pindai QR kelas pengganti di luar jadwal Anda</small>
         </div>
       </div>
-      {scan && (
-        <small className="db-desktop">
-          <Info size={14} aria-hidden="true" /> Gunakan kamera ponsel untuk memindai QR di kelas.
-        </small>
-      )}
-      <Link className="db-action" to={scan ? "/kehadiran" : "/generate-qr"}>
-        <Icon size={16} aria-hidden="true" />
-        {scan ? "Scan QR Cepat" : "Generate QR"}
+      <CameraNote />
+      <Link className="db-action" to="/kehadiran">
+        <ScanLine size={16} aria-hidden="true" /> Scan QR Cepat
+      </Link>
+    </section>
+  );
+}
+
+export function GenerateCard({ load }: { load: Load<string[] | null> }) {
+  if (load.error)
+    return <Panel load={load} title="Konfirmasi Kehadiran Guru" icon={QrCode} tone="blue">{() => null}</Panel>;
+  // Belum dimuat atau tidak ada jam berjalan: kartu tidak ditampilkan supaya halaman tidak bergeser dua kali.
+  if (!load.data) return null;
+  return (
+    <section className="db-card db-qr db-blue">
+      <div className="db-qr-copy">
+        <span><QrCode size={24} aria-hidden="true" /></span>
+        <div>
+          <h2>Jam ini perlu konfirmasi kehadiran guru</h2>
+          <p>{load.data.join(" · ")}</p>
+          <CameraNote />
+        </div>
+      </div>
+      <Link className="db-action" to="/generate-qr">
+        <QrCode size={16} aria-hidden="true" /> Generate QR
       </Link>
     </section>
   );

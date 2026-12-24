@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { useToast } from "@/components/ui/Toast";
 import { usePaged } from "@/features/master-data/components/common";
 import { masterDataService } from "@/features/master-data/services/masterDataService";
-import { downloadBlob, getErrorCode, getErrorMessage } from "@/features/student-attendance/utils";
+import { downloadBlob, getErrorCode, getErrorMessage, todayIso } from "@/features/student-attendance/utils";
 import { inAttendanceRange } from "../data/dateRange";
 import { ATT_ROWS, type AttRow } from "../data/dummy";
 import type { CorrectionForm } from "../schemas/correctionSchema";
@@ -19,11 +19,12 @@ const unique = (values: string[]) => Array.from(new Set(values), (value) => ({ v
 export function useAdminAttendance() {
   const demo = useDemoMode();
   const [params, setParams] = useSearchParams();
+  const fromToday = useLocation().state?.today ? todayIso() : "";
   const toast = useToast((s) => s.show);
   const demoModal = demo ? (params.get("modal") as ModalVariant | null) : null;
 
   const [phase, setPhase] = useState("loading");
-  const [period, setPeriod] = useState(demo ? { start: "2026-12-01", end: "2026-12-08" } : { start: "", end: "" });
+  const [period, setPeriod] = useState(demo ? { start: "2026-12-01", end: "2026-12-08" } : { start: fromToday, end: fromToday });
   const [serverPeriod, setServerPeriod] = useState({ start: "", end: "" });
   // Sesi asli menyimpan ID pada filter guru/kelas; mode demo menyimpan nama.
   const [teacher, setTeacher] = useState("Semua");

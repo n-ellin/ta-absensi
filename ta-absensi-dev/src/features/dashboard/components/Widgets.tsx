@@ -1,24 +1,45 @@
-import { Button } from "@/components/ui/Button";
 import {
   ArrowRight,
+  Check,
   ChevronRight,
+  Clock,
   RotateCw,
   TriangleAlert,
-  X,
+  UserCheck,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
-import type { DashboardState, CardKey, Shortcut, Tone } from "../types";
+import { Button } from "@/components/ui/Button";
+import type { Load, Shortcut, Tone } from "../types";
 
 export function Badge({
   tone = "neutral",
+  className = "",
   children,
 }: {
   tone?: Tone;
+  className?: string;
   children: ReactNode;
 }) {
-  return <span className={"db-badge db-" + tone}>{children}</span>;
+  return <span className={`db-badge db-${tone} ${className}`.trim()}>{children}</span>;
+}
+
+const STATUS_ICON: Record<string, LucideIcon> = {
+  Terkonfirmasi: Check,
+  "Belum Konfirmasi": Clock,
+  "Guru Pengganti": UserCheck,
+  "Tidak Hadir": TriangleAlert,
+};
+
+export function StatusBadge({ status, tone }: { status: string; tone: Tone }) {
+  const Icon = STATUS_ICON[status];
+  return (
+    <Badge tone={tone}>
+      {Icon && <Icon size={12} aria-hidden="true" />}
+      {status}
+    </Badge>
+  );
 }
 
 export function SymbolBox({
@@ -36,7 +57,7 @@ export function SymbolBox({
 }
 
 export function Empty({
-  icon: Icon,
+  icon,
   children,
 }: {
   icon: LucideIcon;
@@ -44,190 +65,86 @@ export function Empty({
 }) {
   return (
     <div className="db-empty">
-      <SymbolBox icon={Icon} />
+      <SymbolBox icon={icon} />
       <div>{children}</div>
     </div>
   );
 }
 
-export function Skeleton({ label }: { label: string }) {
+function SkeletonRows({ label, rows }: { label: string; rows: number }) {
   return (
-    <div className="db-skeleton" role="status">
+    <div role="status">
       <span className="visually-hidden">Memuat {label}</span>
-      <i />
-      <i />
-      <i />
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="db-line db-skeleton-row" aria-hidden="true">
+          <i style={{ width: 90 }} />
+          <div>
+            <i style={{ width: 180 }} />
+            <i style={{ width: 110, height: 10 }} />
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
 
-export function Panel({
-  state,
-  id,
+/** Kartu yang memuat dan gagal sendiri, tanpa memengaruhi kartu lain. */
+export function Panel<T>({
+  load,
   title,
   icon,
   tone,
   extra,
+  skeletonRows = 2,
   children,
 }: {
-  state: DashboardState;
-  id: CardKey;
+  load: Load<T>;
   title: string;
   icon: LucideIcon;
   tone?: Tone;
   extra?: ReactNode;
-  children: ReactNode;
+  skeletonRows?: number;
+  children: (data: T) => ReactNode;
 }) {
-  const failed = state.failed(id);
   return (
     <section className="db-card">
       <header className="db-heading">
         <SymbolBox icon={icon} tone={tone} />
         <h2>{title}</h2>
-        {!failed && !state.loading && extra}
+        {extra}
       </header>
-      {state.loading ? (
-        <Skeleton label={title} />
-      ) : failed ? (
-        <Empty icon={TriangleAlert}>
-          Gagal memuat {title.toLowerCase()}
-          <Button variant="custom"
-            type="button"
-            className="db-action"
-            onClick={() => state.retry(id)}
-          >
+      {load.error ? (
+        <div className="db-error" role="alert">
+          <span>
+            <TriangleAlert size={20} aria-hidden="true" /> Gagal memuat
+          </span>
+          <Button variant="custom" type="button" className="db-action" onClick={load.retry}>
             <RotateCw size={14} aria-hidden="true" /> Coba Lagi
           </Button>
-        </Empty>
+        </div>
+      ) : load.data === undefined ? (
+        <SkeletonRows label={title} rows={skeletonRows} />
       ) : (
-        children
+        children(load.data)
       )}
     </section>
   );
 }
 
-function ModulePreviewModal({
-  title,
-  description,
-  onClose,
-}: {
-  title: string;
-  description?: string;
-  onClose: () => void;
-}) {
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
-
-  return (
-    <div
-      className="db-modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="db-preview-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="db-modal">
-        <div className="db-modal-head">
-          <h3 id="db-preview-title">{title}</h3>
-          <Button variant="custom"
-            type="button"
-            className="db-modal-close"
-            aria-label="Tutup dialog"
-            onClick={onClose}
-          >
-            <X size={18} aria-hidden="true" />
-          </Button>
-        </div>
-        <p className="db-modal-body">
-          {description ||
-            "Halaman modul ini sedang disiapkan dan akan segera terhubung ke rute aplikasi."}
-        </p>
-        <div className="db-modal-foot">
-          <span className="db-badge db-amber">Dalam Pengembangan</span>
-          <Button variant="custom" type="button" className="db-action" onClick={onClose}>
-            Tutup
-          </Button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export function Destination({
-  to,
-  label,
-  description,
-  className,
-  style,
-  children,
-}: {
-  to?: string;
-  label?: string;
-  description?: string;
-  className: string;
-  style?: CSSProperties;
-  children: ReactNode;
-}) {
-  const [open, setOpen] = useState(false);
-
-  if (to) {
-    return (
-      <Link to={to} className={className} style={style}>
-        {children}
-      </Link>
-    );
-  }
-
-  return (
-    <>
-      <Button variant="custom"
-        type="button"
-        className={className + " db-btn-dest"}
-        style={style}
-        onClick={() => setOpen(true)}
-      >
-        {children}
-      </Button>
-      {open && (
-        <ModulePreviewModal
-          title={label ?? "Informasi Modul"}
-          description={description}
-          onClose={() => setOpen(false)}
-        />
-      )}
-    </>
-  );
-}
-
-export function Shortcuts({
-  items,
-  staff = false,
-  staggerOffset = 0,
-}: {
-  items: Shortcut[];
-  staff?: boolean;
-  staggerOffset?: number;
-}) {
+export function Shortcuts({ title, items }: { title: string; items: Shortcut[] }) {
   if (!items.length) return null;
+  // 7 menu disusun 4 kolom; selebihnya mengikuti jumlah menu, paling banyak 5.
+  const columns = items.length === 7 ? 4 : Math.min(items.length, 5);
   return (
-    <section className="db-stack">
-      <h2>{staff ? "Menu akses cepat" : "Pintasan"}</h2>
-      <div className={"db-links db-count-" + Math.min(items.length, 5)}>
+    <section className="db-shortcuts">
+      <h2>{title}</h2>
+      <div className={"db-links db-count-" + columns}>
         {items.map((item, index) => (
-          <Destination
+          <Link
             key={item.label}
             to={item.to}
-            label={item.label}
-            description={item.hint}
             className="db-card db-shortcut"
-            style={{ "--stagger-index": staggerOffset + index } as CSSProperties}
+            style={{ "--stagger-index": index } as CSSProperties}
           >
             <SymbolBox icon={item.icon} />
             <div>
@@ -235,31 +152,18 @@ export function Shortcuts({
               <small>{item.hint}</small>
             </div>
             <ChevronRight size={16} aria-hidden="true" />
-          </Destination>
+          </Link>
         ))}
       </div>
     </section>
   );
 }
 
-export function More({
-  to,
-  description,
-  children,
-}: {
-  to?: string;
-  description?: string;
-  children: ReactNode;
-}) {
+export function More({ to, state, children }: { to: string; state?: object; children: ReactNode }) {
   return (
-    <Destination
-      to={to}
-      label={typeof children === "string" ? children : undefined}
-      description={description}
-      className="db-more"
-    >
+    <Link to={to} state={state} className="db-more">
       {children}
-      <ArrowRight size={15} aria-hidden="true" />
-    </Destination>
+      <ArrowRight size={14} aria-hidden="true" />
+    </Link>
   );
 }

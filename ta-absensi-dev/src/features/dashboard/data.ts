@@ -4,6 +4,7 @@ import {
   ChartColumn,
   ClipboardCheck,
   Database,
+  FilePlus2,
   FileUp,
   Flag,
   GraduationCap,
@@ -13,8 +14,12 @@ import {
   Repeat,
   UserCheck,
   UserCog,
+  Users,
 } from "lucide-react";
-import type { Lesson, Shortcut, StaffRole } from "./types";
+import { ROLE_LABEL } from "@/core/dummy/session";
+import type { Shortcut, StaffRole } from "./types";
+
+export const roleLabels = { ...ROLE_LABEL, guru_mapel: "Guru Mapel" };
 
 const master: Shortcut = {
   label: "Data Master",
@@ -25,11 +30,13 @@ const master: Shortcut = {
 const schedule = {
   label: "Jadwal & Hari Libur",
   hint: "Kelola jadwal",
+  to: "/jadwal/daftar",
   icon: CalendarDays,
 };
 const attendance = {
   label: "Absensi Siswa",
   hint: "Pantau dan koreksi",
+  to: "/absensi-siswa",
   icon: ClipboardCheck,
 };
 const teachers = {
@@ -110,6 +117,7 @@ export const homeroomLinks: Shortcut[] = [
   {
     label: "Absensi Kelas",
     hint: "Isi dan ubah absensi",
+    to: "/absensi-kelas",
     icon: ClipboardCheck,
   },
   {
@@ -118,11 +126,11 @@ export const homeroomLinks: Shortcut[] = [
     icon: QrCode,
     to: "/generate-qr",
   },
-  { label: "Riwayat Kegiatan Kelas", hint: "Absensi kegiatan", to: "/kegiatan-sekolah", icon: History },
+  { label: "Riwayat Kegiatan Kelas", hint: "Absensi kegiatan", to: "/kegiatan-sekolah/riwayat", icon: History },
   {
     label: "Kelola Kelas",
     hint: "Siswa dan pengurus",
-    icon: GraduationCap,
+    icon: Users,
     to: "/kelas",
   },
   { label: "Rekap Kelas", to: "/rekap-kelas", hint: "Rekap kehadiran", icon: ChartColumn },
@@ -131,9 +139,10 @@ export const studentLinks: Shortcut[] = [
   {
     label: "Ajukan Izin/Sakit",
     hint: "Batas pengajuan pukul 09.00",
-    icon: FileUp,
+    icon: FilePlus2,
+    to: "/izin-sakit",
   },
-  { label: "Riwayat Absensi", hint: "Lihat kehadiran Anda", icon: History },
+  { label: "Riwayat Absensi", hint: "Lihat kehadiran Anda", icon: History, to: "/riwayat-absensi" },
   {
     label: "Kelas",
     hint: "Status keanggotaan kelas",
@@ -145,81 +154,5 @@ export const upload: Shortcut = {
   label: "Unggah Surat Pulang/Dispensasi",
   hint: "Untuk teman sekelas",
   icon: FileUp,
+  to: "/unggah-surat",
 };
-export const teaching: Lesson[] = [
-  {
-    time: "07.00–08.30",
-    subject: "Pemrograman Web",
-    detail: "XI RPL 1",
-    status: "Terkonfirmasi",
-    tone: "green",
-  },
-  {
-    time: "08.30–10.00",
-    subject: "Basis Data",
-    detail: "X TKJ 2",
-    status: "Belum Konfirmasi",
-    tone: "amber",
-  },
-  {
-    time: "10.15–11.45",
-    subject: "Pemrograman Dasar",
-    detail: "XII RPL 2 · menggantikan Ahmad Rizal",
-    status: "Guru Pengganti",
-    tone: "blue",
-  },
-  {
-    time: "13.00–14.00",
-    subject: "Matematika",
-    detail: "XI TKJ 1",
-    status: "Tidak Hadir",
-    tone: "red",
-  },
-  {
-    time: "14.00–15.00",
-    subject: "Pentas Seni",
-    detail: "Seluruh kelas",
-    status: "Kegiatan",
-    tone: "blue",
-  },
-];
-export const lessons: Lesson[] = [
-  {
-    time: "07.00–08.30",
-    subject: "Pemrograman Web",
-    detail: "Rina Marlina",
-    status: "Pelajaran",
-    tone: "blue",
-  },
-  {
-    time: "08.30–10.00",
-    subject: "Basis Data",
-    detail: "Ratna Wulandari",
-    status: "Pelajaran",
-    tone: "blue",
-  },
-  {
-    time: "10.15–12.00",
-    subject: "Pentas Seni",
-    detail: "Wali kelas: Budi Santoso",
-    status: "Kegiatan",
-    tone: "blue",
-  },
-  {
-    time: "13.00–14.30",
-    subject: "Bahasa Inggris",
-    detail: "Siti Aminah",
-    status: "Pelajaran",
-    tone: "blue",
-  },
-];
-export const requests = [
-  ["Rizky Pratama", "Sakit", "Draft"],
-  ["Nadia Putri", "Izin", "Disetujui"],
-  ["Galih Prakoso", "Sakit", "Disetujui"],
-];
-export const activities = [
-  { name: "Upacara Bendera", time: "07.00–07.45", filled: 0 },
-  { name: "Pentas Seni", time: "10.00–12.00", filled: 20 },
-  { name: "Bersih-bersih Kelas", time: "13.00–14.00", filled: 30 },
-];

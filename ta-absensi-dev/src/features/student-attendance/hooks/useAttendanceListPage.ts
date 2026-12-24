@@ -11,7 +11,8 @@ import { useEditAttendance } from './useEditAttendance';
 export function useAttendanceListPage() {
   useMasterSync();
   const roles = useSessionRoles();
-  const { pathname } = useLocation();
+  // Beranda mengirim status supaya daftarnya sama dengan angka di kartu.
+  const { pathname, state: from } = useLocation();
   const userId = useAuthStore((s) => s.user?.id);
   const homeroomId = useMaster(currentClassId);
   const kelas = useMaster((s) => s.kelas);
@@ -21,7 +22,7 @@ export function useAttendanceListPage() {
   const schoolView = pathname === '/absensi-siswa' || (pathname === '/attendance' && staff);
   const teaches = roles.includes('guru_mapel');
   const today = todayIso();
-  const list = useAttendanceList({ page: 1, limit: 20, date_from: today, date_to: today });
+  const list = useAttendanceList({ page: 1, limit: 20, date_from: today, date_to: today, status: from?.status });
   const { filter, setFilter } = list;
   const edit = useEditAttendance(list.reload);
 

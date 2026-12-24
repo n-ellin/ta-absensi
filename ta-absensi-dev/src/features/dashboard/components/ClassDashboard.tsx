@@ -1,125 +1,154 @@
-import {
-  BookOpen,
-  Check,
-  ClipboardCheck,
-  Clock,
-  FileText,
-  Flag,
-  GraduationCap,
-} from "lucide-react";
-import { activities, requests, teaching } from "../data";
-import type { DashboardState } from "../types";
-import { Badge, Destination, Empty, Panel, Skeleton } from "./Widgets";
-import { QuickQR, Schedule } from "./Schedule";
+import { BookOpen, Check, ClipboardCheck, Clock, FilePlus2, Flag, GraduationCap } from "lucide-react";
+import { Link } from "react-router-dom";
+import type { MyActivity } from "@/features/schedule/interface/activityAttendance";
+import { activityTime, checklistPath, formatDayDate } from "@/features/schedule/utils/activityAttendance";
+import type { Dashboard } from "../hooks/useDashboard";
+import type { LeaveItem, MonthSummary } from "../types";
+import { GenerateCard, ScanCard, Schedule } from "./Schedule";
+import { Badge, Empty, Panel } from "./Widgets";
 
-export function TeacherDashboard({ state }: { state: DashboardState }) {
-  const pending =
-    state.holiday || state.empty || state.mode === "complete"
-      ? []
-      : [teaching[2], teaching[1]];
+export function TeacherDashboard({ dashboard }: { dashboard: Dashboard }) {
+  const { journals, teaching, holiday } = dashboard;
+  const count = journals.data?.length ?? 0;
   return (
     <>
       <div className="db-split db-teaching">
         <Panel
-          state={state}
-          id="journal"
+          load={journals}
           icon={BookOpen}
           tone="amber"
           title="Jurnal Belum Diisi"
-          extra={
-            pending.length > 0 && <Badge tone="amber">{pending.length}</Badge>
-          }
+          extra={!holiday && count > 0 && <Badge tone="amber">{count}</Badge>}
         >
-          {pending.length === 0 ? (
-            <Empty icon={Check}>Semua jurnal hari ini sudah terisi</Empty>
-          ) : (
-            pending.map((l) => (
-              <div className="db-line" key={l.time}>
-                <div>
-                  <strong>{l.subject}</strong>{" "}
-                  {l.status === "Guru Pengganti" && (
-                    <Badge tone="blue">{l.status}</Badge>
-                  )}
-                  <small>
-                    {l.time} · {l.detail.split(" · ")[0]}
-                  </small>
+          {(rows) =>
+            holiday || !rows.length ? (
+              <Empty icon={Check}>Semua jurnal hari ini sudah terisi</Empty>
+            ) : (
+              rows.map((row) => (
+                <div className="db-line" key={row.id}>
+                  <div>
+                    <span className="db-subject">
+                      {row.subject}
+                      {row.substitute && <Badge tone="blue">Guru Pengganti</Badge>}
+                    </span>
+                    <small>{row.detail}</small>
+                  </div>
+                  <Link className="db-action" to="/jurnal-mengajar" state={{ isiJurnal: row.id }} aria-label={"Isi Jurnal: " + row.subject + ", " + row.detail}>
+                    Isi Jurnal
+                  </Link>
                 </div>
-                <Destination
-                  className="db-action"
-                  label={"Isi Jurnal: " + l.subject}
-                  description={`Pengisian jurnal mengajar untuk ${l.subject} (${l.time}).`}
-                >
-                  Isi Jurnal
-                </Destination>
-              </div>
-            ))
-          )}
+              ))
+            )
+          }
         </Panel>
-        <QuickQR scan />
+        <ScanCard />
       </div>
-      <Schedule state={state} kind="teacher" />
+      <Schedule
+        load={holiday ? { ...teaching, data: teaching.data?.filter(row => row.status === "Kegiatan") } : teaching}
+        title="Jadwal Mengajar Hari Ini"
+        empty={holiday ? "Tidak ada jadwal mengajar pada hari ini" : "Belum ada jadwal mengajar untuk Anda"}
+      />
     </>
   );
 }
 
-export function StudentDashboard({
-  state,
-  core,
-}: {
-  state: DashboardState;
-  core: boolean;
-}) {
+const LEAVE_STATUS = {
+  draft: { label: "Draft", tone: "amber" },
+  disetujui: { label: "Disetujui", tone: "green" },
+  ditolak: { label: "Ditolak", tone: "red" },
+} as const;
+const MONTH: [keyof MonthSummary, string][] = [["hadir", "Hadir"], ["sakit", "Sakit"], ["izin", "Izin"], ["alpha", "Alpha"]];
+
+export function StudentDashboard({ dashboard, core }: { dashboard: Dashboard; core: boolean }) {
+  const { activeLesson, classDay, leaves, month, klass, holiday } = dashboard;
   return (
     <>
-      {core &&
-        state.className &&
-        !state.holiday &&
-        !state.empty &&
-        state.mode !== "no-qr" &&
-        (state.loading ? (
-          <div className="db-card">
-            <Skeleton label="QR" />
-          </div>
-        ) : (
-          <QuickQR />
-        ))}
+      {core && <GenerateCard load={activeLesson} />}
       <div className="db-split">
-        <Schedule state={state} kind="student" />
-        <Panel
-          state={state}
-          id="requests"
-          title="Status Izin/Sakit Sekelas"
-          icon={FileText}
-        >
-          {!state.className ? (
-            <Empty icon={GraduationCap}>
-              Anda belum tergabung di kelas mana pun
-            </Empty>
-          ) : state.holiday || state.empty ? (
-            <Empty icon={FileText}>
-              Belum ada pengajuan izin/sakit hari ini
-            </Empty>
-          ) : (
-            requests.map(([name, type, status]) => (
-              <div className="db-line" key={name}>
-                <div>
-                  {name}
-                  <small>{type}</small>
+        <Schedule
+          load={holiday ? { ...classDay, data: classDay.data?.filter(row => row.status === "Kegiatan") } : classDay}
+          title="Jadwal Hari Ini"
+          className={klass.data?.name}
+          empty="Tidak ada jadwal pada hari ini"
+          more
+        />
+        <Panel load={leaves} title="Status Izin/Sakit Sekelas" icon={FilePlus2} skeletonRows={3}>
+          {(rows) =>
+            !rows ? (
+              <Empty icon={GraduationCap}>Anda belum tergabung di kelas manapun</Empty>
+            ) : !rows.length ? (
+              <Empty icon={FilePlus2}>Belum ada pengajuan izin/sakit hari ini</Empty>
+            ) : (
+              rows.map((row) => (
+                <div className="db-line" key={row.id}>
+                  <div>
+                    {row.name}
+                    <small>{row.type}</small>
+                  </div>
+                  <Badge tone={LEAVE_STATUS[row.status].tone}>{LEAVE_STATUS[row.status].label}</Badge>
                 </div>
-                <Badge tone={status === "Draft" ? "amber" : "green"}>
-                  {status}
-                </Badge>
-              </div>
-            ))
-          )}
+              ))
+            )
+          }
         </Panel>
       </div>
+      <Panel load={month} title="Absensi Bulan Ini" icon={ClipboardCheck} skeletonRows={1}>
+        {(total) => (
+          <dl className="db-month">
+            {MONTH.map(([key, label]) => (
+              <div key={key}><dt>{label}</dt><dd>{total[key]}</dd></div>
+            ))}
+          </dl>
+        )}
+      </Panel>
     </>
   );
 }
 
-export function HomeroomDashboard({ state }: { state: DashboardState }) {
-  if (!state.className)
+const ACTION = {
+  belum_diisi: { label: "Absen Sekarang", className: "db-action--dark" },
+  sebagian: { label: "Lanjutkan Absen", className: "" },
+  selesai: { label: "Lihat / Ubah", className: "db-action--soft" },
+};
+
+function EventItem({ event }: { event: MyActivity }) {
+  const action = ACTION[event.progress_status];
+  const done = event.progress_status === "selesai";
+  return (
+    <article className="db-event">
+      <div>
+        <strong>{event.name}</strong>
+        <small>
+          <Clock size={12} aria-hidden="true" /> {activityTime(event)} · {event.class_name}
+        </small>
+      </div>
+      <div className={done ? "db-progress is-done" : "db-progress"}>
+        <small>
+          {done && <Check size={12} aria-hidden="true" />}
+          {event.filled_count}/{event.total_students} {done ? "selesai" : "terisi"}
+        </small>
+        <progress value={event.filled_count} max={event.total_students || 1} aria-label={"Absensi " + event.name} />
+      </div>
+      <Link className={`db-action ${action.className}`.trim()} to={checklistPath(event.school_activity_id, event.class_id)} aria-label={`${action.label}: ${event.name}`}>
+        {action.label}
+      </Link>
+    </article>
+  );
+}
+
+const reviewRow = (row: LeaveItem, className?: string) => (
+  <div className="db-line" key={row.id}>
+    <div>
+      {row.name}
+      <small>{row.type} · {className}</small>
+    </div>
+    <Link className="db-action" to="/tinjau-izin" aria-label={"Tinjau pengajuan " + row.name}>Tinjau</Link>
+  </div>
+);
+
+export function HomeroomDashboard({ dashboard }: { dashboard: Dashboard }) {
+  const { klass, review, events, classDay, holiday, today } = dashboard;
+  if (klass.data && !klass.data.id)
     return (
       <section className="db-card">
         <Empty icon={GraduationCap}>
@@ -128,100 +157,42 @@ export function HomeroomDashboard({ state }: { state: DashboardState }) {
         </Empty>
       </section>
     );
-  const events = state.empty
-    ? []
-    : state.holiday
-      ? [
-          {
-            name: "Upacara Peringatan Hari Besar",
-            time: "07.00–08.00",
-            filled: 0,
-          },
-        ]
-      : activities;
-  const review = state.empty ? [] : requests.slice(0, 2);
+  const name = klass.data?.name;
+  const showEvents = events.data?.length !== 0;
   return (
     <>
-      <div className="db-split db-homeroom">
+      <div className={showEvents ? "db-split db-homeroom" : undefined}>
         <Panel
-          state={state}
-          id="review"
+          load={review}
           title="Perlu Ditinjau"
           icon={ClipboardCheck}
           tone="amber"
-          extra={
-            review.length > 0 && <Badge tone="amber">{review.length}</Badge>
+          extra={!!review.data?.length && <Badge tone="amber">{review.data.length}</Badge>}
+        >
+          {(rows) =>
+            rows?.length
+              ? rows.map((row) => reviewRow(row, name))
+              : <Empty icon={Check}>Tidak ada pengajuan yang perlu ditinjau</Empty>
           }
-        >
-          {review.length === 0 ? (
-            <Empty icon={Check}>Tidak ada pengajuan yang perlu ditinjau</Empty>
-          ) : (
-            review.map(([name, type]) => (
-              <div className="db-line" key={name}>
-                <div>
-                  {name}
-                  <small>
-                    {type} · {state.className}
-                  </small>
-                </div>
-                <Destination
-                  className="db-action"
-                  label={"Tinjau Izin: " + name}
-                  description={`Meninjau pengajuan ${type} dari ${name} (${state.className}).`}
-                >
-                  Tinjau
-                </Destination>
-              </div>
-            ))
-          )}
         </Panel>
-        <Panel
-          state={state}
-          id="events"
-          title="Kegiatan Sekolah"
-          icon={Flag}
-          tone="blue"
-          extra={<small className="db-end">{state.date}</small>}
-        >
-          {!events.length ? (
-            <Empty icon={Flag}>Tidak ada kegiatan sekolah hari ini</Empty>
-          ) : (
-            events.map((e) => (
-              <article className="db-event" key={e.name}>
-                <div>
-                  <strong>{e.name}</strong>
-                  <small>
-                    <Clock size={13} /> {e.time} · {state.className}
-                  </small>
-                </div>
-                <div>
-                  <small>
-                    {e.filled}/30 {e.filled === 30 ? "selesai" : "terisi"}
-                  </small>
-                  <progress
-                    value={e.filled}
-                    max={30}
-                    aria-label={"Absensi " + e.name}
-                  />
-                </div>
-                <Destination
-                  className="db-action"
-                  to="/kegiatan-sekolah"
-                  label={e.name}
-                  description={`Absensi kegiatan ${e.name} untuk kelas ${state.className} (${e.time}).`}
-                >
-                  {e.filled === 30
-                    ? "Lihat / Ubah"
-                    : e.filled
-                      ? "Lanjutkan Absen"
-                      : "Absen Sekarang"}
-                </Destination>
-              </article>
-            ))
-          )}
-        </Panel>
+        {showEvents && (
+          <Panel
+            load={events}
+            title="Kegiatan Sekolah"
+            icon={Flag}
+            tone="blue"
+            extra={<small className="db-end">{formatDayDate(today)}</small>}
+          >
+            {(rows) => rows?.map((event) => <EventItem key={`${event.school_activity_id}/${event.class_id}`} event={event} />)}
+          </Panel>
+        )}
       </div>
-      <Schedule state={state} kind="homeroom" />
+      <Schedule
+        load={holiday ? { ...classDay, data: classDay.data && [] } : classDay}
+        title={"Jadwal Kelas Hari Ini" + (name ? " — " + name : "")}
+        empty="Tidak ada jadwal pada hari ini"
+        more
+      />
     </>
   );
 }

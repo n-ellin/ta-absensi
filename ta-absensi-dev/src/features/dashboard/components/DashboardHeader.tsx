@@ -1,41 +1,32 @@
-import { CalendarDays } from "lucide-react";
-import { ROLE_LABEL } from "@/core/dummy/session";
-import type { useDashboard } from "../hooks/useDashboard";
+import { CalendarX } from "lucide-react";
+import { roleLabels } from "../data";
+import type { Dashboard } from "../hooks/useDashboard";
 import { Badge } from "./Widgets";
 
-const roleLabels = { ...ROLE_LABEL, guru_mapel: "Guru Mapel" };
-export function DashboardHeader({
-  dashboard,
-}: {
-  dashboard: ReturnType<typeof useDashboard>;
-}) {
-  const { roles, card, year, greeting, name } = dashboard;
+export function DashboardHeader({ dashboard }: { dashboard: Dashboard }) {
+  const { roles, holiday, date, greeting, name, klass } = dashboard;
   return (
     <>
-      {card.holiday && (
+      {holiday && (
         <div className="db-holiday db-blue">
-          <CalendarDays size={18} aria-hidden="true" />
-          Hari libur: Libur Semester Ganjil
+          <CalendarX size={18} aria-hidden="true" />
+          Hari Libur: {holiday}
         </div>
       )}
       <header className="db-welcome">
-        <div className="db-welcome-main">
+        <div>
           <h1>
             Selamat {greeting}, {name}
           </h1>
           <div className="db-meta">
-            <span>{card.date}</span>
+            <span>{date}</span>
             {roles.map((r) => (
-              <Badge key={r}>{roleLabels[r]}</Badge>
+              <Badge key={r} className={"db-role-" + r}>{roleLabels[r]}</Badge>
             ))}
-            {card.className && <Badge>{card.className}</Badge>}
+            {klass.data?.name && roles.some((r) => r === "wali_kelas" || r.startsWith("siswa")) && <Badge className="db-class">{klass.data.name}</Badge>}
           </div>
         </div>
-        {year && (
-          <div className="db-year">
-            TA {year.nama} · {year.semester}
-          </div>
-        )}
+        {klass.data?.year && <div className="db-year db-desktop">{klass.data.year}</div>}
       </header>
     </>
   );

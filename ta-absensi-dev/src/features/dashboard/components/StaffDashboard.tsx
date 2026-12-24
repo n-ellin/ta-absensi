@@ -1,109 +1,91 @@
-import { Button } from "@/components/ui/Button";
 import { CalendarCheck, Clock, RotateCw, TriangleAlert } from "lucide-react";
+import type { CSSProperties } from "react";
+import { Button } from "@/components/ui/Button";
 import { staffLinks } from "../data";
-import type { DashboardState, StaffRole, CardKey, Tone } from "../types";
-import { Badge, SymbolBox, Shortcuts, More, Skeleton } from "./Widgets";
+import type { Load, StaffRole, Summary } from "../types";
+import { Badge, More, Shortcuts, SymbolBox } from "./Widgets";
 
+// `state` membuat halaman tujuan terbuka pada data hari ini, sama dengan angka di kartu.
 const metrics = [
   {
-    id: "students",
-    title: "Siswa Alpa Hari Ini",
+    id: "alpha_students_today",
+    title: "Siswa Alpha Hari Ini",
     icon: TriangleAlert,
-    value: 7,
     tone: "red",
     status: "Perlu tinjauan",
     label: "Lihat absensi siswa",
+    to: "/absensi-siswa",
+    state: { status: "alpha" },
   },
   {
-    id: "teachers",
+    id: "unconfirmed_teachers_today",
     title: "Guru Belum Konfirmasi Kehadiran",
     icon: Clock,
-    value: 3,
     tone: "amber",
     status: "Menunggu",
     label: "Lihat kehadiran guru",
     to: "/kehadiran-guru",
+    state: { today: true },
   },
   {
-    id: "activities",
+    id: "school_activities_today",
     title: "Kegiatan Sekolah Hari Ini",
     icon: CalendarCheck,
-    value: 2,
     tone: "green",
     status: "Terjadwal",
     label: "Lihat kegiatan",
+    to: "/kegiatan-sekolah",
+    state: { today: true },
   },
-] satisfies {
-  id: CardKey;
-  title: string;
-  icon: typeof Clock;
-  value: number;
-  tone: Tone;
-  status: string;
-  label: string;
-  to?: string;
-}[];
+] as const;
 
-export function StaffDashboard({
-  role,
-  state,
-}: {
-  role: StaffRole;
-  state: DashboardState;
-}) {
-  const cards = metrics.filter(
-    (m) => role !== "waka_kesiswaan" || m.id !== "teachers",
+function Metric({ metric, load, index }: { metric: (typeof metrics)[number]; load: Load<Summary>; index: number }) {
+  const value = load.data?.staff_summary?.[metric.id];
+  const failed = load.error || (load.data && value === undefined);
+  return (
+    <section className="db-card db-metric" style={{ "--stagger-index": index } as CSSProperties}>
+      <header>
+        <h3>{metric.title}</h3>
+        <SymbolBox icon={metric.icon} tone={metric.tone} />
+      </header>
+      {failed ? (
+        <div role="alert">
+          <div className="db-value db-value--failed">
+            <strong>–</strong>
+            <TriangleAlert size={20} aria-label="Gagal memuat" />
+          </div>
+          <Button variant="custom" type="button" className="db-retry" onClick={load.retry}>
+            <RotateCw size={14} aria-hidden="true" /> Muat ulang
+          </Button>
+        </div>
+      ) : value === undefined ? (
+        <div className="db-metric-skeleton" role="status">
+          <span className="visually-hidden">Memuat {metric.title}</span>
+          <i />
+          <i />
+        </div>
+      ) : (
+        <>
+          <div className="db-value">
+            <strong>{value}</strong>
+            <Badge tone={value ? metric.tone : "green"}>{value ? metric.status : "Aman"}</Badge>
+          </div>
+          <More to={metric.to} state={metric.state}>{metric.label}</More>
+        </>
+      )}
+    </section>
   );
+}
+
+export function StaffDashboard({ role, summary }: { role: StaffRole; summary: Load<Summary> }) {
   return (
     <>
       <div className="db-metrics">
-        {cards.map((m) => {
-          const value =
-            state.empty || state.mode === "zero"
-              ? 0
-              : state.holiday
-                ? Number(m.id === "activities")
-                : m.value;
-          const failed = state.failed(m.id);
-          return (
-            <section className="db-card db-metric" key={m.id}>
-              {state.loading ? (
-                <Skeleton label={m.title} />
-              ) : (
-                <>
-                  <header>
-                    {m.title}
-                    <SymbolBox icon={m.icon} tone={m.tone} />
-                  </header>
-                  <div className="db-value">
-                    <strong>{failed ? "–" : value}</strong>
-                    {failed ? (
-                      <Badge tone="red">Gagal memuat</Badge>
-                    ) : (
-                      <Badge tone={value ? m.tone : "green"}>
-                        {value ? m.status : "Aman"}
-                      </Badge>
-                    )}
-                  </div>
-                  {failed ? (
-                    <Button variant="custom"
-                      className="db-more"
-                      onClick={() => state.retry(m.id)}
-                    >
-                      <RotateCw size={14} /> Muat ulang
-                    </Button>
-                  ) : (
-                    <More to={m.to} description={`Membuka ringkasan dan data ${m.title.toLowerCase()}.`}>
-                      {m.label}
-                    </More>
-                  )}
-                </>
-              )}
-            </section>
-          );
-        })}
+        {metrics
+          .filter((m) => role !== "waka_kesiswaan" || m.id !== "unconfirmed_teachers_today")
+          .map((m, index) => <Metric key={m.id} metric={m} load={summary} index={index} />)}
       </div>
-      <Shortcuts items={staffLinks[role]} staff />
+      <Shortcuts title="Menu akses cepat" items={staffLinks[role]} />
     </>
   );
 }

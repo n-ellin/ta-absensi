@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import {
   EMPTY_ACTIVITY_FILTERS,
   type SchoolActivityDraft,
@@ -12,13 +13,15 @@ import {
   fetchSchoolActivities,
   updateSchoolActivity,
 } from "../services/activityService";
+import { todayIso } from "../utils/date";
 import { getErrorMessage } from "../utils/error";
 import { useLoadOptions } from "./useLoadOptions";
 
 const fetchClassNames = async () => (await fetchActivityClassOptions()).map((c) => c.label);
 
 export function useSchoolActivities() {
-  const [filters, setFilters] = useState<SchoolActivityFilters>(EMPTY_ACTIVITY_FILTERS);
+  const fromToday = useLocation().state?.today ? todayIso() : "";
+  const [filters, setFilters] = useState<SchoolActivityFilters>({ ...EMPTY_ACTIVITY_FILTERS, startDate: fromToday, endDate: fromToday });
   const [items, setItems] = useState<SchoolActivityItem[]>([]);
   const [classes, setClasses] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
