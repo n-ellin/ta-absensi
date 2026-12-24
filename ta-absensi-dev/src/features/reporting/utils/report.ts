@@ -50,3 +50,7 @@ export function detailCards(scope: ReportScope, data?: Summary): Card[] {
     { id: "class_activities", title: "Absensi Kegiatan", empty: activity.total_activities ? undefined : "Belum ada kegiatan sekolah pada rentang ini", ...attendance(activity), note: `${activity.total_activities} kegiatan sekolah` },
   ];
 }
+
+/** State navigasi ke halaman rekap yang menampilkan banner tautan kedaluwarsa. */
+export const LINK_EXPIRED = { linkKedaluwarsa: true };
+export const LINK_EXPIRED_TEXT = "Link unduh sudah kedaluwarsa, silakan export ulang";

@@ -20,6 +20,8 @@ export interface NotificationItem {
   read: boolean;
   /** Halaman tujuan; kosong untuk jenis yang belum dikenal. */
   path?: string;
+  /** Data yang langsung dibuka di halaman tujuan (state navigasi). */
+  state?: object;
   /** File export yang diunduh saat notifikasi dibuka. */
   jobId?: number;
   expired?: boolean;

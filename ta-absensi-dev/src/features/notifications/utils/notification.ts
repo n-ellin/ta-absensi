@@ -7,8 +7,8 @@ const PATHS: Record<NotificationKind, string> = {
   alpha: "/peringatan-alpha",
   activity: "/jadwal-kelas",
   cancelled: "/jadwal-kelas",
-  approved: "/izin-sakit",
-  rejected: "/izin-sakit",
+  approved: "/leave-requests/status",
+  rejected: "/leave-requests/status",
   joined: "/kelas",
   appointed: "/kelas",
   revoked: "/kelas",
@@ -22,7 +22,7 @@ export function destination(kind: NotificationKind, exportScope?: string) {
 }
 
 export function canOpen(path: string, roles: string[]) {
-  const item = NAVIGATION_GROUPS.flatMap((group) => group.items).find((entry) => entry.path === path);
+  const item = NAVIGATION_GROUPS.flatMap((group) => group.items).find((entry) => entry.path === path || entry.activePaths?.includes(path));
   return !!item && hasAnyRole(roles, item.roles);
 }
 

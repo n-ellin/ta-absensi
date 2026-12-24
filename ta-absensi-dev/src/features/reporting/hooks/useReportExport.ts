@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { isAxiosError } from "axios";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useToast } from "@/components/ui/Toast";
 import { needsWebOnlyNotice } from "@/features/auth/utils/deviceInfo";
 import { sampleRows, TABLES, type ExportJob, type ReportScope, type ReportTableKind } from "../reportData";
 import { reportService, type ExportResult } from "../services/reportService";
 import { csv } from "../shared";
+import { LINK_EXPIRED_TEXT } from "../utils/report";
 import type { Report } from "./useReport";
 
 const RESULT: Record<ExportResult, { text: string; variant: "success" | "info" | "warning" }> = {
@@ -27,6 +29,9 @@ interface Notice {
 /** Tombol export dan panel Riwayat Export. */
 export function useReportExport({ scope, demo, valid, query, tabs, askPeriod }: Report) {
   const toast = useToast((s) => s.show);
+  const navigate = useNavigate();
+  const { pathname, state } = useLocation();
+  const linkExpired = !!state?.linkKedaluwarsa;
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
   const [jobs, setJobs] = useState<ExportJob[]>();
@@ -51,17 +56,24 @@ export function useReportExport({ scope, demo, valid, query, tabs, askPeriod }: 
     return () => clearInterval(timer);
   }, [running, refresh]);
 
+  // Pengguna yang sudah pindah halaman selama export tidak ditarik kembali.
+  const dismissExpired = () => {
+    if (linkExpired && window.location.pathname === pathname) void navigate(pathname, { replace: true, state: null });
+  };
+
   const start = async () => {
     if (!valid) return askPeriod();
     if (demo) {
       const kinds: ReportTableKind[] = scope === "all" ? tabs.map((t) => t.id) : scope === "self" ? ["taught_classes", "my_journals"] : ["class_students", "class_activities"];
       csv(kinds.flatMap((kind) => [TABLES[kind].heads, ...sampleRows(kind).rows]), "Rekap");
+      dismissExpired();
       return toast(RESULT.downloaded.text, "success");
     }
     setBusy(true);
     try {
-      const { text, variant } = RESULT[await reportService.export(scope, query)];
-      toast(text, variant);
+      const result = await reportService.export(scope, query);
+      if (result !== "empty") dismissExpired();
+      toast(RESULT[result].text, RESULT[result].variant);
     } catch {
       toast(FAILED, "danger");
     } finally {
@@ -77,10 +89,11 @@ export function useReportExport({ scope, demo, valid, query, tabs, askPeriod }: 
     setNotice(undefined);
     try {
       const result = await action();
+      if (!downloading && result !== "empty") dismissExpired();
       setNotice(downloading && result === "queued" ? { text: "Sedang diproses, coba lagi nanti", variant: "info" } : RESULT[result]);
     } catch (error) {
       const status = isAxiosError(error) ? error.response?.status : undefined;
-      if (downloading && status === 410) setNotice({ text: "Link unduh sudah kedaluwarsa, silakan export ulang", variant: "warning", retry: job });
+      if (downloading && status === 410) setNotice({ text: LINK_EXPIRED_TEXT, variant: "warning", retry: job });
       else if (downloading && status === 403) setNotice({ text: "Anda tidak memiliki akses untuk mengunduh file ini", variant: "danger" });
       else setNotice({ text: downloading ? "File belum berhasil diunduh. Periksa koneksi, lalu coba lagi." : FAILED, variant: "danger" });
     } finally {
@@ -90,7 +103,7 @@ export function useReportExport({ scope, demo, valid, query, tabs, askPeriod }: 
   };
 
   return {
-    busy, start,
+    busy, start, linkExpired, dismissExpired,
     history: {
       open, jobs, failed, notice, busy, onPhone, refresh,
       show: () => { setNotice(undefined); setOpen(true); void refresh(); },

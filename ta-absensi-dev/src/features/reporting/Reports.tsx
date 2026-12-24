@@ -1,4 +1,5 @@
-import { Download, History } from "lucide-react";
+import { Download, History, TriangleAlert } from "lucide-react";
+import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { StateBox } from "@/components/ui/StateBox";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -8,7 +9,7 @@ import { DetailCard, ReportMetrics } from "./components/ReportSummary";
 import { ReportTable } from "./components/ReportTable";
 import { useReport } from "./hooks/useReport";
 import { useReportExport } from "./hooks/useReportExport";
-import { detailCards } from "./utils/report";
+import { detailCards, LINK_EXPIRED_TEXT } from "./utils/report";
 import "./report.css";
 
 const TEXT = {
@@ -19,7 +20,7 @@ const TEXT = {
 
 export default function Reports() {
   const report = useReport();
-  const { busy, start, history } = useReportExport(report);
+  const { busy, start, linkExpired, dismissExpired, history } = useReportExport(report);
   const { scope, seesAll, tab, tabs, valid, missing, periodError, myClass, summary, detail } = report;
   const phone = useMediaQuery("(max-width: 767.98px)") && scope !== "all";
   const homeroom = myClass.data?.value;
@@ -55,6 +56,10 @@ export default function Reports() {
         </div>
         {!phone && actions}
       </header>
+
+      {linkExpired && (
+        <Alert variant="warning" icon={<TriangleAlert size={18} aria-hidden="true" />} action={{ label: "Tutup", onClick: dismissExpired }}>{LINK_EXPIRED_TEXT}</Alert>
+      )}
 
       {unassigned ? (
         <div className="panel"><StateBox kind="empty" text="Anda belum ditugaskan sebagai Wali Kelas pada kelas aktif saat ini. Hubungi Admin untuk penetapan kelas." /></div>

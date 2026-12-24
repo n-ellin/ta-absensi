@@ -4,12 +4,12 @@ import { isAxiosError } from "axios";
 import { useToast } from "@/components/ui/Toast";
 import { useSessionRoles } from "@/core/dummy/session";
 import { useAuth } from "@/features/auth/hooks/useAuth";
+import { LINK_EXPIRED, LINK_EXPIRED_TEXT } from "@/features/reporting/utils/report";
 import { downloadExport, fetchNotifications, fetchUnreadCount, markRead, sampleFeed } from "../services/notificationService";
 import type { NotificationItem } from "../types/notification";
 import { canOpen } from "../utils/notification";
 
 const PREVIEW_SIZE = 4;
-const EXPIRED = "Link unduh sudah kedaluwarsa, silakan export ulang";
 
 interface Feed { items: NotificationItem[]; unread: number; status: "loading" | "ready" | "error" }
 const EMPTY: Feed = { items: [], unread: 0, status: "loading" };
@@ -73,13 +73,15 @@ export function useNotificationFeed() {
     }
   }
 
-  async function download(jobId: number) {
+  async function download(jobId: number, path: string) {
     try {
       if (await downloadExport(jobId)) toast("Rekap berhasil diunduh", "success");
       else toast("Sedang diproses, coba lagi nanti", "info");
     } catch (error) {
       const code = isAxiosError(error) ? error.response?.status : undefined;
-      if (code === 410) toast(EXPIRED, "warning");
+      // Pengguna yang sudah pindah halaman tidak ditarik kembali ke halaman rekap.
+      if (code === 410 && window.location.pathname === path) await navigate(path, { replace: true, state: LINK_EXPIRED });
+      else if (code === 410) toast(LINK_EXPIRED_TEXT, "warning");
       else if (code === 403) toast("Anda tidak memiliki akses untuk mengunduh file ini", "danger");
       else if (code === 404) toast("File export sudah tidak ada, silakan export ulang", "warning");
       else toast("File belum berhasil diunduh. Periksa koneksi, lalu coba lagi.", "danger");
@@ -90,9 +92,8 @@ export function useNotificationFeed() {
     void read(item);
     if (!item.path) return;
     if (!canOpen(item.path, roles)) return toast("Halaman tujuan tidak tersedia untuk akun atau perangkat Anda", "warning");
-    await navigate(item.path);
-    if (item.expired) toast(EXPIRED, "warning");
-    else if (item.jobId) await download(item.jobId);
+    await navigate(item.path, { state: item.expired ? LINK_EXPIRED : item.state });
+    if (item.jobId && !item.expired) await download(item.jobId, item.path);
   }
 
   const visibleStatus = scenario === "loading" || scenario === "error" ? scenario : status;

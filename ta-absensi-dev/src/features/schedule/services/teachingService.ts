@@ -112,6 +112,7 @@ export async function fetchTeachingWeek(startIso: string): Promise<TeachingWeek>
         ? {
             kind: "kegiatan",
             scheduleId: String(row.id),
+            activityId: row.school_activity_id ?? undefined,
             subject: row.activity_name ?? row.school_activity?.name ?? "Kegiatan",
           }
         : {

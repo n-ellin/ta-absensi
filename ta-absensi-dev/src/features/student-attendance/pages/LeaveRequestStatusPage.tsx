@@ -1,22 +1,17 @@
-import { FileText, History } from 'lucide-react';
+import { History } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Alert } from '@/components/ui/Alert';
 import { Pagination } from '@/components/ui/Pagination';
 import { StateBox } from '@/components/ui/StateBox';
+import { LeaveRequestCard } from '../components/LeaveRequestCard';
 import { SectionCard } from '../components/SectionCard';
 import { LeaveStatusBadge } from '../components/StatusBadge';
 import { useMyLeaveRequests } from '../hooks/useMyLeaveRequests';
-import type { LeaveRequestStatus } from '../interface';
-import { fileUrl, formatDateId, formatShortDate, LEAVE_TYPE_LABEL, minutesUntilLeaveDeadline } from '../utils';
-
-const RESULT: Record<LeaveRequestStatus, { variant: 'warning' | 'success' | 'danger'; text: string }> = {
-  draft: { variant: 'warning', text: 'Menunggu ditinjau Wali Kelas.' },
-  disetujui: { variant: 'success', text: 'Absensi Anda pada jadwal pelajaran (dan kegiatan sekolah bila ada) hari ini sudah tercatat sesuai pengajuan.' },
-  ditolak: { variant: 'danger', text: 'Pengajuan ditolak. Jam pelajaran hari ini yang belum tercatat Hadir ditandai Alpha.' },
-};
+import { useOpenedLeaveRequest } from '../hooks/useOpenedLeaveRequest';
+import { fileUrl, formatShortDate, LEAVE_TYPE_LABEL } from '../utils';
 
 export default function LeaveRequestStatusPage() {
   const { setFilter, data, items, today, loading, error, reload } = useMyLeaveRequests();
+  const { opened, close } = useOpenedLeaveRequest();
 
   return (
     <div className="d-flex flex-column gap-[20px]">
@@ -34,21 +29,8 @@ export default function LeaveRequestStatusPage() {
         <StateBox kind="loading" />
       ) : (
         <>
-          {today && (
-            <SectionCard icon={<FileText size={18} />} title={`${LEAVE_TYPE_LABEL[today.type]}, ${formatDateId(today.date)}`} aside={<LeaveStatusBadge status={today.status} />}>
-              <Alert variant={RESULT[today.status].variant}>{RESULT[today.status].text}</Alert>
-              <p className="small my-3">Keterangan: {today.reason || '-'}</p>
-              <div className="d-flex flex-wrap align-items-center gap-3">
-                {today.evidence_file_url && <a className="small" href={fileUrl(today.evidence_file_url)} target="_blank" rel="noreferrer">Lihat bukti</a>}
-                {today.status === 'ditolak' && minutesUntilLeaveDeadline() > 0 && (
-                  <>
-                    <Link to="/leave-requests/new" className="btn btn-dark">Ajukan Ulang</Link>
-                    <span className="small text-secondary">Dapat diajukan ulang sebelum pukul 09.00</span>
-                  </>
-                )}
-              </div>
-            </SectionCard>
-          )}
+          {opened && opened.id !== today?.id && <LeaveRequestCard item={opened} onClose={close} />}
+          {today && <LeaveRequestCard item={today} isToday />}
 
           <SectionCard icon={<History size={18} />} title="Riwayat pengajuan">
             {items.length === 0 ? (

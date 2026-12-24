@@ -228,6 +228,7 @@ export type TeachingCellKind = "kosong" | "pelajaran" | "kegiatan" | "libur";
 export interface TeachingCell {
   kind: TeachingCellKind;
   scheduleId?: string;
+  activityId?: number;
   /** Nama mata pelajaran / nama kegiatan ("Class Meeting"). */
   subject?: string;
   className?: string;

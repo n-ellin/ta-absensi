@@ -15,10 +15,28 @@ const kinds: Record<string, NotificationKind> = {
 
 export interface NotificationQuery { page: number; perPage: number; unreadOnly?: boolean }
 
+interface Metadata {
+  job_id?: number; scope?: string; schedule_id?: number;
+  school_activity_id?: number; leave_request_id?: number; date?: string;
+}
+
+/** Pengingat jurnal tidak membawa tanggal, tetapi server hanya mengirimnya pada hari jadwal itu (WIB). */
+const jakartaDate = (iso: string) => new Date(iso).toLocaleDateString("sv-SE", { timeZone: "Asia/Jakarta" });
+
+/** State navigasi untuk membuka satu data; kosong kalau notifikasinya tidak membawa nomor data. */
+function detailState(kind: NotificationKind | undefined, data: Metadata, createdAt: string) {
+  if (kind === "journal" && data.schedule_id)
+    return { isiJurnal: String(data.schedule_id), tanggal: jakartaDate(createdAt) };
+  if ((kind === "activity" || kind === "cancelled") && data.school_activity_id && data.date)
+    return { kegiatan: { id: data.school_activity_id, date: data.date, cancelled: kind === "cancelled" } };
+  if ((kind === "approved" || kind === "rejected") && data.leave_request_id && data.date)
+    return { pengajuan: { id: data.leave_request_id, date: data.date } };
+}
+
 interface FeedPage {
   items: {
     id: string; title: string; message: string; type: string; is_read: boolean; created_at: string;
-    metadata?: { job_id?: number; scope?: string } | null;
+    metadata?: Metadata | null;
   }[];
   pagination: { total: number; per_page: number };
 }
@@ -35,6 +53,7 @@ export async function fetchNotifications({ page, perPage, unreadOnly }: Notifica
         id: row.id, title: row.title, message: row.message, kind: kind ?? "activity", read: row.is_read,
         time: relativeTime((Date.now() - Date.parse(row.created_at)) / 60_000),
         path: kind && destination(kind, row.metadata?.scope),
+        state: detailState(kind, row.metadata ?? {}, row.created_at),
         jobId: kind === "exportReady" ? row.metadata?.job_id : undefined,
       };
     }),

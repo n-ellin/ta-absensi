@@ -187,6 +187,7 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
         id: "izin-sakit",
         label: "Izin & Sakit",
         path: "/izin-sakit",
+        activePaths: ["/leave-requests/status"],
         icon: FilePlus2,
         roles: [ROLES.SISWA_INTI, ROLES.SISWA],
       },

@@ -90,7 +90,7 @@ export default function Journals() {
       )}
 
       {selected?.editing && (
-        <JournalFormModal entry={selected.entry} admin={admin} onClose={journals.close} onReload={journals.reload} />
+        <JournalFormModal key={selected.entry.schedule_id} entry={selected.entry} admin={admin} onClose={journals.close} onReload={journals.reload} />
       )}
       {selected && !selected.editing && (
         <JournalDetailModal entry={selected.entry} today={today} teacher={teacher} busy={rekap.busy} onDownload={() => void rekap.downloadPdf(selected.entry)} onClose={journals.close} />

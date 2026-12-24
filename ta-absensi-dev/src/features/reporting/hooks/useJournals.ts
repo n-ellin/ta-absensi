@@ -72,27 +72,28 @@ export function useJournals() {
   );
   const { data, error, retry } = useData(load, valid);
 
-  // "Isi Jurnal" di Jadwal Mengajar: buka form jadwal hari ini itu, walau tidak ada di halaman tabel yang tampil.
+  // "Isi Jurnal" di Jadwal Mengajar dan notifikasi jurnal: buka jadwal itu, walau tidak ada di halaman tabel yang tampil.
   const scheduleId: string | undefined = teacher ? from?.isiJurnal : undefined;
+  const scheduleDate: string = from?.tanggal ?? today;
   useEffect(() => {
     if (!scheduleId) return;
     const controller = new AbortController();
     journalService
-      .list({ date_from: today, date_to: today, limit: 100 }, controller.signal)
+      .list({ date_from: scheduleDate, date_to: scheduleDate, limit: 100 }, controller.signal)
       .then(({ items }) => {
         const entry = items.find((r) => String(r.schedule_id) === scheduleId);
-        if (entry) setSelected({ entry, editing: !entry.is_read_only });
-        else toast("Jadwal ini tidak ada di daftar jurnal hari ini", "danger");
+        if (entry) setSelected({ entry, editing: !entry.is_read_only && entry.date === today });
+        else toast("Jadwal ini sudah tidak ada di daftar jurnal Anda", "danger");
       })
       .catch(() => {
-        if (!controller.signal.aborted) toast("Form jurnal belum bisa dibuka. Pilih jadwalnya dari daftar di halaman ini.", "danger");
+        if (!controller.signal.aborted) toast("Jurnal belum bisa dibuka. Pilih jadwalnya dari daftar di halaman ini.", "danger");
       })
       .finally(() => {
         // Dihapus dari riwayat supaya form tidak terbuka lagi saat halaman dimuat ulang.
         if (!controller.signal.aborted) navigate(path, { replace: true, state: null });
       });
     return () => controller.abort();
-  }, [scheduleId, today, path, navigate, toast]);
+  }, [scheduleId, scheduleDate, today, path, navigate, toast]);
 
   const applyFilter = (next: typeof draft) => { setRangeValue(next.range); setFilters(next.filters); setPage(1); };
   const hasStatus = (r: Entry) => !filters.status || String(!!r.journal) === filters.status;

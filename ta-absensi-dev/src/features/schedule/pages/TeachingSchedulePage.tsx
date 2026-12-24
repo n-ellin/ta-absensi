@@ -1,15 +1,11 @@
 import { Button } from "@/components/ui/Button";
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
-import { useNavigate } from "react-router-dom";
+import type { CSSProperties } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { TeachingDayList } from "../components/grid/TeachingDayList";
 import { TeachingGrid } from "../components/grid/TeachingGrid";
-import type { TeachingWeek } from "../interface/schedule";
-import {
-  fetchTeachingWeek,
-} from "../services/teachingService";
-import { addDaysIso, formatFullDate, INITIAL_DATE, mondayOfIso } from "../utils/date";
+import { useTeachingSchedule } from "../hooks/useTeachingSchedule";
+import { formatFullDate } from "../utils/date";
 
 const OUTLINE_BTN = "btn h-10 gap-2 d-inline-flex align-items-center bg-white";
 const OUTLINE_BTN_STYLE: CSSProperties = {
@@ -59,46 +55,8 @@ const viewBtn = (active: boolean) => ({
   } as CSSProperties,
 });
 
-type TeachingView = "harian" | "mingguan";
-
 export default function TeachingSchedulePage({ kelas = false }: { kelas?: boolean }) {
-  const navigate = useNavigate();
-  const [cursorDate, setCursorDate] = useState(INITIAL_DATE);
-  const [view, setView] = useState<TeachingView>("mingguan");
-  const [week, setWeek] = useState<TeachingWeek | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const weekStart = useMemo(() => mondayOfIso(cursorDate), [cursorDate]);
-
-  const load = useCallback(async () => {
-    setError(null);
-    setLoading(true);
-    try {
-      const data = await fetchTeachingWeek(weekStart);
-      setWeek(data);
-    } catch {
-      setError("Gagal memuat jadwal. Coba lagi.");
-    } finally {
-      setLoading(false);
-    }
-  }, [weekStart]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  const shiftDays = (days: number) => {
-    setCursorDate(addDaysIso(cursorDate, days));
-  };
-
-  const goAnchor = () => {
-    setCursorDate(INITIAL_DATE);
-  };
-
-  const holiday = week?.days.find((day) => day.date === cursorDate)?.holiday;
-
-  const openJurnal = (scheduleId?: string) => navigate("/jurnal-mengajar", { state: { isiJurnal: scheduleId } });
+  const { cursorDate, view, setView, week, loading, error, load, shiftDays, goAnchor, holiday, openJurnal, notice, closeNotice } = useTeachingSchedule();
 
   return (
     <div className="container-fluid px-0 d-flex flex-column gap-3 gap-md-4">
@@ -194,6 +152,12 @@ export default function TeachingSchedulePage({ kelas = false }: { kelas?: boolea
           Hari Ini
         </Button>
       </div>
+
+      {notice && (
+        <Alert variant={notice.variant} icon={<CalendarDays size={18} aria-hidden="true" />} action={{ label: "Tutup", onClick: closeNotice }}>
+          {notice.text}
+        </Alert>
+      )}
 
       {error && (
         <Alert
