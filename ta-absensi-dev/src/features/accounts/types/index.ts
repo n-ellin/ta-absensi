@@ -14,6 +14,7 @@ export type Account = {
   roles: Role[];
   active: boolean;
   archived?: boolean;
+  archivedAt?: string;
   reason?: string;
   since?: string;
   nisn?: string;

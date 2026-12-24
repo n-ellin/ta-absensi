@@ -22,6 +22,7 @@ type UserApiItem = {
   inactive_reason?: string;
   deactivation_reason?: string;
   deactivated_at?: string;
+  archived_at?: string | null;
   created_at?: string;
   updated_at?: string;
   nisn?: string;
@@ -50,6 +51,9 @@ function extractRoles(u: UserApiItem): Role[] {
   return [];
 }
 
+const longDate = (value?: string | null) =>
+  value ? new Date(value).toLocaleDateString("id-ID", { dateStyle: "long" }) : undefined;
+
 function mapUser(u: UserApiItem): Account {
   return {
     id: String(u.id),
@@ -59,11 +63,8 @@ function mapUser(u: UserApiItem): Account {
     active: u.is_active ?? u.active ?? true,
     archived: u.is_archived ?? u.archived ?? false,
     reason: u.deactivation_reason ?? u.inactive_reason,
-    since: u.deactivated_at
-      ? new Date(u.deactivated_at).toLocaleDateString("id-ID", {
-          dateStyle: "long",
-        })
-      : undefined,
+    since: longDate(u.deactivated_at),
+    archivedAt: longDate(u.archived_at),
     nisn: u.nisn,
     history: u.has_history,
     scheduled: u.scheduled_count,

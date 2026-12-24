@@ -79,6 +79,7 @@ const samples: Account[] = [
     nisn: "0051234504",
     active: false,
     archived: true,
+    archivedAt: "31 Juli 2026",
     reason: "Lulus",
     since: "30 Juni 2026",
     history: true,

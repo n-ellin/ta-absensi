@@ -115,8 +115,8 @@ export function AccountDetail() {
         {a.archived && (
           <small className="ac-note">
             <History size={14} />
-            Diarsipkan otomatis pada 31 Juli 2026 karena sudah 1 bulan nonaktif
-            sejak lulus
+            Diarsipkan otomatis{a.archivedAt ? ` pada ${a.archivedAt}` : ""} karena
+            sudah 1 bulan nonaktif sejak lulus
           </small>
         )}
         <div className="ac-columns">
