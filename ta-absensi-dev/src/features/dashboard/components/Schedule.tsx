@@ -9,12 +9,15 @@ export function Schedule({
   className,
   empty,
   more = false,
+  max,
 }: {
   load: Load<Lesson[] | null>;
   title: string;
   className?: string;
   empty: string;
   more?: boolean;
+  /** Hanya tampilkan sekian baris pertama. */
+  max?: number;
 }) {
   return (
     <Panel
@@ -31,7 +34,7 @@ export function Schedule({
           <Empty icon={CalendarX}>{empty}</Empty>
         ) : (
           <>
-            {rows.map((row) => (
+            {rows.slice(0, max).map((row) => (
               <div key={row.id} className="db-line db-lesson">
                 <strong>{row.time}</strong>
                 <div>

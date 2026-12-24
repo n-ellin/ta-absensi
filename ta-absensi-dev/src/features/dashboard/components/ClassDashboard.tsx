@@ -71,6 +71,7 @@ export function StudentDashboard({ dashboard, core }: { dashboard: Dashboard; co
           className={klass.data?.name}
           empty="Tidak ada jadwal pada hari ini"
           more
+          max={4}
         />
         <Panel load={leaves} title="Status Izin/Sakit Sekelas" icon={FilePlus2} skeletonRows={3}>
           {(rows) =>
