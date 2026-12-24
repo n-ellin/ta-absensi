@@ -128,10 +128,14 @@ export const accountService = {
     id: string,
     payload: { name?: string; email?: string; updated_at?: string },
   ): Promise<Account> {
-    const res = await api.patch<ApiEnvelope<UserApiItem>>(
-      `/users/${id}`,
-      payload,
-    );
+    // Versi wajib ikut terkirim; kalau kosong, ambil dulu dari server
+    // supaya penolakan data berubah (STALE_DATA) tetap bekerja.
+    const updated_at =
+      payload.updated_at ?? (await accountService.getById(id)).updatedAt;
+    const res = await api.patch<ApiEnvelope<UserApiItem>>(`/users/${id}`, {
+      ...payload,
+      updated_at,
+    });
     return mapUser(res.data.data);
   },
 
