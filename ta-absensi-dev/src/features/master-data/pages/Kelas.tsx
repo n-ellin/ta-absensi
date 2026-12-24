@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/Button";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { useAuthStore } from "@/core/store/authStore";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { Input } from "@/components/ui/Input";
@@ -178,7 +179,7 @@ export function KelasList() {
       </FilterBar>
 
       <Card>
-        <ListState sim={srvPg.sim || sim} entity="kelas" onRetry={srvPg.retry}>
+        <ListState sim={srvPg.sim || sim} entity="kelas" onRetry={srvPg.retry} headers={cols}>
           <DataTable columns={cols} rows={pg.slice} offset={pg.offset} empty="Kelas tidak ditemukan" />
           <Pagination {...pg} shown={pg.slice.length} unit="kelas" onPage={pg.setPage} />
         </ListState>
@@ -241,9 +242,17 @@ export function KelasDetail({
           </div>
           {canEdit && (
             <div className="page-header__action-row">
-              <Link to={`/data-master/kelas/${k.id}/ubah`} className="md-btn md-btn--outline">
-                <Pencil size={14} /> Ubah
-              </Link>
+              {k.aktif ? (
+                <Link to={`/data-master/kelas/${k.id}/ubah`} className="md-btn md-btn--outline">
+                  <Pencil size={14} /> Ubah
+                </Link>
+              ) : (
+                <Tooltip text="Aktifkan kelas ini dulu untuk mengubahnya">
+                  <Button variant="custom" type="button" className="md-btn md-btn--outline" disabled>
+                    <Pencil size={14} /> Ubah
+                  </Button>
+                </Tooltip>
+              )}
               <Button variant="custom"
                 type="button"
                 className={`md-btn ${k.aktif ? "md-btn--soft-danger" : "md-btn--soft-success"}`}
@@ -278,7 +287,6 @@ export function KelasDetail({
 
       {modal && (
         <ConfirmModal
-          open
           name={k.nama}
           aktif={k.aktif}
           confirmTone={modal === "on" ? "success" : "danger"}
@@ -516,7 +524,7 @@ export function KelasDiajar() {
         />
       </FilterBar>
       <Card>
-        <ListState sim={sim} entity="kelas" emptyText="Belum ada kelas yang diajar">
+        <ListState sim={sim} entity="kelas" emptyText="Belum ada kelas yang diajar" headers={cols}>
           <DataTable columns={cols} rows={rows} empty="Kelas tidak ditemukan" />
         </ListState>
       </Card>
@@ -558,7 +566,7 @@ export function SiswaKelasSaya() {
       </FilterBar>
       <Card>
         {k && <RosterHead title={`Siswa kelas (${total} siswa)`} tahun={k.tahun} />}
-        <ListState sim={sim} entity="siswa" emptyText="Belum ada siswa di kelas ini">
+        <ListState sim={sim} entity="siswa" emptyText="Belum ada siswa di kelas ini" headers={cols}>
           <DataTable
             columns={cols}
             rows={pg.slice}

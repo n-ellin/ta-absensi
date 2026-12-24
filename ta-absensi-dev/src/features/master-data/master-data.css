@@ -625,35 +625,11 @@
   color: var(--color-brand-primary);
 }
 
-.md-toggle {
-  position: relative;
-  width: 44px;
-  height: 24px;
-  border-radius: 999px;
-  border: 0;
-  background-color: var(--color-toggle-off);
-  cursor: pointer;
-  transition: background-color 0.18s ease;
-  padding: 0;
-}
-
-.md-toggle.is-on {
-  background-color: var(--color-brand-primary);
-}
-
-.md-toggle__knob {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background-color: var(--color-bg-card);
-  transition: transform 0.18s ease;
-}
-
-.md-toggle.is-on .md-toggle__knob {
-  transform: translateX(20px);
+/* Kerangka halaman detail saat memuat */
+.md-skeleton-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
 }
 
 /* Detail Pages (Detail Siswa, Detail Kelas, Kelas Saya) */
@@ -787,37 +763,6 @@
 }
 
 /* Figma Confirmation Modal */
-.md-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-modal);
-  background-color: rgba(40, 35, 51, 0.48);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-}
-
-.md-modal {
-  width: 100%;
-  max-width: 480px;
-  background-color: var(--color-bg-card);
-  border-radius: var(--radius-xl);
-  padding: 24px;
-  box-shadow: 0 20px 50px rgba(40, 35, 51, 0.22);
-}
-
-.md-modal--confirm {
-  max-width: 576px;
-}
-
-.md-modal__head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
 .md-modal__icon {
   width: 36px;
   height: 36px;
@@ -837,13 +782,6 @@
   color: var(--color-success-strong);
 }
 
-.md-modal__title {
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--color-brand-primary);
-  margin: 0;
-}
-
 .md-modal__item-box {
   display: flex;
   align-items: center;
@@ -857,13 +795,6 @@
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--color-brand-primary);
-}
-
-.md-modal__footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 20px;
 }
 
 /* Mobile List Cards */

@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/Button";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -34,7 +35,8 @@ export function AccountDetail() {
   if (!a || sim === "noaccount")
     return (
       <NotFound
-        text="Akun tidak ditemukan. Akun ini mungkin sudah dihapus atau alamat yang dibuka salah."
+        text="Akun tidak ditemukan"
+        hint="Akun ini mungkin sudah dihapus atau alamat yang dibuka salah."
         to={base}
         back="Kembali ke Daftar Akun"
       />
@@ -61,11 +63,11 @@ export function AccountDetail() {
           </div>
           <div className="ac-tags">
             {student ? (
-              <span title="Data siswa dikelola di Data Master Siswa">
+              <Tooltip text="Data siswa dikelola di Data Master Siswa">
                 <Button variant="custom" className="md-btn md-btn--outline" disabled>
                   <Pencil size={16} /> Ubah
                 </Button>
-              </span>
+              </Tooltip>
             ) : (
               <Link
                 className="md-btn md-btn--outline"
@@ -74,7 +76,7 @@ export function AccountDetail() {
                 <Pencil size={16} /> Ubah
               </Link>
             )}
-            <span title={hint}>
+            <Tooltip text={hint}>
               <Button variant="custom"
                 className={
                   "md-btn " + (a.active ? "ac-warn-btn" : "md-btn--primary")
@@ -92,7 +94,7 @@ export function AccountDetail() {
                   </>
                 )}
               </Button>
-            </span>
+            </Tooltip>
             <Button variant="custom"
               className="md-btn md-btn--outline"
               onClick={() => setAction("roles")}
@@ -100,7 +102,7 @@ export function AccountDetail() {
               <Shield size={16} /> Kelola Peran
             </Button>
             {!student && (
-              <span title={hint}>
+              <Tooltip text={hint}>
                 <Button variant="custom"
                   className="md-btn md-btn--outline ac-delete"
                   disabled={self}
@@ -108,7 +110,7 @@ export function AccountDetail() {
                 >
                   <Trash2 size={16} /> Hapus Akun
                 </Button>
-              </span>
+              </Tooltip>
             )}
           </div>
         </div>

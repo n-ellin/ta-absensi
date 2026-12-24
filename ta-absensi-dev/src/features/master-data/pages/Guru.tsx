@@ -120,7 +120,7 @@ export function GuruList() {
         />
       </FilterBar>
       <Card>
-        <ListState sim={srvPg.sim || sim} onRetry={srvPg.retry} entity="guru" emptyText="Data guru tidak ditemukan">
+        <ListState sim={srvPg.sim || sim} onRetry={srvPg.retry} entity="guru" emptyText="Data guru tidak ditemukan" headers={cols}>
           <DataTable columns={cols} rows={pg.slice} offset={pg.offset} empty="Data guru tidak ditemukan" />
           <Pagination {...pg} shown={pg.slice.length} unit="guru" onPage={pg.setPage} />
         </ListState>

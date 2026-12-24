@@ -119,7 +119,7 @@ export function SiswaList() {
         />
       </FilterBar>
       <Card>
-        <ListState sim={srvPg.sim || sim} entity="siswa" onRetry={srvPg.retry}>
+        <ListState sim={srvPg.sim || sim} entity="siswa" onRetry={srvPg.retry} headers={cols}>
           <DataTable columns={cols} rows={pg.slice} offset={pg.offset} empty="Siswa tidak ditemukan" />
           <Pagination {...pg} shown={pg.slice.length} unit="siswa" onPage={pg.setPage} />
         </ListState>

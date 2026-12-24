@@ -134,7 +134,7 @@ export function TahunAjaranList() {
       )}
 
       <Card>
-        <ListState sim={srvPg.sim || sim} entity="tahun ajaran" onRetry={srvPg.retry}>
+        <ListState sim={srvPg.sim || sim} entity="tahun ajaran" onRetry={srvPg.retry} headers={cols}>
           <DataTable columns={cols} rows={pg.slice} offset={pg.offset} empty="Tahun ajaran tidak ditemukan" />
         </ListState>
       </Card>
@@ -149,7 +149,6 @@ export function TahunAjaranList() {
 
       {delTarget && (
         <ConfirmModal
-          open
           name={`${delTarget.nama} · ${delTarget.semester}`}
           aktif={delTarget.aktif}
           confirmIcon={<Trash2 size={14} />}

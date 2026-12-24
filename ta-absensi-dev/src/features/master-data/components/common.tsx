@@ -9,15 +9,16 @@ import {
   ChevronLeft,
   ChevronRight,
   Plus,
-  SearchX,
   TriangleAlert,
 } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
+import { Modal } from "@/components/ui/Modal/Modal";
+import { StateBox, StatePage } from "@/components/ui/StateBox";
+import { Toggle } from "@/components/ui/Toggle";
 import { SearchField } from "@/components/ui/SearchField";
 import { Button } from "@/components/ui/Button";
 import { AccessDenied } from "@/core/routes/RoleGuard";
 import { ROLE_LABEL, useSessionRoles, type Role } from "@/core/dummy/session";
-import { usePresence } from "@/hooks/usePresence";
 import "../master-data.css";
 
 // ---------- Akses ----------
@@ -29,7 +30,7 @@ const DENIED: Partial<Record<Role, string>> = {
   siswa: "Anda hanya dapat melihat informasi kelas Anda sendiri.",
 };
 
-/** Layout route: tampilkan halaman bila peran boleh, selain itu "Tidak Punya Akses" sesuai peran. */
+/** Layout route: tampilkan halaman bila peran boleh, selain itu "Akses Ditolak" sesuai peran. */
 export function Guard({ allow, message }: { allow: Role[]; message?: string }) {
   const roles = useSessionRoles();
   if (roles.some((r) => allow.includes(r))) return <Outlet />;
@@ -198,27 +199,45 @@ export function ToggleSwitch({
   return (
     <div className="md-toggle-row">
       <span className="md-toggle-row__label">{label}</span>
-      <Button variant="custom"
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-label={label}
-        className={`md-toggle${checked ? " is-on" : ""}`}
-        onClick={() => onChange(!checked)}
-      >
-        <span className="md-toggle__knob" />
-      </Button>
+      <Toggle ariaLabel={label} checked={checked} onChange={onChange} />
     </div>
   );
 }
 
-export function NotFound({ text, to, back }: { text: string; to: string; back: string }) {
+export function NotFound({
+  text,
+  hint = "Data ini mungkin sudah dihapus atau alamat yang dibuka salah.",
+  to,
+  back,
+}: {
+  text: string;
+  hint?: string;
+  to: string;
+  back: string;
+}) {
   return (
-    <div className="md-page">
-      <div>
-        <BackLink to={to}>{back}</BackLink>
+    <StatePage title={text} text={hint}>
+      <Link to={to} className="ui-state-page__btn">
+        <ArrowLeft size={16} /> {back.startsWith("Kembali") ? back : `Kembali ke ${back}`}
+      </Link>
+    </StatePage>
+  );
+}
+
+/** Kerangka halaman detail saat memuat: judul dan dua kartu. */
+function DetailSkeleton() {
+  return (
+    <div className="md-page" role="status" aria-busy="true" aria-label="Memuat data">
+      <span className="ui-bone" style={{ width: 220, height: 28 }} />
+      <div className="md-skeleton-cards">
+        {[0, 1].map((i) => (
+          <Card key={i} padded>
+            <span className="ui-bone mb-4" style={{ width: "50%", height: 20 }} />
+            <span className="ui-bone mb-3" style={{ width: "100%" }} />
+            <span className="ui-bone" style={{ width: "75%" }} />
+          </Card>
+        ))}
       </div>
-      <Alert variant="danger" icon={<TriangleAlert size={18} />}>{text}</Alert>
     </div>
   );
 }
@@ -229,7 +248,7 @@ export function DetailGate({ load, children }: { load: (id: string) => Promise<v
   const { pathname } = useLocation();
   const token = useAuthStore((s) => s.token);
   const demo = !token || token.startsWith("dummy-token-");
-  const [result, setResult] = useState<{ pathname: string; error?: string }>();
+  const [result, setResult] = useState<{ pathname: string; error?: string; missing?: boolean }>();
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (demo) return;
@@ -238,24 +257,23 @@ export function DetailGate({ load, children }: { load: (id: string) => Promise<v
     load(id)
       .then(() => { if (!cancelled) setResult({ pathname }); })
       .catch((err) => {
-        if (!cancelled) setResult({ pathname, error: (isAxiosError(err) && err.response?.data?.message) || "Gagal memuat data. Coba lagi." });
+        if (!cancelled)
+          setResult({
+            pathname,
+            error: (isAxiosError(err) && err.response?.data?.message) || "Gagal memuat data. Coba lagi.",
+            missing: isAxiosError(err) && err.response?.status === 404,
+          });
       });
     return () => { cancelled = true; };
   }, [demo, load, id, pathname, attempt]);
 
   if (demo) return <>{children}</>;
   if (result?.pathname !== pathname)
-    return (
-      <div className="p-4 placeholder-glow" role="status" aria-busy="true" aria-label="Memuat data">
-        {[0, 1, 2].map((i) => <div key={i} className="placeholder col-12 rounded mb-2 py-3" />)}
-      </div>
-    );
+    return <DetailSkeleton />;
+  if (result.missing && result.error)
+    return <NotFound text={result.error} to={pathname.split(`/${id}`)[0]} back="Kembali ke Daftar" />;
   if (result.error)
-    return (
-      <Alert variant="danger" action={{ label: "Coba Lagi", onClick: () => setAttempt((n) => n + 1) }}>
-        {result.error}
-      </Alert>
-    );
+    return <Card><StateBox kind="error" text={result.error} onRetry={() => setAttempt((n) => n + 1)} /></Card>;
   return <>{children}</>;
 }
 
@@ -309,12 +327,15 @@ export function ListState({
   sim,
   entity,
   emptyText,
+  headers,
   onRetry,
   children,
 }: {
   sim: Sim;
   entity: string;
   emptyText?: string;
+  /** Judul kolom tetap tampil di atas state memuat, kosong, dan gagal. */
+  headers?: { header: string; desktopHide?: boolean }[];
   /** Muat ulang daftar milik halaman; master data selalu ikut dimuat ulang. */
   onRetry?: () => void;
   children: ReactNode;
@@ -322,24 +343,22 @@ export function ListState({
   const [, setSim] = useSim();
   if (sim === "loading")
     return (
-      <div className="p-4 placeholder-glow" aria-busy="true">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <div key={i} className="placeholder col-12 rounded mb-2 py-3" />
-        ))}
-      </div>
+      <TableFrame headers={headers} loading>
+        <div className="p-3"><StateBox kind="loading" /></div>
+      </TableFrame>
     );
   if (sim === "error")
     return (
-      <div className="text-center py-5 px-3">
-        <p className="fw-semibold mb-1">Gagal memuat data {entity}. Coba lagi.</p>
-        <p className="text-secondary small">Periksa koneksi, lalu muat ulang data.</p>
-        <div style={{ maxWidth: 160 }} className="mx-auto">
-          <Button onClick={() => { onRetry?.(); setSim(""); }}>Coba Lagi</Button>
-        </div>
-      </div>
+      <TableFrame headers={headers}>
+        <StateBox kind="error" text={`Gagal memuat data ${entity}. Coba lagi.`} onRetry={() => { onRetry?.(); setSim(""); }} />
+      </TableFrame>
     );
   if (sim === "empty")
-    return <EmptyBox title={emptyText ?? `${entity[0].toUpperCase()}${entity.slice(1)} tidak ditemukan`} />;
+    return (
+      <TableFrame headers={headers}>
+        <EmptyBox title={emptyText ?? `${entity[0].toUpperCase()}${entity.slice(1)} tidak ditemukan`} />
+      </TableFrame>
+    );
   return <>{children}</>;
 }
 
@@ -351,11 +370,32 @@ export function EmptyBox({
   hint?: string;
 }) {
   return (
-    <div className="text-center py-5 px-3 text-secondary">
-      <SearchX size={32} className="mb-2" />
-      <p className="fw-semibold mb-1 text-body">{title}</p>
-      {hint && <p className="small mb-0">{hint}</p>}
-    </div>
+    <StateBox kind="empty" text={title} hint={hint} />
+  );
+}
+
+/** Judul kolom di layar lebar; isinya skeleton per kolom atau state yang diberikan. Di HP hanya isinya. */
+function TableFrame({ headers, loading, children }: { headers?: { header: string; desktopHide?: boolean }[]; loading?: boolean; children: ReactNode }) {
+  if (!headers) return <>{children}</>;
+  const shown = headers.filter((c) => !c.desktopHide);
+  return (
+    <>
+      <div className="md-table-wrap d-none d-md-block" aria-busy={loading}>
+        <Table className="md-table">
+          <thead>
+            <tr>{shown.map((c) => <th key={c.header} className={getColClass(c as Column<unknown>)}>{c.header}</th>)}</tr>
+          </thead>
+          {loading && (
+            <tbody>
+              {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+                <tr key={i}>{shown.map((c) => <td key={c.header}><span className="ui-bone" style={{ width: "70%" }} /></td>)}</tr>
+              ))}
+            </tbody>
+          )}
+        </Table>
+      </div>
+      <div className={loading ? "d-md-none" : undefined}>{children}</div>
+    </>
   );
 }
 
@@ -388,7 +428,7 @@ export function DataTable<T extends { id: string }>({
   offset?: number;
   empty: string;
 }) {
-  if (!rows.length) return <EmptyBox title={empty} />;
+  if (!rows.length) return <TableFrame headers={columns}><EmptyBox title={empty} hint={empty.startsWith("Belum") || empty.startsWith("Anda") ? "" : undefined} /></TableFrame>;
   const desktop = columns.filter((c) => !c.desktopHide);
   const primary = columns.find((c) => c.primary) ?? columns[0];
   const badge = columns.find((c) => c.badge);
@@ -600,7 +640,6 @@ export function FilterSelect({
 
 // ---------- Modal konfirmasi (sesuai Figma E3-32 / E3-45 / E3-57) ----------
 export function ConfirmModal({
-  open,
   title,
   name,
   aktif,
@@ -611,76 +650,69 @@ export function ConfirmModal({
   confirmIcon,
   onConfirm,
   onClose,
-  cancelLabel = "Batal",
 }: {
-  open: boolean;
   title: string;
   name: string;
   aktif?: boolean;
   description?: string;
   descriptionTone?: "warning" | "danger";
-  confirmLabel: string;
+  /** Kosong: aksinya tidak tersedia, hanya ada "Tutup". */
+  confirmLabel?: string;
   confirmTone?: "danger" | "success";
   confirmIcon?: ReactNode;
-  onConfirm: () => void;
+  onConfirm: () => Promise<void>;
   onClose: () => void;
-  cancelLabel?: string;
 }) {
-  const [visible, setVisible] = useState(open);
-  const { mounted, state } = usePresence(visible);
-  const dismiss = (fn: () => void) => {
-    setVisible(false);
-    window.setTimeout(fn, 180);
+  const [saving, setSaving] = useState(false);
+  const confirm = async () => {
+    setSaving(true);
+    try {
+      await onConfirm();
+    } finally {
+      setSaving(false);
+    }
   };
-  if (!mounted) return null;
-  const cls = state === "entering" ? "is-entering" : "is-leaving";
   return (
-    <div
-      className={`md-modal-backdrop presence-backdrop ${cls}`}
-      role="dialog"
-      aria-modal="true"
-      onClick={() => dismiss(onClose)}
+    <Modal
+      open
+      variant="start"
+      size="md"
+      title={title}
+      icon={
+        <span className={`md-modal__icon${confirmTone === "success" ? " md-modal__icon--success" : ""}`}>
+          <TriangleAlert size={18} />
+        </span>
+      }
+      onClose={() => { if (!saving) onClose(); }}
+      footer={
+        <>
+          <Button variant="custom" type="button" className="md-btn md-btn--outline" disabled={saving} onClick={onClose}>
+            {confirmLabel ? "Batal" : "Tutup"}
+          </Button>
+          {confirmLabel && (
+            <Button variant="custom"
+              type="button"
+              className={`md-btn ${confirmTone === "success" ? "md-btn--soft-success" : "md-btn--soft-danger"}`}
+              isLoading={saving}
+              onClick={confirm}
+            >
+              {!saving && confirmIcon}
+              {confirmLabel}
+            </Button>
+          )}
+        </>
+      }
     >
-      <div className={`md-modal md-modal--confirm presence-dialog ${cls}`} onClick={(e) => e.stopPropagation()}>
-        <div className="md-modal__head">
-          <span
-            className={`md-modal__icon${
-              confirmTone === "success" ? " md-modal__icon--success" : ""
-            }`}
-          >
-            <TriangleAlert size={18} />
-          </span>
-          <h2 className="md-modal__title">{title}</h2>
-        </div>
-
-        <div className="md-modal__item-box">
-          <span>{name}</span>
-          {aktif !== undefined && <StatusBadge aktif={aktif} />}
-        </div>
-
-        {description && (
-          <Alert variant={descriptionTone} icon={<TriangleAlert size={16} />}>
-            {description}
-          </Alert>
-        )}
-
-        <div className="md-modal__footer">
-          <Button variant="custom" type="button" className="md-btn md-btn--outline" onClick={() => dismiss(onClose)}>
-            {cancelLabel}
-          </Button>
-          <Button variant="custom"
-            type="button"
-            className={`md-btn ${
-              confirmTone === "success" ? "md-btn--soft-success" : "md-btn--soft-danger"
-            }`}
-            onClick={() => dismiss(onConfirm)}
-          >
-            {confirmIcon}
-            {confirmLabel}
-          </Button>
-        </div>
+      <div className="md-modal__item-box">
+        <span>{name}</span>
+        {aktif !== undefined && <StatusBadge aktif={aktif} />}
       </div>
-    </div>
+      {description && (
+        <Alert variant={descriptionTone} icon={<TriangleAlert size={16} />}>
+          {description}
+        </Alert>
+      )}
+    </Modal>
   );
 }
 

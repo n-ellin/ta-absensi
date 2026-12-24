@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Checkbox } from "@/components/ui/Checkbox";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { LockKeyhole } from "lucide-react";
 import type { Role } from "@/core/dummy/session";
 import { labels, toggle } from "../roles";
@@ -37,7 +38,8 @@ export function RoleOptions({
   return (
     <div className="ac-options">
       {options.map(({ role: r, label }) => (
-        <label key={r}>
+        <Tooltip key={r} className="d-grid" text={self && r === "admin" ? "Tidak dapat mengubah peran Admin pada akun sendiri" : undefined}>
+        <label>
           <Checkbox
             checked={value.includes(r)}
             disabled={self && r === "admin"}
@@ -48,6 +50,7 @@ export function RoleOptions({
             <LockKeyhole size={14} className="ms-auto" aria-hidden="true" />
           )}
         </label>
+        </Tooltip>
       ))}
     </div>
   );

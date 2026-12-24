@@ -89,7 +89,8 @@ interface MasterStore {
   upsert: <K extends Collection>(key: K, item: MasterStore[K][number]) => void;
   /** `onError` menerima sebab penolakan server; tanpa itu tampil sebagai toast. */
   save: <K extends Collection>(key: K, item: MasterStore[K][number], onError?: (message: string) => void) => Promise<boolean>;
-  remove: (key: Collection, id: string) => Promise<boolean>;
+  /** `onInUse`: data masih dipakai, jadi halaman bisa menawarkan jalan lain. */
+  remove: (key: Collection, id: string, onInUse?: () => void) => Promise<boolean>;
   /** Ambil satu data terbaru dari server; data yang sudah dihapus (404) ikut hilang dari daftar. */
   refresh: (key: Collection, id: string) => Promise<void>;
 }
@@ -204,10 +205,13 @@ export const useMaster = create<MasterStore>((set, get) => ({
       return mutationError(err, onError);
     }
   },
-  remove: async (key, id) => {
+  remove: async (key, id, onInUse) => {
     const token = useAuthStore.getState().token;
     if (token && !token.startsWith("dummy-token-")) {
-      try { await masterDataService.remove(paths[key], id); } catch (err) { return mutationError(err); }
+      try { await masterDataService.remove(paths[key], id); } catch (err) {
+        if (onInUse && isAxiosError(err) && err.response?.data?.code?.endsWith("_IN_USE")) { onInUse(); return false; }
+        return mutationError(err);
+      }
     }
     set((s) => ({ [key]: (s[key] as { id: string }[]).filter((x) => x.id !== id) }) as Partial<MasterStore>);
     return true;

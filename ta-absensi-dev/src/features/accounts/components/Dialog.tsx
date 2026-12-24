@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/Button";
-import { X } from "lucide-react";
-import { useState, useEffect, useRef, type ReactNode } from "react";
-import { usePresence } from "@/hooks/usePresence";
+import type { ReactNode } from "react";
+import { Modal } from "@/components/ui/Modal/Modal";
 
 type Props = {
   title: string;
@@ -10,65 +9,12 @@ type Props = {
   children: (close: () => void) => ReactNode;
   drawer?: boolean;
   wide?: boolean;
-  centered?: boolean;
 };
-export function Dialog({
-  title,
-  icon,
-  onClose,
-  children,
-  drawer,
-  wide,
-  centered,
-}: Props) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const [open, setOpen] = useState(true);
-  const { mounted, state } = usePresence(open);
-  const close = () => setOpen(false);
-  useEffect(() => {
-    const el = ref.current!;
-    el.showModal();
-    return () => el.close();
-  }, []);
-  useEffect(() => {
-    if (!mounted) onClose();
-  }, [mounted, onClose]);
+export function Dialog({ title, icon, onClose, children, drawer, wide }: Props) {
   return (
-    <dialog
-      ref={ref}
-      aria-label={title}
-      className={"ac-overlay presence-backdrop is-" + state}
-      onCancel={(e) => {
-        e.preventDefault();
-        close();
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) close();
-      }}
-    >
-      <section
-        className={
-          (drawer
-            ? "ac-drawer presence-drawer"
-            : "md-modal ac-modal presence-dialog") +
-          (wide ? " ac-wide" : "") +
-          (centered ? " ac-centered" : "") +
-          " is-" +
-          state
-        }
-      >
-        <header className="ac-heading">
-          {icon}
-          <h2 className="md-modal__title">{title}</h2>
-          {drawer && (
-            <Button variant="custom" type="button" aria-label="Tutup panel" onClick={close}>
-              <X size={20} />
-            </Button>
-          )}
-        </header>
-        {children(close)}
-      </section>
-    </dialog>
+    <Modal open variant={drawer ? "drawer" : "start"} size={wide ? "md" : "sm"} title={title} icon={icon} onClose={onClose}>
+      {children(onClose)}
+    </Modal>
   );
 }
 

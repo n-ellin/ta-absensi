@@ -140,7 +140,7 @@ export function MapelList() {
       </FilterBar>
 
       <Card>
-        <ListState sim={srvPg.sim || sim} entity="mata pelajaran" onRetry={srvPg.retry}>
+        <ListState sim={srvPg.sim || sim} entity="mata pelajaran" onRetry={srvPg.retry} headers={cols}>
           <DataTable columns={cols} rows={pg.slice} offset={pg.offset} empty="Mata pelajaran tidak ditemukan" />
           <Pagination
             {...pg}
@@ -153,9 +153,9 @@ export function MapelList() {
 
       {act && (
         <ConfirmModal
-          open
           name={act.m.nama}
-          aktif={act.m.aktif}
+          // Badge "Aktif" di modal aktifkan mengikuti desain: status setelah disetujui.
+          aktif={act.m.aktif || act.kind === "on"}
           confirmTone={act.kind === "on" ? "success" : "danger"}
           confirmIcon={
             act.kind === "del" ? (
@@ -180,21 +180,21 @@ export function MapelList() {
               off: "Data ini akan disembunyikan dari pilihan di fitur lain (Jadwal, Data Siswa), tapi riwayat tetap tersimpan.",
               on: "Mata pelajaran akan muncul kembali di pilihan fitur lain.",
               del: "Penghapusan ini permanen dan tidak bisa dibatalkan.",
-              fail: "Mata pelajaran sedang dipakai dan tidak dapat dihapus. Nonaktifkan mata pelajaran ini.",
+              fail: `Mata pelajaran sedang dipakai dan tidak dapat dihapus. ${act.m.aktif ? "Nonaktifkan mata pelajaran ini." : "Mata pelajaran ini sudah nonaktif."}`,
             }[act.kind]
           }
-          descriptionTone={act.kind === "del" || act.kind === "fail" ? "danger" : "warning"}
+          descriptionTone={act.kind === "off" ? "warning" : "danger"}
           confirmLabel={
             {
               off: "Nonaktifkan",
               on: "Aktifkan",
               del: "Hapus Permanen",
-              fail: "Nonaktifkan",
+              fail: act.m.aktif ? "Nonaktifkan" : undefined,
             }[act.kind]
           }
           onConfirm={async () => {
             if (act.kind === "del") {
-              if (!await remove("mapel", act.m.id)) return;
+              if (!await remove("mapel", act.m.id, () => setAct({ kind: "fail", m: act.m }))) return;
               return done("Mata pelajaran berhasil dihapus");
             }
             if (!await save("mapel", { ...act.m, aktif: act.kind === "on" })) return;
@@ -346,7 +346,7 @@ export function MapelSaya() {
         <SearchBox value={q} onChange={setQ} placeholder="Cari kode atau nama mata pelajaran..." />
       </FilterBar>
       <Card>
-        <ListState sim={sim} entity="mata pelajaran" emptyText="Belum ada mata pelajaran yang diampu">
+        <ListState sim={sim} entity="mata pelajaran" emptyText="Belum ada mata pelajaran yang diampu" headers={cols}>
           <DataTable columns={cols} rows={rows} empty="Belum ada mata pelajaran yang diampu" />
         </ListState>
       </Card>

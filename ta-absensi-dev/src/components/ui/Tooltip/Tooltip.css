@@ -1,0 +1,38 @@
+.ui-tooltip {
+  position: relative;
+  display: inline-flex;
+  border-radius: 10px;
+}
+
+/* Ketukan pada tombol nonaktif diteruskan ke pembungkusnya. */
+.ui-tooltip :disabled {
+  pointer-events: none;
+}
+
+.ui-tooltip__tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: var(--z-dropdown);
+  width: max-content;
+  max-width: min(340px, calc(100vw - 16px));
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--color-brand-primary);
+  color: var(--color-text-light);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(calc(-50% + var(--shift, 0px)));
+  transition: opacity 0.12s ease;
+}
+
+.ui-tooltip:hover .ui-tooltip__tip,
+.ui-tooltip:focus-within .ui-tooltip__tip {
+  visibility: visible;
+  opacity: 1;
+}

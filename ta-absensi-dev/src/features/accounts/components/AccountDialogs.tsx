@@ -42,6 +42,7 @@ export function AccountDialogs({
   deactivate,
 }: Props) {
   const f = useAccountActions(a, action, onClose);
+  const closeUnlessSaving = () => { if (!f.saving) onClose(); };
   const error = f.error && !f.reasonError && !f.rolesError && (
     <Alert className="ac-alert" icon={<CircleAlert />}>
       {f.error}
@@ -52,7 +53,7 @@ export function AccountDialogs({
   const verb = a.active ? "Nonaktifkan" : "Aktifkan";
   if (action === "roles")
     return (
-      <Dialog title="Kelola Peran" icon={<ShieldCheck />} drawer onClose={onClose}>
+      <Dialog title="Kelola Peran" icon={<ShieldCheck />} drawer onClose={closeUnlessSaving}>
         {(close) => (
           <>
             <div className="ac-body">
@@ -127,12 +128,11 @@ export function AccountDialogs({
               <Dialog
                 title="Cabut Peran?"
                 icon={<UserMinus />}
-                centered
-                onClose={() => f.setConfirm(false)}
+                onClose={() => { if (!f.saving) f.setConfirm(false); }}
               >
                 {(cancel) => (
                   <>
-                    <p className="text-center">
+                    <p>
                       Yakin mencabut peran{" "}
                       {f.revoked.map((r) => labels[r]).join(", ")} dari akun
                       ini?
@@ -171,7 +171,7 @@ export function AccountDialogs({
       title={deleting ? "Hapus Akun" : verb + " Akun?"}
       icon={deleting ? <Trash2 /> : a.active ? <UserX /> : <UserCheck />}
       wide={!deleting}
-      onClose={onClose}
+      onClose={closeUnlessSaving}
     >
       {(close) => (
         <>

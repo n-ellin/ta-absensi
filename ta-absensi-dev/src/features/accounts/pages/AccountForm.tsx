@@ -19,7 +19,8 @@ export function AccountForm() {
   if (f.id && (!a || f.sim === "noaccount"))
     return (
       <NotFound
-        text="Akun tidak ditemukan, kemungkinan sudah dihapus"
+        text="Akun tidak ditemukan"
+        hint="Akun ini mungkin sudah dihapus atau alamat yang dibuka salah."
         to={base}
         back="Kembali ke Daftar Akun"
       />
@@ -28,6 +29,7 @@ export function AccountForm() {
     return (
       <NotFound
         text="Data siswa dikelola di Data Master Siswa"
+        hint=""
         to={f.back}
         back="Kembali"
       />
