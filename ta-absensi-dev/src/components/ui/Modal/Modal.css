@@ -154,3 +154,65 @@
     padding: 14px 18px 18px;
   }
 }
+
+/* Konfirmasi rata kiri: ikon di samping judul, tanpa garis pemisah */
+.ui-modal__content--start {
+  display: block;
+  padding: 24px;
+  overflow-y: auto;
+  font-size: 0.8125rem;
+  color: var(--color-brand-primary);
+  overflow-wrap: anywhere;
+}
+
+.ui-modal__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.ui-modal__head > svg {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 8px;
+  border-radius: 9px;
+  background: var(--color-surface-muted);
+}
+
+.ui-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+/* Panel samping */
+.ui-modal--drawer {
+  padding: 0;
+}
+
+.ui-modal__drawer {
+  display: flex;
+  flex-direction: column;
+  width: min(480px, 100%);
+  height: 100%;
+  margin-left: auto;
+  background: var(--color-bg-card);
+  border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+  box-shadow: -10px 0 30px #2823331a;
+  font-size: 0.8125rem;
+  color: var(--color-brand-primary);
+  overflow-wrap: anywhere;
+}
+
+.ui-modal--drawer .ui-modal__close {
+  width: 40px;
+  height: 40px;
+}
+
+/* .modal-content dari Bootstrap dimuat belakangan dan menimpa warna di atas. */
+.ui-modal .ui-modal__content {
+  background-color: #ffffff;
+}

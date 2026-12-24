@@ -494,6 +494,48 @@ body:has(.app-shell) {
   margin-bottom: 4px;
 }
 
+.app-header__dropdown-email {
+  margin: 2px 0 6px;
+  font-size: 0.75rem;
+  color: #5e5562;
+  overflow-wrap: anywhere;
+}
+
+.app-header__dropdown-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.app-header__dropdown-roles span {
+  padding: 2px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.app-header__back {
+  display: none;
+}
+
+.app-logout-btn {
+  flex: 1;
+  height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.app-logout-btn--danger {
+  border-color: var(--color-danger);
+  background: var(--color-danger);
+  color: #ffffff;
+}
+
 .app-header__dropdown-item {
   width: 100%;
   padding: 8px 10px;
@@ -544,7 +586,64 @@ body:has(.app-shell) {
   padding: 20px 16px;
 }
 
+/* Tombol utama menempel di bawah layar HP; taruh sebagai isi terakhir halaman. */
+@media (max-width: 767.98px) {
+  .sticky-action {
+    position: sticky;
+    bottom: -20px;
+    z-index: 5;
+    margin: 0 -16px -20px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-border-light);
+    background: var(--color-bg-main);
+  }
+
+  .sticky-action .btn {
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+}
+
 @media (max-width: 991.98px) {
+  .app-header__sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-backdrop);
+    background: rgba(24, 20, 32, 0.52);
+  }
+
+  .app-header__dropdown {
+    position: fixed;
+    inset: auto 0 0;
+    padding: 16px 14px calc(16px + env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 20px 20px 0 0;
+    font-size: 0.9375rem;
+  }
+
+  .app-header__dropdown-item {
+    min-height: 48px;
+    font-size: 0.9375rem;
+  }
+
+  .app-header.has-back .app-header__hamburger,
+  .app-header.has-back .app-header__right {
+    display: none;
+  }
+
+  .app-header.has-back .app-header__back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-left: -12px;
+    color: var(--color-text-primary);
+  }
+
   .app-sidebar__toggle.d-inline-flex {
     width: 44px;
     height: 44px;

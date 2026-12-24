@@ -35,6 +35,6 @@ export function PasswordLayout({ flow, step, children }: Props) {
     </div>
   );
   return change ? (
-    <MainLayout breadcrumb={["Pengaturan Akun", "Ganti Kata Sandi"]}>{content}</MainLayout>
+    <MainLayout breadcrumb={["Pengaturan Akun", "Ganti Kata Sandi"]} mobileBack={step === 0 || step === 3 ? config.exitPath : config.paths.start}>{content}</MainLayout>
   ) : <main>{content}</main>;
 }

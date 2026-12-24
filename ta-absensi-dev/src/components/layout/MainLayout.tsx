@@ -8,8 +8,9 @@ import {
 } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import {
+  ArrowLeft,
   ChevronDown,
-  KeyRound,
+  LockKeyhole,
   LogOut,
   Menu,
   PanelLeft,
@@ -18,6 +19,8 @@ import {
 import eAbsensiLogo from "@/assets/e-absensi-logo.svg";
 import {
   formatRoleLabel,
+  ROLE_LABELS,
+  type RoleCode,
   getBreadcrumbForPath,
   getNavigationForRoles,
   getUserInitials,
@@ -26,6 +29,7 @@ import {
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useLogout } from "@/features/auth/hooks/useLogout";
 import { useProfileSync } from "@/features/auth/hooks/useProfileSync";
+import { Modal } from "@/components/ui/Modal/Modal";
 import { Toaster } from "@/components/ui/Toast";
 import { usePresence } from "@/hooks/usePresence";
 import "./MainLayout.css";
@@ -36,6 +40,8 @@ export interface MainLayoutProps {
   children?: ReactNode;
   breadcrumb?: string[];
   pendingLeaveCount?: number;
+  /** Di HP: panah kembali ke alamat ini menggantikan menu, lonceng, dan avatar. */
+  mobileBack?: string;
 }
 
 const MainLayout = (props: MainLayoutProps) => {
@@ -57,6 +63,7 @@ const LayoutContent = ({
   children,
   breadcrumb,
   pendingLeaveCount = 0,
+  mobileBack,
 }: MainLayoutProps) => {
   const { user } = useAuth();
   const { handleLogout, isLoggingOut } = useLogout();
@@ -66,6 +73,7 @@ const LayoutContent = ({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false);
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(
     {},
   );
@@ -290,15 +298,12 @@ const LayoutContent = ({
           <Button variant="custom"
             type="button"
             className="app-sidebar__item app-sidebar__logout"
-            onClick={handleLogout}
-            disabled={isLoggingOut}
+            onClick={() => setConfirmLogout(true)}
             title={collapsed ? "Keluar" : undefined}
           >
             <span className="app-sidebar__item-main">
               <LogOut size={18} className="app-sidebar__item-icon" />
-              <span className="app-sidebar__item-label">
-                {isLoggingOut ? "Keluar..." : "Keluar"}
-              </span>
+              <span className="app-sidebar__item-label">Keluar</span>
             </span>
           </Button>
         </div>
@@ -306,8 +311,13 @@ const LayoutContent = ({
 
       {/* Panel Kanan: Header (Topbar) + Konten */}
       <div className="app-panel">
-        <header className="app-header">
+        <header className={`app-header${mobileBack ? " has-back" : ""}`}>
           <div className="app-header__left">
+            {mobileBack && (
+              <Link to={mobileBack} className="app-header__back" aria-label="Kembali">
+                <ArrowLeft size={20} />
+              </Link>
+            )}
             <Button variant="custom"
               type="button"
               className="app-header__hamburger"
@@ -373,6 +383,8 @@ const LayoutContent = ({
               </Button>
 
               {dropdownPresence.mounted && (
+                <>
+                <div className="app-header__sheet-backdrop" aria-hidden="true" onClick={() => setProfileOpen(false)} />
                 <div
                   className={`app-header__dropdown presence-dropdown ${
                     dropdownPresence.state === "entering" ? "is-entering" : "is-leaving"
@@ -383,11 +395,11 @@ const LayoutContent = ({
                     <div className="fw-semibold small text-truncate">
                       {user?.name ?? "Pengguna"}
                     </div>
-                    <div
-                      className="text-truncate"
-                      style={{ fontSize: "0.75rem", color: "#5e5562" }}
-                    >
-                      {roleLabel}
+                    <div className="app-header__dropdown-email">{user?.email}</div>
+                    <div className="app-header__dropdown-roles">
+                      {user?.roles?.map((role) => (
+                        <span key={role}>{ROLE_LABELS[role as RoleCode] ?? role}</span>
+                      ))}
                     </div>
                   </div>
 
@@ -397,7 +409,7 @@ const LayoutContent = ({
                     role="menuitem"
                     onClick={() => setProfileOpen(false)}
                   >
-                    <KeyRound size={15} />
+                    <LockKeyhole size={15} />
                     <span>Ganti Kata Sandi</span>
                   </Link>
 
@@ -405,13 +417,13 @@ const LayoutContent = ({
                     type="button"
                     className="app-header__dropdown-item app-header__dropdown-item--danger"
                     role="menuitem"
-                    onClick={handleLogout}
-                    disabled={isLoggingOut}
+                    onClick={() => { setProfileOpen(false); setConfirmLogout(true); }}
                   >
                     <LogOut size={15} />
                     <span>Keluar</span>
                   </Button>
                 </div>
+                </>
               )}
             </div>
           </div>
@@ -423,6 +435,23 @@ const LayoutContent = ({
           </div>
         </main>
       </div>
+      <Modal
+        open={confirmLogout}
+        variant="start"
+        title="Yakin ingin keluar dari perangkat ini?"
+        description="Sesi Anda di perangkat lain tetap aktif."
+        onClose={() => { if (!isLoggingOut) setConfirmLogout(false); }}
+        footer={
+          <>
+            <Button variant="custom" type="button" className="app-logout-btn" disabled={isLoggingOut} onClick={() => setConfirmLogout(false)}>
+              Batal
+            </Button>
+            <Button variant="custom" type="button" className="app-logout-btn app-logout-btn--danger" disabled={isLoggingOut} onClick={handleLogout}>
+              {isLoggingOut ? "Keluar..." : "Keluar"}
+            </Button>
+          </>
+        }
+      />
       <Toaster />
     </div>
   );
