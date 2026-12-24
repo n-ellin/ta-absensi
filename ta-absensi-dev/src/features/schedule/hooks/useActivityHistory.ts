@@ -19,11 +19,14 @@ export function useTodayActivities() {
   return useData(useCallback((signal: AbortSignal) => fetchMyActivities({ scope: "today" }, signal), []));
 }
 
+export type HistoryView = "kegiatan" | "siswa";
+
 /** Riwayat kegiatan kelas perwalian; semua kegiatan dalam rentang dikirim sekaligus oleh server. */
 export function useActivityHistory() {
   const [applied, setApplied] = useState(() => ({ range: initialRange(), name: "" }));
   const [draft, setDraft] = useState(applied);
   const [page, setPage] = useState(1);
+  const [view, setView] = useState<HistoryView>("kegiatan");
   const { range, name } = applied;
   const valid = dateRangeSchema.safeParse(range).success;
 
@@ -42,6 +45,8 @@ export function useActivityHistory() {
   };
 
   return {
+    view,
+    setView,
     range,
     name,
     valid,

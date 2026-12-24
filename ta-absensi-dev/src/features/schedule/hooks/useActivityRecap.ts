@@ -17,8 +17,8 @@ export const RECAP_PAGE_SIZE = 10;
 
 const EMPTY = { classId: "", activityId: "", status: "", source: "" };
 
-/** Data, filter, export, dan panel pada tabel absensi semua kegiatan. */
-export function useActivityRecap() {
+/** Data, filter, export, dan panel pada tabel absensi semua kegiatan. `enabled` false selama tabelnya tidak tampil. */
+export function useActivityRecap(enabled: boolean) {
   const demo = useDemo();
   const { user } = useAuth();
   const staff = hasAnyRole(user?.roles, [ROLES.ADMIN, ROLES.WAKA_KURIKULUM, ROLES.WAKA_KESISWAAN]);
@@ -50,7 +50,7 @@ export function useActivityRecap() {
         : fetchActivityAttendances({ ...params(), page, limit: RECAP_PAGE_SIZE }, signal),
     [demo, params, page],
   );
-  const { data, error, retry } = useData(load, valid);
+  const { data, error, retry } = useData(load, enabled && valid);
 
   const loadOptions = useCallback(
     async (signal: AbortSignal): Promise<ActivityOption[]> => {
@@ -66,7 +66,7 @@ export function useActivityRecap() {
     },
     [demo, staff, range],
   );
-  const options = useData(loadOptions, valid);
+  const options = useData(loadOptions, enabled && valid);
 
   const download = async () => {
     setExporting(true);

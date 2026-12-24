@@ -1,5 +1,5 @@
-import { ActivityAttendance } from "../components/ActivityAttendance";
-import { ActivityRecap } from "../components/ActivityRecap";
+import { ActivityRecap, RecapExportButton } from "../components/ActivityRecap";
+import { TodayActivities } from "../components/activity/TodayActivities";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
@@ -18,6 +18,7 @@ import {
   ScheduleDataTable,
   type ScheduleTableColumn,
 } from "../components/shared/ScheduleDataTable";
+import { useActivityRecap } from "../hooks/useActivityRecap";
 import { useOpenDetail } from "../hooks/useOpenDetail";
 import { useModalAction } from "../hooks/useModalAction";
 import { useSchoolActivities } from "../hooks/useSchoolActivities";
@@ -44,69 +45,50 @@ const DARK_BTN_STYLE: CSSProperties = {
   borderRadius: "10px",
 } as CSSProperties;
 
-const TAB_BAR_STYLE: CSSProperties = {
-  display: "inline-flex",
-  gap: "4px",
-  padding: "4px",
-  backgroundColor: "var(--color-bg-card)",
-  border: "1px solid var(--color-border-light)",
-  borderRadius: "var(--radius-lg)",
-  width: "fit-content",
-};
-
 const tabStyle = (active: boolean): CSSProperties => ({
-  fontSize: "13px",
+  fontSize: "12px",
   fontWeight: 500,
   padding: "7px 14px",
-  borderRadius: "8px",
-  color: active ? "var(--color-text-light)" : "var(--color-text-primary)",
-  backgroundColor: active ? "var(--color-brand-primary)" : "transparent",
-  border: "none",
+  borderRadius: "10px",
+  color: active ? "var(--color-text-light)" : "var(--color-text-secondary)",
+  backgroundColor: active ? "var(--color-brand-primary)" : "var(--color-bg-card)",
+  borderColor: active ? "var(--color-brand-primary)" : "var(--color-border)",
 });
 
-type ActivityTab = "daftar" | "absensi" | "rekap";
-const TABS: Record<ActivityTab, string> = {
-  daftar: "Daftar Kegiatan",
-  absensi: "Absensi Kegiatan",
-  rekap: "Rekap Absensi",
-};
+type ActivityTab = "daftar" | "absensi";
+const TABS: { value: ActivityTab; label: string }[] = [
+  { value: "daftar", label: "Daftar Kegiatan" },
+  { value: "absensi", label: "Absensi Kegiatan" },
+];
 
-function ActivityTabs({ tabs, value, onChange }: {
-  tabs: ActivityTab[];
+function ActivityTabs({ value, onChange }: {
   value: ActivityTab;
   onChange: (tab: ActivityTab) => void;
 }) {
   return (
-    <div role="tablist" aria-label="Tampilan kegiatan sekolah" style={TAB_BAR_STYLE}>
-      {tabs.map((tab) => (
+    <div role="tablist" aria-label="Tampilan kegiatan sekolah" className="d-flex flex-wrap gap-2">
+      {TABS.map((tab) => (
         <Button variant="custom"
-          key={tab}
+          key={tab.value}
           type="button"
           role="tab"
-          aria-selected={value === tab}
+          aria-selected={value === tab.value}
           className="btn"
-          style={tabStyle(value === tab)}
-          onClick={() => onChange(tab)}
+          style={tabStyle(value === tab.value)}
+          onClick={() => onChange(tab.value)}
         >
-          {TABS[tab]}
+          {tab.label}
         </Button>
       ))}
     </div>
   );
 }
 
-function HomeroomActivityPage({ wali }: { wali: boolean }) {
-  const [tab, setTab] = useState<ActivityTab>("absensi");
+function HomeroomActivityPage() {
   return (
-    <div className="container-fluid px-0 d-flex flex-column gap-3">
-      <div className="page-header">
-        <div>
-          <h1 className="page-header__title">Kegiatan Sekolah</h1>
-          <p className="page-header__subtitle">Isi ceklis kegiatan kelas Anda dan lihat rekapnya.</p>
-        </div>
-      </div>
-      <ActivityTabs tabs={["absensi", "rekap"]} value={tab} onChange={setTab} />
-      {tab === "rekap" ? <ActivityRecap /> : <ActivityAttendance staff={false} correct={false} wali={wali} />}
+    <div className="activity-page">
+      <h1 className="page-header__title">Kegiatan Sekolah</h1>
+      <TodayActivities />
     </div>
   );
 }
@@ -117,7 +99,7 @@ export default function SchoolActivityPage() {
 
   const staff = hasAnyRole(user?.roles, [ROLES.ADMIN, ROLES.WAKA_KURIKULUM, ROLES.WAKA_KESISWAAN]);
   const wali = hasAnyRole(user?.roles, [ROLES.WALI_KELAS]);
-  if (!staff) return <HomeroomActivityPage wali={wali} />;
+  if (!staff) return <HomeroomActivityPage />;
   return <StaffActivityPage canManage={canManage} wali={wali} />;
 }
 
@@ -133,6 +115,7 @@ function StaffActivityPage({ canManage, wali }: { canManage: boolean; wali: bool
   }, [successMessage, toast, clearSuccess]);
 
   const [tab, setTab] = useState<ActivityTab>("daftar");
+  const recap = useActivityRecap(tab === "absensi");
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<SchoolActivityItem | null>(null);
   const [editName, setEditName] = useState("");
@@ -250,11 +233,17 @@ function StaffActivityPage({ canManage, wali }: { canManage: boolean; wali: bool
     total > 0 ? `Menampilkan 1 sampai ${total} dari ${total} item` : undefined;
 
   return (
-    <div className="container-fluid px-0 d-flex flex-column gap-3 gap-md-4">
-      <ActivityTabs tabs={["daftar", "absensi", "rekap"]} value={tab} onChange={setTab} />
-
+    <div className={tab === "absensi" ? "activity-recap" : "d-flex flex-column gap-3 gap-md-4"}>
       <div className="page-header">
-        <h1 className="page-header__title">Kegiatan Sekolah</h1>
+        <div>
+          <h1 className="page-header__title">{tab === "absensi" ? "Absensi Kegiatan Sekolah" : "Kegiatan Sekolah"}</h1>
+          {tab === "absensi" && (
+            <p className="page-header__subtitle">
+              {canManage ? "Pantau dan koreksi absensi kegiatan di seluruh kelas" : "Pantau absensi kegiatan di seluruh kelas"}
+            </p>
+          )}
+        </div>
+        {tab === "absensi" && <RecapExportButton recap={recap} />}
         {tab === "daftar" && canManage && (
           <div className="page-header__action-row">
             <Button variant="custom"
@@ -269,10 +258,13 @@ function StaffActivityPage({ canManage, wali }: { canManage: boolean; wali: bool
         )}
       </div>
 
-      {tab === "rekap" ? (
-        <ActivityRecap />
-      ) : tab === "absensi" ? (
-        <ActivityAttendance staff correct={canManage} wali={wali} />
+      <ActivityTabs value={tab} onChange={setTab} />
+
+      {tab === "absensi" ? (
+        <>
+          {wali && <TodayActivities />}
+          <ActivityRecap recap={recap} correct={canManage} />
+        </>
       ) : (
         <>
           <div className="rounded-[12px] border border-[var(--color-border-light)] bg-[var(--color-bg-card)] p-3 d-flex flex-wrap align-items-center gap-2">

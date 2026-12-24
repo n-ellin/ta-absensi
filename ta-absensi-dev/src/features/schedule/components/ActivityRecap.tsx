@@ -7,7 +7,7 @@ import { StateBox } from "@/components/ui/StateBox";
 import { Table } from "@/components/ui/Table";
 import { ReportFilter } from "@/features/reporting/ReportFilter";
 import { ATTENDANCE_STATUS_OPTIONS } from "@/features/student-attendance/utils";
-import { RECAP_PAGE_SIZE, useActivityRecap } from "../hooks/useActivityRecap";
+import { RECAP_PAGE_SIZE, type useActivityRecap } from "../hooks/useActivityRecap";
 import type { ActivityAttendanceRow, CorrectionTarget } from "../interface/activityAttendance";
 import { activityTime } from "../utils/activityAttendance";
 import { formatShortDate } from "../utils/date";
@@ -39,9 +39,18 @@ const toTarget = (row: ActivityAttendanceRow): CorrectionTarget => ({
   note: row.note,
 });
 
+type Recap = ReturnType<typeof useActivityRecap>;
+
+export function RecapExportButton({ recap }: { recap: Recap }) {
+  return (
+    <Button type="button" className="activity-auto" isLoading={recap.exporting} disabled={!recap.valid} onClick={() => void recap.download()}>
+      {!recap.exporting && <Download size={16} aria-hidden="true" />} Export Excel
+    </Button>
+  );
+}
+
 /** Absensi semua kegiatan. `correct` menampilkan kolom koreksi untuk Admin dan Waka Kurikulum. */
-export function ActivityRecap({ correct = false }: { correct?: boolean }) {
-  const recap = useActivityRecap();
+export function ActivityRecap({ recap, correct = false }: { recap: Recap; correct?: boolean }) {
   const { data, filters, setFilter, options, activity } = recap;
   const rows = data?.items ?? [];
 
@@ -77,9 +86,6 @@ export function ActivityRecap({ correct = false }: { correct?: boolean }) {
           options={[{ value: "", label: "Semua" }, ...ATTENDANCE_STATUS_OPTIONS]}
         />
         <Dropdown variant="filter" filterLabel="Sumber" value={filters.source} onChange={(value) => setFilter("source", value)} options={SOURCES} />
-        <Button type="button" className="activity-auto ms-auto" isLoading={recap.exporting} disabled={!recap.valid} onClick={() => void recap.download()}>
-          {!recap.exporting && <Download size={16} aria-hidden="true" />} Export Excel
-        </Button>
       </div>
 
       {/* Tabel hanya memuat siswa yang sudah diabsen; kegiatan yang masih kosong dibuka dari sini. */}
