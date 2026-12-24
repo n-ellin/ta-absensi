@@ -28,7 +28,7 @@ flowchart TD
 3. **Pemilik akun · Lupa Password / Ganti Password** (E01-F04, E01-F05).
    1. Jika lupa sebelum masuk, pilih Lupa Password. Jika sudah masuk, pilih Ganti Password. Semua tahap memerlukan sesi aktif.
 4. **Pemilik akun · Verifikasi OTP → Password Baru** (E01-F06).
-   1. Masukkan OTP delapan karakter dalam lima menit. Jika kedaluwarsa, gunakan kirim ulang setelah jeda 60 detik. Batasnya lima percobaan dan lima pengiriman ulang per jam.
+   1. Masukkan OTP enam karakter dalam lima menit. Jika kedaluwarsa, gunakan kirim ulang setelah jeda 60 detik. Batasnya lima percobaan dan lima pengiriman ulang per jam.
 5. **Pengguna · Dashboard** (E01-F08, E02-F07).
    1. Sesi dan role menentukan layar yang dapat dibuka. Perubahan role dari Admin terbaca saat aplikasi dibuka atau tab kembali aktif. Untuk persiapan sekolah, lanjutkan dengan akun Admin aktif.
 
@@ -509,14 +509,14 @@ Login → Lupa Password → Verifikasi OTP → Password Baru, mulai di `/forgot-
 
 ```mermaid
 flowchart TD
-    N0["Masukkan OTP delapan karakter"]
+    N0["Masukkan OTP enam karakter"]
     N1{"Periksa kode dan masa berlaku lima menit"}
     N0 --> N1
     N1 -->|"Valid"| B0["Lanjut ke Password Baru"]
     N1 -->|"Salah atau kedaluwarsa"| B1["Periksa batas percobaan dan opsi kirim ulang"]
 ```
 
-Kedua alur memakai halaman verifikasi. PRD menetapkan 8 karakter huruf besar/angka, masa berlaku 5 menit, maksimal 5 percobaan, jeda kirim ulang 60 detik dan maksimal 5 pengiriman ulang per jam.
+Kedua alur memakai halaman verifikasi. Kode terdiri dari 6 karakter huruf besar/angka (PRD semula menulis 8), masa berlaku 5 menit, maksimal 5 percobaan, jeda kirim ulang 60 detik dan maksimal 5 pengiriman ulang per jam.
 
 #### E01-F07 · Manajemen sesi
 
