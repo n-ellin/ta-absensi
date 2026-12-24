@@ -7,6 +7,7 @@ import { hasAnyRole, ROLES } from "@/core/config/navigation";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { DeleteHolidayDialog } from "../components/holiday/DeleteHolidayDialog";
 import { HolidayDialog } from "../components/holiday/HolidayDialog";
+import { ToggleHolidayDialog } from "../components/holiday/ToggleHolidayDialog";
 import { HolidayFilterBar } from "../components/holiday/HolidayFilterBar";
 import { ScheduleBadge } from "../components/shared/ScheduleBadge";
 import {
@@ -60,6 +61,7 @@ export default function HolidayPage() {
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<Holiday | null>(null);
   const [confirming, setConfirming] = useState<Holiday | null>(null);
+  const [toggling, setToggling] = useState<Holiday | null>(null);
   const [syncing, setSyncing] = useState(false);
 
   const handleSync = async () => {
@@ -111,7 +113,7 @@ export default function HolidayPage() {
               checked={row.active}
               disabled={loading}
               ariaLabel={`Status libur ${row.name}`}
-              onChange={() => void holidays.toggleStatus(row.id)}
+              onChange={() => setToggling(row)}
             />
           ) : (
             <ScheduleBadge variant={row.active ? "success" : "default"}>
@@ -156,7 +158,7 @@ export default function HolidayPage() {
           ]
         : []),
     ],
-    [canEdit, canDelete, loading, holidays],
+    [canEdit, canDelete, loading],
   );
 
   const total = items.length;
@@ -232,6 +234,15 @@ export default function HolidayPage() {
             setEditing(null);
           }}
           onSave={holidays.saveHoliday}
+        />
+      )}
+
+      {toggling && (
+        <ToggleHolidayDialog
+          key={toggling.id}
+          holiday={toggling}
+          onClose={() => setToggling(null)}
+          onConfirm={holidays.toggleStatus}
         />
       )}
 

@@ -87,15 +87,11 @@ export function useHolidays() {
     async (id: string) => {
       setSuccessMessage(null);
       const current = items.find((h) => h.id === id);
-      try {
-        await toggleHoliday(id, current?.active, current?.updatedAt);
-        setSuccessMessage("Status hari libur berhasil diperbarui.");
-        await load();
-      } catch (err) {
-        toast(getErrorMessage(err, "Gagal mengubah status hari libur."), "danger");
-      }
+      await toggleHoliday(id, current?.active, current?.updatedAt);
+      setSuccessMessage("Status hari libur berhasil diperbarui.");
+      await load();
     },
-    [items, load, toast],
+    [items, load],
   );
 
   const sync = useCallback(async () => {
