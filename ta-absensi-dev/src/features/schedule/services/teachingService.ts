@@ -50,8 +50,11 @@ async function fetchConfirmedIds(from: string, to: string, userId: number): Prom
   }
 }
 
-/** `teacherUserId`: tandai jadwal yang sudah bisa diabsen guru ini; kosong untuk jadwal kelas (server menolak 403). */
-export async function fetchTeachingWeek(startIso: string, teacherUserId?: number): Promise<TeachingWeek> {
+/**
+ * `teacherUserId`: tandai jadwal yang sudah bisa diabsen guru ini; kosong untuk jadwal kelas (server menolak 403).
+ * `only`: untuk guru yang juga wali, karena server mencampur jadwal mengajar dan jadwal kelas perwaliannya.
+ */
+export async function fetchTeachingWeek(startIso: string, teacherUserId?: number, only?: { classId?: number; teacherUserId?: number }): Promise<TeachingWeek> {
   if (USE_DUMMY) {
     await delay();
     const isAnchor = startIso === INITIAL_DATE;
@@ -77,10 +80,12 @@ export async function fetchTeachingWeek(startIso: string, teacherUserId?: number
       date_from: startIso,
       date_to: endIso,
       limit: 100,
+      class_id: only?.classId,
     },
   });
 
   const payload = response.data.data;
+  const items = (payload.items ?? []).filter((row) => !only?.teacherUserId || row.teacher?.user_id === only.teacherUserId);
   const confirmedIds = await confirmed;
   const holidayMap = new Map<string, string>();
   for (const h of payload.holidays ?? []) {
@@ -90,7 +95,7 @@ export async function fetchTeachingWeek(startIso: string, teacherUserId?: number
   const dayIndexByDate = new Map(days.map((d, i) => [d.date, i]));
 
   const slotKeySet = new Map<string, TeachingSlot>();
-  for (const row of payload.items ?? []) {
+  for (const row of items) {
     const start = row.start_time.slice(0, 5).replace(":", ".");
     const end = row.end_time.slice(0, 5).replace(":", ".");
     const key = `${start}-${end}`;
@@ -117,7 +122,7 @@ export async function fetchTeachingWeek(startIso: string, teacherUserId?: number
     }
   });
 
-  for (const row of payload.items ?? []) {
+  for (const row of items) {
     const dayIdx = dayIndexByDate.get(row.date);
     if (dayIdx === undefined) continue;
     const start = row.start_time.slice(0, 5).replace(":", ".");

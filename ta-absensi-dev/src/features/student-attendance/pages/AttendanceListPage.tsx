@@ -11,9 +11,11 @@ import { FilterCard, FilterField } from '../components/FilterCard';
 import { StatusBadge } from '../components/StatusBadge';
 import { useAttendanceListPage } from '../hooks/useAttendanceListPage';
 import type { AttendanceStatus, StudentAttendanceResponse } from '../interface';
-import { ATTENDANCE_STATUS_OPTIONS, formatShortDate, formatTime } from '../utils';
+import { ATTENDANCE_STATUS_OPTIONS, formatShortDate, formatTime, STATUS_BADGE_CLASS } from '../utils';
 
 const STATUS_OPTIONS = [{ value: '', label: 'Semua status' }, ...ATTENDANCE_STATUS_OPTIONS];
+
+const SCOPES = [{ value: 'ajar', label: 'Kelas yang Diajar' }, { value: 'wali', label: 'Kelas Perwalian' }] as const;
 
 export default function AttendanceListPage() {
   const page = useAttendanceListPage();
@@ -28,6 +30,15 @@ export default function AttendanceListPage() {
         </div>
       </div>
       <AttendanceTabs />
+      {page.scope && (
+        <div className="d-flex flex-wrap gap-2" role="group" aria-label="Cakupan kelas">
+          {SCOPES.map(({ value, label }) => (
+            <Button key={value} variant="custom" type="button" className={`btn btn-sm ${page.scope === value ? 'btn-dark' : 'btn-outline-secondary bg-white'}`} aria-pressed={page.scope === value} onClick={() => page.setScope(value)}>
+              {label}
+            </Button>
+          ))}
+        </div>
+      )}
 
       <FilterCard>
         <FilterField label="Rentang tanggal" htmlFor="absensi-rentang">
@@ -35,7 +46,7 @@ export default function AttendanceListPage() {
         </FilterField>
         {page.showClass && (
           <FilterField>
-            <Dropdown label="Kelas" options={page.classOptions} value={String(filter.class_id ?? '')} onChange={(id) => change({ class_id: Number(id) || undefined, student_id: undefined })} />
+            <Dropdown label="Kelas" options={page.classOptions} value={page.classId} onChange={page.setClass} />
           </FilterField>
         )}
         {page.showStudent && (
@@ -48,15 +59,46 @@ export default function AttendanceListPage() {
         </FilterField>
       </FilterCard>
 
-      {error ? (
+      {page.notice ? (
+        <StateBox kind="empty" text={page.notice} />
+      ) : error ? (
         <StateBox kind="error" text={error} onRetry={page.reload} />
       ) : loading || !data ? (
         <StateBox kind="loading" />
       ) : (
-        <div>
+        <div className="d-grid gap-3">
+          {!page.schoolView && (
+            <section className="card border rounded-3" style={{ borderColor: 'var(--color-border-light)' }}>
+              <div className="card-body p-3 d-flex flex-wrap align-items-center gap-2">
+                <div className="me-auto">
+                  <h2 className="h6 fw-semibold mb-0">Ringkasan harian</h2>
+                  <div className="small text-secondary">{formatShortDate(data.date_from)}{data.date_to !== data.date_from && ` – ${formatShortDate(data.date_to)}`} · {data.summary.total} catatan</div>
+                </div>
+                {ATTENDANCE_STATUS_OPTIONS.map(({ value, label }) => (
+                  <span key={value} className={`badge ${STATUS_BADGE_CLASS[value]}`}>{data.summary[value]} {label}</span>
+                ))}
+              </div>
+            </section>
+          )}
           <Table
             data={data.items}
             rowKey={(item) => item.id}
+            card={(item) => (
+              <>
+                <strong className="fw-semibold">{item.student?.name ?? `#${item.student_id}`}</strong>
+                <div className="text-secondary">{item.student?.nisn ?? '-'}{page.showClass && ` · ${item.class?.name ?? '-'}`}</div>
+                <div className="my-1">{formatShortDate(item.schedule?.date)}, {formatTime(item.schedule?.start_time)}-{formatTime(item.schedule?.end_time)} · {item.schedule?.subject?.name ?? '-'}{item.schedule?.teacher?.name && ` · ${item.schedule.teacher.name}`}</div>
+                <div className="d-flex align-items-center gap-2">
+                  <StatusBadge status={item.status} />
+                  {item.source === 'manual_edit' && <History size={14} role="img" aria-label="Pernah diubah manual" />}
+                  {page.canEditItem(item) && (
+                    <Button variant="custom" type="button" className="btn btn-outline-secondary d-inline-flex align-items-center gap-2 ms-auto" onClick={() => page.edit.open(item)}>
+                      <Pencil size={14} /> Ubah
+                    </Button>
+                  )}
+                </div>
+              </>
+            )}
             emptyText="Belum ada data absensi pada rentang tanggal ini. Ubah tanggal atau filter untuk melihat data lain."
             columns={[
               { key: 'siswa', header: 'Siswa', render: (item) => (

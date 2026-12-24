@@ -17,6 +17,8 @@ export interface TableProps<T> {
   loading?: boolean;
   onRowClick?: (row: T) => void;
   className?: string;
+  /** Isi kartu per baris di HP; tanpa ini tabel tetap digeser. */
+  card?: (row: T) => ReactNode;
 }
 
 export function Table<T>(props: TableProps<T> | TableHTMLAttributes<HTMLTableElement>) {
@@ -33,10 +35,11 @@ export function Table<T>(props: TableProps<T> | TableHTMLAttributes<HTMLTableEle
     loading = false,
     onRowClick,
     className = "",
+    card,
   } = props;
   const isPaginating = loading && data.length > 0;
-  return (
-    <div className={`ui-table-wrap${isPaginating ? " is-loading" : ""}${className ? ` ${className}` : ""}`}>
+  const table = (
+    <div className={`ui-table-wrap${card && data.length > 0 ? " d-none d-md-block" : ""}${isPaginating ? " is-loading" : ""}${className ? ` ${className}` : ""}`}>
       {isPaginating && (
         <div className="ui-table__overlay" role="status" aria-label="Memuat data">
           <span className="spinner-border spinner-border-sm text-secondary" aria-hidden="true" />
@@ -96,5 +99,14 @@ export function Table<T>(props: TableProps<T> | TableHTMLAttributes<HTMLTableEle
         </tbody>
       </table>
     </div>
+  );
+  if (!card || data.length === 0) return table;
+  return (
+    <>
+      {table}
+      <ul className="ui-table-cards d-md-none" aria-busy={isPaginating}>
+        {data.map((row, idx) => <li key={rowKey(row, idx)}>{card(row)}</li>)}
+      </ul>
+    </>
   );
 }

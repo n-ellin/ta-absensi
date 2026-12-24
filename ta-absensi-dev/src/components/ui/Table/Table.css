@@ -85,3 +85,31 @@
   color: #71717a;
   font-size: 13.5px;
 }
+
+/* Kartu per baris di HP */
+.ui-table-cards {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ui-table-cards > li {
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-bg-card);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.letter-card__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 56px;
+  min-height: 72px;
+  border-radius: 8px;
+  background: #e7e2e8;
+}

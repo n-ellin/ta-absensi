@@ -79,6 +79,8 @@ export interface NavItem {
   icon: LucideIcon;
   roles: RoleCode[];
   badgeKey?: "pendingLeave";
+  /** Menu disembunyikan bila akun juga punya peran ini; halamannya dibuka lewat tab. */
+  hiddenWith?: RoleCode;
   /** Alamat lain yang ikut menyorot menu ini. */
   activePaths?: string[];
   children?: NavSubItem[];
@@ -132,6 +134,7 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
         id: "jadwal-mengajar",
         label: "Jadwal Mengajar",
         path: "/jadwal-mengajar",
+        activePaths: ["/jadwal-kelas"],
         icon: Calendar,
         roles: [ROLES.GURU_MAPEL],
       },
@@ -139,6 +142,7 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
         id: "jadwal-kelas",
         label: "Jadwal Kelas",
         path: "/jadwal-kelas",
+        hiddenWith: ROLES.GURU_MAPEL,
         icon: Calendar,
         roles: [ROLES.WALI_KELAS, ROLES.SISWA_INTI, ROLES.SISWA],
       },
@@ -392,6 +396,7 @@ export function getNavigationForRoles(userRoles?: string[]): NavGroup[] {
     const items: NavItem[] = [];
     for (const item of group.items) {
       if (!hasAnyRole(userRoles, item.roles)) continue;
+      if (item.hiddenWith && hasAnyRole(userRoles, [item.hiddenWith])) continue;
       if (item.children) {
         const visibleChildren = item.children.filter((sub) =>
           hasAnyRole(userRoles, sub.roles),

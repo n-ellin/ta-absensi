@@ -1,7 +1,9 @@
 import { Button } from "@/components/ui/Button";
 import type { CSSProperties } from "react";
-import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, CircleAlert } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
+import { RouteTabs } from "@/components/ui/RouteTabs";
+import { StateCard } from "@/features/student-attendance/components/StateCard";
 import { TeachingDayList } from "../components/grid/TeachingDayList";
 import { TeachingGrid } from "../components/grid/TeachingGrid";
 import { useTeachingSchedule } from "../hooks/useTeachingSchedule";
@@ -55,14 +57,21 @@ const viewBtn = (active: boolean) => ({
   } as CSSProperties,
 });
 
+const DUAL_TABS = [
+  { to: "/jadwal-mengajar", label: "Jadwal Mengajar" },
+  { to: "/jadwal-kelas", label: "Jadwal Kelas Perwalian" },
+];
+
 export default function TeachingSchedulePage({ kelas = false }: { kelas?: boolean }) {
-  const { cursorDate, view, setView, week, loading, error, load, shiftDays, goAnchor, holiday, openAbsen, openJurnal, notice, closeNotice } = useTeachingSchedule(kelas);
+  const { cursorDate, view, setView, week, loading, error, load, shiftDays, goAnchor, holiday, openAbsen, openJurnal, notice, closeNotice, dual, forbidden, empty } = useTeachingSchedule(kelas);
 
   return (
     <div className="container-fluid px-0 d-flex flex-column gap-3 gap-md-4">
       <h1 className="page-header__title d-none d-md-block">
         {kelas ? "Jadwal Kelas" : "Jadwal Mengajar"}
       </h1>
+
+      {dual && <RouteTabs label="Jenis jadwal" tabs={DUAL_TABS} />}
 
       <div className="d-none d-md-flex flex-wrap align-items-center gap-2">
         <Button variant="custom"
@@ -159,7 +168,13 @@ export default function TeachingSchedulePage({ kelas = false }: { kelas?: boolea
         </Alert>
       )}
 
-      {error && (
+      {forbidden && (
+        <StateCard icon={<CircleAlert size={28} className="text-danger" />} title="Anda tidak memiliki akses melihat jadwal tersebut" text="Jadwal yang bisa dibuka dibatasi sesuai akun Anda.">
+          <Button variant="custom" type="button" className="btn btn-dark" onClick={() => { goAnchor(); void load(); }}>Kembali ke Jadwal</Button>
+        </StateCard>
+      )}
+
+      {error && !forbidden && (
         <Alert
           variant="danger"
           action={{ label: "Coba Lagi", onClick: () => void load() }}
@@ -168,7 +183,9 @@ export default function TeachingSchedulePage({ kelas = false }: { kelas?: boolea
         </Alert>
       )}
 
-      {!error && (
+      {empty && <StateCard icon={<CircleAlert size={28} />} title={empty.title} text={empty.text} />}
+
+      {!error && !empty && (
         <>
           {holiday && !loading && (
             <Alert

@@ -9,7 +9,7 @@ import { AttendanceTabs } from '../components/AttendanceTabs';
 import { FilterCard, FilterField } from '../components/FilterCard';
 import { StatusBadge } from '../components/StatusBadge';
 import { useAttendanceRecapPage } from '../hooks/useAttendanceRecapPage';
-import { ATTENDANCE_STATUS_OPTIONS, formatPercent } from '../utils';
+import { ATTENDANCE_STATUS_OPTIONS, formatPercent, STATUS_BADGE_CLASS } from '../utils';
 
 const PRESETS = [{ value: 'this_week', label: 'Minggu Ini' }, { value: 'this_month', label: 'Bulan Ini' }] as const;
 
@@ -24,7 +24,7 @@ export default function AttendanceRecapPage() {
           <h1 className="page-header__title">Rekap Absensi Siswa</h1>
           <p className="page-header__subtitle">{page.subtitle}</p>
         </div>
-        <Button variant="custom" type="button" className="btn btn-dark d-inline-flex align-items-center gap-2" onClick={() => void page.exportExcel()} disabled={exporting || loading || empty}>
+        <Button variant="custom" type="button" className="btn btn-dark d-none d-md-inline-flex align-items-center gap-2" onClick={() => void page.exportExcel()} disabled={exporting || loading || empty}>
           <Download size={16} /> {exporting ? 'Memproses…' : 'Export Excel'}
         </Button>
       </div>
@@ -72,6 +72,20 @@ export default function AttendanceRecapPage() {
             <Table
               data={empty ? [] : data.items}
               rowKey={(item) => item.student_id}
+              card={(item) => (
+                <>
+                  <div className="d-flex justify-content-between gap-2 mb-2">
+                    <strong className="fw-semibold">{item.student_name}</strong>
+                    <strong className="text-success-emphasis">{formatPercent(item.attendance_rate_percent)}</strong>
+                  </div>
+                  <div className="d-flex flex-wrap gap-1 mb-2">
+                    {ATTENDANCE_STATUS_OPTIONS.map(({ value, label, short }) => (
+                      <span key={value} className={`badge ${STATUS_BADGE_CLASS[value]}`} title={label}>{short}: {item[`${value}_sessions`]}</span>
+                    ))}
+                  </div>
+                  <div className="text-secondary">{item.class_name} · Hari Alpha: {item.alpha_days_in_range} hari</div>
+                </>
+              )}
               emptyText="Tidak ada data untuk diekspor pada rentang ini. Pilih rentang tanggal lain, lalu coba lagi."
               columns={[
                 { key: 'nama', header: 'Nama siswa', render: (item) => <span className="fw-medium">{item.student_name}</span> },
@@ -103,6 +117,11 @@ export default function AttendanceRecapPage() {
                 onPage={page.setPage}
               />
             )}
+          </div>
+          <div className="sticky-action d-md-none">
+            <Button variant="custom" type="button" className="btn btn-dark w-100" onClick={() => void page.exportExcel()} disabled={exporting || empty}>
+              <Download size={16} /> {exporting ? 'Memproses…' : 'Export Excel'}
+            </Button>
           </div>
         </>
       )}

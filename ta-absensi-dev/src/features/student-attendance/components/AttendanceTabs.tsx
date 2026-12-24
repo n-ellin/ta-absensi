@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom';
+import { RouteTabs } from '@/components/ui/RouteTabs';
 import { useSessionRoles } from '@/core/dummy/session';
 import { hasRole } from '../utils/roles';
 
@@ -12,13 +12,5 @@ export function AttendanceTabs() {
     { to: '/permission-letters', label: 'Surat Diunggah' },
   ].filter((tab) => !!tab);
 
-  return (
-    <nav className="d-flex flex-wrap gap-2" aria-label="Halaman absensi">
-      {tabs.map((tab) => (
-        <NavLink key={tab.to} to={tab.to} className={({ isActive }) => `btn btn-sm ${isActive ? 'btn-dark' : 'btn-outline-secondary bg-white'}`}>
-          {tab.label}
-        </NavLink>
-      ))}
-    </nav>
-  );
+  return <RouteTabs label="Halaman absensi" tabs={tabs} />;
 }

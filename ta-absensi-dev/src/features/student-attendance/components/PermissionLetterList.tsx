@@ -1,4 +1,4 @@
-import { Eye } from 'lucide-react';
+import { Eye, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { DatePicker } from '@/components/ui/DatePicker';
 import { Dropdown } from '@/components/ui/Dropdown';
@@ -57,6 +57,22 @@ export function PermissionLetterList() {
           <Table
             data={data.items}
             rowKey={(item) => item.id}
+            card={(item) => (
+              <div className="d-flex gap-3">
+                <span className="letter-card__icon" aria-hidden="true"><FileText size={22} /></span>
+                <div className="d-grid gap-1 justify-items-start min-w-0">
+                  <strong className="fw-semibold">{item.student?.name ?? `#${item.student_id}`}</strong>
+                  <div><LetterTypeBadge type={item.type} /></div>
+                  <div className="text-secondary">{page.className(item.class_id)} · Tgl surat {formatShortDate(item.letter_date)} · unggah {formatShortDate(item.created_at, true)} · oleh {item.uploader_name || `#${item.uploaded_by}`}</div>
+                  {item.note && <div className="text-secondary">Catatan: {item.note}</div>}
+                  {item.evidence_file_url && (
+                    <Button variant="custom" type="button" className="btn btn-outline-secondary d-inline-flex align-items-center gap-2 mt-1 justify-self-start" onClick={() => page.setPreview(item)}>
+                      <Eye size={14} /> Lihat
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )}
             emptyText="Belum ada surat yang diunggah. Surat dari Siswa Inti akan tampil di sini."
             columns={[
               { key: 'siswa', header: 'Siswa', render: (item) => (

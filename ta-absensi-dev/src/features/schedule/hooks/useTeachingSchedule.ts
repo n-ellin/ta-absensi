@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { isAxiosError } from "axios";
+import { useSessionRoles } from "@/core/dummy/session";
 import { useAuthStore } from "@/core/store/authStore";
+import { currentClassId, useMaster, useMasterSync } from "@/features/master-data/data/store";
 import type { SchoolActivityItem, TeachingWeek } from "../interface/schedule";
 import { fetchSchoolActivity } from "../services/activityService";
 import { fetchTeachingWeek } from "../services/teachingService";
@@ -21,22 +24,44 @@ export function useTeachingSchedule(kelas: boolean) {
   const [week, setWeek] = useState<TeachingWeek | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [forbidden, setForbidden] = useState(false);
   const [opened, setOpened] = useState<OpenedActivity>();
+
+  useMasterSync();
+  const roles = useSessionRoles();
+  const demo = useAuthStore((s) => !s.token || s.token.startsWith("dummy-token-"));
+  const dual = !demo && roles.includes("guru_mapel") && roles.includes("wali_kelas");
+  const classId = useMaster(currentClassId);
+  const masterReady = useMaster((s) => !s.loading && s.loadedForToken !== null);
+  const classUnknown = useMaster((s) => s.failed.includes("kelas") || s.failed.includes("siswa"));
+  const needsClass = dual && kelas;
+  // Hanya akun guru + wali yang menunggu kelasnya diketahui; peran lain langsung memuat.
+  const classScope = needsClass ? classId : "";
+  const waiting = needsClass && !classId && !masterReady;
 
   const weekStart = useMemo(() => mondayOfIso(cursorDate), [cursorDate]);
 
   const load = useCallback(async () => {
     setError(null);
+    setForbidden(false);
     setLoading(true);
+    if (waiting) return;
+    if (needsClass && !classScope) {
+      setWeek(null);
+      setLoading(false);
+      return;
+    }
     try {
-      const data = await fetchTeachingWeek(weekStart, kelas ? undefined : userId);
+      const only = !dual ? undefined : kelas ? { classId: Number(classScope) } : { teacherUserId: userId };
+      const data = await fetchTeachingWeek(weekStart, kelas ? undefined : userId, only);
       setWeek(data);
-    } catch {
+    } catch (err) {
+      setForbidden(isAxiosError(err) && err.response?.status === 403);
       setError("Gagal memuat jadwal. Coba lagi.");
     } finally {
       setLoading(false);
     }
-  }, [weekStart, kelas, userId]);
+  }, [weekStart, kelas, userId, dual, needsClass, classScope, waiting]);
 
   useEffect(() => {
     void load();
@@ -71,7 +96,19 @@ export function useTeachingSchedule(kelas: boolean) {
   const listed = week?.cells.some((row) => row.some((cell) => cell.activityId === Number(opened?.item?.id)));
   const weekShown = !loading && week?.startDate === (opened && mondayOfIso(opened.date));
 
+  const blank = !loading && !error && !week?.cells.some((row) => row.some((cell) => cell.kind !== "kosong"));
+  const noClass = kelas && !demo && masterReady && !classUnknown && !classId;
+  const student = roles.some((role) => role === "siswa" || role === "siswa_inti");
+  const empty = !blank ? undefined
+    : noClass ? student
+      ? { title: "Anda belum tergabung di kelas mana pun", text: "Hubungi Wali Kelas Anda." }
+      : { title: "Anda belum ditugaskan sebagai wali kelas", text: "Hubungi Admin Sekolah untuk penugasan." }
+    : needsClass && !classId ? { title: "Data kelas gagal dimuat", text: "Muat ulang halaman untuk mencoba lagi." }
+    : kelas ? undefined
+    : { title: "Belum ada jadwal mengajar untuk Anda pada minggu ini", text: "Pilih minggu lain, atau hubungi Admin Sekolah bila seharusnya ada." };
+
   return {
+    dual, forbidden, empty,
     cursorDate, view, setView, week, loading, error, load,
     shiftDays: (days: number) => setCursorDate(addDaysIso(cursorDate, days)),
     goAnchor: () => setCursorDate(INITIAL_DATE),
