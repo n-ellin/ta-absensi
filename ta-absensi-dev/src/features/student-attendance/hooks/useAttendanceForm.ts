@@ -6,10 +6,15 @@ import type { FormRow } from '../components/AttendanceChecklistForm';
 import { getErrorCode, getErrorMessage } from '../utils';
 
 function mapRows(data: ScheduleAttendanceFormResponse): FormRow[] {
-  return data.students.map((s) => ({
-    ...s,
-    selectedStatus: (s.status as AttendanceStatus | null) || '',
-  }));
+  return data.students.map((s) => {
+    // Server mengirim "hadir" sebagai bawaan untuk siswa tanpa catatan (05-32).
+    const noRecord = s.attendance_id == null && !s.source;
+    let selectedStatus: AttendanceStatus | '' = (s.status as AttendanceStatus | null) || '';
+    if (noRecord) {
+      selectedStatus = s.leave_request_status === 'ditolak' ? 'alpha' : '';
+    }
+    return { ...s, selectedStatus };
+  });
 }
 
 export function useAttendanceForm(scheduleId: number, mode: 'guru' | 'fallback') {
@@ -65,8 +70,9 @@ export function useAttendanceForm(scheduleId: number, mode: 'guru' | 'fallback')
     setError(null);
     setErrorCode(undefined);
     setSuccess(null);
-    if (rows.some((r) => !r.selectedStatus)) {
-      toast('Seluruh siswa harus memiliki status kehadiran', 'danger');
+    const emptyCount = rows.filter((r) => !r.selectedStatus).length;
+    if (emptyCount > 0) {
+      toast(`${emptyCount} siswa belum memiliki status kehadiran`, 'danger');
       return false;
     }
     setSubmitting(true);
