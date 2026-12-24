@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { demo } from "@/features/auth/utils/demo";
 
-export const OTP_LENGTH = demo ? 6 : Number(import.meta.env.VITE_OTP_LENGTH || 8);
+export const OTP_LENGTH = demo ? 6 : Number(import.meta.env.VITE_OTP_LENGTH || 6);
 
 export const verifyOtpSchema = z.object({
   code: z
