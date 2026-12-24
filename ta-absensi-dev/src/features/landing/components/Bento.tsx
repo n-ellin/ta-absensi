@@ -1,10 +1,17 @@
 import { useState, type PointerEvent, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { Clock } from "lucide-react";
-import { features, headings, rekapDomains } from "../content";
+import { Button } from "@/components/ui/Button";
+import {
+  features,
+  headings,
+  importSample,
+  journalSample,
+  rekapSamples,
+} from "../content";
 import { useCountdown } from "../hooks/useCountdown";
 import { getShot } from "../screens";
-import { Screen, SectionHeading, useTicker } from "./shared";
+import { SectionHeading, useTicker } from "./shared";
 
 /* ---------- Visual per tile ---------- */
 
@@ -183,36 +190,93 @@ function AbsenVisual() {
   );
 }
 
-function ShotWithChip({
-  name,
-  alt,
-  chip,
-}: {
-  name: string;
-  alt: string;
-  chip: string;
-}) {
+function JurnalVisual() {
+  const { lesson, meta, status, material, trail } = journalSample;
   return (
-    <div className="lp-shot">
-      <Screen name={name} alt={alt} />
-      <span className="lp-chip">{chip}</span>
+    <div className="lp-sample">
+      <div className="lp-sample-head">
+        <div>
+          <b>{lesson}</b>
+          <span>{meta}</span>
+        </div>
+        <span className="lp-status" data-tone="ok">
+          {status}
+        </span>
+      </div>
+      <p className="lp-jurnal-material">
+        <span>Materi</span>
+        {material}
+      </p>
+      <ol className="lp-trail" aria-label="Contoh riwayat perubahan jurnal">
+        {trail.map((item) => (
+          <li key={item.time}>
+            <time>{item.time}</time>
+            <span>{item.text}</span>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }
 
+function JadwalVisual() {
+  return (
+    <ul className="lp-sample lp-import" aria-label="Contoh hasil cek file jadwal">
+      {importSample.map((row) => (
+        <li key={row.slot + row.detail}>
+          <div>
+            <b>{row.slot}</b>
+            <span>{row.detail}</span>
+          </div>
+          <span className="lp-status" data-tone={row.tone}>
+            {row.status}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function RekapVisual() {
-  const active = useTicker(rekapDomains.length, 1800);
+  const [active, setActive] = useState(0);
+  const { label, heads, rows } = rekapSamples[active];
   return (
     <div className="lp-rekap">
-      <div className="lp-rekap-tabs" aria-hidden="true">
-        {rekapDomains.map((d, i) => (
-          <span key={d} data-active={active === i}>
-            {d}
-          </span>
+      <div className="lp-rekap-tabs" role="group" aria-label="Pilih domain rekap">
+        {rekapSamples.map((sample, i) => (
+          <Button
+            variant="custom"
+            key={sample.label}
+            type="button"
+            aria-pressed={active === i}
+            onClick={() => setActive(i)}
+          >
+            {sample.label}
+          </Button>
         ))}
       </div>
-      <div className="lp-shot">
-        <Screen name="rekap" alt="Halaman rekap terpadu E-Absensi" />
+      <div className="lp-sample">
+        <table className="lp-rekap-table">
+          <caption>Contoh rekap {label.toLowerCase()}</caption>
+          <thead>
+            <tr>
+              {heads.map((head) => (
+                <th key={head} scope="col">
+                  {head}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row[0]}>
+                {row.map((cell, i) => (
+                  <td key={heads[i]}>{cell}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );
@@ -222,20 +286,8 @@ const visuals: Record<(typeof features)[number]["id"], ReactNode> = {
   qr: <QrCountdown />,
   alpha: <AlphaVisual />,
   absen: <AbsenVisual />,
-  jurnal: (
-    <ShotWithChip
-      name="jurnal"
-      alt="Halaman jurnal mengajar"
-      chip="Batas 23:59"
-    />
-  ),
-  jadwal: (
-    <ShotWithChip
-      name="jadwal"
-      alt="Halaman jadwal pelajaran"
-      chip="Import .xlsx"
-    />
-  ),
+  jurnal: <JurnalVisual />,
+  jadwal: <JadwalVisual />,
   rekap: <RekapVisual />,
 };
 

@@ -139,11 +139,62 @@ export const features = [
   },
 ] as const;
 
-export const rekapDomains = [
-  "Absensi siswa",
-  "Kehadiran guru",
-  "Jurnal",
-  "Kegiatan",
+/* Data contoh untuk kartu fitur, bukan data sekolah. */
+export const journalSample = {
+  lesson: "Pemrograman Web",
+  meta: "XI RPL 1 · 07:00–08:30",
+  status: "Terisi",
+  material: "Dasar routing pada Laravel",
+  trail: [
+    { time: "08:42", text: "Diisi oleh guru mapel" },
+    { time: "10:15", text: "Dikoreksi Admin: materi disesuaikan dengan modul" },
+  ],
+} as const;
+
+export const importSample = [
+  { slot: "Senin 07:00", detail: "X TKJ 1 · MTK-10", status: "Valid", tone: "ok" },
+  { slot: "Senin 08:30", detail: "X TKJ 1 · BIN-10", status: "Valid", tone: "ok" },
+  { slot: "Senin 08:30", detail: "Baris duplikat", status: "Dilewati", tone: "warn" },
+  { slot: "Selasa 07:00", detail: "Guru tidak ditemukan", status: "Error", tone: "bad" },
+] as const;
+
+export const rekapSamples = [
+  {
+    label: "Absensi siswa",
+    heads: ["Siswa", "Hadir", "Izin", "Sakit", "Alpha"],
+    rows: [
+      ["Siswa 01", "20", "0", "0", "0"],
+      ["Siswa 02", "18", "1", "1", "0"],
+      ["Siswa 03", "17", "0", "0", "3"],
+    ],
+  },
+  {
+    label: "Kehadiran guru",
+    heads: ["Guru", "Kelas", "Status"],
+    rows: [
+      ["Guru 01", "XI RPL 1", "Hadir"],
+      ["Guru 02", "XI RPL 2", "Hadir"],
+      ["Guru 03", "X TKJ 1", "Hadir"],
+    ],
+  },
+  {
+    label: "Jurnal",
+    heads: ["Guru", "Terisi", "Wajib diisi"],
+    rows: [
+      ["Guru 01", "24", "24"],
+      ["Guru 02", "16", "18"],
+      ["Guru 03", "19", "20"],
+    ],
+  },
+  {
+    label: "Kegiatan",
+    heads: ["Kegiatan", "Peserta", "Hadir"],
+    rows: [
+      ["Upacara bendera", "36", "35"],
+      ["Senam pagi", "36", "33"],
+      ["Class meeting", "36", "36"],
+    ],
+  },
 ] as const;
 
 export const steps = [
