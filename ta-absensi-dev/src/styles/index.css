@@ -6,6 +6,41 @@
 @import "../components/ui/Dropdown/Dropdown.css";
 @import "../components/ui/fields.css";
 
+/* Scrollbar disembunyikan, kecuali di pembungkus tabel; isi tetap bisa di-scroll */
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
+:has(> table) {
+  scrollbar-width: auto;
+}
+:has(> table)::-webkit-scrollbar {
+  display: block;
+  height: 10px;
+}
+:has(> table)::-webkit-scrollbar-track {
+  background: transparent;
+}
+/* Border transparan membuat batang terlihat 4px, area tariknya tetap 10px */
+:has(> table)::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: var(--color-border-strong) content-box;
+}
+:has(> table)::-webkit-scrollbar-thumb:hover {
+  border-width: 2px;
+  background-color: var(--color-brand-primary);
+}
+/* Firefox tidak mengenal ::-webkit-scrollbar */
+@supports not selector(::-webkit-scrollbar) {
+  :has(> table) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-strong) transparent;
+  }
+}
+
 /* =========================================================
    Design tokens E-Absensi
    ========================================================= */
