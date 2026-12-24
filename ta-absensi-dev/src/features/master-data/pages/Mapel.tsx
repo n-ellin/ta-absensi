@@ -10,7 +10,7 @@ import { z } from "zod";
 import { Ban, CheckCircle2, Pencil, Trash2 } from "lucide-react";
 import { useToast } from "@/components/ui/Toast";
 import { useMapelSaya } from "../hooks/useMapelSaya";
-import { newId, useMaster, type Mapel } from "../data/store";
+import { newId, useMaster, useStale, type Mapel } from "../data/store";
 import {
   ButtonLink,
   Card,
@@ -99,16 +99,14 @@ export function MapelList() {
             {m.aktif ? <Ban size={13} /> : <CheckCircle2 size={13} className="text-success" />}
             {m.aktif ? "Nonaktifkan" : "Aktifkan"}
           </Button>
-          {(!m.dipakai || !m.aktif) && (
-            <Button variant="custom"
-              type="button"
-              className="md-btn md-btn--icon-danger"
-              aria-label={`Hapus ${m.nama}`}
-              onClick={() => setAct({ kind: m.dipakai ? "fail" : "del", m })}
-            >
-              <Trash2 size={14} />
-            </Button>
-          )}
+          <Button variant="custom"
+            type="button"
+            className="md-btn md-btn--icon-danger"
+            aria-label={`Hapus ${m.nama}`}
+            onClick={() => setAct({ kind: m.dipakai ? "fail" : "del", m })}
+          >
+            <Trash2 size={14} />
+          </Button>
         </div>
       ),
     }] : []),
@@ -219,6 +217,7 @@ export function MapelForm() {
   const isEdit = !!id;
   const { mapel, save } = useMaster();
   const [sim, setSim] = useSim();
+  const isStale = useStale("mapel") || sim === "stale";
   const toast = useToast();
   const nav = useNavigate();
   const data = mapel.find((m) => m.id === id);
@@ -248,7 +247,7 @@ export function MapelForm() {
   const aktifVal = watch("aktif");
 
   const onSubmit = async (v: FormValues) => {
-    if (sim === "stale") return;
+    if (isStale) return;
     if (mapel.some((m) => m.id !== data?.id && norm(m.kode) === norm(v.kode))) {
       return setError("kode", { message: "Kode sudah terdaftar" });
     }
@@ -268,7 +267,7 @@ export function MapelForm() {
       backTo="/data-master/mata-pelajaran"
       title={isEdit ? "Ubah Mata Pelajaran" : "Tambah Mata Pelajaran"}
     >
-      {sim === "stale" && isEdit && (
+      {isStale && isEdit && (
         <div className="mb-3">
           <StaleBanner onReload={() => setSim("")} />
         </div>
@@ -320,7 +319,7 @@ export function MapelForm() {
           >
             Batal
           </Button>
-          <Button variant="custom" type="submit" className="md-btn md-btn--primary" disabled={isSubmitting}>
+          <Button variant="custom" type="submit" className="md-btn md-btn--primary" disabled={isStale || isSubmitting}>
             {isSubmitting ? "Menyimpan..." : "Simpan"}
           </Button>
         </div>

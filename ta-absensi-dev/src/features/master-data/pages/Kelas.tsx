@@ -26,6 +26,7 @@ import {
   YEAR_ROLES,
   newId,
   useMaster,
+  useStale,
   type Kelas,
   type Siswa,
 } from "../data/store";
@@ -338,6 +339,7 @@ export function KelasForm() {
   const toast = useToast();
   const [sim, setSim] = useSim(...(id ? [] : ["tahun" as const]));
   const { kelas, save, tahun } = useMaster();
+  const isStale = useStale("kelas") || sim === "stale";
   const existing = id ? kelas.find((k) => k.id === id) : undefined;
 
   const {
@@ -350,7 +352,7 @@ export function KelasForm() {
     formState: { errors, isSubmitting },
   } = useForm<FormVal>({
     resolver: zodResolver(schema),
-    defaultValues: existing
+    values: existing
       ? { nama: existing.nama, tingkat: String(existing.tingkat), aktif: existing.aktif }
       : { nama: "", tingkat: "", aktif: true },
   });
@@ -366,7 +368,7 @@ export function KelasForm() {
   const aktifVal = watch("aktif");
 
   const onSubmit = async (v: FormVal) => {
-    if (sim === "stale") return;
+    if (isStale) return;
     if (kelas.some((k) => k.id !== id && norm(k.nama) === norm(v.nama))) {
       setError("nama", { message: "Nama Kelas sudah dipakai pada tahun ajaran ini" });
       return;
@@ -388,7 +390,7 @@ export function KelasForm() {
       backTo="/data-master/kelas"
       title={existing ? "Ubah Data Kelas" : "Tambah Kelas"}
     >
-      {sim === "stale" && (
+      {isStale && (
         <div className="mb-3">
           <StaleBanner onReload={() => setSim("")} />
         </div>
@@ -458,7 +460,7 @@ export function KelasForm() {
           >
             Batal
           </Button>
-          <Button variant="custom" type="submit" className="md-btn md-btn--primary" disabled={sim === "stale" || isSubmitting}>
+          <Button variant="custom" type="submit" className="md-btn md-btn--primary" disabled={isStale || isSubmitting}>
             {isSubmitting ? "Menyimpan..." : "Simpan"}
           </Button>
         </div>

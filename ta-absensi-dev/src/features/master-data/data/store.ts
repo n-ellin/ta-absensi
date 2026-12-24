@@ -80,6 +80,9 @@ interface MasterStore {
   error: string | null;
   /** Data yang gagal dimuat pada fetchAll terakhir. */
   failed: Source[];
+  /** Koleksi yang terakhir ditolak server karena data sudah berubah (03-04). */
+  stale: Collection | null;
+  clearStale: () => void;
   loadedForToken: string | null;
   fetchAll: (token: string | null) => Promise<void>;
   upsert: <K extends Collection>(key: K, item: MasterStore[K][number]) => void;
@@ -103,6 +106,8 @@ export const useMaster = create<MasterStore>((set, get) => ({
   loading: false,
   error: null,
   failed: [],
+  stale: null,
+  clearStale: () => set({ stale: null }),
   loadedForToken: null,
   fetchAll: async (token) => {
     const demo = !token || token.startsWith("dummy-token-");
@@ -113,6 +118,7 @@ export const useMaster = create<MasterStore>((set, get) => ({
         loading: false,
         error: null,
         failed: [],
+        stale: null,
         loadedForToken: token,
       });
       return;
@@ -153,6 +159,7 @@ export const useMaster = create<MasterStore>((set, get) => ({
       candidates: candRes.status === "fulfilled" ? candRes.value : get().candidates,
       siswa: stuRes.status === "fulfilled" ? stuRes.value : get().siswa,
       loading: false,
+      stale: null,
       error: [...(canReadYears ? [ayRes] : []), subRes, clsRes, tchRes, stuRes].every((r) => r.status === "rejected")
         ? "Gagal memuat master data"
         : null,
@@ -185,7 +192,14 @@ export const useMaster = create<MasterStore>((set, get) => ({
       await masterDataService.save(paths[key], previous?.id, {...body, updated_at: version});
       await get().fetchAll(token);
       return true;
-    } catch (err) { return mutationError(err); }
+    } catch (err) {
+      // Data diubah pihak lain: form menampilkan banner, bukan toast (03-04).
+      if (isAxiosError(err) && err.response?.data?.code === "STALE_DATA") {
+        set({ stale: key });
+        return false;
+      }
+      return mutationError(err);
+    }
   },
   remove: async (key, id) => {
     const token = useAuthStore.getState().token;
@@ -220,6 +234,20 @@ export function useMasterSync() {
       void fetchAll(token);
     }
   }, [token, loadedForToken, fetchAll]);
+}
+
+/** Tahun ajaran aktif dari server; kosong selama dimuat, gagal, atau belum ada. */
+export function useActiveYear() {
+  useMasterSync();
+  const token = useAuthStore((s) => s.token);
+  return useMaster((s) => (s.loadedForToken === token && !s.failed.includes("tahun") ? s.tahun.find((t) => t.aktif) : undefined));
+}
+
+/** Penolakan STALE_DATA untuk form `key`; hilang setelah data dimuat ulang atau form ditinggalkan. */
+export function useStale(key: Collection) {
+  const clearStale = useMaster((s) => s.clearStale);
+  useEffect(() => clearStale, [clearStale]);
+  return useMaster((s) => s.stale === key);
 }
 
 export const newId = (p: string) => `${p}${Date.now().toString(36)}${Math.floor(Math.random() * 99)}`;

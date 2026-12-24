@@ -10,7 +10,7 @@ import { z } from "zod";
 import { ChevronRight, Info, Lock, Pencil, User } from "lucide-react";
 import { useToast } from "@/components/ui/Toast";
 import { useHasRole } from "@/core/dummy/session";
-import { kelasNama, useMaster } from "../data/store";
+import { kelasNama, useMaster, useStale } from "../data/store";
 import {
   BackLink,
   Card,
@@ -143,6 +143,7 @@ export function SiswaDetail({ edit }: { edit: boolean }) {
   const { siswa, kelas, save } = useMaster();
   const canWrite = useHasRole("admin", "waka_kurikulum");
   const [sim, setSim] = useSim("kelas");
+  const isStale = useStale("siswa") || sim === "stale";
   const toast = useToast();
   const nav = useNavigate();
   const data = siswa.find((s) => s.id === id);
@@ -183,7 +184,7 @@ export function SiswaDetail({ edit }: { edit: boolean }) {
   ];
 
   const onSubmit = async (v: FormValues) => {
-    if (sim === "stale") return;
+    if (isStale) return;
     if (siswa.some((s) => s.id !== data.id && s.nisn === v.nisn)) {
       return setError("nisn", { message: "NISN sudah terdaftar" });
     }
@@ -220,7 +221,7 @@ export function SiswaDetail({ edit }: { edit: boolean }) {
       </div>
 
       <div className="md-form-card">
-        {sim === "stale" && editing && (
+        {isStale && editing && (
           <div className="mb-3">
             <StaleBanner onReload={() => setSim("")} />
           </div>
@@ -343,7 +344,7 @@ export function SiswaDetail({ edit }: { edit: boolean }) {
               >
                 Batal
               </Button>
-              <Button variant="custom" type="submit" className="md-btn md-btn--primary" disabled={isSubmitting}>
+              <Button variant="custom" type="submit" className="md-btn md-btn--primary" disabled={isStale || isSubmitting}>
                 {isSubmitting ? "Menyimpan..." : "Simpan"}
               </Button>
             </div>

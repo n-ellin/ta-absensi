@@ -9,7 +9,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Info, Lock, Pencil } from "lucide-react";
 import { useToast } from "@/components/ui/Toast";
-import { newId, useMaster, type Guru } from "../data/store";
+import { newId, useMaster, useStale, type Guru } from "../data/store";
 import {
   ButtonLink,
   Card,
@@ -140,6 +140,7 @@ export function GuruForm() {
   const isEdit = !!id;
   const { guru, mapel, save, candidates } = useMaster();
   const [sim, setSim] = useSim("mapel", ...(isEdit ? [] : ["candidates" as const]));
+  const isStale = useStale("guru") || sim === "stale";
   const toast = useToast();
   const nav = useNavigate();
   const data = guru.find((g) => g.id === id);
@@ -168,7 +169,7 @@ export function GuruForm() {
   const noAccount = !isEdit && (sim === "noaccount" || akun.length === 0);
 
   const onSubmit = async (v: FormValues) => {
-    if (sim === "stale") return;
+    if (isStale) return;
     if (!isEdit && !v.akunId) return setError("akunId", { message: "Pilih akun guru terlebih dahulu" });
     if (guru.some((g) => g.id !== data?.id && g.nip === v.nip)) {
       return setError("nip", { message: "NIP sudah terdaftar" });
@@ -199,7 +200,7 @@ export function GuruForm() {
       backTo="/data-master/guru"
       title={data ? `Ubah Data Guru — ${data.nama}` : "Tambah Data Guru"}
     >
-      {sim === "stale" && isEdit && (
+      {isStale && isEdit && (
         <div className="mb-3">
           <StaleBanner onReload={() => setSim("")} />
         </div>
@@ -302,7 +303,7 @@ export function GuruForm() {
           >
             Batal
           </Button>
-          <Button variant="custom" type="submit" className="md-btn md-btn--primary" disabled={noAccount || isSubmitting}>
+          <Button variant="custom" type="submit" className="md-btn md-btn--primary" disabled={noAccount || isStale || isSubmitting}>
             {isSubmitting ? "Menyimpan..." : "Simpan"}
           </Button>
         </div>

@@ -11,7 +11,7 @@ import { Info, Pencil, Trash2, TriangleAlert } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { useToast } from "@/components/ui/Toast";
 import { useHasRole } from "@/core/dummy/session";
-import { newId, useMaster, type TahunAjaran } from "../data/store";
+import { newId, useMaster, useStale, type TahunAjaran } from "../data/store";
 import {
   ButtonLink,
   Card,
@@ -188,6 +188,7 @@ export function TahunAjaranForm() {
   const toast = useToast();
   const [sim, setSim] = useSim();
   const { tahun, save } = useMaster();
+  const isStale = useStale("tahun") || sim === "stale";
   const existing = id ? tahun.find((t) => t.id === id) : undefined;
 
   const {
@@ -200,7 +201,7 @@ export function TahunAjaranForm() {
     formState: { errors, isSubmitting },
   } = useForm<FormVal>({
     resolver: zodResolver(schema),
-    defaultValues: existing
+    values: existing
       ? {
           nama: existing.nama,
           semester: existing.semester,
@@ -224,7 +225,7 @@ export function TahunAjaranForm() {
   const aktifVal = watch("aktif");
 
   const onSubmit = async (v: FormVal) => {
-    if (sim === "stale") return;
+    if (isStale) return;
     if (tahun.some((t) => t.id !== id && norm(t.nama) === norm(v.nama))) {
       setError("nama", { message: "Nama tahun ajaran sudah terdaftar" });
       return;
@@ -247,7 +248,7 @@ export function TahunAjaranForm() {
       backTo="/data-master/tahun-ajaran"
       title={existing ? "Ubah Tahun Ajaran" : "Tambah Tahun Ajaran"}
     >
-      {sim === "stale" && (
+      {isStale && (
         <div className="mb-3">
           <StaleBanner onReload={() => setSim("")} />
         </div>
@@ -360,7 +361,7 @@ export function TahunAjaranForm() {
           >
             Batal
           </Button>
-          <Button variant="custom" type="submit" className="md-btn md-btn--primary" disabled={sim === "stale" || isSubmitting}>
+          <Button variant="custom" type="submit" className="md-btn md-btn--primary" disabled={isStale || isSubmitting}>
             {isSubmitting ? "Menyimpan..." : "Simpan"}
           </Button>
         </div>
