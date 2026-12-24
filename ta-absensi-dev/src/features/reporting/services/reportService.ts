@@ -82,10 +82,12 @@ async function journalsByTeacher({ query, signal }: Request): Promise<ReportRows
   const rest = await Promise.all(Array.from({ length: Math.max(0, first.meta.total_pages - 1) }, (_, i) => load(i + 2)));
   const groups = new Map<string, [string, string, number, number, number]>();
   for (const entry of [first, ...rest].flatMap((list) => list.items)) {
-    // Filter guru di server ikut mengembalikan jadwal guru lain yang ia gantikan.
-    if (query.teacher_id && String(entry.teacher?.id) !== query.teacher_id) continue;
-    const key = `${entry.teacher?.id}/${entry.subject?.id}`;
-    const row = groups.get(key) ?? [entry.teacher?.name ?? "-", entry.subject?.name ?? "-", 0, 0, 0];
+    // Jurnal yang diambil alih milik guru pengganti, sama dengan ringkasan dan file export.
+    const owner = entry.substitute_teacher ?? entry.teacher;
+    // Filter guru di server ikut mengembalikan jadwal guru itu yang sudah digantikan orang lain.
+    if (query.teacher_id && String(owner?.id) !== query.teacher_id) continue;
+    const key = `${owner?.id}/${entry.subject?.id}`;
+    const row = groups.get(key) ?? [owner?.name ?? "-", entry.subject?.name ?? "-", 0, 0, 0];
     if (entry.journal) row[2] += 1;
     row[3] += 1;
     if (entry.journal && entry.substitute_teacher) row[4] += 1;
