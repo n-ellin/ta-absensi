@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useAuthStore } from "@/core/store/authStore";
 import type { SchoolActivityItem, TeachingWeek } from "../interface/schedule";
 import { fetchSchoolActivity } from "../services/activityService";
 import { fetchTeachingWeek } from "../services/teachingService";
@@ -11,9 +12,10 @@ interface ActivityTarget { id: number; date: string; cancelled: boolean }
 interface OpenedActivity { date: string; status: "found" | "cancelled" | "failed"; item?: SchoolActivityItem }
 
 /** Jadwal Mengajar dan Jadwal Kelas per minggu, termasuk kegiatan yang dibuka dari notifikasi. */
-export function useTeachingSchedule() {
+export function useTeachingSchedule(kelas: boolean) {
   const navigate = useNavigate();
   const { pathname, state } = useLocation();
+  const userId = useAuthStore((s) => s.user?.id);
   const [cursorDate, setCursorDate] = useState(INITIAL_DATE);
   const [view, setView] = useState<TeachingView>("mingguan");
   const [week, setWeek] = useState<TeachingWeek | null>(null);
@@ -27,14 +29,14 @@ export function useTeachingSchedule() {
     setError(null);
     setLoading(true);
     try {
-      const data = await fetchTeachingWeek(weekStart);
+      const data = await fetchTeachingWeek(weekStart, kelas ? undefined : userId);
       setWeek(data);
     } catch {
       setError("Gagal memuat jadwal. Coba lagi.");
     } finally {
       setLoading(false);
     }
-  }, [weekStart]);
+  }, [weekStart, kelas, userId]);
 
   useEffect(() => {
     void load();
@@ -74,6 +76,7 @@ export function useTeachingSchedule() {
     shiftDays: (days: number) => setCursorDate(addDaysIso(cursorDate, days)),
     goAnchor: () => setCursorDate(INITIAL_DATE),
     holiday: week?.days.find((day) => day.date === cursorDate)?.holiday,
+    openAbsen: (scheduleId?: string) => navigate(`/attendance/checklist/${scheduleId}`),
     openJurnal: (scheduleId?: string) => navigate("/jurnal-mengajar", { state: { isiJurnal: scheduleId } }),
     notice: opened && noticeOf(opened, weekShown && !listed),
     closeNotice: () => setOpened(undefined),

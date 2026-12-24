@@ -4,9 +4,9 @@ import type { CSSProperties } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { Modal } from "@/components/ui/Modal/Modal";
 import { useModalAction } from "../../hooks/useModalAction";
-import { Input } from "@/components/ui/Input";
+import { DatePicker } from "@/components/ui/DatePicker";
+import { Dropdown } from "@/components/ui/Dropdown";
 import { TimeInput } from "@/components/ui/TimeInput";
-import { Select } from "@/components/ui/select";
 import {
   PATTERN_DAYS,
   type PatternDay,
@@ -142,11 +142,11 @@ export function PatternSlotDialog({
       }
     >
       {error && <Alert className="mb-3">{error}</Alert>}
-      <Select
+      <Dropdown
         label="Hari"
         options={PATTERN_DAYS.map((value) => ({ value, label: value }))}
         value={day}
-        onChange={(e) => setDay(e.target.value as PatternDay)}
+        onChange={(value) => setDay(value as PatternDay)}
       />
       <div className="row g-2">
         <div className="col-sm-6">
@@ -166,23 +166,23 @@ export function PatternSlotDialog({
           />
         </div>
       </div>
-      <Select
+      <Dropdown
         label={isEdit ? "Kelas (TA Aktif)" : "Kelas"}
         placeholder="Pilih kelas"
         options={classes.map((value) => ({ value, label: value }))}
         value={className}
         error={errors.className}
-        onChange={(e) => setClassName(e.target.value)}
+        onChange={setClassName}
       />
-      <Select
+      <Dropdown
         label={isEdit ? "Mata Pelajaran" : "Mata pelajaran"}
         placeholder="Pilih mata pelajaran"
         options={subjects.map((value) => ({ value, label: value }))}
         value={subject}
         error={errors.subject}
-        onChange={(e) => setSubject(e.target.value)}
+        onChange={setSubject}
       />
-      <Select
+      <Dropdown
         label={isEdit ? "Guru Pengampu" : "Guru pengampu"}
         placeholder="Pilih guru"
         options={teachers.map((value) => ({
@@ -191,18 +191,18 @@ export function PatternSlotDialog({
         }))}
         value={teacher}
         error={errors.teacher}
-        onChange={(e) => setTeacher(e.target.value)}
+        onChange={setTeacher}
       />
       {isEdit ? (
         <>
-          <Input
-            label="Tanggal Mulai Efektif"
-            type="date"
-            value={effectiveFrom}
-            min={todayIso()}
-            error={errors.effectiveFrom}
-            onChange={(e) => setEffectiveFrom(e.target.value)}
-          />
+          <div className="mb-3">
+            <label className="ui-dropdown__label">Tanggal Mulai Efektif</label>
+            <DatePicker
+              value={effectiveFrom}
+              error={errors.effectiveFrom}
+              onChange={setEffectiveFrom}
+            />
+          </div>
           <Alert variant="info">
             Jadwal masa lalu (date &lt; today) dan jadwal hari ini yang sudah
             memiliki absensi/kehadiran guru/jurnal tidak akan diubah demi

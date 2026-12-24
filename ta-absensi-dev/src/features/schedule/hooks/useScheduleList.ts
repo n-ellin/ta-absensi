@@ -18,6 +18,7 @@ import {
   revertActivity,
   updateSchedule,
 } from "../services/scheduleService";
+import { updateSchoolActivity } from "../services/activityService";
 import { getErrorMessage } from "../utils/error";
 import { useLoadOptions } from "./useLoadOptions";
 
@@ -135,6 +136,16 @@ export function useScheduleList(withOptions: boolean) {
     [load],
   );
 
+  const editActivity = useCallback(
+    async (...args: Parameters<typeof updateSchoolActivity>) => {
+      setSuccessMessage(null);
+      await updateSchoolActivity(...args);
+      setSuccessMessage("Kegiatan sekolah berhasil diperbarui.");
+      await load();
+    },
+    [load],
+  );
+
   const createActivity = useCallback(
     async (draft: ActivityDraft) => {
       setSuccessMessage(null);
@@ -191,6 +202,7 @@ export function useScheduleList(withOptions: boolean) {
     removeRows,
     removeByDate,
     saveEdit,
+    editActivity,
     createActivity,
     convertSelected,
     revertRow,

@@ -10,6 +10,7 @@ import { useAuth } from "@/features/auth/hooks/useAuth";
 import { AddActivityModal } from "../components/list/AddActivityModal";
 import { ConvertActivityModal } from "../components/list/ConvertActivityModal";
 import { DeleteByDateModal } from "../components/list/DeleteByDateModal";
+import { EditActivityModal } from "../components/list/EditActivityModal";
 import { EditScheduleModal } from "../components/list/EditScheduleModal";
 import { RevertActivityDialog } from "../components/list/RevertActivityDialog";
 import { ScheduleFilterBar } from "../components/list/ScheduleFilterBar";
@@ -23,7 +24,8 @@ import {
 } from "../components/shared/ScheduleDataTable";
 import { useOpenDetail } from "../hooks/useOpenDetail";
 import { useScheduleList } from "../hooks/useScheduleList";
-import type { ScheduleItem } from "../interface/schedule";
+import type { ScheduleItem, SchoolActivityItem } from "../interface/schedule";
+import { fetchSchoolActivity } from "../services/activityService";
 import { fetchSchedule } from "../services/scheduleService";
 import { formatFullDate } from "../utils/date";
 
@@ -58,6 +60,8 @@ export default function ScheduleListPage() {
 
   const [editing, setEditing] = useState<ScheduleItem | null>(null);
   const openEdit = useOpenDetail(fetchSchedule, setEditing);
+  const [editingActivity, setEditingActivity] = useState<SchoolActivityItem | null>(null);
+  const openActivity = useOpenDetail(fetchSchoolActivity, setEditingActivity);
   const [deletingRow, setDeletingRow] = useState<ScheduleItem | null>(null);
   const [reverting, setReverting] = useState<ScheduleItem | null>(null);
   const [deleteByDateOpen, setDeleteByDateOpen] = useState(false);
@@ -120,7 +124,7 @@ export default function ScheduleListPage() {
                       className={`${ICON_BTN} border-[#282333] hover:bg-[#F9F5F5]`}
                       style={{ ...ICON_BTN_STYLE, color: "#282333" }}
                       aria-label={`Ubah jadwal ${row.subject} ${row.dateLabel}`}
-                      onClick={() => void openEdit(row)}
+                      onClick={() => void (row.type === "kegiatan" ? openActivity({ id: String(row.schoolActivityId) }) : openEdit(row))}
                     >
                       <Pencil size={14} aria-hidden="true" />
                     </Button>
@@ -137,7 +141,7 @@ export default function ScheduleListPage() {
                       <Undo2 size={14} aria-hidden="true" />
                     </Button>
                   )}
-                  {canRowDelete && (
+                  {canRowDelete && row.type !== "kegiatan" && (
                     <Button variant="custom"
                       type="button"
                       className={`${ICON_BTN} border-[#A05252] hover:bg-[#F4E7E7]`}
@@ -161,7 +165,7 @@ export default function ScheduleListPage() {
             },
           ]),
     ],
-    [canManage, canRowEdit, canRowDelete, canRowActions],
+    [canManage, canRowEdit, canRowDelete, canRowActions, openEdit, openActivity],
   );
 
   const selectedDateLabel = selectedItems[0]?.dateLabel;
@@ -238,6 +242,15 @@ export default function ScheduleListPage() {
           teachers={options.teachers}
           onClose={() => setEditing(null)}
           onSave={list.saveEdit}
+        />
+      )}
+
+      {editingActivity && (
+        <EditActivityModal
+          key={editingActivity.id}
+          item={editingActivity}
+          onClose={() => setEditingActivity(null)}
+          onSave={list.editActivity}
         />
       )}
 

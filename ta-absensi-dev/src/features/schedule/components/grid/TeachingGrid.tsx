@@ -16,6 +16,7 @@ export interface TeachingGridProps {
   loading: boolean;
   /** Jadwal kelas (wali, siswa): tampilkan guru, tanpa tombol jurnal. */
   kelas?: boolean;
+  onAbsen: (scheduleId?: string) => void;
   onIsiJurnal: (scheduleId?: string) => void;
 }
 
@@ -54,6 +55,7 @@ function cellBg(cell: TeachingCell, day: TeachingDay): string {
 function renderCellContent(
   cell: TeachingCell,
   kelas: boolean,
+  onAbsen: (scheduleId?: string) => void,
   onIsiJurnal: (scheduleId?: string) => void,
 ): ReactNode {
   if (cell.kind === "pelajaran") {
@@ -63,6 +65,16 @@ function renderCellContent(
           {cell.subject}
         </span>
         <span className="mt-0.5 text-xs text-[#514857]">{kelas ? cell.teacher : cell.className}</span>
+        {cell.absen && (
+          <Button variant="custom"
+            type="button"
+            className="btn mt-2 h-8 w-100"
+            style={JURNAL_BTN_STYLE}
+            onClick={() => onAbsen(cell.scheduleId)}
+          >
+            Absen Sekarang
+          </Button>
+        )}
         {cell.jurnal && !kelas && (
           <Button variant="custom"
             type="button"
@@ -100,6 +112,7 @@ export function TeachingGrid({
   selectedDate,
   loading,
   kelas = false,
+  onAbsen,
   onIsiJurnal,
 }: TeachingGridProps) {
   if (loading || !week) {
@@ -157,7 +170,7 @@ export function TeachingGrid({
                       className={`${TD_BASE} h-[107px] ${cellBg(cell, day)}`}
                       style={CELL_BORDER}
                     >
-                      {renderCellContent(cell, kelas, onIsiJurnal)}
+                      {renderCellContent(cell, kelas, onAbsen, onIsiJurnal)}
                     </td>
                   );
                 })}

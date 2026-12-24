@@ -235,6 +235,8 @@ export interface TeachingCell {
   teacher?: string;
   /** Tampilkan tombol "Isi Jurnal" pada sel ini. */
   jurnal?: boolean;
+  /** Guru yang login sudah konfirmasi hadir: tampilkan tombol "Absen Sekarang". */
+  absen?: boolean;
   /** Jadwal hari depan: tombolnya tampil, tetapi belum bisa ditekan. */
   jurnalNanti?: boolean;
 }

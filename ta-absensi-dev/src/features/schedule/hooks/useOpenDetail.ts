@@ -10,7 +10,7 @@ export function useOpenDetail<T extends { id: string }>(
   const toast = useToast((s) => s.show);
   const latest = useRef("");
   return useCallback(
-    async (row: T) => {
+    async (row: Pick<T, "id">) => {
       latest.current = row.id;
       try {
         const item = await fetchDetail(row.id);

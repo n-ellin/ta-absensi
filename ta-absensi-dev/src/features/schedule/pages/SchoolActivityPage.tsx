@@ -2,16 +2,14 @@ import { ActivityRecap, RecapExportButton } from "../components/ActivityRecap";
 import { TodayActivities } from "../components/activity/TodayActivities";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { Dropdown } from "@/components/ui/Dropdown";
-import { Input } from "@/components/ui/Input";
-import { TimeInput } from "@/components/ui/TimeInput";
-import { Modal } from "@/components/ui/Modal/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { hasAnyRole, ROLES } from "@/core/config/navigation";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { AddActivityModal } from "../components/list/AddActivityModal";
+import { EditActivityModal } from "../components/list/EditActivityModal";
 import { ScheduleConfirmDialog } from "../components/shared/ScheduleConfirmDialog";
 import { SummaryRow } from "../components/shared/SummaryRow";
 import {
@@ -20,7 +18,6 @@ import {
 } from "../components/shared/ScheduleDataTable";
 import { useActivityRecap } from "../hooks/useActivityRecap";
 import { useOpenDetail } from "../hooks/useOpenDetail";
-import { useModalAction } from "../hooks/useModalAction";
 import { useSchoolActivities } from "../hooks/useSchoolActivities";
 import type { SchoolActivityItem } from "../interface/schedule";
 import { fetchSchoolActivity } from "../services/activityService";
@@ -118,37 +115,9 @@ function StaffActivityPage({ canManage, wali }: { canManage: boolean; wali: bool
   const recap = useActivityRecap(tab === "absensi");
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<SchoolActivityItem | null>(null);
-  const [editName, setEditName] = useState("");
-  const [editStart, setEditStart] = useState("");
-  const [editEnd, setEditEnd] = useState("");
-  const {
-    saving: savingEdit,
-    error: editError,
-    run: runEdit,
-    clearError: clearEditError,
-  } = useModalAction(() => setEditing(null), "Gagal menyimpan perubahan. Coba lagi.");
   const [canceling, setCanceling] = useState<SchoolActivityItem | null>(null);
 
-  const showEdit = useCallback((row: SchoolActivityItem) => {
-    clearEditError();
-    setEditing(row);
-    setEditName(row.name);
-    setEditStart(row.timeStart);
-    setEditEnd(row.timeEnd);
-  }, [clearEditError]);
-  const openEdit = useOpenDetail(fetchSchoolActivity, showEdit);
-
-  const handleSaveEdit = async () => {
-    if (!editing || !editName.trim()) return;
-    await runEdit(() =>
-      act.editActivity(editing.id, {
-        name: editName.trim(),
-        timeStart: editStart,
-        timeEnd: editEnd,
-        updatedAt: editing.updatedAt,
-      }),
-    );
-  };
+  const openEdit = useOpenDetail(fetchSchoolActivity, setEditing);
 
   const columns = useMemo<ScheduleTableColumn<SchoolActivityItem>[]>(
     () => [
@@ -317,60 +286,7 @@ function StaffActivityPage({ canManage, wali }: { canManage: boolean; wali: bool
       )}
 
       {editing && (
-        <Modal
-          open
-          onClose={() => setEditing(null)}
-          title={`Edit Kegiatan Sekolah — ${editing.name}`}
-          description="Perbarui nama kegiatan atau jam pelaksanaan."
-          variant="dialog"
-          size="md"
-          footer={
-            <>
-              <Button variant="custom"
-                type="button"
-                className={OUTLINE_BTN}
-                style={OUTLINE_BTN_STYLE}
-                onClick={() => setEditing(null)}
-                disabled={savingEdit}
-              >
-                Batal
-              </Button>
-              <Button variant="custom"
-                type="button"
-                className={DARK_BTN}
-                style={DARK_BTN_STYLE}
-                onClick={() => void handleSaveEdit()}
-                disabled={savingEdit || !editName.trim()}
-              >
-                {savingEdit ? "Menyimpan..." : "Simpan Perubahan"}
-              </Button>
-            </>
-          }
-        >
-          {editError && <Alert className="mb-3">{editError}</Alert>}
-          <Input
-            label="Nama Kegiatan"
-            value={editName}
-            onChange={(e) => setEditName(e.target.value)}
-          />
-          <div className="row gx-3">
-            <div className="col-6">
-              <TimeInput
-                label="Jam Mulai"
-                value={editStart}
-                onChange={setEditStart}
-              />
-            </div>
-            <div className="col-6">
-              <TimeInput
-                label="Jam Selesai"
-                value={editEnd}
-                onChange={setEditEnd}
-              />
-            </div>
-          </div>
-          <Input label="Kelas Peserta" value={editing.classesLabel} locked containerClassName="" />
-        </Modal>
+        <EditActivityModal item={editing} onClose={() => setEditing(null)} onSave={act.editActivity} />
       )}
 
       {canceling && (

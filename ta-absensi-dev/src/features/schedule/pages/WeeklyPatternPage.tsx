@@ -5,6 +5,7 @@ import { Alert } from "@/components/ui/Alert";
 import { useToast } from "@/components/ui/Toast";
 import { hasAnyRole, ROLES } from "@/core/config/navigation";
 import { useAuth } from "@/features/auth/hooks/useAuth";
+import { useActiveYear } from "@/features/master-data/data/store";
 import { NonaktifSlotDialog } from "../components/pattern/NonaktifSlotDialog";
 import { PatternFilterBar } from "../components/pattern/PatternFilterBar";
 import { PatternSlotDialog } from "../components/pattern/PatternSlotDialog";
@@ -42,6 +43,10 @@ export default function WeeklyPatternPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const roles = user?.roles;
+  const activeYear = useActiveYear();
+  const titleSuffix = activeYear
+    ? ` — ${activeYear.nama} — ${activeYear.semester}`
+    : "";
 
   const canManage = hasAnyRole(roles, [ROLES.ADMIN, ROLES.WAKA_KURIKULUM]);
   const canImport = hasAnyRole(roles, [ROLES.ADMIN]);
@@ -157,7 +162,7 @@ export default function WeeklyPatternPage() {
   return (
     <div className="container-fluid px-0 d-flex flex-column gap-3 gap-md-4">
       <div className="page-header">
-        <h1 className="page-header__title">Pola Jadwal Mingguan — 2026/2027 — Semester 1</h1>
+        <h1 className="page-header__title">Pola Jadwal Mingguan{titleSuffix}</h1>
         <div className="page-header__action-row">
           {canImport && (
             <Button variant="custom"

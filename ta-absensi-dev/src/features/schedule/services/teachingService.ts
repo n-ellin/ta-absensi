@@ -1,4 +1,5 @@
 import api from "@/core/api/api";
+import { teacherAttendanceService } from "@/features/teacher-attendance/services/teacherAttendanceService";
 import { DUMMY_TEACHING_CELLS, DUMMY_TEACHING_SLOTS } from "../data/dummy";
 import type {
   ApiEnvelope,
@@ -38,7 +39,19 @@ function emptyCells(slotCount: number): TeachingCell[][] {
   );
 }
 
-export async function fetchTeachingWeek(startIso: string): Promise<TeachingWeek> {
+/** Jadwal yang kehadirannya sudah dikonfirmasi guru ini, termasuk sebagai pengganti. */
+async function fetchConfirmedIds(from: string, to: string, userId: number): Promise<Set<number>> {
+  const ids = new Set<number>();
+  for (let page = 1; ; page++) {
+    const { items, meta } = await teacherAttendanceService.list({ date_from: from, date_to: to, page, limit: 100 });
+    for (const row of items ?? [])
+      if (row.status !== "tidak_hadir" && row.confirmed_teacher?.user_id === userId) ids.add(row.schedule_id);
+    if (page >= meta.total_pages) return ids;
+  }
+}
+
+/** `teacherUserId`: tandai jadwal yang sudah bisa diabsen guru ini; kosong untuk jadwal kelas (server menolak 403). */
+export async function fetchTeachingWeek(startIso: string, teacherUserId?: number): Promise<TeachingWeek> {
   if (USE_DUMMY) {
     await delay();
     const isAnchor = startIso === INITIAL_DATE;
@@ -55,6 +68,10 @@ export async function fetchTeachingWeek(startIso: string): Promise<TeachingWeek>
   }
 
   const endIso = addDaysIso(startIso, 5);
+  // Status kehadiran gagal dimuat: jadwal tetap tampil, hanya tanpa tombol absen.
+  const confirmed = teacherUserId
+    ? fetchConfirmedIds(startIso, endIso, teacherUserId).catch(() => new Set<number>())
+    : new Set<number>();
   const response = await api.get<ApiEnvelope<BeScheduleListPayload>>("/schedules", {
     params: {
       date_from: startIso,
@@ -64,6 +81,7 @@ export async function fetchTeachingWeek(startIso: string): Promise<TeachingWeek>
   });
 
   const payload = response.data.data;
+  const confirmedIds = await confirmed;
   const holidayMap = new Map<string, string>();
   for (const h of payload.holidays ?? []) {
     holidayMap.set(h.date, h.name || "Hari Libur");
@@ -121,6 +139,7 @@ export async function fetchTeachingWeek(startIso: string): Promise<TeachingWeek>
             subject: row.subject?.name ?? "Mata Pelajaran",
             className: row.class?.name ?? `#${row.class_id}`,
             teacher: row.teacher?.name,
+            absen: confirmedIds.has(row.id),
             jurnal: row.date >= todayIso(),
             jurnalNanti: row.date > todayIso(),
           };

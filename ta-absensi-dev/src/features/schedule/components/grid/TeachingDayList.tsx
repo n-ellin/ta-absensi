@@ -30,6 +30,7 @@ export interface TeachingDayListProps {
   selectedDate: string;
   /** Jadwal kelas (wali, siswa): tampilkan guru, tanpa tombol jurnal. */
   kelas?: boolean;
+  onAbsen: (scheduleId?: string) => void;
   onIsiJurnal: (scheduleId?: string) => void;
 }
 
@@ -47,6 +48,7 @@ export function TeachingDayList({
   loading,
   selectedDate,
   kelas = false,
+  onAbsen,
   onIsiJurnal,
 }: TeachingDayListProps) {
   if (loading || !week) {
@@ -111,6 +113,16 @@ export function TeachingDayList({
                   </span>
                   {cell?.jurnalNanti && !kelas && (
                     <span className="text-xs text-[#514857]">Jurnal baru dapat diisi pada hari pelaksanaan jadwal</span>
+                  )}
+                  {cell?.absen && (
+                    <Button variant="custom"
+                      type="button"
+                      className="btn mt-1 w-100"
+                      style={JURNAL_BTN_STYLE}
+                      onClick={() => onAbsen(cell.scheduleId)}
+                    >
+                      Absen Sekarang
+                    </Button>
                   )}
                   {cell?.jurnal && !kelas && (
                     <Button variant="custom"

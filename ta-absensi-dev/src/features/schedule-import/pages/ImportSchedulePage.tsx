@@ -1,7 +1,10 @@
+import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/components/ui/Toast";
+import { useActiveYear } from "@/features/master-data/data/store";
+import { formatShortDate } from "@/features/schedule/utils/date";
 import { ImportStepper, StatusAlert } from "../components/common";
 import { ResultStep } from "../components/ResultStep";
 import { TemplateStep } from "../components/TemplateStep";
@@ -16,6 +19,7 @@ export default function ImportSchedulePage() {
   const flow = useScheduleImport();
   const navigate = useNavigate();
   const toast = useToast((s) => s.show);
+  const activeYear = useActiveYear();
   const { downloadStatus, setDownloadStatus } = flow;
 
   useEffect(() => {
@@ -78,6 +82,17 @@ export default function ImportSchedulePage() {
           Unggah pola jadwal mingguan (Senin–Sabtu) 1× per semester; jadwal harian 1 semester ter-generate otomatis.
         </p>
       </header>
+
+      {activeYear && activeYear.selesai && (
+        <Alert variant="info">
+          Target Import: Tahun Ajaran {activeYear.nama} — {activeYear.semester} ({formatShortDate(activeYear.mulai)} s.d. {formatShortDate(activeYear.selesai)})
+        </Alert>
+      )}
+      {activeYear && !activeYear.selesai && (
+        <Alert variant="warning" action={{ label: "Atur Tahun Ajaran", onClick: () => navigate("/data-master/tahun-ajaran") }}>
+          Tanggal selesai Tahun Ajaran {activeYear.nama} — {activeYear.semester} belum diatur.
+        </Alert>
+      )}
 
       <ImportStepper current={flow.step} />
 

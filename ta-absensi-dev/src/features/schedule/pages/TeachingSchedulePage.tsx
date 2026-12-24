@@ -56,7 +56,7 @@ const viewBtn = (active: boolean) => ({
 });
 
 export default function TeachingSchedulePage({ kelas = false }: { kelas?: boolean }) {
-  const { cursorDate, view, setView, week, loading, error, load, shiftDays, goAnchor, holiday, openJurnal, notice, closeNotice } = useTeachingSchedule();
+  const { cursorDate, view, setView, week, loading, error, load, shiftDays, goAnchor, holiday, openAbsen, openJurnal, notice, closeNotice } = useTeachingSchedule(kelas);
 
   return (
     <div className="container-fluid px-0 d-flex flex-column gap-3 gap-md-4">
@@ -187,6 +187,7 @@ export default function TeachingSchedulePage({ kelas = false }: { kelas?: boolea
               selectedDate={cursorDate}
               loading={loading}
               kelas={kelas}
+              onAbsen={openAbsen}
               onIsiJurnal={openJurnal}
             />
           </div>
@@ -197,6 +198,7 @@ export default function TeachingSchedulePage({ kelas = false }: { kelas?: boolea
               loading={loading}
               selectedDate={cursorDate}
               kelas={kelas}
+              onAbsen={openAbsen}
               onIsiJurnal={openJurnal}
             />
           </div>

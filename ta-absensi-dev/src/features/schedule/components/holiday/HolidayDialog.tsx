@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { CSSProperties } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { Modal } from "@/components/ui/Modal/Modal";
+import { DatePicker } from "@/components/ui/DatePicker";
 import { Input } from "@/components/ui/Input";
 import type { Holiday, HolidayDraft } from "../../interface/schedule";
 import { useModalAction } from "../../hooks/useModalAction";
@@ -122,13 +123,14 @@ export function HolidayDialog({ holiday, onClose, onSave }: HolidayDialogProps) 
         </>
       ) : (
         <>
-          <Input
-            label="Tanggal"
-            type="date"
-            value={date}
-            error={errors.date ?? (duplicate ? error : undefined)}
-            onChange={(e) => setDate(e.target.value)}
-          />
+          <div className="mb-3">
+            <label className="ui-dropdown__label">Tanggal</label>
+            <DatePicker
+              value={date}
+              error={errors.date ?? (duplicate ? error : undefined)}
+              onChange={setDate}
+            />
+          </div>
           <Input
             label="Nama hari libur"
             value={name}
