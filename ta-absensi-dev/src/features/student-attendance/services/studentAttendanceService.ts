@@ -95,6 +95,16 @@ export const StudentAttendanceService = {
     return res.data;
   },
 
+  /** Semua halaman untuk rentang pendek, misalnya satu bulan milik satu siswa. */
+  async listAllAttendances(filter: StudentAttendanceListFilter) {
+    const rows: StudentAttendanceResponse[] = [];
+    for (let page = 1; ; page++) {
+      const { data } = await this.listAttendances({ ...filter, page, limit: 100 });
+      rows.push(...(data?.items ?? []));
+      if (page >= (data?.meta.total_pages ?? 1)) return rows;
+    }
+  },
+
   async recapAttendances(filter: StudentAttendanceListFilter) {
     if (USE_DUMMY) {
       await delay();

@@ -1,0 +1,53 @@
+.evidence {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 16px;
+  border: 1.5px dashed #b9afbb;
+  border-radius: 12px;
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.evidence strong {
+  font-weight: 500;
+}
+
+.evidence.is-dragging {
+  border-color: var(--color-brand-primary);
+  background: var(--color-surface-muted);
+}
+
+.evidence.is-invalid {
+  border-color: var(--color-danger);
+}
+
+.evidence__name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.evidence__pick {
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--color-brand-primary);
+  border-radius: 10px;
+  background: var(--color-bg-card);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.evidence__pick:hover {
+  background: var(--color-surface-muted);
+}
+
+.evidence__pick:focus-within {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}

@@ -6,9 +6,9 @@ import { Input } from '@/components/ui/Input';
 import { Pagination } from '@/components/ui/Pagination';
 import { StateBox } from '@/components/ui/StateBox';
 import { usePermissionLetterUpload } from '../hooks/usePermissionLetterUpload';
-import { EVIDENCE_ACCEPT } from '../schemas/evidenceSchema';
 import { fileUrl, formatShortDate, LETTER_TYPE_LABEL } from '../utils';
 import { ChoiceButtons } from './ChoiceButtons';
+import { EvidenceField } from './EvidenceField';
 import { SectionCard } from './SectionCard';
 
 const TYPES = [
@@ -37,17 +37,7 @@ export function PermissionLetterUpload() {
             <Dropdown label="Siswa" searchable placeholder="Pilih siswa" options={form.studentOptions} value={form.studentId} onChange={form.setStudent} error={form.errors.studentId?.message} />
           </div>
           <Input label="Tanggal surat" required containerClassName="" type="date" error={form.errors.letterDate?.message} {...form.dateField} />
-          <Input
-            key={form.fileKey}
-            label="Bukti"
-            required
-            containerClassName=""
-            type="file"
-            accept={EVIDENCE_ACCEPT}
-            helperText="JPG, PNG, WEBP, atau PDF, maksimal 5 MB"
-            error={form.errors.evidence?.message}
-            onChange={(e) => form.setEvidence(e.target.files?.[0])}
-          />
+          <EvidenceField file={form.evidence} onChange={form.setEvidence} error={form.errors.evidence?.message} />
           <Input label="Catatan (opsional)" containerClassName="" placeholder="Contoh: Dijemput orang tua pukul 10.00" error={form.errors.note?.message} {...form.noteField} />
           <div className="d-flex justify-content-end">
             <Button variant="custom" type="submit" className="btn btn-dark" disabled={form.submitting}>

@@ -3,13 +3,12 @@ import { CalendarOff, CheckCircle2, ClipboardList, Clock, HeartPulse, Lock } fro
 import { Link } from 'react-router-dom';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
 import { StateBox } from '@/components/ui/StateBox';
 import { TextareaField } from '@/components/ui/TextareaField';
 import { ChoiceButtons } from '../components/ChoiceButtons';
+import { EvidenceField } from '../components/EvidenceField';
 import { StateCard } from '../components/StateCard';
 import { useLeaveRequestSubmit } from '../hooks/useLeaveRequestSubmit';
-import { EVIDENCE_ACCEPT } from '../schemas/evidenceSchema';
 
 const TYPES = [
   { value: 'izin' as const, label: 'Izin Tidak Masuk', icon: <ClipboardList size={20} /> },
@@ -60,19 +59,10 @@ export default function LeaveRequestSubmitPage() {
               {form.failure && <Alert variant="danger">{form.failure}</Alert>}
               <ChoiceButtons label="Jenis pengajuan" options={TYPES} value={form.type} onChange={form.setType} error={form.errors.type?.message} />
               <TextareaField label="Keterangan" required containerClassName="" rows={3} placeholder="Contoh: Demam sejak semalam" error={form.errors.reason?.message} {...form.reasonField} />
-              <Input
-                label="Bukti"
-                required
-                containerClassName=""
-                type="file"
-                accept={EVIDENCE_ACCEPT}
-                helperText="JPG, PNG, WEBP, atau PDF, maksimal 5 MB"
-                error={form.errors.evidence?.message}
-                onChange={(e) => form.setEvidence(e.target.files?.[0])}
-              />
-              <div className="d-flex gap-2 justify-content-end">
-                <Link to="/riwayat-absensi" className="btn btn-outline-secondary">Batal</Link>
-                <Button variant="custom" type="submit" className="btn btn-dark" disabled={form.submitting}>
+              <EvidenceField file={form.evidence} onChange={form.setEvidence} error={form.errors.evidence?.message} />
+              <div className="sticky-action d-flex gap-2 justify-content-end">
+                <Link to="/riwayat-absensi" className="btn btn-outline-secondary d-none d-md-inline-flex">Batal</Link>
+                <Button variant="custom" type="submit" className="btn btn-dark flex-grow-1 flex-md-grow-0" disabled={form.submitting}>
                   {form.submitting ? 'Mengirim...' : 'Ajukan'}
                 </Button>
               </div>

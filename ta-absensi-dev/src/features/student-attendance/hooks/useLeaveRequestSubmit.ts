@@ -18,6 +18,7 @@ export function useLeaveRequestSubmit() {
     defaultValues: { reason: '' },
   });
   const type = useWatch({ control, name: 'type' });
+  const evidence = useWatch({ control, name: 'evidence' }) as File | undefined;
 
   useEffect(() => {
     const timer = setInterval(() => setMinutesLeft(minutesUntilLeaveDeadline()), 15_000);
@@ -58,6 +59,7 @@ export function useLeaveRequestSubmit() {
     submitting: formState.isSubmitting,
     errors: formState.errors,
     type,
+    evidence,
     setType: (value: LeaveRequestValues['type']) => setValue('type', value, { shouldValidate: true }),
     setEvidence: (file?: File) => setValue('evidence', file as File, { shouldValidate: true }),
     reasonField: register('reason'),

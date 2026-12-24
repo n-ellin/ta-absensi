@@ -15,13 +15,12 @@ export function usePermissionLetterUpload() {
   const letters = usePermissionLetters();
   const toast = useToast((s) => s.show);
   const [failure, setFailure] = useState<string | null>(null);
-  // Isian file tidak bisa dikosongkan lewat nilai, jadi elemennya dibuat ulang setelah berhasil.
-  const [fileKey, setFileKey] = useState(0);
   const { register, handleSubmit, control, setValue, reset, formState } = useForm<PermissionLetterValues>({
     resolver: zodResolver(permissionLetterSchema),
     defaultValues: { type: 'pulang_tatib', studentId: '', letterDate: todayIso(), note: '' },
   });
   const type = useWatch({ control, name: 'type' });
+  const evidence = useWatch({ control, name: 'evidence' }) as File | undefined;
   const studentId = useWatch({ control, name: 'studentId' });
 
   const submit = handleSubmit(async (values) => {
@@ -36,7 +35,6 @@ export function usePermissionLetterUpload() {
       await StudentAttendanceService.uploadPermissionLetter(fd);
       toast('Surat berhasil diunggah.', 'success');
       reset();
-      setFileKey((key) => key + 1);
       await letters.reload();
     } catch (e) {
       setFailure(getErrorMessage(e, 'Gagal mengunggah surat.'));
@@ -48,7 +46,7 @@ export function usePermissionLetterUpload() {
     type,
     studentId,
     failure,
-    fileKey,
+    evidence,
     submit,
     submitting: formState.isSubmitting,
     errors: formState.errors,
