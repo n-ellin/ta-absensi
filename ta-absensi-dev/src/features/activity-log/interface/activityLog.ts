@@ -31,6 +31,7 @@ export interface ActivityLogItem {
   summary: string;
   diff?: ActivityDiffItem[];
   details?: ActivityDetailField[];
+  payload?: Record<string, unknown>;
   detailErrorState?: "not_found" | "load_error";
 }
 

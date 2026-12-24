@@ -1,5 +1,8 @@
+import { isAxiosError } from "axios";
 import api from "@/core/api/api";
-import type { ActivityLogItem } from "../interface/activityLog";
+import { accountService } from "@/features/accounts/services/accountService";
+import type { ActivityLogItem, ActorAccountStatus } from "../interface/activityLog";
+import { activitySummary, formatTime, roleText, sentence, type Payload } from "../utils/describeActivity";
 
 interface AuditRecord {
   id: number;
@@ -11,38 +14,34 @@ interface AuditRecord {
   event_code: string;
   epic_source: string;
   target_description: string;
-  payload?: Record<string, unknown>;
+  payload?: Payload | null;
 }
 
 export const categories: Record<string, string> = {
   akun_role: "Akun & Role", data_master: "Data Master", jadwal_kegiatan: "Jadwal, Hari Libur & Kegiatan",
   absensi_siswa: "Absensi Siswa", kehadiran_guru: "Kehadiran Guru", jurnal_mengajar: "Jurnal Mengajar",
-  absensi_kegiatan: "Absensi Kegiatan", kelas_wali_kelas: "Perwalian", migrasi_tahun_ajaran: "Migrasi Tahun Ajaran", rekap_export: "Rekap & Export", notifikasi: "Notifikasi",
+  absensi_kegiatan: "Absensi Kegiatan Sekolah", kelas_wali_kelas: "Kelas & Wali Kelas", migrasi_tahun_ajaran: "Migrasi Tahun Ajaran", rekap_export: "Rekap & Export", notifikasi: "Notifikasi",
 };
 
+const initials = (name: string) =>
+  name.trim().split(/\s+/).slice(0, 2).map((word) => word.charAt(0)).join("").toUpperCase();
+
 function toItem(row: AuditRecord): ActivityLogItem {
-  const date = new Date(row.created_at);
-  const display = date.toLocaleString("id-ID");
   return {
     id: String(row.id),
-    timestampDisplay: display,
-    timestampFullDisplay: display,
-    isoDate: date.toLocaleDateString("sv-SE"),
-    type: categories[row.epic_source] ?? row.epic_source,
-    summary: row.target_description || row.event_code,
+    timestampDisplay: formatTime(row.created_at),
+    timestampFullDisplay: formatTime(row.created_at, true),
+    isoDate: new Date(row.created_at).toLocaleDateString("sv-SE", { timeZone: "Asia/Jakarta" }),
+    type: categories[row.epic_source] ?? sentence(row.epic_source),
+    summary: activitySummary(row.event_code, row.target_description, row.payload),
     actor: {
       id: row.is_system_actor ? "system" : String(row.actor_user_id ?? row.actor_name_snapshot),
       name: row.actor_name_snapshot,
-      initials: row.actor_name_snapshot.slice(0, 2),
-      roleSnapshot: row.actor_role_snapshot ?? "—",
-      accountStatus: row.is_system_actor ? "system" : "unknown",
+      initials: initials(row.actor_name_snapshot),
+      roleSnapshot: roleText(row.actor_role_snapshot),
+      accountStatus: row.is_system_actor ? "system" : row.actor_user_id == null ? "deleted" : "unknown",
     },
-    details: [
-      { label: "Peristiwa", value: row.event_code },
-      ...Object.entries(row.payload ?? {}).map(([label, value]) => ({
-        label, value: typeof value === "string" ? value : JSON.stringify(value),
-      })),
-    ],
+    payload: row.payload ?? undefined,
   };
 }
 
@@ -57,6 +56,15 @@ async function fetchPage(epic: string | undefined, page: number, limit: number, 
 export async function loadActivityLog(id: string) {
   const response = await api.get<{ data: AuditRecord }>(`/activity-logs/${id}`);
   return toItem(response.data.data);
+}
+
+/** Akun yang sudah dihapus dijawab 404 oleh server. */
+export async function loadActorStatus(id: string): Promise<ActorAccountStatus> {
+  try {
+    return (await accountService.getById(id)).archived ? "archived" : "active";
+  } catch (error) {
+    return isAxiosError(error) && error.response?.status === 404 ? "deleted" : "unknown";
+  }
 }
 
 export async function loadActivityPage(epic: string | undefined, page: number, limit: number, signal: AbortSignal) {

@@ -1,158 +1,139 @@
-import { useEffect } from "react";
-import {
-  AlertTriangle,
-  ArrowRight,
-  Clock,
-  Cpu,
-  RefreshCw,
-  X,
-} from "lucide-react";
-import { ActivityTypeBadge, ActorRoleBadge } from "./ActivityBadge";
+import { useEffect, useRef } from "react";
+import { AlertTriangle, ArrowRight, Clock, Info, RefreshCw, Settings, X } from "lucide-react";
+import { Alert } from "@/components/ui/Alert";
+import { Button } from "@/components/ui/Button";
 import type { ActivityLogItem } from "../interface/activityLog";
+import { ActivityTypeBadge, ActorRoleBadge } from "./ActivityBadge";
 
-interface ActivityLogDetailPanelProps {
-  item: ActivityLogItem | null;
-  onClose: () => void;
-  onRetry?: () => void;
+const TONES: [string, RegExp][] = [
+  ["success", /^(hadir|aktif|disetujui|sudah diisi)$/i],
+  ["warning", /^(izin|sakit.*|draft|dispensasi|menunggu.*|guru pengganti)$/i],
+  ["danger", /^(alpha|ditolak|tidak hadir|tidak aktif)$/i],
+];
+
+function ValuePill({ value }: { value: string }) {
+  const tone = TONES.find(([, pattern]) => pattern.test(value))?.[0] ?? "neutral";
+  return <span className={`al-value al-value--${tone}`}>{value}</span>;
 }
 
-export function ActivityLogDetailPanel({
-  item,
-  onClose,
-  onRetry,
-}: ActivityLogDetailPanelProps) {
+export function ActivityLogDetailPanel({ item, onClose, onRetry }: {
+  item: ActivityLogItem;
+  onClose: () => void;
+  onRetry: () => void;
+}) {
+  // <dialog> bawaan peramban mengurus Escape, kurungan fokus, dan fokus kembali ke tombol.
+  const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    if (!item) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [item, onClose]);
+    if (!dialog.current?.open) dialog.current?.showModal();
+  }, []);
+  const close = () => dialog.current?.close();
 
-  if (!item) return null;
-
-  const isSystem = item.actor.accountStatus === "system";
-  const isDeleted = item.actor.accountStatus === "deleted";
-  const isArchived = item.actor.accountStatus === "archived";
-  const hasDetails = (item.diff?.length ?? 0) + (item.details?.length ?? 0) > 0;
+  const { actor, diff = [], details = [], detailErrorState } = item;
+  const gone = actor.accountStatus === "deleted" ? "dihapus permanen" : actor.accountStatus === "archived" ? "diarsipkan" : null;
 
   return (
-    <>
-      <div className="al-backdrop" onClick={onClose} aria-hidden="true" />
-
-      <aside
-        role="dialog"
-        aria-modal="true"
-        aria-label="Detail Log Aktivitas"
-        className="al-drawer"
-      >
+    <dialog
+      ref={dialog}
+      className="al-drawer"
+      aria-label="Detail Log Aktivitas"
+      onClose={onClose}
+      onClick={(event) => event.target === event.currentTarget && close()}
+    >
+      <div className="al-drawer__panel">
         <header className="al-drawer__header">
           <div className="al-drawer__top">
-            <ActivityTypeBadge type={item.type} />
-            <button
-              type="button"
-              className="al-drawer__close"
-              onClick={onClose}
-              aria-label="Tutup panel detail"
-            >
+            {!detailErrorState && <ActivityTypeBadge type={item.type} />}
+            <Button variant="custom" type="button" className="al-drawer__close" onClick={close} aria-label="Tutup panel detail">
               <X size={16} />
-            </button>
+            </Button>
           </div>
-          <div className="al-drawer__time">
-            <Clock aria-hidden="true" />
-            <span>{item.timestampFullDisplay}</span>
-          </div>
+          {!detailErrorState && (
+            <div className="al-drawer__time">
+              <Clock aria-hidden="true" />
+              <span>{item.timestampFullDisplay}</span>
+            </div>
+          )}
         </header>
 
-        <div className="al-drawer__body">
-          {item.detailErrorState ? (
-            <div className="al-empty">
-              <AlertTriangle size={32} />
-              <strong>
-                {item.detailErrorState === "not_found"
-                  ? "Data log tidak ditemukan"
-                  : "Gagal memuat detail log"}
-              </strong>
-              <span>
-                {item.detailErrorState === "not_found"
-                  ? "Aktivitas ini tidak tersedia lagi. Tutup panel lalu pilih baris lain."
-                  : "Terjadi gangguan saat mengambil detail aktivitas."}
-              </span>
-              {onRetry && (
-                <button type="button" onClick={onRetry}>
-                  <RefreshCw size={14} /> Coba Lagi
-                </button>
-              )}
-            </div>
-          ) : (
-            <>
-              <section className="al-section">
-                <span className="al-section-label">Pelaku</span>
+        {detailErrorState ? (
+          <div className="al-state" role="alert">
+            <AlertTriangle size={32} aria-hidden="true" />
+            {detailErrorState === "not_found" ? (
+              <>
+                <strong>Data log tidak ditemukan</strong>
+                <span>Aktivitas ini tidak tersedia lagi. Tutup panel lalu pilih baris lain.</span>
+              </>
+            ) : (
+              <>
+                <strong>Gagal memuat detail aktivitas</strong>
+                <Button variant="custom" type="button" className="al-btn al-btn--large" onClick={onRetry}>
+                  <RefreshCw size={16} aria-hidden="true" /> Coba Lagi
+                </Button>
+              </>
+            )}
+          </div>
+        ) : (
+          <div className="al-drawer__body">
+            <section className="al-section">
+              <span className="al-section-label">Pelaku</span>
+              {actor.accountStatus === "system" ? (
                 <div className="al-actor-row">
-                  <div className="al-avatar">
-                    {isSystem ? <Cpu size={18} /> : item.actor.initials}
+                  <div className="al-avatar al-avatar--system"><Settings size={20} aria-hidden="true" /></div>
+                  <div className="al-actor-info">
+                    <ActorRoleBadge status="system" role="" />
+                    <span className="al-section-note">Dijalankan otomatis oleh sistem</span>
                   </div>
-                  <div>
-                    <div className="al-actor-name">{item.actor.name}</div>
+                </div>
+              ) : (
+                <div className="al-actor-row">
+                  <div className="al-avatar" aria-hidden="true">{actor.initials}</div>
+                  <div className="al-actor-info">
+                    <strong>{actor.name}</strong>
                     <div className="al-role-row">
-                      <span className="al-section-label">Role saat kejadian</span>
-                      <ActorRoleBadge
-                        status={item.actor.accountStatus}
-                        role={item.actor.roleSnapshot}
-                      />
+                      <span className="al-section-note">Role saat kejadian</span>
+                      <ActorRoleBadge status={actor.accountStatus} role={actor.roleSnapshot} />
                     </div>
                   </div>
                 </div>
-                {(isDeleted || isArchived) && (
-                  <div className="al-payload">
-                    <span className="al-kv-value">
-                      {isDeleted
-                        ? "Akun ini sudah dihapus permanen — data di atas adalah salinan (snapshot) saat aktivitas tercatat."
-                        : "Akun ini sudah diarsipkan — data di atas adalah salinan (snapshot) saat aktivitas tercatat."}
-                    </span>
+              )}
+              {gone && (
+                <Alert variant="info" icon={<Info size={16} />}>
+                  Akun ini sudah {gone} — data di atas adalah salinan (snapshot) saat aktivitas tercatat
+                </Alert>
+              )}
+            </section>
+
+            <section className="al-section">
+              <span className="al-section-label">Ringkasan Aktivitas</span>
+              <p className="al-summary-title">{item.summary}</p>
+            </section>
+
+            <section className="al-section">
+              <span className="al-section-label">Detail Aktivitas</span>
+              {diff.length > 0 && <span className="al-section-note">Nilai lama → nilai baru</span>}
+              <div className="al-payload">
+                {diff.map(({ label, oldValue, newValue }) => (
+                  <div key={label} className="al-kv">
+                    <span className="al-section-label">{label}</span>
+                    <div className="al-diff">
+                      <ValuePill value={oldValue} />
+                      <ArrowRight size={14} aria-label="menjadi" />
+                      <ValuePill value={newValue} />
+                    </div>
                   </div>
-                )}
-              </section>
-
-              <section className="al-section">
-                <span className="al-section-label">Ringkasan Aktivitas</span>
-                <p className="al-summary-title">{item.summary}</p>
-              </section>
-
-              <section className="al-section">
-                <span className="al-section-label">Detail Aktivitas</span>
-                {hasDetails && (
-                  <span className="al-section-label">Nilai lama → nilai baru</span>
-                )}
-                <div className="al-payload">
-                  {item.diff?.map((diff) => (
-                    <div key={diff.label} className="al-kv">
-                      <span className="al-kv-label">{diff.label}</span>
-                      <div className="al-diff">
-                        <span className="al-pill al-pill--old">{diff.oldValue}</span>
-                        <ArrowRight aria-hidden="true" />
-                        <span className="al-pill al-pill--new">{diff.newValue}</span>
-                      </div>
-                    </div>
-                  ))}
-                  {item.details?.map((field) => (
-                    <div key={field.label} className="al-kv">
-                      <span className="al-kv-value--strong">{field.label}</span>
-                      <span className="al-kv-value">{field.value}</span>
-                    </div>
-                  ))}
-                  {!hasDetails && (
-                    <span className="al-kv-value">
-                      Tidak ada detail tambahan untuk aktivitas ini.
-                    </span>
-                  )}
-                </div>
-              </section>
-            </>
-          )}
-        </div>
-      </aside>
-    </>
+                ))}
+                {details.map(({ label, value }) => (
+                  <div key={label} className="al-kv">
+                    <span className="al-kv-label">{label}</span>
+                    <span className="al-kv-value">{value}</span>
+                  </div>
+                ))}
+                {!diff.length && !details.length && <span className="al-kv-empty">Tidak ada detail tambahan</span>}
+              </div>
+            </section>
+          </div>
+        )}
+      </div>
+    </dialog>
   );
 }

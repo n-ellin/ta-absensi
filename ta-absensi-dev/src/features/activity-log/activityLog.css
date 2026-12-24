@@ -3,8 +3,7 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  color: #282333;
-  font-family: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  color: var(--color-text-primary);
 }
 
 .al-title-block {
@@ -18,124 +17,57 @@
   font-size: 26px;
   font-weight: 600;
   line-height: 39px;
-  color: #282333;
 }
 
 .al-subtitle {
   margin: 0;
   font-size: 13px;
   line-height: 20px;
-  color: #514857;
+  color: var(--color-text-secondary);
 }
 
 .al-toolbar {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px 16px;
-  border: 1px solid #d1c7d1;
-  border-radius: 16px;
-  background: #ffffff;
-}
-
-.al-filters {
-  display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 12px 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-bg-card);
 }
 
-.al-field {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 12px;
-  border: 1px solid #d1c7d1;
-  border-radius: 10px;
-  background: #ffffff;
-}
-
-.al-field--user,
-.al-field--date {
+.al-date {
   width: 320px;
 }
 
-.al-field--type {
-  width: 260px;
+.al-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--color-text-primary);
+  border-radius: 10px;
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 0.15s ease;
 }
 
-.al-field__icon,
-.al-field__chevron {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  color: #807583;
-}
-
-.al-field__chevron {
-  pointer-events: none;
-}
-
-.al-field select {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  outline: 0;
-  appearance: none;
-  background: transparent;
-  color: #282333;
-  font: 500 12.5px/19px "Poppins", sans-serif;
-  cursor: pointer;
-}
-
-.al-field--date .dp {
-  width: 100%;
-}
-
-.al-field--date .dp-trigger {
-  width: 100%;
-  height: 38px;
-  padding: 0;
-  border: 0;
+.al-btn--large {
+  height: 36px;
+  padding: 0 16px;
   gap: 8px;
   font-size: 14px;
-  font-weight: 400;
-  color: #a39aa5;
-}
-
-.al-field--date .dp-trigger svg {
-  width: 18px;
-  height: 18px;
-  color: #807583;
-}
-
-.al-field--date .dp-trigger .dp-muted {
-  color: #a39aa5;
-}
-
-.al-hint {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  line-height: 18px;
-  color: #6f6473;
-}
-
-.al-hint svg {
-  width: 14px;
-  height: 14px;
-  color: #807583;
 }
 
 .al-table-card {
   border: 1px solid #e8e3e8;
   border-radius: 16px;
-  background: #ffffff;
+  background: var(--color-bg-card);
   overflow: hidden;
 }
 
@@ -144,37 +76,31 @@
 }
 
 .al-table {
-  width: 100%;
   min-width: 1114px;
-  border-collapse: collapse;
   table-layout: fixed;
 }
 
-.al-table th {
-  height: 40px;
-  padding: 11px 12px;
-  border-bottom: 1px solid #e8e3e8;
-  background: #f9f5f5;
-  color: #6f6473;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  text-align: left;
+.al-table tr.is-selected {
+  background: #eae8ed;
+  box-shadow: inset 3px 0 0 var(--color-text-primary);
 }
 
-.al-table td {
-  height: 48px;
-  padding: 0 12px;
-  border-bottom: 1px solid #e8e3e8;
-  color: #282333;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 20px;
+.al-table-card .ui-pagination {
+  border-top: 1px solid #e8e3e8;
+}
+
+.al-skeleton i {
+  display: inline-block;
+  max-width: 100%;
+  height: 12px;
+  margin-right: 4px;
+  border-radius: 6px;
+  background: #e8e3e8;
   vertical-align: middle;
 }
 
-.al-table tbody tr:last-child td {
-  border-bottom: 0;
+.al-skeleton td {
+  height: 57px;
 }
 
 .al-time {
@@ -187,151 +113,131 @@
   gap: 8px;
 }
 
-.al-actor-name {
-  font-weight: 500;
-  white-space: nowrap;
+.al-actor > * {
+  min-width: 0;
 }
 
+.al-actor-name,
 .al-summary {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.al-aksi {
-  text-align: right;
-  padding-right: 17px !important;
+.al-actor-name {
+  font-weight: 500;
 }
 
 .al-pill {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 24px;
-  padding: 0 10px;
+  max-width: 100%;
+  min-height: 24px;
+  padding: 2px 10px;
   border: 1px solid;
-  border-radius: 999px;
+  border-radius: 13px;
   font-size: 12px;
   font-weight: 500;
   line-height: 18px;
-  white-space: nowrap;
 }
 
-.al-pill--role {
-  height: 26px;
+.al-actor .al-pill {
+  flex-shrink: 0;
+  max-width: 65%;
 }
 
 .al-pill svg {
   width: 14px;
   height: 14px;
+  flex-shrink: 0;
 }
 
 .al-detail-btn {
   height: 32px;
   min-width: 56px;
   padding: 0 10px;
-  border: 1px solid #d1c7d1;
+  border: 1px solid var(--color-border);
   border-radius: 8px;
-  background: #ffffff;
-  color: #282333;
-  font: 500 11.5px/17px "Poppins", sans-serif;
-  cursor: pointer;
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
+  font-size: 11.5px;
+  font-weight: 500;
+  transition: background-color 0.15s ease;
 }
 
-.al-pagination.ui-pagination {
-  height: 61px;
-  padding: 0 16px;
+.al-btn:hover,
+.al-detail-btn:hover,
+.al-drawer__close:hover {
+  background: var(--color-bg-soft);
+}
+
+.al-btn:focus-visible,
+.al-detail-btn:focus-visible,
+.al-drawer__close:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+.al-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 12px;
-  flex-wrap: nowrap;
-  border-top: 1px solid #e8e3e8;
-}
-
-.al-pagination .ui-pagination__info {
-  color: #514857;
-  font-size: 12px;
-  line-height: 18px;
-}
-
-.al-pagination .ui-pagination__controls--web {
-  display: flex !important;
-  gap: 6px;
-}
-
-.al-pagination .ui-pagination__controls--mobile {
-  display: none !important;
-}
-
-.al-pagination .ui-page-btn {
-  height: 36px;
-  min-width: 36px;
-  padding: 0 12px;
-  border: 1px solid #d1c7d1;
-  border-radius: 10px;
-  background: #ffffff;
-  color: #282333;
+  min-height: 420px;
+  padding: 24px 16px;
+  text-align: center;
   font-size: 13px;
-  font-weight: 400;
+  line-height: 20px;
+  color: var(--color-text-secondary);
 }
 
-.al-pagination .ui-page-btn:first-child {
-  width: 128px;
+.al-state > svg {
+  color: var(--color-danger);
 }
 
-.al-pagination .ui-page-btn:last-child {
-  width: 116px;
+.al-state strong {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 21px;
+  color: var(--color-text-primary);
 }
 
-.al-pagination .ui-page-btn:disabled {
-  border-color: #e8e3e8;
-  background: #f9f5f5;
-  color: #b1a8b2;
-}
-
-.al-pagination .ui-page-btn.is-active {
-  border-color: #282333;
-  background: #282333;
-  color: #ffffff;
-}
-
-.al-pagination .ui-page-dots {
-  width: 24px;
-  font-size: 0;
-}
-
-.al-pagination .ui-page-dots::after {
-  content: "…";
-  font-size: 13px;
-  color: #6f6473;
-}
-
-.al-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(40, 35, 51, 0.5);
-  z-index: var(--z-backdrop);
+.al-state > span {
+  max-width: 360px;
 }
 
 .al-drawer {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
   width: min(480px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 20px 0 0 20px;
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
+  box-shadow: 0 16px 40px rgba(40, 35, 51, 0.15);
+}
+
+.al-drawer::backdrop {
+  background: rgba(40, 35, 51, 0.5);
+}
+
+.al-drawer__panel {
   display: flex;
   flex-direction: column;
-  border-left: 1px solid #d1c7d1;
-  background: #ffffff;
-  box-shadow: -12px 0 40px rgba(40, 35, 51, 0.12);
-  z-index: var(--z-modal);
-  font-family: "Poppins", ui-sans-serif, system-ui, sans-serif;
-  color: #282333;
+  height: 100%;
 }
 
 .al-drawer__header {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 20px 20px 17px;
+  padding: 20px 20px 16px;
   border-bottom: 1px solid #e8e3e8;
 }
 
@@ -344,14 +250,14 @@
 .al-drawer__close {
   width: 32px;
   height: 32px;
+  margin-left: auto;
   padding: 0;
   display: grid;
   place-items: center;
-  border: 1px solid #d1c7d1;
+  border: 1px solid var(--color-border);
   border-radius: 8px;
-  background: #ffffff;
-  color: #282333;
-  cursor: pointer;
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
 }
 
 .al-drawer__time {
@@ -360,7 +266,7 @@
   gap: 6px;
   font-size: 13px;
   line-height: 20px;
-  color: #514857;
+  color: var(--color-text-secondary);
 }
 
 .al-drawer__time svg {
@@ -372,10 +278,16 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   gap: 20px;
   padding: 20px;
+}
+
+.al-drawer__panel > .al-state {
+  flex: 1;
 }
 
 .al-section {
@@ -384,10 +296,20 @@
   gap: 8px;
 }
 
-.al-section-label {
+.al-section-label,
+.al-section-note,
+.al-kv-label {
   font-size: 12px;
   line-height: 18px;
   color: #6f6473;
+}
+
+.al-section-label {
+  font-weight: 500;
+}
+
+.al-section .ui-banner {
+  margin-top: 12px;
 }
 
 .al-actor-row {
@@ -404,22 +326,36 @@
   place-items: center;
   border-radius: 50%;
   background: #e8e3e8;
-  color: #514857;
+  color: var(--color-text-secondary);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
-.al-actor-name {
+.al-avatar--system {
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: #f3f1f5;
+}
+
+.al-actor-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.al-actor-info strong {
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 21px;
-  color: #282333;
 }
 
 .al-role-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 4px 9px;
 }
 
 .al-summary-title {
@@ -427,17 +363,16 @@
   font-size: 18px;
   font-weight: 600;
   line-height: 26px;
-  color: #282333;
 }
 
 .al-payload {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 15px;
+  padding: 14px;
   border: 1px solid #e8e3e8;
   border-radius: 12px;
-  background: #f9f5f5;
+  background: var(--color-bg-soft);
 }
 
 .al-kv {
@@ -447,69 +382,79 @@
 }
 
 .al-kv-label {
-  font-size: 12px;
-  line-height: 18px;
-  color: #6f6473;
+  color: var(--color-text-secondary);
+}
+
+.al-kv-value,
+.al-kv-empty {
+  font-size: 13px;
+  line-height: 20px;
 }
 
 .al-kv-value {
-  font-size: 13px;
-  line-height: 20px;
-  color: #282333;
+  font-weight: 500;
+  white-space: pre-line;
 }
 
-.al-kv-value--strong {
-  color: #514857;
+.al-kv-empty {
+  color: var(--color-text-secondary);
 }
 
 .al-diff {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
 .al-diff svg {
-  width: 14px;
-  height: 14px;
-  color: #807583;
+  flex-shrink: 0;
+  color: var(--color-text-muted);
 }
 
-.al-pill--old {
+.al-value {
+  max-width: 100%;
+  padding: 3px 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 13px;
+  background: var(--color-bg-card);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: pre-line;
+}
+
+.al-value--success {
   border-color: #c5d9cb;
-  background: #e8f0eb;
-  color: #4f7a64;
+  background: var(--color-success-bg);
+  color: var(--color-success);
 }
 
-.al-pill--new {
+.al-value--warning {
+  border-color: #e5d4b9;
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.al-value--danger {
   border-color: #e5c5c5;
-  background: #f4e7e7;
-  color: #a05252;
-}
-
-.al-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 48px 16px;
-  text-align: center;
-  color: #807583;
-  font-size: 13px;
-}
-
-.al-empty button {
-  height: 36px;
-  padding: 0 16px;
-  border: 1px solid #d1c7d1;
-  border-radius: 10px;
-  background: #282333;
-  color: #ffffff;
-  font: 500 13px "Poppins", sans-serif;
-  cursor: pointer;
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
 }
 
 @media (max-width: 991.98px) {
   .al-page {
     margin: 0;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .al-toolbar > *,
+  .al-toolbar .ui-dropdown__control {
+    width: 100%;
+  }
+
+  .al-drawer {
+    border-radius: 0;
   }
 }

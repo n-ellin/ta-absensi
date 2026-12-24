@@ -3,10 +3,12 @@ import {
   BookOpen,
   CalendarDays,
   ClipboardCheck,
-  Cpu,
   Database,
-  Download,
-  RefreshCw,
+  FileSpreadsheet,
+  Flag,
+  GraduationCap,
+  Repeat,
+  Settings,
   UserCheck,
   Users,
   type LucideIcon,
@@ -27,9 +29,11 @@ const TYPE_META: Record<ActivityType, BadgeMeta> = {
   "Jurnal Mengajar": { icon: BookOpen, bg: "#f7eeda", border: "#e6d3a0", color: "#6b4e0f" },
   "Kehadiran Guru": { icon: UserCheck, bg: "#eef1dc", border: "#d4dba9", color: "#4b5518" },
   "Jadwal, Hari Libur & Kegiatan": { icon: CalendarDays, bg: "#e3f0f5", border: "#bcdce8", color: "#1e4f63" },
-  "Rekap & Export": { icon: Download, bg: "#ede6e0", border: "#d3c5b9", color: "#5a4636" },
+  "Rekap & Export": { icon: FileSpreadsheet, bg: "#ede6e0", border: "#d3c5b9", color: "#5a4636" },
+  "Absensi Kegiatan Sekolah": { icon: Flag, bg: "#f8e9dc", border: "#ebc9a8", color: "#7a3f10" },
+  "Kelas & Wali Kelas": { icon: GraduationCap, bg: "#f7e5e3", border: "#e6c0bc", color: "#8a332b" },
   "Data Master": { icon: Database, bg: "#e6e9f4", border: "#c5cce6", color: "#2f3a6b" },
-  "Migrasi Tahun Ajaran": { icon: RefreshCw, bg: "#f6e3ee", border: "#e6bdd6", color: "#7e2a5b" },
+  "Migrasi Tahun Ajaran": { icon: Repeat, bg: "#f6e3ee", border: "#e6bdd6", color: "#7e2a5b" },
 };
 
 const ROLE_META: Record<string, Omit<BadgeMeta, "icon">> = {
@@ -75,7 +79,7 @@ export function ActorRoleBadge({
       className="al-pill al-pill--role"
       style={{ backgroundColor: meta.bg, borderColor: meta.border, color: meta.color }}
     >
-      {status === "system" && <Cpu />}
+      {status === "system" && <Settings />}
       {label}
     </span>
   );

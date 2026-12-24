@@ -1,16 +1,4 @@
-import type { ActivityLogItem, ActivityType } from "../interface/activityLog";
-
-export const ACTIVITY_TYPES: ActivityType[] = [
-  "Absensi Siswa",
-  "Akun & Role",
-  "Data Master",
-  "Jadwal, Hari Libur & Kegiatan",
-  "Jurnal Mengajar",
-  "Kehadiran Guru",
-  "Migrasi Tahun Ajaran",
-  "Notifikasi",
-  "Rekap & Export",
-];
+import type { ActivityLogItem } from "../interface/activityLog";
 
 export const MOCK_ACTIVITY_LOGS: ActivityLogItem[] = [
   {
