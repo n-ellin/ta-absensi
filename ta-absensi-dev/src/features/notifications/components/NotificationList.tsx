@@ -1,62 +1,51 @@
 import { Button } from "@/components/ui/Button";
-import { useLocation, useNavigate } from "react-router-dom";
 import {
-  BellOff, BookOpen, Calendar, CalendarX, CircleAlert, Download,
-  FileCheck, FileX, TriangleAlert, User, UserCheck, Users, X,
+  BookOpen, Calendar, CalendarX, CircleAlert, Download,
+  FileCheck, FileX, TriangleAlert, UserCheck, UserMinus, Users,
 } from "lucide-react";
+import emptySchool from "../assets/empty-school.svg";
 import { useNotifications } from "../hooks/useNotifications";
 import type { NotificationItem } from "../types/notification";
 
 const icons = {
   journal: BookOpen, alpha: TriangleAlert, activity: Calendar, cancelled: CalendarX,
-  joined: Users, appointed: UserCheck, revoked: User, exportReady: Download,
+  joined: Users, appointed: UserCheck, revoked: UserMinus, exportReady: Download,
   exportFailed: CircleAlert, approved: FileCheck, rejected: FileX,
 };
 
-export function MarkAll() {
+export function MarkAll({ disabled }: { disabled?: boolean }) {
   const { unread, read } = useNotifications();
-  return <Button variant="custom" className="nt-mark" disabled={!unread} onClick={() => read()}>
+  return <Button variant="custom" className="nt-mark" disabled={disabled || !unread} onClick={() => read()}>
     Tandai Semua Dibaca
   </Button>;
 }
 
-export function NotificationList({ items, unreadOnly, ...own }: {
+export function NotificationList({ items, status, retry, unreadOnly, skeletons = 4 }: {
   items: NotificationItem[];
+  status: "loading" | "ready" | "error";
+  retry: () => void;
   unreadOnly?: boolean;
-  status?: "loading" | "ready" | "error";
-  retry?: () => void;
+  skeletons?: number;
 }) {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const feed = useNotifications();
-  const { read, banner, dismiss } = feed;
-  const status = own.status ?? feed.status;
-  const retry = own.retry ?? feed.retry;
-  if (status === "loading") return <div role="status" aria-label="Memuat notifikasi">
-    {[1, 2, 3].map(i => <div key={i} className="nt-skeleton" />)}
+  const { open } = useNotifications();
+  if (status === "loading") return <div className="nt-list" role="status" aria-label="Memuat notifikasi">
+    {Array.from({ length: skeletons }, (_, index) => <div key={index} className="nt-skeleton">
+      <i /><span><i /><i /><i /><i /></span>
+    </div>)}
   </div>;
-  if (status === "error") return <div className="nt-empty" role="alert">
-    <CircleAlert /> Gagal memuat notifikasi
+  if (status === "error") return <div className="nt-empty nt-empty--error" role="alert">
+    Gagal memuat notifikasi
     <Button variant="custom" className="nt-button" onClick={retry}>Coba Lagi</Button>
   </div>;
+  if (!items.length) return <div className="nt-empty" role="status">
+    <img src={emptySchool} alt="" />
+    {unreadOnly ? "Semua notifikasi sudah dibaca" : "Belum ada notifikasi untuk Anda"}
+  </div>;
 
-  return <>
-    {banner && <div className="nt-banner" role="alert">
-      <CircleAlert size={18} />{banner}
-      <Button variant="custom" aria-label="Tutup pesan" onClick={dismiss}><X size={16} /></Button>
-    </div>}
-    {!items.length && <div className="nt-empty" role="status">
-      <BellOff />{unreadOnly ? "Semua notifikasi sudah dibaca" : "Tidak ada notifikasi"}
-    </div>}
+  return <div className="nt-list">
     {items.map(item => {
       const Icon = icons[item.kind];
-      return <Button variant="custom" key={item.id} className="nt-row" data-unread={!item.read}
-        onClick={() => {
-          read(item);
-          if (item.expired && location.pathname !== "/notifikasi") {
-            navigate("/notifikasi", { state: { fromBell: true } });
-          }
-        }}>
+      return <Button variant="custom" key={item.id} className="nt-row" data-unread={!item.read} onClick={() => open(item)}>
         <span className="nt-icon" data-kind={item.kind}><Icon size={21} strokeWidth={1.6} /></span>
         <span>
           {!item.read && <span className="visually-hidden">Belum dibaca. </span>}
@@ -66,5 +55,5 @@ export function NotificationList({ items, unreadOnly, ...own }: {
         </span>
       </Button>;
     })}
-  </>;
+  </div>;
 }

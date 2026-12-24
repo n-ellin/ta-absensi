@@ -1,81 +1,112 @@
-import { useSearchParams } from "react-router-dom";
-import { createContext, useContext, useEffect, useState } from "react";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { isAxiosError } from "axios";
+import { useToast } from "@/components/ui/Toast";
 import { useSessionRoles } from "@/core/dummy/session";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import { fetchNotifications, fetchUnreadCount, markRead, sampleFeed } from "../services/notificationService";
+import { downloadExport, fetchNotifications, fetchUnreadCount, markRead, sampleFeed } from "../services/notificationService";
 import type { NotificationItem } from "../types/notification";
+import { canOpen } from "../utils/notification";
 
 const PREVIEW_SIZE = 4;
+const EXPIRED = "Link unduh sudah kedaluwarsa, silakan export ulang";
+
+interface Feed { items: NotificationItem[]; unread: number; status: "loading" | "ready" | "error" }
+const EMPTY: Feed = { items: [], unread: 0, status: "loading" };
 
 export function useNotificationFeed() {
   const { user, token } = useAuth();
   const roles = useSessionRoles();
+  const navigate = useNavigate();
+  const toast = useToast(s => s.show);
+  const onPage = useLocation().pathname === "/notifikasi";
   const id = user?.id;
   const demo = token?.startsWith("dummy-token-") ?? false;
   const [params, setParams] = useSearchParams();
   const scenario = demo ? params.get("notif") : null;
-  // Sesi asli: hanya cuplikan untuk lonceng; halaman notifikasi memuat halamannya sendiri.
-  const [items, setItems] = useState<NotificationItem[]>([]);
-  const [serverUnread, setServerUnread] = useState(0);
   const [version, setVersion] = useState(0);
-  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
-  const [banner, setBanner] = useState("");
+  // Data disimpan bersama akunnya; akun berganti atau "Coba Lagi" langsung kembali ke keadaan memuat.
+  const key = [id, roles, demo, scenario, attempt].join("/");
+  const [stored, setStored] = useState({ key: "", ...EMPTY });
+  const { items, status, unread } = stored.key === key ? stored : EMPTY;
+  const update = useCallback((change: (feed: Feed) => Partial<Feed>) => setStored(current => {
+    const feed = current.key === key ? current : { key, ...EMPTY };
+    return { ...feed, ...change(feed) };
+  }), [key]);
 
+  // Sesi asli: hanya cuplikan untuk lonceng; halaman notifikasi memuat halamannya sendiri.
+  // version dan onPage memuat ulang diam-diam, supaya lonceng dan halaman selalu sama.
   useEffect(() => {
     if (id == null) return;
-    const controller = new AbortController();
-    setItems([]);
-    setStatus("loading");
     if (demo) {
-      setItems(scenario === "empty" ? [] : sampleFeed(id, roles));
-      setStatus("ready");
+      update(() => ({ items: scenario === "empty" ? [] : sampleFeed(id, roles), status: "ready" }));
       return;
     }
-    Promise.all([
-      fetchNotifications({ page: 1, perPage: PREVIEW_SIZE }, controller.signal),
-      fetchUnreadCount(controller.signal),
-    ]).then(([feed, count]) => {
-      if (!controller.signal.aborted) {
-        setItems(feed.items);
-        setServerUnread(count);
-        setStatus("ready");
-      }
+    const controller = new AbortController();
+    const { signal } = controller;
+    fetchUnreadCount(signal).then(count => {
+      if (!signal.aborted) update(() => ({ unread: count }));
+    }).catch(() => undefined);
+    fetchNotifications({ page: 1, perPage: PREVIEW_SIZE }, signal).then(feed => {
+      if (!signal.aborted) update(() => ({ items: feed.items, status: "ready" }));
     }).catch(() => {
-      if (!controller.signal.aborted) setStatus("error");
+      if (!signal.aborted) update(feed => ({ status: feed.status === "ready" ? "ready" : "error" }));
     });
     return () => controller.abort();
-  }, [id, roles, demo, attempt, scenario]);
+  }, [id, roles, demo, scenario, version, onPage, update]);
+
+  const refresh = () => setVersion(value => value + 1);
 
   async function read(item?: NotificationItem) {
-    if (id == null) return;
-    setBanner(item?.expired ? "Link unduh sudah kedaluwarsa, silakan export ulang" : "");
-    if (item?.read) return;
+    if (id == null || item?.read) return;
     const ids = item ? [item.id] : items.filter(n => !n.read).map(n => n.id);
     try {
       await markRead(id, ids, demo, item?.id);
-      setItems(current => current.map(n => !item || n.id === item.id ? { ...n, read: true } : n));
-      setServerUnread(count => item ? Math.max(0, count - 1) : 0);
-      setVersion(value => value + 1);
+      update(feed => ({
+        items: feed.items.map(n => !item || n.id === item.id ? { ...n, read: true } : n),
+        unread: item ? Math.max(0, feed.unread - 1) : 0,
+      }));
+      refresh();
     } catch {
-      setBanner("Gagal menyimpan status baca. Silakan coba lagi.");
+      toast("Gagal menyimpan status baca. Silakan coba lagi.", "danger");
     }
+  }
+
+  async function download(jobId: number) {
+    try {
+      if (await downloadExport(jobId)) toast("Rekap berhasil diunduh", "success");
+      else toast("Sedang diproses, coba lagi nanti", "info");
+    } catch (error) {
+      const code = isAxiosError(error) ? error.response?.status : undefined;
+      if (code === 410) toast(EXPIRED, "warning");
+      else if (code === 403) toast("Anda tidak memiliki akses untuk mengunduh file ini", "danger");
+      else if (code === 404) toast("File export sudah tidak ada, silakan export ulang", "warning");
+      else toast("File belum berhasil diunduh. Periksa koneksi, lalu coba lagi.", "danger");
+    }
+  }
+
+  async function open(item: NotificationItem) {
+    void read(item);
+    if (!item.path) return;
+    if (!canOpen(item.path, roles)) return toast("Halaman tujuan tidak tersedia untuk akun atau perangkat Anda", "warning");
+    await navigate(item.path);
+    if (item.expired) toast(EXPIRED, "warning");
+    else if (item.jobId) await download(item.jobId);
   }
 
   const visibleStatus = scenario === "loading" || scenario === "error" ? scenario : status;
   return {
-    items, demo, version, status: visibleStatus, read, banner,
-    unread: visibleStatus !== "ready" ? 0 : demo ? items.filter(item => !item.read).length : serverUnread,
+    items, demo, version, status: visibleStatus, read, open, refresh,
+    unread: demo ? items.filter(item => !item.read).length : unread,
     retry: () => {
       if (scenario === "error") {
         const next = new URLSearchParams(params);
         next.delete("notif");
         setParams(next, { replace: true });
       }
-      setStatus("loading");
       setAttempt(value => value + 1);
     },
-    dismiss: () => setBanner(""),
   };
 }
 

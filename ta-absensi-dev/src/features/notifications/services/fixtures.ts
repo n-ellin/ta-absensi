@@ -1,5 +1,6 @@
 import type { Role } from "@/core/dummy/session";
 import type { NotificationItem } from "../types/notification";
+import { canOpen, destination, relativeTime } from "../utils/notification";
 
 const templates = {
   exportReady: {
@@ -126,13 +127,8 @@ const feeds: Record<Role, Entry[]> = {
   siswa: student,
 };
 
-function relativeTime(minutes: number) {
-  if (minutes >= 1440) return Math.floor(minutes / 1440) + " hari lalu";
-  if (minutes >= 60) return Math.floor(minutes / 60) + " jam lalu";
-  return minutes + " menit lalu";
-}
-
 export function sampleNotifications(roles: Role[]): NotificationItem[] {
+  const report = ["/rekap-terpadu", "/rekap-kelas", "/rekap"].find(path => canOpen(path, roles));
   const uniqueFeeds = new Set(roles.map(role => feeds[role]));
   return [...uniqueFeeds].flatMap(feed =>
     feed.map(([key, minutes], index) => ({
@@ -140,6 +136,7 @@ export function sampleNotifications(roles: Role[]): NotificationItem[] {
       id: [feed[0][0], key, index].join("-"),
       minutes,
       time: relativeTime(minutes),
+      path: key.startsWith("export") ? report : destination(templates[key].kind),
       read: index >= 2,
       expired: key === "exportReady" && minutes >= 1440,
     }))
