@@ -26,6 +26,7 @@ export function useAccountForm() {
   const [confirm, setConfirm] = useState(false);
   const [rejection, setRejection] = useState<Rejection | null>(null);
   const [emailError, setEmailError] = useState("");
+  const [saving, setSaving] = useState(false);
   const address = email.trim().toLowerCase();
   const duplicate = rows.some(
     (a) => a.id !== id && a.email.toLowerCase() === address,
@@ -45,6 +46,7 @@ export function useAccountForm() {
   };
   const back = id ? base + "/" + id : base;
   const blocked =
+    saving ||
     sim === "loading" ||
     sim === "stale" ||
     sim === "noaccount" ||
@@ -62,6 +64,7 @@ export function useAccountForm() {
         active: account?.active ?? true,
       });
     } else {
+      setSaving(true);
       try {
         const saved = id
           ? await accountService.update(id, {
@@ -103,6 +106,8 @@ export function useAccountForm() {
             ),
           });
         return;
+      } finally {
+        setSaving(false);
       }
     }
     toast.show(
@@ -162,6 +167,7 @@ export function useAccountForm() {
     rejection,
     back,
     blocked,
+    saving: saving || sim === "loading",
     confirm,
     setConfirm,
     commit,

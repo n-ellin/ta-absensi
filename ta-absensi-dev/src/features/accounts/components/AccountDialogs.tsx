@@ -119,6 +119,7 @@ export function AccountDialogs({
             <Actions
               close={close}
               confirm={f.student ? undefined : f.submit}
+              saving={f.saving}
               label="Simpan"
               disabled={f.rejected}
             />
@@ -152,6 +153,7 @@ export function AccountDialogs({
                     <Actions
                       close={cancel}
                       confirm={f.submit}
+                      saving={f.saving}
                       danger
                       disabled={f.rejected}
                       label="Ya, Cabut"
@@ -255,6 +257,7 @@ export function AccountDialogs({
             <Actions
               close={close}
               confirm={f.submit}
+              saving={f.saving}
               label={
                 deleting ? (
                   "Hapus Permanen"

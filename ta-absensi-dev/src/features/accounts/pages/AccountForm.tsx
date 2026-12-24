@@ -115,11 +115,17 @@ export function AccountForm() {
             </>
           )}
           <footer className="md-form-actions">
-            <ButtonLink outline to={f.back}>
-              Batal
-            </ButtonLink>
-            <Button variant="custom" className="md-btn md-btn--primary" disabled={f.blocked}>
-              {f.sim === "loading" ? "Menyimpan..." : "Simpan"}
+            {f.saving ? (
+              <Button variant="custom" type="button" className="md-btn md-btn--outline" disabled>
+                Batal
+              </Button>
+            ) : (
+              <ButtonLink outline to={f.back}>
+                Batal
+              </ButtonLink>
+            )}
+            <Button variant="custom" className="md-btn md-btn--primary" isLoading={f.saving} disabled={f.blocked}>
+              {f.saving ? "Menyimpan..." : "Simpan"}
             </Button>
           </footer>
         </form>
@@ -154,6 +160,7 @@ export function AccountForm() {
                 close={close}
                 confirm={f.commit}
                 disabled={!!f.rejection}
+                saving={f.saving}
                 label={
                   <>
                     <UserCheck size={16} /> Ya, Ubah Surel

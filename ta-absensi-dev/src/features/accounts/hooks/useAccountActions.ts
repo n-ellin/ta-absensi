@@ -38,6 +38,7 @@ export function useAccountActions(
   const [error, setErrorRaw] = useState("");
   // Setelah server menolak, tombol aksi di dialog dinonaktifkan (02-34, 02-39).
   const [rejected, setRejected] = useState(false);
+  const [saving, setSaving] = useState(false);
   const student = isStudent(a);
   const revoked = a.roles.filter(
     (r) => isAssignable(r) && !roles.includes(r),
@@ -58,6 +59,15 @@ export function useAccountActions(
     setRejected(false);
   }
   async function submit() {
+    if (saving) return;
+    setSaving(true);
+    try {
+      await perform();
+    } finally {
+      setSaving(false);
+    }
+  }
+  async function perform() {
     if (!account || sim === "noaccount")
       return setError("Akun ini sudah dihapus");
     if (action === "status" && (sim === "stale" || account.active !== a.active))
@@ -156,6 +166,7 @@ export function useAccountActions(
     setConfirm,
     error,
     rejected,
+    saving,
     reasonError: error === REASON_REQUIRED ? error : undefined,
     rolesError: error === ROLE_REQUIRED ? error : undefined,
     setError,

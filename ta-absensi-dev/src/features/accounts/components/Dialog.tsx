@@ -90,16 +90,18 @@ export function Actions({
   label,
   danger,
   disabled,
+  saving,
 }: {
   close: () => void;
   confirm?: () => void;
   label?: ReactNode;
   danger?: boolean;
   disabled?: boolean;
+  saving?: boolean;
 }) {
   return (
     <footer className="md-form-actions">
-      <Button variant="custom" type="button" className="md-btn md-btn--outline" onClick={close}>
+      <Button variant="custom" type="button" className="md-btn md-btn--outline" onClick={close} disabled={saving}>
         {confirm ? "Batal" : "Tutup"}
       </Button>
       {confirm && (
@@ -108,8 +110,9 @@ export function Actions({
           className={"md-btn " + (danger ? "ac-danger" : "md-btn--primary")}
           onClick={confirm}
           disabled={disabled}
+          isLoading={saving}
         >
-          {label}
+          {saving ? "Menyimpan..." : label}
         </Button>
       )}
     </footer>
