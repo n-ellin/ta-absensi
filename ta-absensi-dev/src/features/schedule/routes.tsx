@@ -9,6 +9,8 @@ const WeeklyPatternPage = lazy(() => import("./pages/WeeklyPatternPage"));
 const HolidayPage = lazy(() => import("./pages/HolidayPage"));
 const TeachingSchedulePage = lazy(() => import("./pages/TeachingSchedulePage"));
 const SchoolActivityPage = lazy(() => import("./pages/SchoolActivityPage"));
+const ActivityHistoryPage = lazy(() => import("./pages/ActivityHistoryPage"));
+const ActivityChecklistPage = lazy(() => import("./pages/ActivityChecklistPage"));
 const ImportSchedulePage = lazy(
   () => import("@/features/schedule-import/pages/ImportSchedulePage"),
 );
@@ -17,9 +19,9 @@ const withSuspense = (el: ReactElement) => (
   <Suspense fallback={<PageSkeleton />}>{el}</Suspense>
 );
 
-function guard(path: string, allow: RoleCode[], element: ReactElement): RouteObject {
+function guard(path: string, allow: RoleCode[], element: ReactElement, message?: string): RouteObject {
   return {
-    element: <RoleGuard allow={allow} />,
+    element: <RoleGuard allow={allow} message={message} />,
     children: [{ path, element: withSuspense(element) }],
   };
 }
@@ -49,6 +51,19 @@ const scheduleRoutes: RouteObject[] = [
     "/kegiatan-sekolah",
     [ROLES.ADMIN, ROLES.WAKA_KURIKULUM, ROLES.WAKA_KESISWAAN, ROLES.WALI_KELAS],
     <SchoolActivityPage />,
+    "Absensi kegiatan sekolah hanya untuk Wali Kelas, Admin, dan Waka.",
+  ),
+  guard(
+    "/kegiatan-sekolah/riwayat",
+    [ROLES.WALI_KELAS],
+    <ActivityHistoryPage />,
+    "Riwayat kegiatan kelas hanya untuk Wali Kelas. Admin dan Waka memantau lewat Absensi Kegiatan.",
+  ),
+  guard(
+    "/kegiatan-sekolah/:activityId/kelas/:classId",
+    [ROLES.WALI_KELAS],
+    <ActivityChecklistPage />,
+    "Form ceklis absensi kegiatan hanya untuk Wali Kelas. Admin dan Waka memantau lewat Absensi Kegiatan.",
   ),
   guard("/jadwal-mengajar", [ROLES.GURU_MAPEL], <TeachingSchedulePage />),
   guard(
