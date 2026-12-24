@@ -8,10 +8,15 @@ export interface Candidate {
 }
 
 export interface Assignment {
+  /** "Wali Kelas" atau nama posisi Siswa Inti. */
   title: string;
-  position?: Position;
-  current?: string | null;
+  /** Diisi untuk penugasan Wali Kelas. */
+  kelas?: string;
+  holder?: Candidate;
   remove?: boolean;
-  candidates: Candidate[];
-  save: (id: string | null) => void | Promise<void>;
+  /** Kosong berarti calon dicari dari akun staf di server. */
+  candidates?: Candidate[];
+  save: (pick: Candidate | null) => Promise<void>;
+  /** Muat ulang data saat server menolak karena data di layar sudah basi. */
+  reload: () => void;
 }
