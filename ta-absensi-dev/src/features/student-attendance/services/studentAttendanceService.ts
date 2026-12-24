@@ -148,6 +148,23 @@ export const StudentAttendanceService = {
     return res.data;
   },
 
+  /**
+   * Aturan yang sama dengan server: ada pelajaran di luar hari libur, atau ada kegiatan sekolah.
+   * shortcut: kegiatan kelas lain ikut dihitung karena server tidak menyaringnya; pengajuan tetap diperiksa server saat dikirim.
+   */
+  async hasScheduleOn(date: string) {
+    if (USE_DUMMY) return true;
+    const params = { date_from: date, date_to: date, limit: 1 };
+    const [schedules, activities] = await Promise.all([
+      api.get<ApiResponse<{ is_holiday?: boolean; meta: { total: number } }>>('/schedules', { params: { ...params, type: 'pelajaran' } }),
+      api.get<ApiResponse<{ meta: { total: number } }>>('/school-activities', { params }),
+    ]);
+    const lessons = schedules.data.data;
+    const events = activities.data.data;
+    if (!lessons || !events) return true;
+    return (!lessons.is_holiday && lessons.meta.total > 0) || events.meta.total > 0;
+  },
+
   async submitLeaveRequest(_formData: FormData) {
     if (USE_DUMMY) { await delay(); return ok<LeaveRequestResponse>(mockLeaveList.items[0], 'Pengajuan izin/sakit berhasil dikirim (dummy).'); }
     const res = await api.post<ApiResponse<LeaveRequestResponse>>('/leave-requests', _formData, {

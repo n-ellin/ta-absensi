@@ -12,7 +12,7 @@ export function useLeaveRequestSubmit() {
   const toast = useToast((s) => s.show);
   const [minutesLeft, setMinutesLeft] = useState(() => minutesUntilLeaveDeadline());
   const [failure, setFailure] = useState<string | null>(null);
-  const [noSchedule, setNoSchedule] = useState(false);
+  const [noSchedule, setNoSchedule] = useState<boolean>();
   const { register, handleSubmit, control, setValue, formState } = useForm<LeaveRequestValues>({
     resolver: zodResolver(leaveRequestSchema),
     defaultValues: { reason: '' },
@@ -23,6 +23,11 @@ export function useLeaveRequestSubmit() {
   useEffect(() => {
     const timer = setInterval(() => setMinutesLeft(minutesUntilLeaveDeadline()), 15_000);
     return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    // Gagal memeriksa jadwal: form tetap dibuka, server memeriksa lagi saat dikirim.
+    StudentAttendanceService.hasScheduleOn(todayIso()).then((has) => setNoSchedule(!has), () => setNoSchedule(false));
   }, []);
 
   const submit = handleSubmit(async (values) => {
@@ -47,6 +52,7 @@ export function useLeaveRequestSubmit() {
     : status === 'draft' ? 'review' as const
     : status === 'disetujui' ? 'approved' as const
     : minutesLeft <= 0 ? 'closed' as const
+    : noSchedule === undefined ? 'loading' as const
     : noSchedule ? 'holiday' as const
     : 'open' as const;
 
