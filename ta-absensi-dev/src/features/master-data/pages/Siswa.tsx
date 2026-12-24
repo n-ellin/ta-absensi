@@ -210,9 +210,6 @@ export function SiswaDetail({ edit }: { edit: boolean }) {
         <div className="md-detail-head__left">
           <h1 className="page-header__title">{data.nama}</h1>
           <StatusBadge aktif={data.aktif} />
-          <span className="small text-secondary d-inline-flex align-items-center gap-1">
-            <Lock size={13} /> (Diatur di Manajemen akun)
-          </span>
         </div>
         {canWrite && !editing && (
           <Link to={`/data-master/siswa/${data.id}/ubah`} className="md-btn md-btn--primary">
