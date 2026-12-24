@@ -23,6 +23,7 @@ Ringkasan kasus dari [TESTING-PLAN.md](TESTING-PLAN.md) untuk dicentang saat pen
 ### Alur gagal
 
 - [ ] **T01-08** · Login · Siswa
+- [ ] **T01-11** · Verifikasi OTP · Siswa
 
 ### Uji hak akses
 
@@ -35,6 +36,7 @@ Ringkasan kasus dari [TESTING-PLAN.md](TESTING-PLAN.md) untuk dicentang saat pen
 - [ ] **T02-01** · Daftar dan pencarian · Admin
 - [ ] **T02-02** · Tambah akun staf · Admin
 - [ ] **T02-03** · Ubah data akun · Admin
+- [ ] **T02-08** · Aktif/nonaktif · Admin
 
 ### Validasi input
 
@@ -63,6 +65,8 @@ Ringkasan kasus dari [TESTING-PLAN.md](TESTING-PLAN.md) untuk dicentang saat pen
 ### Alur gagal
 
 - [ ] **T03-04** · Tahun ajaran · Admin
+- [ ] **T03-06** · Kelas dan data master lain · Admin
+- [ ] **T03-07** · Mata pelajaran · Admin
 
 ### Uji hak akses
 
@@ -76,8 +80,10 @@ Ringkasan kasus dari [TESTING-PLAN.md](TESTING-PLAN.md) untuk dicentang saat pen
 - [ ] **T04-02** · Ubah jadwal harian · Waka Kurikulum
 - [ ] **T04-03** · Hapus jadwal · Admin
 - [ ] **T04-04** · Kelola kegiatan sekolah · Admin
+- [ ] **T04-11** · Kelola kegiatan sekolah · Admin
 - [ ] **T04-05** · Kelola hari libur · Admin
 - [ ] **T04-10** · Kelola pola mingguan (F4.2b) · Admin
+- [ ] **T04-12** · Tahun ajaran aktif di layar jadwal · Admin
 
 ### Validasi input
 
@@ -97,6 +103,7 @@ Ringkasan kasus dari [TESTING-PLAN.md](TESTING-PLAN.md) untuk dicentang saat pen
 ### Alur normal
 
 - [ ] **T05-01** · Ceklis pelajaran · Guru
+- [ ] **T05-13** · Absen Sekarang · Guru
 - [ ] **T05-02** · Rekap dan ekspor · Wali Kelas
 - [ ] **T05-03** · Ajukan izin/sakit · Siswa
 - [ ] **T05-04** · Setujui/tolak · Wali Kelas
@@ -241,6 +248,7 @@ Ringkasan kasus dari [TESTING-PLAN.md](TESTING-PLAN.md) untuk dicentang saat pen
 - [ ] **T12-02** · Kegiatan dan pembatalan · Siswa
 - [ ] **T12-03** · Keanggotaan dan jabatan · Siswa Inti
 - [ ] **T12-04** · Hasil izin/sakit · Siswa
+- [ ] **T12-08** · Buka data dari notifikasi · Guru, Siswa
 
 ### Validasi input
 
@@ -279,6 +287,7 @@ Ringkasan kasus dari [TESTING-PLAN.md](TESTING-PLAN.md) untuk dicentang saat pen
 - [ ] **T14-01** · Dashboard siswa · Siswa
 - [ ] **T14-02** · Dashboard pengurus · Siswa Inti
 - [ ] **T14-03** · Dashboard guru · Guru
+- [ ] **T14-07** · Status jam di dashboard guru · Guru
 
 ### Validasi input
 
