@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useSessionRoles } from '@/core/dummy/session';
+import { useSessionRoles } from '@/core/session';
 import { useAuthStore } from '@/core/store/authStore';
 import { currentClassId, useMaster, useMasterSync } from '@/features/master-data/data/store';
 import type { StudentAttendanceResponse } from '../interface';

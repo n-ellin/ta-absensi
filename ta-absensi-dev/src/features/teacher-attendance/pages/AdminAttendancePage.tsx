@@ -10,7 +10,7 @@ import { AttendanceTable } from "../components/AttendanceTable";
 import { CorrectionModal } from "../components/CorrectionModal";
 import { DetailDrawer } from "../components/DetailDrawer";
 import { PageHeader } from "../components/parts";
-import { STATUS_OPTIONS } from "../data/dummy";
+import { STATUS_OPTIONS } from "../data/options";
 import { useAdminAttendance } from "../hooks/useAdminAttendance";
 
 const STATUSES = STATUS_OPTIONS.map((value) => ({ value, label: value === "Pengganti" ? "Guru Pengganti" : value }));

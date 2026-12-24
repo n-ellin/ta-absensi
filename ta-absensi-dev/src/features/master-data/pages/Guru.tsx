@@ -34,7 +34,7 @@ import {
   type Column,
 } from "../components/common";
 
-import { useHasRole } from "@/core/dummy/session";
+import { useHasRole } from "@/core/session";
 import { useAuthStore } from "@/core/store/authStore";
 import { masterDataService } from "../services/masterDataService";
 

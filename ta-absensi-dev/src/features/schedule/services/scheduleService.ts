@@ -5,7 +5,8 @@ import {
   DUMMY_SUBJECTS,
   DUMMY_TEACHERS,
   dummyEmailOf,
-} from "../data/dummy";
+  USE_DUMMY,
+} from "@/core/dummyData";
 import type {
   ActivityDraft,
   ApiEnvelope,
@@ -20,7 +21,6 @@ import type {
 } from "../interface/schedule";
 import { formatDateLabel, timeRangeLabel } from "../utils/date";
 
-const USE_DUMMY = import.meta.env.VITE_USE_DUMMY === "true";
 const delay = (ms = 180) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 let dummyStore = buildDummySchedules();

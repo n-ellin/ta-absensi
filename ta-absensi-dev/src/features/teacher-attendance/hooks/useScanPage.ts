@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { CURRENT_SLOT, type ScanState } from "../data/dummy";
+import { CURRENT_SLOT } from "@/core/dummyData";
+import type { ScanState } from "../types";
 import { teacherAttendanceService, type Attendance } from "../services/teacherAttendanceService";
 import { confirmFailure, formatSlotTime, RATE_LIMIT_SECONDS } from "../utils";
 import { useCountdown } from "./useCountdown";

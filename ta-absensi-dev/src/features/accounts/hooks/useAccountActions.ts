@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/components/ui/Toast";
-import type { Role } from "@/core/dummy/session";
+import type { Role } from "@/core/session";
 import { useAuthStore } from "@/core/store/authStore";
 import { getServerMessage } from "@/features/auth/utils/authError";
 import { useSim } from "@/features/master-data/components/common";

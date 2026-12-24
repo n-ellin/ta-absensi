@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useSessionRoles } from '@/core/dummy/session';
+import { useSessionRoles } from '@/core/session';
 import { useMaster, useMasterSync } from '@/features/master-data/data/store';
 import type { PermissionLetterResponse } from '../interface';
 import { hasRole } from '../utils/roles';

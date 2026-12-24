@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/Button";
-import { useHasRole } from "@/core/dummy/session";
+import { useHasRole } from "@/core/session";
 import { useAuthStore } from "@/core/store/authStore";
 import { useState } from "react";
 import { Input } from "@/components/ui/Input";

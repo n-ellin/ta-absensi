@@ -1,7 +1,7 @@
 import { Link, Outlet } from "react-router-dom";
 import { LockKeyhole } from "lucide-react";
 import { StatePage } from "@/components/ui/StateBox";
-import { useHasRole, type Role } from "@/core/dummy/session";
+import { useHasRole, type Role } from "@/core/session";
 
 export function AccessDenied({ message }: { message?: string }) {
   return (

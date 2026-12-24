@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { LockKeyhole } from "lucide-react";
-import type { Role } from "@/core/dummy/session";
+import type { Role } from "@/core/session";
 import { labels, toggle } from "../roles";
 import { isAssignable, useRoles } from "../hooks/useRoles";
 

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { getErrorCode, getErrorMessage } from "@/features/student-attendance/utils";
-import type { AttRow } from "../data/dummy";
+import type { AttRow } from "../types";
 import { correctionSchema, type CorrectionForm } from "../schemas/correctionSchema";
 
 export type ModalVariant =

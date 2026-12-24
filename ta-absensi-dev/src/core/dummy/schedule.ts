@@ -6,8 +6,8 @@ import type {
   SelectOptionItem,
   TeachingCell,
   TeachingSlot,
-} from "../interface/schedule";
-import { formatDateLabel, timeRangeLabel } from "../utils/date";
+} from "@/features/schedule/interface/schedule";
+import { formatDateLabel, timeRangeLabel } from "@/features/schedule/utils/date";
 
 export const DUMMY_CLASSES: SelectOptionItem[] = [
   { id: 1, label: "XII TKJ 1" },

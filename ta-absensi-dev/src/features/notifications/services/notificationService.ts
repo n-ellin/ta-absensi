@@ -1,9 +1,9 @@
-import type { Role } from "@/core/dummy/session";
+import type { Role } from "@/core/session";
 import api from "@/core/api/api";
 import { saveFile } from "@/features/reporting/shared";
 import type { NotificationItem, NotificationKind } from "../types/notification";
 import { destination, relativeTime } from "../utils/notification";
-import { sampleNotifications } from "./fixtures";
+import { sampleNotifications } from "@/core/dummyData";
 
 // Slicing Epic 12. Only demo sessions use the Figma sample feed.
 const kinds: Record<string, NotificationKind> = {

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { isAxiosError } from "axios";
-import { useSessionRoles } from "@/core/dummy/session";
+import { useSessionRoles } from "@/core/session";
 import { useAuthStore } from "@/core/store/authStore";
 import { currentClassId, useMaster, useMasterSync } from "@/features/master-data/data/store";
 import type { SchoolActivityItem, TeachingWeek } from "../interface/schedule";

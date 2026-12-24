@@ -1,4 +1,4 @@
-﻿import type {
+import type {
   AlphaWarningListResponse,
   ClassTodayLeaveSummaryResponse,
   LeaveRequestListResponse,
@@ -9,8 +9,8 @@
   StudentAttendanceRecapResponse,
   StudentAttendanceResponse,
   SubmitScheduleAttendancesResponse,
-} from '../interface';
-import { todayIso } from '../utils';
+} from '@/features/student-attendance/interface';
+import { todayIso } from '@/features/student-attendance/utils';
 
 const today = todayIso();
 

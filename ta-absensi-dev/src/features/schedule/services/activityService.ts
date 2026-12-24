@@ -1,5 +1,5 @@
 import api from "@/core/api/api";
-import { buildDummyActivities, DUMMY_CLASSES } from "../data/dummy";
+import { buildDummyActivities, DUMMY_CLASSES, USE_DUMMY } from "@/core/dummyData";
 import type {
   ApiEnvelope,
   BeSchoolActivityListPayload,
@@ -11,7 +11,6 @@ import type {
 } from "../interface/schedule";
 import { timeRangeLabel } from "../utils/date";
 
-const USE_DUMMY = import.meta.env.VITE_USE_DUMMY === "true";
 const delay = (ms = 160) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 let dummyStore = buildDummyActivities();

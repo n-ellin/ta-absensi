@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { Button } from "@/components/ui/Button";
 import { NotePopover } from "@/components/ui/NotePopover";
 import { Table } from "@/components/ui/Table";
-import type { AttRow } from "../data/dummy";
+import type { AttRow } from "../types";
 import type { useAdminAttendance } from "../hooks/useAdminAttendance";
 import { StatusBadge } from "./parts";
 

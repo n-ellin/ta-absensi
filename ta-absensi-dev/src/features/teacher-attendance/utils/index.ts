@@ -1,6 +1,6 @@
-import { ROLE_LABEL, type Role } from "@/core/dummy/session";
+import { ROLE_LABEL, type Role } from "@/core/session";
 import { formatShortDate, formatTime, getErrorCode, getErrorMessage } from "@/features/student-attendance/utils";
-import type { AttRow, HistoryRow, ScanState } from "../data/dummy";
+import type { AttRow, HistoryRow, ScanState } from "../types";
 import type { Attendance, Schedule } from "../services/teacherAttendanceService";
 
 /** Rate limit server dibuka lagi setelah 60 detik; header Retry-After tidak diekspos ke browser. */

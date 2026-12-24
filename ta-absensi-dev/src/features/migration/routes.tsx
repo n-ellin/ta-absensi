@@ -1,6 +1,6 @@
 import { Navigate, type RouteObject } from "react-router-dom";
 import { RoleGuard } from "@/core/routes/RoleGuard";
-import { useHasRole } from "@/core/dummy/session";
+import { useHasRole } from "@/core/session";
 import { MigrationPage } from "./MigrationPage";
 import { HistoryPage } from "./HistoryPage";
 

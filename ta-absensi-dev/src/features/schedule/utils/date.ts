@@ -1,3 +1,5 @@
+import { USE_DUMMY } from "@/core/dummyFlags";
+
 const shortDate = new Intl.DateTimeFormat("id-ID", {
   weekday: "short",
   day: "numeric",
@@ -73,7 +75,7 @@ export function mondayOfIso(iso: string): string {
 
 /** Data dummy hanya terisi pada minggu 12 Oktober 2026; API asli dibuka pada hari ini. */
 export const INITIAL_DATE =
-  import.meta.env.VITE_USE_DUMMY === "true" ? "2026-10-12" : todayIso();
+  USE_DUMMY ? "2026-10-12" : todayIso();
 
 /** "07.00" → menit sejak tengah malam; null bila format salah. */
 export function parseTime(value: string): number | null {

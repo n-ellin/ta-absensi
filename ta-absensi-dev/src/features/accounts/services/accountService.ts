@@ -1,5 +1,5 @@
 import api from "@/core/api/api";
-import type { Role } from "@/core/dummy/session";
+import type { Role } from "@/core/session";
 import type { Account } from "../types";
 
 type ApiEnvelope<T> = {

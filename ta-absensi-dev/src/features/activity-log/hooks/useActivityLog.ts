@@ -1,11 +1,11 @@
 import { isAxiosError } from "axios";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ROLE_LABEL } from "@/core/dummy/session";
+import { ROLE_LABEL } from "@/core/session";
 import { useAuthStore } from "@/core/store/authStore";
 import { useAccounts } from "@/features/accounts/hooks/useAccounts";
 import { useData, useDemo } from "@/features/reporting/shared";
 import { categories, loadActivityLog, loadActivityLogs, loadActivityPage, loadActorStatus } from "../data/loadActivityLogs";
-import { MOCK_ACTIVITY_LOGS } from "../data/mockActivityLogs";
+import { MOCK_ACTIVITY_LOGS } from "@/core/dummyData";
 import type { ActivityLogFilter, ActivityLogItem } from "../interface/activityLog";
 import { activityDetails } from "../utils/describeActivity";
 

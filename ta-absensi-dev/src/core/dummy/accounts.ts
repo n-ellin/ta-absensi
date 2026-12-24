@@ -1,5 +1,5 @@
 import type { AuthData, User } from "@/features/auth/interface/auth";
-import { ALL_ROLES, type Role } from "./session";
+import { ALL_ROLES, type Role } from "@/core/session";
 
 export interface DummyAccount {
   email: string;

@@ -1,6 +1,6 @@
 import api from "@/core/api/api";
 import { teacherAttendanceService } from "@/features/teacher-attendance/services/teacherAttendanceService";
-import { DUMMY_TEACHING_CELLS, DUMMY_TEACHING_SLOTS } from "../data/dummy";
+import { DUMMY_TEACHING_CELLS, DUMMY_TEACHING_SLOTS, USE_DUMMY } from "@/core/dummyData";
 import type {
   ApiEnvelope,
   BeScheduleListPayload,
@@ -11,7 +11,13 @@ import type {
 } from "../interface/schedule";
 import { addDaysIso, formatLongDate, INITIAL_DATE, timeRangeLabel, toDate, todayIso } from "../utils/date";
 
-const USE_DUMMY = import.meta.env.VITE_USE_DUMMY === "true";
+
+/** Baris jam untuk minggu tanpa jadwal, supaya tabelnya tetap berbentuk. */
+const EMPTY_WEEK_SLOTS: TeachingSlot[] = [
+  { timeStart: "07.00", timeEnd: "08.30", timeLabel: "07.00–08.30" },
+  { timeStart: "08.30", timeEnd: "10.00", timeLabel: "08.30–10.00" },
+  { timeStart: "10.15", timeEnd: "11.45", timeLabel: "10.15–11.45" },
+];
 const delay = (ms = 160) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 const DAY_NAMES = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
@@ -153,7 +159,7 @@ export async function fetchTeachingWeek(startIso: string, teacherUserId?: number
   return {
     startDate: startIso,
     days,
-    slots: slots.length > 0 ? slots : DUMMY_TEACHING_SLOTS,
-    cells: slots.length > 0 ? cells : emptyCells(DUMMY_TEACHING_SLOTS.length),
+    slots: slots.length > 0 ? slots : EMPTY_WEEK_SLOTS,
+    cells: slots.length > 0 ? cells : emptyCells(EMPTY_WEEK_SLOTS.length),
   };
 }

@@ -2,11 +2,11 @@ import { isAxiosError } from "axios";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { create } from "zustand";
-import type { Role } from "@/core/dummy/session";
+import type { Role } from "@/core/session";
 import { useAuthStore } from "@/core/store/authStore";
 import { usePaged } from "@/features/master-data/components/common";
 import type { Account } from "../types";
-import { accounts } from "../data";
+import { accounts } from "@/core/dummyData";
 import { accountService } from "../services/accountService";
 import { useRoles } from "./useRoles";
 

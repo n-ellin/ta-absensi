@@ -1,9 +1,10 @@
+import { sampleRows } from "@/core/dummyData";
 import { useCallback, useEffect, useState } from "react";
 import { isAxiosError } from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useToast } from "@/components/ui/Toast";
 import { needsWebOnlyNotice } from "@/features/auth/utils/deviceInfo";
-import { sampleRows, TABLES, type ExportJob, type ReportScope, type ReportTableKind } from "../reportData";
+import { TABLES, type ExportJob, type ReportScope, type ReportTableKind } from "../reportData";
 import { reportService, type ExportResult } from "../services/reportService";
 import { csv } from "../shared";
 import { LINK_EXPIRED_TEXT } from "../utils/report";

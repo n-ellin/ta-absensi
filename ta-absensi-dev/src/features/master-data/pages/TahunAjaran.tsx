@@ -10,7 +10,7 @@ import { z } from "zod";
 import { Info, Pencil, Trash2, TriangleAlert } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { useToast } from "@/components/ui/Toast";
-import { useHasRole } from "@/core/dummy/session";
+import { useHasRole } from "@/core/session";
 import { newId, useMaster, useStale, type TahunAjaran } from "../data/store";
 import {
   ButtonLink,

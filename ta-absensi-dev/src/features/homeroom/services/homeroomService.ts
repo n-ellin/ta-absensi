@@ -1,7 +1,7 @@
 import { isAxiosError } from "axios";
 import api from "@/core/api/api";
 import { useAuthStore } from "@/core/store/authStore";
-import type { Role } from "@/core/dummy/session";
+import type { Role } from "@/core/session";
 import { accountService } from "@/features/accounts/services/accountService";
 import { currentClassId, useMaster, type Siswa } from "@/features/master-data/data/store";
 import type { Candidate, Position } from "../types/homeroom";

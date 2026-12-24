@@ -1,4 +1,4 @@
-import type { ActivityLogItem } from "../interface/activityLog";
+import type { ActivityLogItem } from "@/features/activity-log/interface/activityLog";
 
 export const MOCK_ACTIVITY_LOGS: ActivityLogItem[] = [
   {

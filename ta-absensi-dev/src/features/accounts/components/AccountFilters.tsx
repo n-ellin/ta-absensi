@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/Button";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { X } from "lucide-react";
-import { ALL_ROLES } from "@/core/dummy/session";
+import { ALL_ROLES } from "@/core/session";
 import {
   FilterBar,
   SearchBox,

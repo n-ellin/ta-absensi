@@ -8,7 +8,7 @@ import { DownloadRecapModal } from "../components/DownloadRecapModal";
 import { HistoryFilterSheet } from "../components/HistoryFilterSheet";
 import { HistoryCards, HistoryTable } from "../components/HistoryRows";
 import { InfoStrip, PageHeader, TeacherTabs } from "../components/parts";
-import { HISTORY_STATUSES } from "../data/dummy";
+import { HISTORY_STATUSES } from "../data/options";
 import { useHistoryPage } from "../hooks/useHistoryPage";
 import { useRecapDownload } from "../hooks/useRecapDownload";
 

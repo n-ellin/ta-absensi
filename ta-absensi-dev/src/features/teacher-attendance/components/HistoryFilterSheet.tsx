@@ -1,6 +1,6 @@
 import { DatePicker } from "@/components/ui/DatePicker";
 import { FilterChips, FilterSheet } from "@/components/ui/FilterSheet";
-import { HISTORY_STATUSES } from "../data/dummy";
+import { HISTORY_STATUSES } from "../data/options";
 import type { useHistoryPage } from "../hooks/useHistoryPage";
 
 export function HistoryFilterSheet({ sheet }: { sheet: ReturnType<typeof useHistoryPage>["sheet"] }) {

@@ -1,5 +1,5 @@
 import api from "@/core/api/api";
-import { buildDummyHolidays } from "../data/dummy";
+import { buildDummyHolidays, USE_DUMMY } from "@/core/dummyData";
 import type {
   ApiEnvelope,
   BeSchoolHolidayListPayload,
@@ -12,7 +12,6 @@ import type {
 } from "../interface/schedule";
 import { INITIAL_DATE, toDate } from "../utils/date";
 
-const USE_DUMMY = import.meta.env.VITE_USE_DUMMY === "true";
 const delay = (ms = 150) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 // BE tidak mengirim waktu sinkron terakhir; yang diketahui hanya sinkron pada sesi ini.

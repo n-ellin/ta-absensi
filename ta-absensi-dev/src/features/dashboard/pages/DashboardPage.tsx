@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { UserRound } from "lucide-react";
-import type { Role } from "@/core/dummy/session";
+import type { Role } from "@/core/session";
 import { DashboardHeader } from "../components/DashboardHeader";
 import { StaffDashboard } from "../components/StaffDashboard";
 import { HomeroomDashboard, StudentDashboard, TeacherDashboard } from "../components/ClassDashboard";

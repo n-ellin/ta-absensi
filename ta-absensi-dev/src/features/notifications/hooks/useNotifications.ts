@@ -2,7 +2,7 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { isAxiosError } from "axios";
 import { useToast } from "@/components/ui/Toast";
-import { useSessionRoles } from "@/core/dummy/session";
+import { useSessionRoles } from "@/core/session";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { LINK_EXPIRED, LINK_EXPIRED_TEXT } from "@/features/reporting/utils/report";
 import { downloadExport, fetchNotifications, fetchUnreadCount, markRead, sampleFeed } from "../services/notificationService";

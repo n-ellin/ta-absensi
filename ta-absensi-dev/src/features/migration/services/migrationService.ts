@@ -2,7 +2,7 @@ import { isAxiosError } from "axios";
 import api from "@/core/api/api";
 import { useAuthStore } from "@/core/store/authStore";
 import { masterDataService } from "@/features/master-data/services/masterDataService";
-import { demoMigrationService } from "../data/migration";
+import { demoMigrationService } from "@/core/dummyData";
 
 type ApiEnvelope<T> = {
   success: boolean;
@@ -100,7 +100,7 @@ export type MigrationService = typeof liveMigrationService;
 
 export function migrationService(): MigrationService {
   const token = useAuthStore.getState().token;
-  return !token || token.startsWith("dummy-token-") ? demoMigrationService : liveMigrationService;
+  return demoMigrationService && (!token || token.startsWith("dummy-token-")) ? demoMigrationService : liveMigrationService;
 }
 
 /** Tanpa jawaban server, hasilnya tidak diketahui: migrasi mungkin sudah tersimpan. */

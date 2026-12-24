@@ -1,4 +1,4 @@
-import type { Role } from "@/core/dummy/session";
+import type { Role } from "@/core/session";
 
 export const base = "/manajemen-akun";
 export const staffRoles: Role[] = [

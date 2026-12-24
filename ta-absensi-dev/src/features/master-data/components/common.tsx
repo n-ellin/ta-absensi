@@ -18,7 +18,7 @@ import { Toggle } from "@/components/ui/Toggle";
 import { SearchField } from "@/components/ui/SearchField";
 import { Button } from "@/components/ui/Button";
 import { AccessDenied } from "@/core/routes/RoleGuard";
-import { ROLE_LABEL, useSessionRoles, type Role } from "@/core/dummy/session";
+import { ROLE_LABEL, useSessionRoles, type Role } from "@/core/session";
 import "../master-data.css";
 
 // ---------- Akses ----------

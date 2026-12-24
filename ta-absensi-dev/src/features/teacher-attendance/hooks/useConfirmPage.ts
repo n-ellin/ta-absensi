@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useToast } from "@/components/ui/Toast";
-import { useHasRole } from "@/core/dummy/session";
+import { useHasRole } from "@/core/session";
 import { getErrorCode, todayIso } from "@/features/student-attendance/utils";
-import { BACKUP_CODE, CURRENT_SLOT, type ConfirmState } from "../data/dummy";
+import { BACKUP_CODE, CURRENT_SLOT } from "@/core/dummyData";
+import type { ConfirmState } from "../types";
 import { teacherAttendanceService as service, type Schedule } from "../services/teacherAttendanceService";
 import { formatSlotTime } from "../utils";
 import { loadQrEncoder } from "../utils/qr";

@@ -1,11 +1,9 @@
+import { SAMPLE_SUMMARY, sampleRows } from "@/core/dummyData";
 import { useCallback, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { useHasRole } from "@/core/dummy/session";
+import { useHasRole } from "@/core/session";
 import { useAuthStore } from "@/core/store/authStore";
-import {
-  SAMPLE_SUMMARY, sampleRows, TABS,
-  type ReportDetail, type ReportQuery, type ReportScope, type ReportTab, type ReportTableKind,
-} from "../reportData";
+import { TABS, type ReportDetail, type ReportQuery, type ReportScope, type ReportTab, type ReportTableKind } from "../reportData";
 import { reportPeriodSchema } from "../schemas/reportSchema";
 import { LOADED_AT_ONCE, REPORT_PAGE_SIZE, reportService } from "../services/reportService";
 import { dateString, useData, useDemo } from "../shared";

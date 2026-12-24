@@ -19,9 +19,9 @@ import {
   Users,
 } from "lucide-react";
 import { useToast } from "@/components/ui/Toast";
-import { useHasRole } from "@/core/dummy/session";
+import { KELAS_DIAJAR_SAYA } from "@/core/dummyData";
+import { useHasRole } from "@/core/session";
 import {
-  KELAS_DIAJAR_SAYA,
   currentClassId,
 
   YEAR_ROLES,

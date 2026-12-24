@@ -1,4 +1,4 @@
-import { ROLE_LABEL } from "@/core/dummy/session";
+import { ROLE_LABEL } from "@/core/session";
 import type { ActivityDetailField, ActivityDiffItem } from "../interface/activityLog";
 
 export type Payload = Record<string, unknown>;

@@ -1,9 +1,8 @@
 import api from "@/core/api/api";
-import { buildDummyValidationResult } from "../data/dummy";
+import { buildDummyValidationResult, USE_DUMMY } from "@/core/dummyData";
 import type { FileError, FileErrorKind, ScheduleRow, ValidationResult } from "../types";
 import { createHeaderWorkbook, readFirstSheet } from "./xlsx";
 
-const USE_DUMMY = import.meta.env.VITE_USE_DUMMY === "true";
 
 export const REQUIRED_HEADERS = [
   "Hari",

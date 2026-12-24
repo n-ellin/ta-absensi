@@ -1,5 +1,5 @@
-import { currentClassId, useMaster } from "@/features/master-data/data/store";
-import type { DashboardSource, LeaveItem, Lesson } from "../types";
+import type { DashboardSource, LeaveItem, Lesson } from "@/features/dashboard/types";
+import { KELAS_SAYA_ID, masterKelas, masterTahun } from "./masterData";
 
 const TEACHING: Lesson[] = [
   { id: "1", time: "07.00–08.30", subject: "Pemrograman Web", detail: "XI RPL 1", status: "Terkonfirmasi", tone: "green" },
@@ -41,9 +41,8 @@ export function demoDashboard(mode: string, card: string): DashboardSource {
         : { alpha_students_today: holiday ? 0 : 7, unconfirmed_teachers_today: holiday ? 0 : 3, school_activities_today: holiday ? 1 : 2 },
     }),
     myClass: async () => {
-      const master = useMaster.getState();
-      const year = master.tahun.find((t) => t.aktif);
-      const group = master.kelas.find((k) => k.id === currentClassId(master) && k.aktif);
+      const year = masterTahun.find((t) => t.aktif);
+      const group = masterKelas.find((k) => k.id === KELAS_SAYA_ID && k.aktif);
       const assigned = group && mode !== "no-class" && mode !== "unassigned";
       return {
         ...(assigned && { id: 1, name: group.nama, homeroomTeacher: "Budi Santoso" }),

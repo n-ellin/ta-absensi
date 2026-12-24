@@ -16,7 +16,7 @@ import {
   UserCog,
   Users,
 } from "lucide-react";
-import { ROLE_LABEL } from "@/core/dummy/session";
+import { ROLE_LABEL } from "@/core/session";
 import type { Shortcut, StaffRole } from "./types";
 
 export const roleLabels = { ...ROLE_LABEL, guru_mapel: "Guru Mapel" };

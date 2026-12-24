@@ -5,7 +5,8 @@ import {
   DUMMY_SUBJECTS,
   DUMMY_TEACHERS,
   dummyEmailOf,
-} from "../data/dummy";
+  USE_DUMMY,
+} from "@/core/dummyData";
 import {
   DAY_NAME_TO_NUMBER,
   DAY_NUMBER_TO_NAME,
@@ -20,7 +21,6 @@ import {
 } from "../interface/schedule";
 import { timeRangeLabel, todayIso } from "../utils/date";
 
-const USE_DUMMY = import.meta.env.VITE_USE_DUMMY === "true";
 const delay = (ms = 160) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 let dummyStore = buildDummyPatternSlots();

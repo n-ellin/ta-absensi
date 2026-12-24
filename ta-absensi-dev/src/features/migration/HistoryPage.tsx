@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { Pagination } from "@/components/ui/Pagination";
 import { StateBox } from "@/components/ui/StateBox";
-import { useHasRole } from "@/core/dummy/session";
+import { useHasRole } from "@/core/session";
 import { HistoryDetail } from "./components/HistoryDetail";
 import { HistoryTable } from "./components/HistoryTable";
 import { HISTORY_LIMIT, useMigrationHistory } from "./hooks/useMigrationHistory";

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { Role } from "@/core/dummy/session";
+import type { Role } from "@/core/session";
 import { useAuthStore } from "@/core/store/authStore";
 import { accountService } from "../services/accountService";
 import { staffRoles } from "../types";

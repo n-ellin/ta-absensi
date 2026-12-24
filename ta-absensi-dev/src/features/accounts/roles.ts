@@ -1,4 +1,4 @@
-import { ROLE_LABEL, type Role } from "@/core/dummy/session";
+import { ROLE_LABEL, type Role } from "@/core/session";
 
 export const labels = { ...ROLE_LABEL, admin: "Admin / Staf Kurikulum" };
 export function toggle(roles: Role[], role: Role) {

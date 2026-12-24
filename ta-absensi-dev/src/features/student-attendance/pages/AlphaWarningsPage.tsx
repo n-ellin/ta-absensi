@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Pagination } from '@/components/ui/Pagination';
 import { StateBox } from '@/components/ui/StateBox';
 import { Table } from '@/components/ui/Table';
-import { useSessionRoles } from '@/core/dummy/session';
+import { useSessionRoles } from '@/core/session';
 import { currentClassId, useMaster } from '@/features/master-data/data/store';
 import { useSim } from '@/features/master-data/components/common';
 import { ReportFilter } from '@/features/reporting/ReportFilter';

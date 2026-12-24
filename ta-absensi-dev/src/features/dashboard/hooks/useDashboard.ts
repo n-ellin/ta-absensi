@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useSessionRoles, type Role } from "@/core/dummy/session";
+import { useSessionRoles, type Role } from "@/core/session";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useData, useDemo } from "@/features/reporting/shared";
 import { homeroomLinks, studentLinks, teacherLinks, upload } from "../data";
 import { dashboardService } from "../services/dashboardService";
-import { demoDashboard } from "../services/demoDashboard";
+import { demoDashboard } from "@/core/dummyData";
 import type { DashboardSource, Load, StaffRole } from "../types";
 
 const order: Role[] = [
@@ -62,7 +62,7 @@ export function useDashboard() {
   const [params, setParams] = useSearchParams();
   const mode = demo ? params.get("state") ?? "" : "";
   const card = params.get("card") ?? "summary";
-  const source = useMemo(() => (demo ? demoDashboard(mode, card) : dashboardService), [demo, mode, card]);
+  const source = useMemo(() => (demo && demoDashboard ? demoDashboard(mode, card) : dashboardService), [demo, mode, card]);
 
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {

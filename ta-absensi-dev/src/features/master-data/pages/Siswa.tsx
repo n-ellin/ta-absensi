@@ -9,7 +9,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { ChevronRight, Info, Lock, Pencil, User } from "lucide-react";
 import { useToast } from "@/components/ui/Toast";
-import { useHasRole } from "@/core/dummy/session";
+import { useHasRole } from "@/core/session";
 import { kelasNama, useMaster, useStale } from "../data/store";
 import {
   BackLink,

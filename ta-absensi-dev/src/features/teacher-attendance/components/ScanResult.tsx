@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { AlertCircle, CalendarX, CheckCircle2, Clock, UserX, XCircle } from "lucide-react";
-import type { ScanState } from "../data/dummy";
+import type { ScanState } from "../types";
 import { Fact, InfoStrip, ResultCard, StatusBadge } from "./parts";
 
 type Failure = { tone: "danger" | "info"; icon: ReactNode; title: string; text: string };

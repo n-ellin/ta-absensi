@@ -1,5 +1,5 @@
-import { DUMMY_ACCOUNTS } from "@/core/dummy/accounts";
-import type { Account } from "./types";
+import { DUMMY_ACCOUNTS } from "./accounts";
+import type { Account } from "@/features/accounts/types";
 
 const samples: Account[] = [
   {

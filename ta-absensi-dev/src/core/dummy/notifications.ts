@@ -1,6 +1,6 @@
-import type { Role } from "@/core/dummy/session";
-import type { NotificationItem } from "../types/notification";
-import { canOpen, destination, relativeTime } from "../utils/notification";
+import type { Role } from "@/core/session";
+import type { NotificationItem } from "@/features/notifications/types/notification";
+import { canOpen, destination, relativeTime } from "@/features/notifications/utils/notification";
 
 const templates = {
   exportReady: {

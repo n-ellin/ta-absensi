@@ -29,10 +29,10 @@ import {
   mockRecap,
   mockSubmitResponse,
   ok,
-} from './mockData';
+  USE_DUMMY_ATTENDANCE as USE_DUMMY,
+} from '@/core/dummyData';
 import { useAuthStore } from '@/core/store/authStore';
 
-const USE_DUMMY = import.meta.env.VITE_USE_DUMMY_ATTENDANCE === 'true';
 const delay = (ms = 250) => new Promise((r) => setTimeout(r, ms));
 
 function currentUser() {

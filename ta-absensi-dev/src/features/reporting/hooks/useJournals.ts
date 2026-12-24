@@ -1,9 +1,10 @@
+import { sampleJournals } from "@/core/dummyData";
 import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useToast } from "@/components/ui/Toast";
-import { useHasRole } from "@/core/dummy/session";
+import { useHasRole } from "@/core/session";
 import { useAuthStore } from "@/core/store/authStore";
-import { sampleJournals, type Entry } from "../journalData";
+import type { Entry } from "../journalData";
 import { journalService, type JournalParams } from "../services/journalService";
 import { dateString, useData, useDemo } from "../shared";
 import { countJournals } from "../utils/journal";

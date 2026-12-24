@@ -17,7 +17,7 @@ import type { AuthData, GoogleProfileData } from "../interface/auth";
 import type { LoginAlert } from "../interface/hooks";
 import { getDeviceInfo } from "../utils/deviceInfo";
 import { demo } from "../utils/demo";
-import { matchDummyAccount } from "@/core/dummy/accounts";
+import { matchDummyAccount } from "@/core/dummyData";
 
 const accountNotFoundMessage =
   "Email belum terdaftar. Siswa silakan registrasi, Staf/Guru hubungi Admin.";

@@ -1,24 +1,4 @@
-// Data DUMMY Epic 6 (tanpa API).
-export type AttStatus = "Hadir" | "Pengganti" | "Tidak Hadir" | "Belum Tercatat";
-
-export interface AttRow {
-  id: number;
-  date: string;
-  time: string;
-  cls: string;
-  scheduled: string;
-  confirmed: string; // "—" bila kosong
-  subject: string;
-  status: AttStatus;
-  note: string; // "—" bila kosong
-  selfConfirm?: boolean;
-  method?: string;
-  confirmedAt?: string;
-  qrBy?: string;
-  scheduledId?: number;
-  corrected?: boolean;
-  correctionReason?: string;
-}
+import type { AttRow, HistoryRow } from "@/features/teacher-attendance/types";
 
 export const ATT_ROWS: AttRow[] = [
   { id: 1, date: "8 Des 2026", time: "07.00–08.30", cls: "X TKJ 1", scheduled: "Bambang Susilo", confirmed: "—", subject: "Pemrograman Web", status: "Belum Tercatat", note: "—" },
@@ -35,20 +15,7 @@ export const ATT_ROWS: AttRow[] = [
   { id: 12, date: "2 Des 2026", time: "08.30–10.00", cls: "XII RPL 1", scheduled: "Yusuf Hidayat", confirmed: "Yusuf Hidayat", subject: "Pemrograman Web", status: "Hadir", note: "—", selfConfirm: true, method: "Kode cadangan", confirmedAt: "2 Des 2026, 08.33", qrBy: "Yusuf Hidayat (Wali Kelas, XII RPL 1)" },
 ];
 
-export const STATUS_OPTIONS = ["Semua", "Hadir", "Pengganti", "Tidak Hadir", "Belum Tercatat"] as const;
-
 export const SUBSTITUTE_TEACHERS = ["Yusuf Hidayat", "Rina Marlina", "Bambang Susilo"];
-
-export interface HistoryRow {
-  date: string;
-  time: string;
-  cls: string;
-  subject: string;
-  role: string;
-  status: "Hadir" | "Guru Pengganti" | "Tidak Hadir";
-  note: string;
-  selfConfirm?: boolean;
-}
 
 export const HISTORY_ROWS: HistoryRow[] = [
   { date: "8 Des 2026", time: "07.00–08.30", cls: "XI RPL 1", subject: "Pemrograman Web", role: "Guru terjadwal", status: "Hadir", note: "—" },
@@ -58,17 +25,5 @@ export const HISTORY_ROWS: HistoryRow[] = [
   { date: "5 Des 2026", time: "08.30–10.00", cls: "XI RPL 1", subject: "Pemrograman Web", role: "Guru terjadwal", status: "Hadir", note: "—", selfConfirm: true },
 ];
 
-export type ScanState =
-  | "camera" | "verifying" | "camera-denied" | "success-hadir" | "success-pengganti"
-  | "expired" | "invalid" | "already-recorded" | "rate-limited" | "inactive"
-  | "window-closed" | "already-absent" | "failed";
-
-export type ConfirmState =
-  | "default" | "loading" | "active30" | "active24" | "active05" | "expired"
-  | "recorded-hadir" | "recorded-pengganti" | "recorded-absent" | "not-active"
-  | "activity" | "rate-limited" | "forbidden" | "error";
-
 export const BACKUP_CODE = "K7MQ-4X2P";
 export const CURRENT_SLOT = { subject: "Pemrograman Web", cls: "XI RPL 1", time: "07.00–08.30", period: "1–2", teacher: "Rina Marlina" };
-
-export const HISTORY_STATUSES = ["Semua", "Hadir", "Guru Pengganti", "Tidak Hadir"].map((value) => ({ value, label: value }));

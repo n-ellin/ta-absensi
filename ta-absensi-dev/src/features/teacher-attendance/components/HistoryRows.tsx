@@ -1,5 +1,5 @@
 import { Table } from "@/components/ui/Table";
-import type { HistoryRow } from "../data/dummy";
+import type { HistoryRow } from "../types";
 import { StatusBadge } from "./parts";
 
 export function HistoryTable({ rows }: { rows: HistoryRow[] }) {

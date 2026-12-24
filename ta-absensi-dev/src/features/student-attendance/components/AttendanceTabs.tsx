@@ -1,5 +1,5 @@
 import { RouteTabs } from '@/components/ui/RouteTabs';
-import { useSessionRoles } from '@/core/dummy/session';
+import { useSessionRoles } from '@/core/session';
 import { hasRole } from '../utils/roles';
 
 export function AttendanceTabs() {

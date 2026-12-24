@@ -10,7 +10,7 @@ import {
   CalendarRange,
   type LucideIcon,
 } from "lucide-react";
-import { ALL_ROLES, type Role } from "./session";
+import { ALL_ROLES, type Role } from "@/core/session";
 
 export interface NavItem {
   label: string;

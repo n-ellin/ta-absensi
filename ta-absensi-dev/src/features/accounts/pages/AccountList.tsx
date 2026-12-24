@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Archive, ChevronRight } from "lucide-react";
-import { useHasRole } from "@/core/dummy/session";
+import { useHasRole } from "@/core/session";
 import {
   ButtonLink,
   Card,

@@ -1,4 +1,4 @@
-import type { ScheduleRow, ValidationResult } from "../types";
+import type { ScheduleRow, ValidationResult } from "@/features/schedule-import/types";
 
 const DAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 

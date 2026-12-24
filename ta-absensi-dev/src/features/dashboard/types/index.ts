@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import type { Role } from "@/core/dummy/session";
+import type { Role } from "@/core/session";
 import type { MyActivity } from "@/features/schedule/interface/activityAttendance";
 
 export type StaffRole = Extract<

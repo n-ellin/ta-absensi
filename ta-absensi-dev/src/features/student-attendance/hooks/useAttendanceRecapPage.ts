@@ -1,4 +1,4 @@
-import { useSessionRoles } from '@/core/dummy/session';
+import { useSessionRoles } from '@/core/session';
 import { useMaster, useMasterSync } from '@/features/master-data/data/store';
 import { hasRole } from '../utils/roles';
 import { useAttendanceRecap } from './useAttendanceRecap';

@@ -1,6 +1,3 @@
-import { dateString } from "./shared";
-import { formatJournalDate } from "./utils/journal";
-
 export type ReportScope = "all" | "self" | "class";
 export type ReportTab = "student_attendance" | "teacher_attendance" | "teaching_journal" | "school_activity_attendance";
 /** Tabel rincian di bawah kartu Rekap (guru) dan Rekap Kelas (wali kelas). */
@@ -64,32 +61,3 @@ export const TABS: { id: ReportTab; label: string; filters: ("teacher_id" | "cla
   { id: "teaching_journal", label: "Jurnal", filters: ["teacher_id", "class_id", "subject_id"] },
   { id: "school_activity_attendance", label: "Kegiatan Sekolah", filters: ["class_id", "student_id"] },
 ];
-
-const ATTENDANCE: Counts = { total_records: 100, hadir_count: 92, izin_count: 3, sakit_count: 2, alpha_count: 2, dispensasi_count: 1 };
-const JOURNALS: Counts = { total_required_schedules: 20, total_filled: 18 };
-
-/** Angka contoh untuk akun demo; setiap tabel contoh berjumlah sama dengan ringkasannya. */
-export const SAMPLE_SUMMARY: Summary = {
-  student_attendance: ATTENDANCE,
-  lesson_attendance: ATTENDANCE,
-  teacher_attendance: { total_schedules: 1, hadir_count: 1, guru_pengganti_count: 0, tidak_hadir_count: 0, self_confirmed_count: 1 },
-  teaching_journal: JOURNALS,
-  my_journals: JOURNALS,
-  school_activity_attendance: { ...ATTENDANCE, total_activities: 1 },
-  activity_attendance: { ...ATTENDANCE, total_activities: 1 },
-};
-
-export function sampleRows(kind: ReportTableKind): ReportRows {
-  const today = formatJournalDate(dateString(new Date()));
-  const rows: Record<ReportTableKind, Cell[]> = {
-    student_attendance: ["Andi Pratama", "XI RPL 1", 92, 3, 2, 2, 1],
-    teacher_attendance: [today, "Rina Marlina", "XI RPL 1", "Basis Data", "Hadir", "Konfirmasi Mandiri"],
-    teaching_journal: ["Rina Marlina", "Basis Data", 18, 20, 0],
-    school_activity_attendance: [today, "Upacara Bendera", 100, 92, "92%"],
-    taught_classes: ["XI RPL 1", "92%", "3%", "2%", "2%", "1%"],
-    my_journals: [today, "XI RPL 1", "Basis Data", "Terisi"],
-    class_students: ["Andi Pratama", 92, 3, 2, 2, 1],
-    class_activities: [today, "Upacara Bendera", "92 dari 100", "92%"],
-  };
-  return { rows: [rows[kind]] };
-}

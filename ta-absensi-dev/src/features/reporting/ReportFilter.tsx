@@ -1,15 +1,10 @@
+import { REPORT_LISTS } from "@/core/dummyData";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { Button } from "@/components/ui/Button";
 import { useCallback } from "react";
 import api from "@/core/api/api";
 import { useData, useDemo } from "./shared";
 
-const lists = {
-  teachers: ["Rina Marlina", "Agus Setiawan"],
-  classes: ["XI RPL 1", "XI RPL 2"],
-  students: ["Andi Pratama", "Siti Aminah"],
-  subjects: ["Pemrograman Web", "Basis Data"],
-};
 export function ReportFilter({
   list,
   label,
@@ -18,7 +13,7 @@ export function ReportFilter({
   classId,
   field = false,
 }: {
-  list: keyof typeof lists;
+  list: "teachers" | "classes" | "students" | "subjects";
   label: string;
   value: string;
   change: (value: string) => void;
@@ -30,7 +25,7 @@ export function ReportFilter({
   const load = useCallback(
     async (signal: AbortSignal) => {
       if (demo)
-        return lists[list]
+        return REPORT_LISTS[list]
           .map((name, i) => ({ id: i + 1, name }))
           .filter((item) => !classId || String(item.id) === classId);
       const options: { id: number; name: string }[] = [];

@@ -1,6 +1,6 @@
 import { History, Lock, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import type { AttRow } from "../data/dummy";
+import type { AttRow } from "../types";
 import { useDrawer } from "../hooks/useDrawer";
 import { Fact, InfoStrip, StatusBadge } from "./parts";
 

@@ -1,5 +1,5 @@
 import { RoleGuard } from "@/core/routes/RoleGuard";
-import type { Role } from "@/core/dummy/session";
+import type { Role } from "@/core/session";
 import type { RouteObject } from "react-router-dom";
 
 const journal = async () => ({

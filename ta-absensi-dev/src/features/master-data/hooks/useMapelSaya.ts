@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useAuthStore } from "@/core/store/authStore";
 import { norm, useSim } from "../components/common";
-import { GURU_MAPEL_SAYA, useMaster } from "../data/store";
+import { GURU_MAPEL_SAYA } from "@/core/dummyData";
+import { useMaster } from "../data/store";
 
 const SCHOOL_WIDE = ["admin", "waka_kurikulum", "waka_kesiswaan"];
 
