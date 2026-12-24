@@ -14,7 +14,7 @@ import {
   UserX,
 } from "lucide-react";
 import { useAccountActions } from "../hooks/useAccountActions";
-import type { Account, AccountAction } from "../types";
+import { reasonOptions, type Account, type AccountAction } from "../types";
 import { RoleOptions, RoleTags } from "./Roles";
 import { labels } from "../roles";
 import { Dialog, Actions, Initials } from "./Dialog";
@@ -217,9 +217,7 @@ export function AccountDialogs({
                     f.setReason(value);
                     f.setError("");
                   }}
-                  options={["Lulus", "Keluar / Mutasi", "Lainnya / Manual Admin"].map(
-                    (value) => ({ value, label: value }),
-                  )}
+                  options={reasonOptions(f.student)}
                 />
                 {!!a.scheduled && (
                   <Alert

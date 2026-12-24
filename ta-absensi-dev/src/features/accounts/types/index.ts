@@ -25,3 +25,17 @@ export type Account = {
 export type AccountAction = "roles" | "status" | "delete";
 export const isStudent = (a: Account) =>
   a.roles.some((r) => r === "siswa" || r === "siswa_inti");
+
+// Backend hanya menerima kode deactivation_reason, bukan teks bebas.
+export const REASON_LABELS: Record<string, string> = {
+  graduated: "Lulus",
+  transferred: "Keluar / Mutasi",
+  manual_admin: "Lainnya / Manual Admin",
+};
+export const reasonLabel = (code?: string) =>
+  code ? (REASON_LABELS[code] ?? code) : "-";
+// "Lulus" hanya untuk siswa (backend menolak untuk non-siswa).
+export const reasonOptions = (student: boolean) =>
+  Object.entries(REASON_LABELS)
+    .filter(([value]) => student || value !== "graduated")
+    .map(([value, label]) => ({ value, label }));

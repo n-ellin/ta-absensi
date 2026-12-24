@@ -25,7 +25,7 @@ import {
 import { useAccount } from "../hooks/useAccounts";
 import { AccountDialogs } from "../components/AccountDialogs";
 import { RoleTags } from "../components/Roles";
-import { base, isStudent, type AccountAction } from "../types";
+import { base, isStudent, reasonLabel, type AccountAction } from "../types";
 
 export function AccountDetail() {
   const { account: a, self } = useAccount();
@@ -166,7 +166,7 @@ export function AccountDetail() {
             <hr />
             <div className="ac-columns">
               <div>
-                ALASAN<strong className="d-block">{a.reason ?? "-"}</strong>
+                ALASAN<strong className="d-block">{reasonLabel(a.reason)}</strong>
               </div>
               <div>
                 DINONAKTIFKAN SEJAK
