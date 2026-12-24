@@ -34,8 +34,14 @@ export function Table<T>(props: TableProps<T> | TableHTMLAttributes<HTMLTableEle
     onRowClick,
     className = "",
   } = props;
+  const isPaginating = loading && data.length > 0;
   return (
-    <div className={`ui-table-wrap${className ? ` ${className}` : ""}`}>
+    <div className={`ui-table-wrap${isPaginating ? " is-loading" : ""}${className ? ` ${className}` : ""}`}>
+      {isPaginating && (
+        <div className="ui-table__overlay" role="status" aria-label="Memuat data">
+          <span className="spinner-border spinner-border-sm text-secondary" aria-hidden="true" />
+        </div>
+      )}
       <table className="ui-table">
         <thead>
           <tr>
@@ -53,12 +59,16 @@ export function Table<T>(props: TableProps<T> | TableHTMLAttributes<HTMLTableEle
           </tr>
         </thead>
         <tbody>
-          {loading ? (
-            <tr>
-              <td colSpan={columns.length} className="ui-table__empty">
-                Memuat data...
-              </td>
-            </tr>
+          {loading && data.length === 0 ? (
+            Array.from({ length: 5 }, (_, rowIdx) => (
+              <tr key={`skeleton-${rowIdx}`} className="ui-table__skeleton-row" aria-hidden="true">
+                {columns.map((col) => (
+                  <td key={col.key}>
+                    <span className="ui-table__skeleton-bar" />
+                  </td>
+                ))}
+              </tr>
+            ))
           ) : data.length === 0 ? (
             <tr>
               <td colSpan={columns.length} className="ui-table__empty">

@@ -2,9 +2,11 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
   type MouseEvent,
 } from "react";
@@ -95,7 +97,9 @@ export function Dropdown(props: DropdownProps) {
   const menuId = `${triggerId}-menu`;
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const [menuStyle, setMenuStyle] = useState<CSSProperties>({});
   const externalRef = props.triggerRef;
   const setTriggerRef = useCallback((node: HTMLButtonElement | null) => {
     triggerRef.current = node;
@@ -184,6 +188,41 @@ export function Dropdown(props: DropdownProps) {
       openMenu();
     }
   }, [closeMenu, disabled, open, openMenu]);
+
+  const updateMenuPosition = useCallback(() => {
+    const el = containerRef.current;
+    const menu = menuRef.current;
+    if (!el || !menu) return;
+    const rect = el.getBoundingClientRect();
+    const below = window.innerHeight - rect.bottom - 12;
+    const above = rect.top - 12;
+    const flip = below < Math.min(menu.scrollHeight, 280) && above > below;
+    setMenuStyle({
+      minWidth: rect.width,
+      maxHeight: Math.max(120, Math.min(280, flip ? above : below)),
+      top: flip ? "auto" : rect.bottom + 6,
+      bottom: flip ? window.innerHeight - rect.top + 6 : "auto",
+      left: menuAlign === "right"
+        ? "auto"
+        : Math.max(8, Math.min(rect.left, window.innerWidth - Math.max(rect.width, menu.offsetWidth) - 8)),
+      right: menuAlign === "right" ? Math.max(8, window.innerWidth - rect.right) : "auto",
+      transformOrigin: flip ? "bottom center" : "top center",
+    });
+  }, [menuAlign]);
+
+  // Top layer: menu tampil di atas tabel dan dialog, tanpa keluar dari <dialog> (isi di luarnya tidak bisa diklik).
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    if (!open || !menu) return;
+    if (!menu.matches(":popover-open")) menu.showPopover();
+    updateMenuPosition();
+    window.addEventListener("scroll", updateMenuPosition, true);
+    window.addEventListener("resize", updateMenuPosition);
+    return () => {
+      window.removeEventListener("scroll", updateMenuPosition, true);
+      window.removeEventListener("resize", updateMenuPosition);
+    };
+  }, [open, updateMenuPosition]);
 
   useEffect(() => {
     if (!open) return;
@@ -517,6 +556,8 @@ export function Dropdown(props: DropdownProps) {
       <AnimatePresence>
         {open && (
           <motion.div
+            ref={menuRef}
+            popover="manual"
             initial={
               shouldReduceMotion
                 ? { opacity: 1 }
@@ -533,11 +574,10 @@ export function Dropdown(props: DropdownProps) {
                 ? { duration: 0 }
                 : { duration: 0.16, ease: MENU_EASE }
             }
-            style={{ transformOrigin: "top center" }}
+            style={menuStyle}
             className={[
               "ui-dropdown__menu",
               searchable ? "ui-dropdown__menu--searchable" : "",
-              menuAlign === "right" ? "ui-dropdown__menu--align-right" : "",
               menuClassName,
             ]
               .filter(Boolean)

@@ -218,11 +218,7 @@
 
 /* Floating Menu (Section 3) */
 .ui-dropdown__menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 1050;
-  min-width: 100%;
+  position: fixed;
   width: max-content;
   max-width: min(360px, 90vw);
   max-height: 280px;
@@ -240,7 +236,7 @@
 }
 
 .ui-dropdown__menu--searchable {
-  width: max(100%, min(240px, 90vw));
+  width: min(240px, 90vw);
 }
 
 .ui-dropdown__search {
@@ -268,11 +264,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.ui-dropdown__menu--align-right {
-  left: auto;
-  right: 0;
 }
 
 /* Scrollbar disembunyikan; daftar tetap bisa di-scroll */
