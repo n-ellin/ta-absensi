@@ -16,7 +16,7 @@ import {
   requestPasswordResetOtp,
   verifyPasswordResetOtp,
 } from "../services/forgotPasswordService";
-import { getServerMessage } from "@/features/auth/utils/authError";
+import { getErrorCode, getServerMessage } from "@/features/auth/utils/authError";
 import type {
   UseVerifyOtpOptions,
   VerifyOtpFeedback,
@@ -193,6 +193,8 @@ export function useVerifyOtp(
           type: "failed",
           message: getServerMessage(error, MESSAGES.resendFailed),
         });
+        // Kuota per jam habis; server tidak mengirim sisa waktunya.
+        if (getErrorCode(error) === "OTP_RESEND_LIMIT") setSecondsLeft(3600);
       }
     } finally {
       setIsResending(false);
@@ -218,6 +220,10 @@ export function useVerifyOtp(
     isVerified,
     isExhausted,
     isExpired,
+    // Kuota kirim ulang habis (01-22, 01-28).
+    quotaBlocked,
+    // Sesudah kirim ulang, tombolnya tetap terlihat tapi nonaktif (01-22).
+    showResend: secondsLeft <= 0 || quotaBlocked || status.type === "resent",
     feedback: getFeedback(status, attemptsLeft, validationMessage),
     // Kotak merah: belum lengkap, kode salah, atau kedaluwarsa.
     isCodeInvalid:

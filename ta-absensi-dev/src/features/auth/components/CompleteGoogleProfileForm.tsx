@@ -75,7 +75,7 @@ export function CompleteGoogleProfileForm() {
         type="submit"
         className="auth-card-form__btn"
         isLoading={isSubmitting}
-        disabled={isSessionExpired}
+        disabled={isSessionExpired || !!errors.nisn}
       >
         {isSubmitting ? "Memproses..." : "Selesaikan Pendaftaran"}
       </Button>

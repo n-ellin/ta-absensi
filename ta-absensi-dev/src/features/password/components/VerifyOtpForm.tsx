@@ -46,6 +46,8 @@ export function VerifyOtpForm({ email, change, onBack, onVerified }: VerifyOtpFo
     isVerified,
     isExhausted,
     isExpired,
+    quotaBlocked,
+    showResend,
     feedback,
     isCodeInvalid,
     isCodeMuted,
@@ -155,14 +157,14 @@ export function VerifyOtpForm({ email, change, onBack, onVerified }: VerifyOtpFo
         </Alert>
       )}
 
-      {secondsLeft <= 0 && (
+      {showResend && (
         <Button
           ref={resendMobileRef}
           type="button"
           variant="outline"
           className="auth-form__btn d-md-none mb-3"
           onClick={resend}
-          disabled={resendDisabled}
+          disabled={resendDisabled || secondsLeft > 0}
         >
           {isResending ? "Mengirim..." : "Kirim Ulang Verifikasi"}
         </Button>
@@ -172,7 +174,7 @@ export function VerifyOtpForm({ email, change, onBack, onVerified }: VerifyOtpFo
         type="submit"
         className={`auth-form__btn ${isExhausted ? "is-cooldown" : ""}`}
         isLoading={isSubmitting || isVerified}
-        disabled={!attemptsLeft || !validFor || isResending}
+        disabled={!attemptsLeft || !validFor || isResending || quotaBlocked}
       >
         {isSubmitting || isVerified ? "Memproses..." : (
           <>
