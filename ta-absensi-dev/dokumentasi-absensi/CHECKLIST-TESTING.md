@@ -14,6 +14,8 @@ Ringkasan kasus dari [TESTING-PLAN.md](TESTING-PLAN.md) untuk dicentang saat pen
 - [ ] **T01-04** · Lupa password · Siswa
 - [ ] **T01-05** · Dashboard gabungan · Guru + Wali
 - [ ] **T01-10** · Manajemen sesi · Guru
+- [ ] **T01-12** · Sesi antar tab · Siswa
+- [ ] **T01-13** · Menu profil · Guru + Wali
 
 ### Validasi input
 
@@ -24,6 +26,7 @@ Ringkasan kasus dari [TESTING-PLAN.md](TESTING-PLAN.md) untuk dicentang saat pen
 
 - [ ] **T01-08** · Login · Siswa
 - [ ] **T01-11** · Verifikasi OTP · Siswa
+- [ ] **T01-14** · Kuota kirim ulang OTP · Siswa
 
 ### Uji hak akses
 
@@ -37,6 +40,7 @@ Ringkasan kasus dari [TESTING-PLAN.md](TESTING-PLAN.md) untuk dicentang saat pen
 - [ ] **T02-02** · Tambah akun staf · Admin
 - [ ] **T02-03** · Ubah data akun · Admin
 - [ ] **T02-08** · Aktif/nonaktif · Admin
+- [ ] **T02-09** · Tombol terkunci saat menyimpan · Admin
 
 ### Validasi input
 
@@ -67,6 +71,8 @@ Ringkasan kasus dari [TESTING-PLAN.md](TESTING-PLAN.md) untuk dicentang saat pen
 - [ ] **T03-04** · Tahun ajaran · Admin
 - [ ] **T03-06** · Kelas dan data master lain · Admin
 - [ ] **T03-07** · Mata pelajaran · Admin
+- [ ] **T03-08** · Hapus mapel terpakai · Admin
+- [ ] **T03-09** · Kelas tidak aktif · Admin
 
 ### Uji hak akses
 
@@ -82,6 +88,7 @@ Ringkasan kasus dari [TESTING-PLAN.md](TESTING-PLAN.md) untuk dicentang saat pen
 - [ ] **T04-04** · Kelola kegiatan sekolah · Admin
 - [ ] **T04-11** · Kelola kegiatan sekolah · Admin
 - [ ] **T04-05** · Kelola hari libur · Admin
+- [ ] **T04-13** · Konfirmasi hari libur · Admin
 - [ ] **T04-10** · Kelola pola mingguan (F4.2b) · Admin
 - [ ] **T04-12** · Tahun ajaran aktif di layar jadwal · Admin
 
@@ -96,6 +103,7 @@ Ringkasan kasus dari [TESTING-PLAN.md](TESTING-PLAN.md) untuk dicentang saat pen
 ### Uji hak akses
 
 - [ ] **T04-08** · Lihat jadwal · Siswa
+- [ ] **T04-14** · Tab jadwal guru dan wali · Guru + Wali
 - [ ] **T04-09** · Unduh templat Excel · Waka Kurikulum
 
 ## E05 · Absensi siswa
@@ -106,6 +114,7 @@ Ringkasan kasus dari [TESTING-PLAN.md](TESTING-PLAN.md) untuk dicentang saat pen
 - [ ] **T05-13** · Absen Sekarang · Guru
 - [ ] **T05-02** · Rekap dan ekspor · Wali Kelas
 - [ ] **T05-03** · Ajukan izin/sakit · Siswa
+- [ ] **T05-16** · Kotak unggah bukti · Siswa
 - [ ] **T05-04** · Setujui/tolak · Wali Kelas
 - [ ] **T05-05** · Surat pulang tatib/dispensasi · Siswa Inti
 - [ ] **T05-11** · Alpha harian dan peringatan · Waka Kesiswaan
@@ -122,6 +131,8 @@ Ringkasan kasus dari [TESTING-PLAN.md](TESTING-PLAN.md) untuk dicentang saat pen
 ### Uji hak akses
 
 - [ ] **T05-09** · Lihat dan filter · Siswa
+- [ ] **T05-14** · Kalender riwayat · Siswa
+- [ ] **T05-15** · Tab absensi guru dan wali · Guru + Wali
 - [ ] **T05-10** · Ringkasan izin/sakit sekelas · Siswa
 - [ ] **T05-12** · Alpha harian dan peringatan · Wali Kelas
 
