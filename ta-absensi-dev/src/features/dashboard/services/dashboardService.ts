@@ -45,6 +45,10 @@ const toActivity = (row: ActivityRow, detail: string): Lesson => ({
   tone: "blue",
 });
 
+// shortcut: dihitung sekali saat dimuat, jadi status berganti setelah halaman dibuka ulang; perbarui berkala kalau perlu langsung berubah.
+const hasStarted = (slot: ScheduleRow) =>
+  slot.start_time.slice(0, 5) <= new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
+
 function toTeachingLesson(slot: ScheduleRow, userId: number, record?: Attendance): Lesson {
   const mine = slot.teacher?.user_id === userId;
   const [status, tone, note]: [string, Lesson["tone"], string?] = !mine
@@ -55,7 +59,9 @@ function toTeachingLesson(slot: ScheduleRow, userId: number, record?: Attendance
         ? ["Terkonfirmasi", "green"]
         : record?.status === "tidak_hadir"
           ? ["Tidak Hadir", "red"]
-          : ["Belum Konfirmasi", "amber"];
+          : hasStarted(slot)
+            ? ["Belum Konfirmasi", "amber"]
+            : ["Belum Mulai", "neutral"];
   return {
     id: String(slot.id),
     time: activityTime(slot),
