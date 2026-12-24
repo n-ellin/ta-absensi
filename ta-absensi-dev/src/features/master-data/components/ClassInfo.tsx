@@ -53,7 +53,7 @@ export function ClassInfoCards({ kelas, hint = true }: { kelas: Kelas; hint?: bo
 export function RosterHead({ title, tahun }: { title: string; tahun: string }) {
   return (
     <div
-      className="d-flex align-items-center justify-content-between px-4 py-3"
+      className="d-flex align-items-center justify-content-between gap-2 px-4 py-3"
       style={{ borderBottom: "1px solid var(--color-line)" }}
     >
       <div className="d-flex align-items-center gap-3">

@@ -5,6 +5,7 @@ import router from "./core/routes";
 import PageLoader from "@/components/ui/PageLoader";
 import { useSessionBootstrap } from "@/features/auth/hooks/useSessionBootstrap";
 import "bootstrap/dist/css/bootstrap.min.css";
+import "./assets/fonts/poppins/poppins.css";
 import "./styles/index.css";
 
 function App() {
