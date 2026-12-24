@@ -16,12 +16,15 @@ export function ReportFilter({
   value,
   change,
   classId,
+  field = false,
 }: {
   list: keyof typeof lists;
   label: string;
   value: string;
   change: (value: string) => void;
   classId?: string;
+  /** Isian selebar wadah dengan label di atasnya, untuk lembar filter HP. */
+  field?: boolean;
 }) {
   const demo = useDemo();
   const load = useCallback(
@@ -49,12 +52,11 @@ export function ReportFilter({
   return (
     <div>
       <Dropdown
-        variant="filter"
-        filterLabel={label}
+        {...(field ? { label } : { variant: "filter" as const, filterLabel: label })}
         value={value}
         onChange={change}
         options={[
-          { value: "", label: "Semua" },
+          { value: "", label: field ? `Semua ${label.toLowerCase()}` : "Semua" },
           ...(data ?? []).map((row) => ({
             value: String(row.id),
             label: row.name,

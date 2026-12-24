@@ -298,6 +298,7 @@
   border-bottom: 0;
 }
 
+.ta-table tbody tr:has([aria-expanded="true"]) td,
 .ta-table tbody tr:hover td {
   background-color: var(--color-row-hover);
 }
@@ -596,11 +597,6 @@
 }
 
 .ta-table__note { min-width: 160px; max-width: 260px; }
-
-.ta-note-hint {
-  font-size: 0.6875rem;
-  color: var(--color-text-subtle);
-}
 
 .ta-redirect-bar {
   height: 5px;

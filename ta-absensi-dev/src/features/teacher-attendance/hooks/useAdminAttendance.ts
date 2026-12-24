@@ -145,11 +145,12 @@ export function useAdminAttendance() {
   const saveNote = async (id: number) => {
     setSavingNote(true);
     try {
-      if (demo) setRows((previous) => previous.map((r) => (r.id === id ? { ...r, note: draft || "—" } : r)));
-      else {
-        await service.updateKeterangan(id, { keterangan: draft, updated_at: versions[id] });
-        setTick((t) => t + 1);
+      if (!demo) {
+        const saved = await service.updateKeterangan(id, { keterangan: draft, updated_at: versions[id] });
+        setVersions((previous) => ({ ...previous, [id]: saved.updated_at }));
       }
+      // Tanpa memuat ulang tabel, supaya fokus kembali ke tombol yang membukanya.
+      setRows((previous) => previous.map((r) => (r.id === id ? { ...r, note: draft.trim() || "—" } : r)));
       setEditing(null);
       toast("Perubahan keterangan tersimpan");
     } catch (error) {

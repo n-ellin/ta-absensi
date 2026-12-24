@@ -2,11 +2,11 @@ import { CheckCircle2, Copy, FilePlus2, Pencil, RefreshCw } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { Modal } from "@/components/ui/Modal/Modal";
 import { TextareaField } from "@/components/ui/TextareaField";
 import { useJournalForm } from "../hooks/useJournalForm";
 import type { Entry } from "../journalData";
 import { formatJournalDate } from "../utils/journal";
+import { JournalDialog } from "./JournalDialog";
 import { JournalMetaCard } from "./JournalMetaCard";
 
 const FORM_ID = "journal-form";
@@ -25,14 +25,14 @@ export function JournalFormModal({ entry, admin, onClose, onReload }: {
 
   if (failure?.kind === "gone") {
     return (
-      <Modal open onClose={onClose} variant="dialog" title={name}
+      <JournalDialog fullPage={!admin} size="sm" onClose={onClose} title={name}
         footer={<Button variant="outline" type="button" onClick={form.reload}>{admin ? "Tutup" : "Kembali ke Riwayat Jurnal"}</Button>}
       >
         <div className="journal-gone" role="alert">
           <strong>{failure.title}</strong>
           {failure.message && <p>{failure.message}</p>}
         </div>
-      </Modal>
+      </JournalDialog>
     );
   }
 
@@ -44,11 +44,9 @@ export function JournalFormModal({ entry, admin, onClose, onReload }: {
     : undefined;
 
   return (
-    <Modal
-      open
+    <JournalDialog
+      fullPage={!admin}
       onClose={close}
-      variant="dialog"
-      size="md"
       title={admin ? `${name} — ${entry.teacher?.name ?? "Guru"}, ${formatJournalDate(entry.date)}` : name}
       footer={locked ? (
         <Button variant="outline" type="button" onClick={onClose}>Tutup</Button>
@@ -117,6 +115,6 @@ export function JournalFormModal({ entry, admin, onClose, onReload }: {
 
         {!admin && form.isDraft && <span className="journal-draft-pill">Draft lokal — belum terkirim</span>}
       </form>
-    </Modal>
+    </JournalDialog>
   );
 }

@@ -98,7 +98,7 @@ export default function TeachingSchedulePage({ kelas = false }: { kelas?: boolea
 
   const holiday = week?.days.find((day) => day.date === cursorDate)?.holiday;
 
-  const openJurnal = () => navigate("/jurnal-mengajar");
+  const openJurnal = (scheduleId?: string) => navigate("/jurnal-mengajar", { state: { isiJurnal: scheduleId } });
 
   return (
     <div className="container-fluid px-0 d-flex flex-column gap-3 gap-md-4">

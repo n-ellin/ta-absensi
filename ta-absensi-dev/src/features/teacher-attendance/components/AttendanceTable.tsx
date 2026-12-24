@@ -1,6 +1,7 @@
 import { Lock, Pencil, Plus } from "lucide-react";
+import { useRef } from "react";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
+import { NotePopover } from "@/components/ui/NotePopover";
 import { Table } from "@/components/ui/Table";
 import type { AttRow } from "../data/dummy";
 import type { useAdminAttendance } from "../hooks/useAdminAttendance";
@@ -8,29 +9,39 @@ import { StatusBadge } from "./parts";
 
 type Note = ReturnType<typeof useAdminAttendance>["note"];
 
-function NoteEditor({ id, note }: { id: number; note: Note }) {
+function NoteCell({ row, note, disabled }: { row: AttRow; note: Note; disabled: boolean }) {
+  const trigger = useRef<HTMLButtonElement>(null);
+  const open = note.editing === row.id;
   return (
-    <div>
-      <Input
-        containerClassName="mb-1"
-        autoFocus
-        value={note.draft}
-        aria-label="Keterangan"
-        onChange={(e) => note.setDraft(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && !note.saving) void note.save(id);
-          if (e.key === "Escape") note.cancel();
-        }}
-      />
-      <div className="ta-note-hint">Tidak mengubah status</div>
-      <div className="ta-note-hint mb-1">Enter simpan · Esc batal</div>
-      <div className="d-flex justify-content-end gap-1">
-        <Button variant="custom" type="button" className="btn btn-sm" onClick={note.cancel}>Batal</Button>
-        <Button variant="custom" type="button" className="btn btn-sm btn-dark" disabled={note.saving} onClick={() => void note.save(id)}>
-          {note.saving ? "Menyimpan…" : "Simpan"}
-        </Button>
-      </div>
-    </div>
+    <>
+      <Button
+        ref={trigger}
+        variant="custom"
+        type="button"
+        className="ta-note-btn"
+        title={disabled ? "Catat kehadirannya dulu sebelum menambah keterangan" : "Ubah keterangan"}
+        aria-label={`Ubah keterangan ${row.scheduled}, ${row.date} ${row.time}: ${row.note === "—" ? "kosong" : row.note}`}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        disabled={disabled}
+        onClick={() => note.open(row)}
+      >
+        <span className="text-truncate">{row.note}</span>
+        <Pencil size={14} className="flex-shrink-0" />
+      </Button>
+      {open && (
+        <NotePopover
+          anchorRef={trigger}
+          label="Keterangan"
+          hint="Tidak mengubah status"
+          value={note.draft}
+          onChange={note.setDraft}
+          onSave={() => void note.save(row.id)}
+          onClose={note.cancel}
+          saving={note.saving}
+        />
+      )}
+    </>
   );
 }
 
@@ -63,12 +74,7 @@ export function AttendanceTable({ rows, note, demo, onDetail, onCorrect }: {
               </td>
               <td><StatusBadge status={r.status} selfConfirm={r.selfConfirm} /></td>
               <td className="ta-table__note">
-                {note.editing === r.id ? <NoteEditor id={r.id} note={note} /> : (
-                  <Button variant="custom" type="button" className="ta-note-btn" title={r.id < 0 ? "Catat kehadirannya dulu sebelum menambah keterangan" : "Tambah keterangan"} disabled={!demo && r.id < 0} onClick={() => note.open(r)}>
-                    <span className="text-truncate">{r.note}</span>
-                    <Pencil size={14} className="flex-shrink-0" />
-                  </Button>
-                )}
+                <NoteCell row={r} note={note} disabled={!demo && r.id < 0} />
               </td>
               <td className="ta-table__aksi">
                 <div className="d-inline-flex align-items-center gap-2">

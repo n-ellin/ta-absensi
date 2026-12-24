@@ -234,6 +234,8 @@ export interface TeachingCell {
   teacher?: string;
   /** Tampilkan tombol "Isi Jurnal" pada sel ini. */
   jurnal?: boolean;
+  /** Jadwal hari depan: tombolnya tampil, tetapi belum bisa ditekan. */
+  jurnalNanti?: boolean;
 }
 
 export interface TeachingSlot {

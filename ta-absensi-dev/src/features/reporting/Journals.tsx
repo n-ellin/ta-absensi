@@ -5,6 +5,7 @@ import { Pagination } from "@/components/ui/Pagination";
 import { StateBox } from "@/components/ui/StateBox";
 import { JournalDetailModal } from "./components/JournalDetailModal";
 import { JournalExportModal } from "./components/JournalExportModal";
+import { JournalFilterSheet } from "./components/JournalFilterSheet";
 import { JournalFormModal } from "./components/JournalFormModal";
 import { JournalRecapTable, JournalSummary } from "./components/JournalRecap";
 import { JournalCards, JournalTable } from "./components/JournalRows";
@@ -12,6 +13,7 @@ import { JournalTeacherDrawer } from "./components/JournalTeacherDrawer";
 import { JournalToolbar } from "./components/JournalToolbar";
 import { useJournalExport } from "./hooks/useJournalExport";
 import { useJournals } from "./hooks/useJournals";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 const TEXT = {
   teacher: {
@@ -38,6 +40,7 @@ export default function Journals() {
   const journals = useJournals();
   const rekap = useJournalExport(journals);
   const { teacher, recap, admin, state, rows, selected, drill, today } = journals;
+  const phone = useMediaQuery("(max-width: 767.98px)") && teacher;
   const text = TEXT[teacher ? "teacher" : recap ? "recap" : "manage"];
   const actions = { view: { teacher, admin, today }, busy: rekap.busy, onOpen: journals.open, onDownload: rekap.downloadPdf };
 
@@ -48,7 +51,7 @@ export default function Journals() {
           <h1>{text.title}</h1>
           <p>{text.subtitle}</p>
         </div>
-        {(teacher || recap) && (
+        {(teacher || recap) && !phone && (
           <Button disabled={rekap.disabled} onClick={rekap.start}>
             <Download size={15} /> {rekap.busy && recap ? "Menyiapkan file…" : teacher ? "Export Rekap" : "Export Excel"}
           </Button>
@@ -60,7 +63,14 @@ export default function Journals() {
           <NavLink to="/rekap-jurnal">Rekap Jurnal Mengajar</NavLink>
         </nav>
       )}
-      <JournalToolbar journals={journals} />
+      {phone ? (
+        <div className="journal-phone-actions grid grid-cols-2 gap-2.5">
+          <JournalFilterSheet sheet={journals.sheet} />
+          <Button variant="outline" type="button" disabled={rekap.disabled} onClick={rekap.start}><Download size={18} /> Export Rekap</Button>
+        </div>
+      ) : (
+        <JournalToolbar journals={journals} />
+      )}
 
       {state === "default" ? (
         <>

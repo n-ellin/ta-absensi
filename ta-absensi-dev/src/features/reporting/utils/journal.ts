@@ -26,3 +26,9 @@ export function countJournals(entries: Entry[]) {
   const total = entries.length;
   return { ...counts, total, percent: total ? Math.round((100 * counts.filled) / total) : 0 };
 }
+
+export const STATUS_OPTIONS = [
+  { value: "", label: "Semua" },
+  { value: "true", label: "Terisi" },
+  { value: "false", label: "Belum terisi" },
+];

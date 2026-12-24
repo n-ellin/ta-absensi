@@ -79,6 +79,8 @@ export interface NavItem {
   icon: LucideIcon;
   roles: RoleCode[];
   badgeKey?: "pendingLeave";
+  /** Alamat lain yang ikut menyorot menu ini. */
+  activePaths?: string[];
   children?: NavSubItem[];
 }
 
@@ -218,6 +220,7 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
         id: "kehadiran-saya",
         label: "Kehadiran",
         path: "/kehadiran",
+        activePaths: ["/kehadiran-guru/riwayat"],
         icon: UserCheck,
         roles: [ROLES.GURU_MAPEL],
       },

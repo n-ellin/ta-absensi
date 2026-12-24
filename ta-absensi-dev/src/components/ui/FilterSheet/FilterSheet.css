@@ -1,0 +1,80 @@
+.ui-filter-sheet {
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 420px;
+  max-height: calc(100dvh - 32px);
+  margin: 0 auto;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+  background-color: var(--color-bg-card);
+  color: var(--color-text-primary);
+  box-shadow: 0 -8px 40px rgba(40, 35, 51, 0.15);
+}
+
+.ui-filter-sheet::backdrop { background-color: rgba(40, 35, 51, 0.48); }
+
+.ui-filter-sheet[open] { animation: ui-filter-sheet-in var(--dur-base) var(--ease-out); }
+
+@keyframes ui-filter-sheet-in {
+  from { transform: translateY(24px); opacity: 0; }
+}
+
+.ui-filter-sheet__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 10px 16px calc(24px + env(safe-area-inset-bottom));
+}
+
+.ui-filter-sheet__handle {
+  width: 40px;
+  height: 4px;
+  margin: 0 auto;
+  border-radius: 999px;
+  background-color: var(--color-sheet-handle);
+}
+
+.ui-filter-sheet__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ui-filter-sheet__head h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.ui-filter-sheet__head p {
+  margin: 2px 0 0;
+  font-size: 0.8125rem;
+  color: var(--color-brand-secondary);
+}
+
+.ui-filter-sheet__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-soft);
+  color: var(--color-brand-secondary);
+}
+
+.ui-filter-sheet__actions {
+  display: flex;
+  gap: 10px;
+}
+
+/* Jarak antar isian diatur panel. Dropdown membawa mb-3 (!important); untuk !important, layer yang lebih awal menang. */
+@layer theme {
+  .ui-filter-sheet .ui-dropdown { margin-bottom: 0 !important; }
+}

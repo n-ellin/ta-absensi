@@ -17,6 +17,12 @@ const JURNAL_BTN_STYLE: CSSProperties = {
   "--bs-btn-hover-bg": "#3A3447",
 } as CSSProperties;
 
+const JURNAL_LATER_STYLE: CSSProperties = {
+  backgroundColor: "var(--color-neutral-border)",
+  color: "var(--color-unrecorded-text)",
+  "--bs-btn-disabled-opacity": 1,
+} as CSSProperties;
+
 export interface TeachingDayListProps {
   week: TeachingWeek | null;
   loading: boolean;
@@ -24,7 +30,7 @@ export interface TeachingDayListProps {
   selectedDate: string;
   /** Jadwal kelas (wali, siswa): tampilkan guru, tanpa tombol jurnal. */
   kelas?: boolean;
-  onIsiJurnal: () => void;
+  onIsiJurnal: (scheduleId?: string) => void;
 }
 
 /** Selisih hari antara dua tanggal ISO (dibulatkan, tahan DST). */
@@ -103,12 +109,16 @@ export function TeachingDayList({
                   >
                     {kelas ? cell?.teacher : cell?.className}
                   </span>
+                  {cell?.jurnalNanti && !kelas && (
+                    <span className="text-xs text-[#514857]">Jurnal baru dapat diisi pada hari pelaksanaan jadwal</span>
+                  )}
                   {cell?.jurnal && !kelas && (
                     <Button variant="custom"
                       type="button"
                       className="btn mt-1 w-100"
-                      style={JURNAL_BTN_STYLE}
-                      onClick={onIsiJurnal}
+                      style={cell.jurnalNanti ? { ...JURNAL_BTN_STYLE, ...JURNAL_LATER_STYLE } : JURNAL_BTN_STYLE}
+                      disabled={cell.jurnalNanti}
+                      onClick={() => onIsiJurnal(cell.scheduleId)}
                     >
                       Isi Jurnal
                     </Button>

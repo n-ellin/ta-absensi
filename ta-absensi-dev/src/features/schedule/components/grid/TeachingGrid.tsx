@@ -16,7 +16,7 @@ export interface TeachingGridProps {
   loading: boolean;
   /** Jadwal kelas (wali, siswa): tampilkan guru, tanpa tombol jurnal. */
   kelas?: boolean;
-  onIsiJurnal: () => void;
+  onIsiJurnal: (scheduleId?: string) => void;
 }
 
 // Border sel memakai inline style: reboot bootstrap (unlayered)
@@ -39,6 +39,12 @@ const JURNAL_BTN_STYLE: CSSProperties = {
   "--bs-btn-hover-bg": "#3A3447",
 } as CSSProperties;
 
+const JURNAL_LATER_STYLE: CSSProperties = {
+  backgroundColor: "var(--color-neutral-border)",
+  color: "var(--color-unrecorded-text)",
+  "--bs-btn-disabled-opacity": 1,
+} as CSSProperties;
+
 function cellBg(cell: TeachingCell, day: TeachingDay): string {
   if (cell.kind === "kegiatan") return "bg-[#E9EEF2]";
   if (day.holiday) return "bg-[#F4EDE3]";
@@ -48,7 +54,7 @@ function cellBg(cell: TeachingCell, day: TeachingDay): string {
 function renderCellContent(
   cell: TeachingCell,
   kelas: boolean,
-  onIsiJurnal: () => void,
+  onIsiJurnal: (scheduleId?: string) => void,
 ): ReactNode {
   if (cell.kind === "pelajaran") {
     return (
@@ -61,8 +67,10 @@ function renderCellContent(
           <Button variant="custom"
             type="button"
             className="btn mt-2 h-8 w-100"
-            style={JURNAL_BTN_STYLE}
-            onClick={onIsiJurnal}
+            style={cell.jurnalNanti ? { ...JURNAL_BTN_STYLE, ...JURNAL_LATER_STYLE } : JURNAL_BTN_STYLE}
+            disabled={cell.jurnalNanti}
+            title={cell.jurnalNanti ? "Jurnal baru dapat diisi pada hari pelaksanaan jadwal" : undefined}
+            onClick={() => onIsiJurnal(cell.scheduleId)}
           >
             Isi Jurnal
           </Button>

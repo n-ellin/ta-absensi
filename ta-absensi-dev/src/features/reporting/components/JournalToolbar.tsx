@@ -2,18 +2,13 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { ReportFilter } from "../ReportFilter";
 import type { useJournals } from "../hooks/useJournals";
+import { STATUS_OPTIONS } from "../utils/journal";
 
 const LISTS = [
   { key: "teacher", list: "teachers", label: "Guru" },
   { key: "class", list: "classes", label: "Kelas" },
   { key: "subject", list: "subjects", label: "Mapel" },
 ] as const;
-
-const STATUS_OPTIONS = [
-  { value: "", label: "Semua" },
-  { value: "true", label: "Terisi" },
-  { value: "false", label: "Belum terisi" },
-];
 
 export function JournalToolbar({ journals }: { journals: ReturnType<typeof useJournals> }) {
   const { teacher, range, filters, valid, setRange, setFilter } = journals;

@@ -70,3 +70,5 @@ export type ConfirmState =
 
 export const BACKUP_CODE = "K7MQ-4X2P";
 export const CURRENT_SLOT = { subject: "Pemrograman Web", cls: "XI RPL 1", time: "07.00–08.30", period: "1–2", teacher: "Rina Marlina" };
+
+export const HISTORY_STATUSES = ["Semua", "Hadir", "Guru Pengganti", "Tidak Hadir"].map((value) => ({ value, label: value }));

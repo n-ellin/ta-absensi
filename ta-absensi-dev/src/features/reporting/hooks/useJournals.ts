@@ -1,5 +1,6 @@
-import { useCallback, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useToast } from "@/components/ui/Toast";
 import { useHasRole } from "@/core/dummy/session";
 import { useAuthStore } from "@/core/store/authStore";
 import { sampleJournals, type Entry } from "../journalData";
@@ -13,9 +14,13 @@ const PEOPLE_AND_CLASS = ["teacher", "class", "subject"] as const;
 
 export type JournalFilters = typeof NO_FILTER;
 
+const isValidRange = ({ start, end }: { start: string; end: string }) => !!start && !!end && start <= end;
+
 /** Daftar dan rekap jurnal; tampilannya ditentukan alamat halaman. */
 export function useJournals() {
-  const path = useLocation().pathname;
+  const { pathname: path, state: from } = useLocation();
+  const navigate = useNavigate();
+  const toast = useToast((s) => s.show);
   const teacher = path === "/jurnal-mengajar";
   const recap = path === "/rekap-jurnal";
   const admin = useHasRole("admin") && !teacher;
@@ -27,7 +32,8 @@ export function useJournals() {
   const [page, setPage] = useState(1);
   const [drill, setDrill] = useState<number>();
   const [selected, setSelected] = useState<{ entry: Entry; editing: boolean }>();
-  const valid = !!range.start && !!range.end && range.start <= range.end;
+  const [draft, setDraft] = useState({ range, filters });
+  const valid = isValidRange(range);
 
   // Rekap per guru butuh semua baris (BE belum punya rekap terkelompok); daftar cukup satu halaman.
   const server = !demo && !recap;
@@ -66,6 +72,29 @@ export function useJournals() {
   );
   const { data, error, retry } = useData(load, valid);
 
+  // "Isi Jurnal" di Jadwal Mengajar: buka form jadwal hari ini itu, walau tidak ada di halaman tabel yang tampil.
+  const scheduleId: string | undefined = teacher ? from?.isiJurnal : undefined;
+  useEffect(() => {
+    if (!scheduleId) return;
+    const controller = new AbortController();
+    journalService
+      .list({ date_from: today, date_to: today, limit: 100 }, controller.signal)
+      .then(({ items }) => {
+        const entry = items.find((r) => String(r.schedule_id) === scheduleId);
+        if (entry) setSelected({ entry, editing: !entry.is_read_only });
+        else toast("Jadwal ini tidak ada di daftar jurnal hari ini", "danger");
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) toast("Form jurnal belum bisa dibuka. Pilih jadwalnya dari daftar di halaman ini.", "danger");
+      })
+      .finally(() => {
+        // Dihapus dari riwayat supaya form tidak terbuka lagi saat halaman dimuat ulang.
+        if (!controller.signal.aborted) navigate(path, { replace: true, state: null });
+      });
+    return () => controller.abort();
+  }, [scheduleId, today, path, navigate, toast]);
+
+  const applyFilter = (next: typeof draft) => { setRangeValue(next.range); setFilters(next.filters); setPage(1); };
   const hasStatus = (r: Entry) => !filters.status || String(!!r.journal) === filters.status;
   const matched = (data?.rows ?? []).filter(
     (r) => server || PEOPLE_AND_CLASS.every((k) => !filters[k] || String(r[k]?.id) === filters[k]),
@@ -99,6 +128,15 @@ export function useJournals() {
     setFilter: (key: keyof JournalFilters, value: string) => {
       setFilters((previous) => ({ ...previous, [key]: value }));
       setPage(1);
+    },
+    // Filter di HP: pilihan baru berlaku setelah "Terapkan".
+    sheet: {
+      draft, valid: isValidRange(draft.range),
+      setRange: (value: typeof range) => setDraft((d) => ({ ...d, range: value })),
+      setFilter: (key: keyof JournalFilters, value: string) => setDraft((d) => ({ ...d, filters: { ...d.filters, [key]: value } })),
+      open: () => setDraft({ range, filters }),
+      apply: () => applyFilter(draft),
+      reset: () => applyFilter({ range: { start: today.slice(0, 7) + "-01", end: today }, filters: NO_FILTER }),
     },
     openGroup: setDrill,
     closeGroup: () => setDrill(undefined),

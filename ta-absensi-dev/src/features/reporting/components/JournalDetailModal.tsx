@@ -1,10 +1,10 @@
 import { ArrowLeftRight, Download, Lock } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
-import { Modal } from "@/components/ui/Modal/Modal";
 import { useAuthStore } from "@/core/store/authStore";
 import type { Entry } from "../journalData";
 import { CorrectionNote } from "./JournalBadges";
+import { JournalDialog } from "./JournalDialog";
 import { JournalMetaCard } from "./JournalMetaCard";
 
 export function JournalDetailModal({ entry, today, teacher, busy, onDownload, onClose }: {
@@ -19,11 +19,10 @@ export function JournalDetailModal({ entry, today, teacher, busy, onDownload, on
   const replaced = entry.substitute_teacher && entry.substitute_teacher.user_id !== user;
 
   return (
-    <Modal
-      open
+    <JournalDialog
+      fullPage={teacher}
+      stackedFooter
       onClose={onClose}
-      variant="dialog"
-      size="md"
       title="Detail Jurnal Mengajar"
       footer={
         <>
@@ -60,6 +59,6 @@ export function JournalDetailModal({ entry, today, teacher, busy, onDownload, on
           </div>
         </div>
       </div>
-    </Modal>
+    </JournalDialog>
   );
 }

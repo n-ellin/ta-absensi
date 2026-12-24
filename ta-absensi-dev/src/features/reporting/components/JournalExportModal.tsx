@@ -1,4 +1,4 @@
-import { Download, Info } from "lucide-react";
+import { Download } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { DatePicker } from "@/components/ui/DatePicker";
@@ -36,10 +36,6 @@ export function JournalExportModal({ rekap }: { rekap: ReturnType<typeof useJour
           </div>
         </div>
         {rekap.failed && <Alert variant="danger">Rekap belum berhasil disiapkan. Periksa koneksi, lalu coba lagi.</Alert>}
-        <div className="journal-banner journal-banner--muted">
-          <Info size={16} />
-          <span>Data dalam jumlah besar diproses di latar belakang, Anda akan menerima notifikasi saat file siap.</span>
-        </div>
       </div>
     </Modal>
   );

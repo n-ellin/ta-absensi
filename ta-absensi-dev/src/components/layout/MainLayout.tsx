@@ -264,7 +264,7 @@ const LayoutContent = ({
                     onClick={() => setMobileOpen(false)}
                     title={collapsed ? item.label : undefined}
                     className={({ isActive }) =>
-                      `app-sidebar__item${isActive ? " is-active" : ""}`
+                      `app-sidebar__item${isActive || item.activePaths?.includes(location.pathname) ? " is-active" : ""}`
                     }
                   >
                     <span className="app-sidebar__item-main">
