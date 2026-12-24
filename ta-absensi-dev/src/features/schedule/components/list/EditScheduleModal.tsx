@@ -2,8 +2,9 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { useState, type CSSProperties } from "react";
 import { Modal } from "@/components/ui/Modal/Modal";
-import { Select } from "@/components/ui/select";
-import { Input } from "@/components/ui/Input";
+import { DatePicker } from "@/components/ui/DatePicker";
+import { Dropdown } from "@/components/ui/Dropdown";
+import { TimeInput } from "@/components/ui/TimeInput";
 import { useModalAction } from "../../hooks/useModalAction";
 import type { ScheduleItem } from "../../interface/schedule";
 import { emailOf } from "../../services/scheduleService";
@@ -58,8 +59,8 @@ export function EditScheduleModal({
     if (!date) next.date = "Tanggal wajib diisi.";
     const start = parseTime(timeStart);
     const end = parseTime(timeEnd);
-    if (start === null) next.timeStart = "Format jam tidak valid (HH.MM).";
-    if (end === null) next.timeEnd = "Format jam tidak valid (HH.MM).";
+    if (start === null) next.timeStart = "Format jam tidak valid (HH:MM).";
+    if (end === null) next.timeEnd = "Format jam tidak valid (HH:MM).";
     if (start !== null && end !== null && start >= end) {
       next.timeEnd = "Jam mulai harus sebelum jam selesai";
     }
@@ -124,57 +125,63 @@ export function EditScheduleModal({
       {error && <Alert className="mb-3">{error}</Alert>}
       <div className="row gx-3">
         <div className="col-12">
-          <Input
-            label="Tanggal"
-            type="date"
-            value={date}
-            error={errors.date}
-            onChange={(e) => setDate(e.target.value)}
-          />
+          <div className="ui-field mb-3">
+            <label className="ui-field__label" htmlFor="edit-schedule-date">
+              Tanggal
+            </label>
+            <DatePicker
+              id="edit-schedule-date"
+              mode="single"
+              value={date}
+              onChange={(next) => {
+                setDate(next);
+                setErrors((prev) => ({ ...prev, date: "" }));
+              }}
+              error={errors.date}
+            />
+          </div>
         </div>
         <div className="col-sm-6">
-          <Input
+          <TimeInput
             label="Jam mulai"
-            placeholder="08.40"
             value={timeStart}
             error={errors.timeStart}
-            onChange={(e) => setTimeStart(e.target.value)}
+            onChange={setTimeStart}
           />
         </div>
         <div className="col-sm-6">
-          <Input
+          <TimeInput
             label="Jam selesai"
-            placeholder="09.25"
             value={timeEnd}
             error={errors.timeEnd}
-            onChange={(e) => setTimeEnd(e.target.value)}
+            onChange={setTimeEnd}
           />
         </div>
         <div className="col-12">
-          <Select
+          <Dropdown
             label="Kelas"
             options={classes.map((value) => ({ value, label: value }))}
             value={className}
             error={errors.className}
-            onChange={(e) => setClassName(e.target.value)}
+            onChange={setClassName}
           />
         </div>
         <div className="col-12">
-          <Select
+          <Dropdown
             label="Mata pelajaran"
             options={subjects.map((value) => ({ value, label: value }))}
             value={subject}
             error={errors.subject}
-            onChange={(e) => setSubject(e.target.value)}
+            onChange={setSubject}
           />
         </div>
         <div className="col-12">
-          <Select
+          <Dropdown
             label="Guru"
             options={teachers.map((value) => ({ value, label: value }))}
             value={teacher}
             error={errors.teacher}
-            onChange={(e) => setTeacher(e.target.value)}
+            onChange={setTeacher}
           />
           {teacher && (
             <p className="text-secondary small mb-0">{emailOf(teacher)}</p>

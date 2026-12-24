@@ -5,6 +5,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Modal } from "@/components/ui/Modal/Modal";
 import { useModalAction } from "../../hooks/useModalAction";
 import { Input } from "@/components/ui/Input";
+import { TimeInput } from "@/components/ui/TimeInput";
 import { Select } from "@/components/ui/select";
 import {
   PATTERN_DAYS,
@@ -59,8 +60,8 @@ export function PatternSlotDialog({
     const next: Record<string, string> = {};
     const start = parseTime(timeStart);
     const end = parseTime(timeEnd);
-    if (start === null) next.timeStart = "Format jam tidak valid (HH.MM).";
-    if (end === null) next.timeEnd = "Format jam tidak valid (HH.MM).";
+    if (start === null) next.timeStart = "Format jam tidak valid (HH:MM).";
+    if (end === null) next.timeEnd = "Format jam tidak valid (HH:MM).";
     if (start !== null && end !== null && start >= end) {
       next.timeStart = "Jam mulai harus sebelum jam selesai";
       next.timeEnd = "Jam selesai harus lebih besar dari jam mulai";
@@ -149,21 +150,19 @@ export function PatternSlotDialog({
       />
       <div className="row g-2">
         <div className="col-sm-6">
-          <Input
+          <TimeInput
             label={isEdit ? "Jam Mulai" : "Jam mulai"}
-            placeholder="07.00"
             value={timeStart}
             error={errors.timeStart}
-            onChange={(e) => setTimeStart(e.target.value)}
+            onChange={setTimeStart}
           />
         </div>
         <div className="col-sm-6">
-          <Input
+          <TimeInput
             label={isEdit ? "Jam Selesai" : "Jam selesai"}
-            placeholder="08.30"
             value={timeEnd}
             error={errors.timeEnd}
-            onChange={(e) => setTimeEnd(e.target.value)}
+            onChange={setTimeEnd}
           />
         </div>
       </div>

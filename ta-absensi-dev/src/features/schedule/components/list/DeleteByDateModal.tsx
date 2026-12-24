@@ -2,8 +2,8 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { useState, type CSSProperties } from "react";
 import { Modal } from "@/components/ui/Modal/Modal";
-import { Select } from "@/components/ui/select";
-import { Input } from "@/components/ui/Input";
+import { DatePicker } from "@/components/ui/DatePicker";
+import { Dropdown } from "@/components/ui/Dropdown";
 import { useModalAction } from "../../hooks/useModalAction";
 
 export interface DeleteByDateModalProps {
@@ -76,24 +76,29 @@ export function DeleteByDateModal({
       }
     >
       {error && <Alert className="mb-3">{error}</Alert>}
-      <Input
-        label="Tanggal target"
-        type="date"
-        value={date}
-        error={dateError}
-        onChange={(e) => {
-          setDate(e.target.value);
-          setDateError(undefined);
-        }}
-      />
-      <Select
+      <div className="ui-field mb-3">
+        <label className="ui-field__label" htmlFor="delete-by-date">
+          Tanggal target
+        </label>
+        <DatePicker
+          id="delete-by-date"
+          mode="single"
+          value={date}
+          onChange={(next) => {
+            setDate(next);
+            setDateError(undefined);
+          }}
+          error={dateError}
+        />
+      </div>
+      <Dropdown
         label="Kelas"
         options={[
           { value: "", label: "Semua Kelas" },
           ...classes.map((value) => ({ value, label: value })),
         ]}
         value={className}
-        onChange={(e) => setClassName(e.target.value)}
+        onChange={setClassName}
       />
       <p className="text-secondary small mb-0">
         Hanya jadwal tanpa riwayat yang dihapus.

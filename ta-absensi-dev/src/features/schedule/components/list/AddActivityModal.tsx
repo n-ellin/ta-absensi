@@ -2,8 +2,10 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { useState, type CSSProperties } from "react";
 import { Modal } from "@/components/ui/Modal/Modal";
-import { Select } from "@/components/ui/select";
+import { DatePicker } from "@/components/ui/DatePicker";
+import { Dropdown } from "@/components/ui/Dropdown";
 import { Input } from "@/components/ui/Input";
+import { TimeInput } from "@/components/ui/TimeInput";
 import { useModalAction } from "../../hooks/useModalAction";
 import { parseTime, todayIso } from "../../utils/date";
 
@@ -46,8 +48,8 @@ export function AddActivityModal({
     if (!name.trim()) next.name = "Nama kegiatan wajib diisi.";
     const start = parseTime(timeStart);
     const end = parseTime(timeEnd);
-    if (start === null) next.timeStart = "Format jam tidak valid (HH.MM).";
-    if (end === null) next.timeEnd = "Format jam tidak valid (HH.MM).";
+    if (start === null) next.timeStart = "Format jam tidak valid (HH:MM).";
+    if (end === null) next.timeEnd = "Format jam tidak valid (HH:MM).";
     if (start !== null && end !== null && start >= end) {
       next.timeEnd = "Jam mulai harus sebelum jam selesai";
     }
@@ -105,16 +107,21 @@ export function AddActivityModal({
       }
     >
       {error && <Alert className="mb-3">{error}</Alert>}
-      <Input
-        label="Tanggal"
-        type="date"
-        value={date}
-        error={errors.date}
-        onChange={(e) => {
-          setDate(e.target.value);
-          setErrors((prev) => ({ ...prev, date: "" }));
-        }}
-      />
+      <div className="ui-field mb-3">
+        <label className="ui-field__label" htmlFor="add-activity-date">
+          Tanggal
+        </label>
+        <DatePicker
+          id="add-activity-date"
+          mode="single"
+          value={date}
+          onChange={(next) => {
+            setDate(next);
+            setErrors((prev) => ({ ...prev, date: "" }));
+          }}
+          error={errors.date}
+        />
+      </div>
       <Input
         label="Nama kegiatan"
         placeholder="Upacara Bendera"
@@ -122,21 +129,19 @@ export function AddActivityModal({
         error={errors.name}
         onChange={(e) => setName(e.target.value)}
       />
-      <Input
+      <TimeInput
         label="Jam mulai"
-        placeholder="07.00"
         value={timeStart}
         error={errors.timeStart}
-        onChange={(e) => setTimeStart(e.target.value)}
+        onChange={setTimeStart}
       />
-      <Input
+      <TimeInput
         label="Jam selesai"
-        placeholder="09.00"
         value={timeEnd}
         error={errors.timeEnd}
-        onChange={(e) => setTimeEnd(e.target.value)}
+        onChange={setTimeEnd}
       />
-      <Select
+      <Dropdown
         label="Kelas peserta"
         options={[
           { value: "", label: "Semua kelas aktif" },
@@ -144,7 +149,7 @@ export function AddActivityModal({
         ]}
         value={className}
         error={errors.className}
-        onChange={(e) => setClassName(e.target.value)}
+        onChange={setClassName}
       />
     </Modal>
   );

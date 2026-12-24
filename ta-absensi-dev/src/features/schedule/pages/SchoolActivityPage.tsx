@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "r
 import { DatePicker } from "@/components/ui/DatePicker";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { Input } from "@/components/ui/Input";
+import { TimeInput } from "@/components/ui/TimeInput";
 import { Modal } from "@/components/ui/Modal/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { hasAnyRole, ROLES } from "@/core/config/navigation";
@@ -362,17 +363,17 @@ function StaffActivityPage({ canManage, wali }: { canManage: boolean; wali: bool
           />
           <div className="row gx-3">
             <div className="col-6">
-              <Input
+              <TimeInput
                 label="Jam Mulai"
                 value={editStart}
-                onChange={(e) => setEditStart(e.target.value)}
+                onChange={setEditStart}
               />
             </div>
             <div className="col-6">
-              <Input
+              <TimeInput
                 label="Jam Selesai"
                 value={editEnd}
-                onChange={(e) => setEditEnd(e.target.value)}
+                onChange={setEditEnd}
               />
             </div>
           </div>
