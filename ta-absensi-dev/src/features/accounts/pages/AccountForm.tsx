@@ -48,6 +48,13 @@ export function AccountForm() {
           }}
         >
           {f.sim === "stale" && <StaleBanner onReload={f.reload} />}
+          {f.rejection?.kind === "stale" ? (
+            <StaleBanner onReload={f.reload} />
+          ) : f.rejection ? (
+            <Alert variant="danger" icon={<TriangleAlert size={16} />}>
+              {f.rejection.message}
+            </Alert>
+          ) : null}
           {(["name", "email"] as const).map((key) => (
             <div className="md-field" key={key}>
               <label className="md-field__label" htmlFor={key}>
@@ -138,9 +145,15 @@ export function AccountForm() {
                 Mengubah surel akan memutus tautan akun Google yang lama, dan
                 kode OTP berikutnya dikirim ke surel baru.
               </Alert>
+              {f.rejection && (
+                <Alert variant="danger" icon={<TriangleAlert size={16} />}>
+                  {f.rejection.message}
+                </Alert>
+              )}
               <Actions
                 close={close}
                 confirm={f.commit}
+                disabled={!!f.rejection}
                 label={
                   <>
                     <UserCheck size={16} /> Ya, Ubah Surel
