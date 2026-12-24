@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StudentAttendanceService } from '../services/studentAttendanceService';
 import type { AttendanceStatus, ScheduleAttendanceFormResponse } from '../interface';
+import { useToast } from '@/components/ui/Toast';
 import type { FormRow } from '../components/AttendanceChecklistForm';
 import { getErrorCode, getErrorMessage } from '../utils';
 
@@ -18,6 +19,7 @@ export function useAttendanceForm(scheduleId: number, mode: 'guru' | 'fallback')
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<string | undefined>();
+  const toast = useToast((s) => s.show);
   const [success, setSuccess] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -64,7 +66,7 @@ export function useAttendanceForm(scheduleId: number, mode: 'guru' | 'fallback')
     setErrorCode(undefined);
     setSuccess(null);
     if (rows.some((r) => !r.selectedStatus)) {
-      setError('Seluruh siswa harus memiliki status kehadiran.');
+      toast('Seluruh siswa harus memiliki status kehadiran', 'danger');
       return false;
     }
     setSubmitting(true);

@@ -25,18 +25,15 @@ export function AttendanceChecklistForm({ rows, onChange, onSelectAllPresent, di
   return (
     <div className="card border rounded-3" style={{ borderColor: 'var(--color-border-light)' }}>
       <div className="card-body p-3 p-md-4">
-        <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
-          <div>
-            <h2 className="h6 fw-semibold mb-1" style={{ color: 'var(--color-brand-primary)' }}>Daftar Siswa</h2>
-            <p className="small mb-0" style={{ color: 'var(--color-text-subtle)' }}>Pilih status untuk setiap siswa. Tombol &ldquo;Pilih Semua Hadir&rdquo; hanya mengisi siswa yang masih kosong.</p>
-          </div>
+        <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
           <Button variant="custom" type="button" className="btn btn-outline-secondary" style={{ minHeight: 40 }} onClick={onSelectAllPresent} disabled={disabled}>
             Pilih Semua Hadir
           </Button>
+          <span className="small text-secondary">Hanya mengisi siswa yang statusnya masih kosong</span>
         </div>
 
         <div className="d-grid gap-2">
-          {rows.map((row) => {
+          {rows.map((row, index) => {
             const label = autoLabel(row);
             const missing = !row.selectedStatus;
             return (
@@ -50,6 +47,7 @@ export function AttendanceChecklistForm({ rows, onChange, onSelectAllPresent, di
               >
                 <div className="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-2">
                   <div className="d-flex align-items-center gap-3">
+                    <span className="small text-secondary text-end" style={{ width: 20 }}>{index + 1}</span>
                     <div
                       className="rounded-circle d-flex align-items-center justify-content-center fw-semibold flex-shrink-0"
                       style={{

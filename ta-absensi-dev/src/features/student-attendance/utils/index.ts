@@ -1,4 +1,4 @@
-﻿import type { AttendanceStatus } from '../interface';
+﻿import type { AttendanceStatus, LeaveRequestType, PermissionLetterType } from '../interface';
 
 export const ATTENDANCE_STATUS_OPTIONS: Array<{ value: AttendanceStatus; label: string; short: string }> = [
   { value: 'hadir', label: 'Hadir', short: 'H' },
@@ -17,12 +17,24 @@ export const STATUS_LABEL: Record<AttendanceStatus, string> = {
 };
 
 export const STATUS_BADGE_CLASS: Record<AttendanceStatus, string> = {
-  hadir: 'text-bg-success',
-  izin: 'text-bg-warning',
-  sakit: 'text-bg-info',
-  alpha: 'text-bg-danger',
-  dispensasi: 'text-bg-secondary',
+  hadir: 'rounded-pill border fw-medium bg-success-subtle text-success-emphasis border-success-subtle',
+  izin: 'rounded-pill border fw-medium bg-info-subtle text-info-emphasis border-info-subtle',
+  sakit: 'rounded-pill border fw-medium bg-warning-subtle text-warning-emphasis border-warning-subtle',
+  alpha: 'rounded-pill border fw-medium bg-danger-subtle text-danger-emphasis border-danger-subtle',
+  dispensasi: 'rounded-pill border fw-medium bg-secondary-subtle text-secondary-emphasis border-secondary-subtle',
 };
+
+export const LEAVE_TYPE_LABEL: Record<LeaveRequestType, string> = { izin: 'Izin Tidak Masuk', sakit: 'Izin Sakit' };
+export const LETTER_TYPE_LABEL: Record<PermissionLetterType, string> = {
+  pulang_tatib: 'Surat Pulang (Tatib)',
+  dispensasi: 'Surat Dispensasi',
+};
+
+/** Menit tersisa sampai batas pengajuan izin/sakit pukul 09.00 WIB, apa pun zona waktu perangkat. */
+export function minutesUntilLeaveDeadline(now = Date.now()) {
+  const wib = new Date(now + 7 * 60 * 60 * 1000);
+  return 9 * 60 - (wib.getUTCHours() * 60 + wib.getUTCMinutes());
+}
 
 export function formatDateId(value?: string | null) {
   if (!value) return '-';
@@ -35,6 +47,14 @@ export function formatDateId(value?: string | null) {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return value;
   return d.toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+}
+
+/** "7 Des 2026"; stempel waktu lengkap ditambah jamnya: "7 Des 2026, 07.10". */
+export function formatShortDate(value?: string | null, withTime = false) {
+  if (!value) return '-';
+  const d = new Date(value.length === 10 ? `${value}T00:00:00` : value);
+  const date = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+  return withTime ? `${date}, ${d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}` : date;
 }
 
 export function formatTime(value?: string | null) {
@@ -66,7 +86,8 @@ export function getErrorMessage(error: unknown, fallback: string) {
     const first = data.errors.find((e) => e?.message)?.message;
     if (first) return first;
   }
-  return err?.message || fallback;
+  // Pesan bawaan axios ("Network Error") tidak berguna bagi pengguna.
+  return fallback;
 }
 
 export function getErrorCode(error: unknown) {
@@ -92,7 +113,7 @@ export function fileNameFromDisposition(disposition?: string | null, fallback = 
 }
 
 export function formatPercent(value: number) {
-  return `${Number(value || 0).toFixed(2)}%`;
+  return `${Number(value || 0).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
 }
 
 export function cleanParams<T extends object>(obj: T): Partial<T> {
@@ -104,3 +125,5 @@ export function cleanParams<T extends object>(obj: T): Partial<T> {
   return out as Partial<T>;
 }
 
+
+export const CHECKLIST_BLOCKED_CODES = ['ATTENDANCE_FORM_NOT_AVAILABLE', 'SCHEDULE_TYPE_NOT_SUPPORTED', 'FALLBACK_WINDOW_EXPIRED'];

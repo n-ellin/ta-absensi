@@ -1,9 +1,12 @@
 import { Button } from "@/components/ui/Button";
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Alert } from '@/components/ui/Alert';
+import { StateBox } from '@/components/ui/StateBox';
 import { useAttendanceForm } from '../hooks/useAttendanceForm';
 import { AttendanceChecklistForm } from '../components/AttendanceChecklistForm';
-import { formatDateId, formatTime } from '../utils';
+import { ChecklistBlocked } from '../components/ChecklistBlocked';
+import { ATTENDANCE_STATUS_OPTIONS, CHECKLIST_BLOCKED_CODES, formatDateId, formatTime } from '../utils';
 
 export default function AttendanceChecklistPage() {
   const { scheduleId: scheduleIdParam } = useParams();
@@ -11,56 +14,46 @@ export default function AttendanceChecklistPage() {
   const navigate = useNavigate();
   const scheduleId = Number(scheduleIdParam);
   const mode = (search.get('mode') === 'fallback' ? 'fallback' : 'guru') as 'guru' | 'fallback';
-  const { data, rows, loading, submitting, error, errorCode, success, summary, setStatus, selectAllPresent, submit } = useAttendanceForm(scheduleId, mode);
+  const { data, rows, loading, submitting, error, errorCode, success, summary, setStatus, selectAllPresent, submit, reload } = useAttendanceForm(scheduleId, mode);
 
-  const blocked = !loading && (errorCode === 'ATTENDANCE_FORM_NOT_AVAILABLE' || errorCode === 'SCHEDULE_TYPE_NOT_SUPPORTED' || errorCode === 'FALLBACK_WINDOW_EXPIRED');
+  const blockedCode = !loading && errorCode && CHECKLIST_BLOCKED_CODES.includes(errorCode) ? errorCode : null;
+  const schedule = data?.schedule;
+  const locked = submitting || !data?.can_submit || data.is_already_recorded;
+  const counts = ATTENDANCE_STATUS_OPTIONS.filter((o) => summary[o.value] > 0).map((o) => `${summary[o.value]} ${o.label}`).join(' · ');
 
   return (
-    <div className="d-flex flex-column gap-3">
+    <div className="d-flex flex-column gap-[20px]">
+      <div>
+        <Button variant="custom" type="button" className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2" onClick={() => navigate(-1)}>
+          <ArrowLeft size={16} /> Kembali
+        </Button>
+      </div>
       <div className="page-header">
         <div>
-          <h1 className="page-header__title">{mode === 'fallback' ? 'Absen Sekarang' : 'Absensi Kelas'}</h1>
-          {data?.schedule && (
-            <p className="page-header__subtitle">
-              {data.schedule.class?.name ?? `Kelas ${data.schedule.class_id}`}
-              {data.schedule.subject?.name ? ` • ${data.schedule.subject.name}` : ''}
-              {` • ${formatDateId(data.schedule.date)} • ${formatTime(data.schedule.start_time)}-${formatTime(data.schedule.end_time)}`}
-            </p>
-          )}
-        </div>
-        <div className="page-header__action-row">
-          <Button variant="custom" type="button" className="btn btn-outline-secondary" onClick={() => navigate(-1)}>
-            Kembali
-          </Button>
-          <Link to="/attendance" className="btn btn-outline-secondary">Lihat Absensi</Link>
+          <h1 className="page-header__title">
+            {mode === 'fallback' ? 'Absen Sekarang' : 'Absensi'}
+            {schedule && ` — ${[schedule.class?.name ?? `Kelas ${schedule.class_id}`, schedule.subject?.name, `${formatTime(schedule.start_time)}-${formatTime(schedule.end_time)}`].filter(Boolean).join(', ')}`}
+          </h1>
+          {schedule && <p className="page-header__subtitle">{formatDateId(schedule.date)}</p>}
         </div>
       </div>
 
-      {loading && (
-        <div className="card border rounded-3" style={{ borderColor: 'var(--color-border-light)' }}>
-          <div className="card-body p-4 small" style={{ color: 'var(--color-text-subtle)' }}>Memuat form absensi...</div>
-        </div>
-      )}
+      {loading && <StateBox kind="loading" />}
+      {blockedCode && <ChecklistBlocked code={blockedCode} mode={mode} message={error ?? ''} />}
+      {!loading && !blockedCode && !data && <StateBox kind="error" text={error ?? undefined} onRetry={() => void reload()} />}
 
-      {!loading && blocked && (
-        <div className="card border rounded-3" style={{ borderColor: 'var(--color-border-light)' }}>
-          <div className="card-body p-4">
-            <Alert variant="warning">{error || 'Form absensi belum dapat diakses.'}</Alert>
-            <div className="d-flex gap-2 mt-3">
-              <Link to="/attendance" className="btn btn-dark">Ke Halaman Absensi</Link>
-              <Button variant="custom" type="button" className="btn btn-outline-secondary" onClick={() => navigate(-1)}>Kembali</Button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {!loading && !blocked && data && (
+      {!loading && !blockedCode && data && (
         <>
           {mode === 'fallback' && (
-            <Alert variant="warning">Mode Fallback — Guru mata pelajaran tidak hadir dan tidak ada guru pengganti.</Alert>
+            <Alert variant="warning">Mode Fallback — Diisi oleh Wali Kelas karena guru mapel tidak hadir dan tidak ada guru pengganti.</Alert>
           )}
           {mode === 'guru' && data.teacher_attendance && (
-            <Alert variant="success">Kehadiran Anda terkonfirmasi ({data.teacher_attendance.status === 'guru_pengganti' ? 'sebagai Guru Pengganti' : 'Hadir'}).</Alert>
+            <Alert variant="success">Kehadiran Anda terkonfirmasi {data.teacher_attendance.status === 'guru_pengganti' ? 'sebagai Guru Pengganti' : 'Hadir'}</Alert>
+          )}
+          {data.is_already_recorded && !success && (
+            <Alert variant="info" action={{ label: 'Buka Absensi Kelas', onClick: () => navigate('/absensi-kelas') }}>
+              Absensi untuk jadwal ini sudah tercatat, gunakan fitur Ubah.
+            </Alert>
           )}
           {error && <Alert variant="danger">{error}</Alert>}
           {success && <Alert variant="success">{success}</Alert>}
@@ -69,32 +62,25 @@ export default function AttendanceChecklistPage() {
             rows={rows}
             onChange={setStatus}
             onSelectAllPresent={selectAllPresent}
-            disabled={submitting || data.is_already_recorded || !data.can_submit}
+            disabled={locked}
           />
 
           <div className="card border rounded-3 sticky-bottom" style={{ bottom: 12, borderColor: 'var(--color-border-light)' }}>
             <div className="card-body p-3 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
-              <div className="small" style={{ color: 'var(--color-text-subtle)', fontVariantNumeric: 'tabular-nums' }}>
-                Ringkasan: <span className="fw-semibold" style={{ color: 'var(--color-brand-primary)' }}>Hadir {summary.hadir}</span>, Izin {summary.izin}, Sakit {summary.sakit}, Alpha {summary.alpha}, Dispensasi {summary.dispensasi}
-                {summary.empty > 0 && <span className="fw-medium" style={{ color: 'var(--color-danger-strong)' }}> • {summary.empty} siswa belum dipilih</span>}
+              <div className="small" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                {counts && `${counts} — `}{rows.length - summary.empty} dari {rows.length} siswa terisi
+                {summary.empty > 0 && <div className="fw-medium" style={{ color: 'var(--color-danger-strong)' }}>{summary.empty} siswa belum diisi</div>}
               </div>
-              <Button variant="custom"
-                type="button"
-                className="btn btn-dark px-4"
-                style={{ minHeight: 40 }}
-                disabled={submitting || data.is_already_recorded || !data.can_submit}
-                onClick={() => void submit()}
-              >
-                {submitting ? 'Menyimpan...' : data.is_already_recorded ? 'Sudah Tercatat' : 'Simpan Absensi'}
-              </Button>
+              <div className="d-flex gap-2">
+                <Button variant="custom" type="button" className="btn btn-outline-secondary" onClick={() => navigate(-1)} disabled={submitting}>Batal</Button>
+                <Button variant="custom" type="button" className="btn btn-dark" disabled={locked} onClick={() => void submit()}>
+                  {submitting ? 'Menyimpan...' : data.is_already_recorded ? 'Sudah Tercatat' : 'Simpan Absensi'}
+                </Button>
+              </div>
             </div>
           </div>
-          {data.is_already_recorded && (
-            <p className="small mb-0" style={{ color: 'var(--color-text-subtle)' }}>Absensi jadwal ini sudah tercatat. Perubahan berikutnya dilakukan lewat fitur Ubah Absensi.</p>
-          )}
         </>
       )}
     </div>
   );
 }
-

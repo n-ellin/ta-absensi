@@ -1,71 +1,86 @@
-import { Table } from "@/components/ui/Table";
-import { Button } from "@/components/ui/Button";
-import { Pagination } from "@/components/ui/Pagination";
+import { FileText, History } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Alert } from '@/components/ui/Alert';
-import { useLeaveRequests } from '../hooks/useLeaveRequests';
-import { fileUrl } from '../utils';
+import { Pagination } from '@/components/ui/Pagination';
+import { StateBox } from '@/components/ui/StateBox';
+import { SectionCard } from '../components/SectionCard';
+import { LeaveStatusBadge } from '../components/StatusBadge';
+import { useMyLeaveRequests } from '../hooks/useMyLeaveRequests';
+import type { LeaveRequestStatus } from '../interface';
+import { fileUrl, formatDateId, formatShortDate, LEAVE_TYPE_LABEL, minutesUntilLeaveDeadline } from '../utils';
 
-function StatusBadge({ status }: { status: string }) {
-  const map: Record<string, string> = { draft: 'text-bg-warning', disetujui: 'text-bg-success', ditolak: 'text-bg-danger' };
-  const label: Record<string, string> = { draft: 'Menunggu Verifikasi', disetujui: 'Disetujui', ditolak: 'Ditolak' };
-  return <span className={`badge ${map[status] ?? 'text-bg-secondary'}`}>{label[status] ?? status}</span>;
-}
-
-const PAGE_SIZE = 20;
+const RESULT: Record<LeaveRequestStatus, { variant: 'warning' | 'success' | 'danger'; text: string }> = {
+  draft: { variant: 'warning', text: 'Menunggu ditinjau Wali Kelas.' },
+  disetujui: { variant: 'success', text: 'Absensi Anda pada jadwal pelajaran (dan kegiatan sekolah bila ada) hari ini sudah tercatat sesuai pengajuan.' },
+  ditolak: { variant: 'danger', text: 'Pengajuan ditolak. Jam pelajaran hari ini yang belum tercatat Hadir ditandai Alpha.' },
+};
 
 export default function LeaveRequestStatusPage() {
-  const { filter, setFilter, data, loading, error, reload } = useLeaveRequests({ page: 1, limit: PAGE_SIZE }, 'list');
-  const page = filter.page ?? 1;
-  const totalPages = Math.max(1, data?.meta.total_pages ?? 1);
+  const { setFilter, data, items, today, loading, error, reload } = useMyLeaveRequests();
 
   return (
-    <div className="d-flex flex-column gap-3">
+    <div className="d-flex flex-column gap-[20px]">
       <div className="page-header">
         <div>
-          <h1 className="page-header__title">Status Pengajuan Izin/Sakit</h1>
-          <p className="page-header__subtitle">
-            Riwayat pengajuan Anda. Status draft menunggu verifikasi Wali Kelas.
-          </p>
+          <h1 className="page-header__title">Status Pengajuan</h1>
+          <p className="page-header__subtitle">Pantau hasil tinjauan Wali Kelas</p>
         </div>
-        <div className="page-header__action-row">
-          <Link to="/leave-requests/new" className="btn btn-dark">Ajukan Izin/Sakit</Link>
-        </div>
+        <Link to="/leave-requests/new" className="btn btn-dark">Ajukan Izin/Sakit</Link>
       </div>
 
-      {error && <Alert variant="danger">{error} <Button variant="custom" className="btn btn-link btn-sm p-0 ms-1" onClick={() => void reload()}>Coba lagi</Button></Alert>}
-
-      <div className="card border rounded-3 overflow-hidden" style={{ borderColor: 'var(--color-border-light)' }}>
-        <div className="card-body p-0">
-          {loading ? <div className="p-4 small" style={{ color: 'var(--color-text-subtle)' }}>Memuat status pengajuan...</div> : (
-            <Table
-              data={data?.items ?? []}
-              rowKey={(item) => item.id}
-              emptyText="Belum ada pengajuan izin/sakit."
-              columns={[
-                { key: "Tanggal", header: "Tanggal", render: (item) => item.date },
-                { key: "Tipe", header: "Tipe", render: (item) => item.type },
-                { key: "Alasan", header: "Alasan", render: (item) => item.reason || <span style={{ color: 'var(--color-text-subtle)' }}>-</span> },
-                { key: "Status", header: "Status", render: (item) => (<><StatusBadge status={item.status} /></>) },
-                { key: "Bukti", header: "Bukti", align: "right" as const, render: (item) => item.evidence_file_url ? <a href={fileUrl(item.evidence_file_url)} target="_blank" rel="noreferrer">Lihat</a> : <span style={{ color: 'var(--color-text-subtle)' }}>-</span> },
-              ]}
-            />
+      {error ? (
+        <StateBox kind="error" text={error} onRetry={() => void reload()} />
+      ) : loading ? (
+        <StateBox kind="loading" />
+      ) : (
+        <>
+          {today && (
+            <SectionCard icon={<FileText size={18} />} title={`${LEAVE_TYPE_LABEL[today.type]}, ${formatDateId(today.date)}`} aside={<LeaveStatusBadge status={today.status} />}>
+              <Alert variant={RESULT[today.status].variant}>{RESULT[today.status].text}</Alert>
+              <p className="small my-3">Keterangan: {today.reason || '-'}</p>
+              <div className="d-flex flex-wrap align-items-center gap-3">
+                {today.evidence_file_url && <a className="small" href={fileUrl(today.evidence_file_url)} target="_blank" rel="noreferrer">Lihat bukti</a>}
+                {today.status === 'ditolak' && minutesUntilLeaveDeadline() > 0 && (
+                  <>
+                    <Link to="/leave-requests/new" className="btn btn-dark">Ajukan Ulang</Link>
+                    <span className="small text-secondary">Dapat diajukan ulang sebelum pukul 09.00</span>
+                  </>
+                )}
+              </div>
+            </SectionCard>
           )}
-        </div>
-        {data?.meta && totalPages > 1 && (
-          <div className="d-flex justify-content-end p-3">
-            <Pagination
-              page={page}
-              pages={totalPages}
-              total={data.meta.total}
-              offset={(page - 1) * PAGE_SIZE}
-              shown={data.items.length}
-              unit="pengajuan"
-              onPage={(next) => setFilter((f) => ({ ...f, page: next }))}
-            />
-          </div>
-        )}
-      </div>
+
+          <SectionCard icon={<History size={18} />} title="Riwayat pengajuan">
+            {items.length === 0 ? (
+              <StateBox kind="empty" text="Belum ada riwayat pengajuan. Ajukan izin atau sakit sebelum pukul 09.00." />
+            ) : (
+              <ul className="list-group list-group-flush">
+                {items.map((item) => (
+                  <li key={item.id} className="list-group-item bg-transparent d-flex align-items-center gap-3 px-0">
+                    <div className="me-auto">
+                      <div className="small fw-medium">{LEAVE_TYPE_LABEL[item.type]}</div>
+                      <div className="small text-secondary">{formatShortDate(item.date)}{item.reason && ` · ${item.reason}`}</div>
+                    </div>
+                    {item.evidence_file_url && <a className="small text-nowrap" href={fileUrl(item.evidence_file_url)} target="_blank" rel="noreferrer">Lihat bukti</a>}
+                    <LeaveStatusBadge status={item.status} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            {data && data.meta.total_pages > 1 && (
+              <Pagination
+                page={data.meta.page}
+                pages={data.meta.total_pages}
+                total={data.meta.total}
+                offset={(data.meta.page - 1) * data.meta.limit}
+                shown={items.length}
+                unit="pengajuan"
+                onPage={(page) => setFilter((f) => ({ ...f, page }))}
+              />
+            )}
+          </SectionCard>
+        </>
+      )}
     </div>
   );
 }

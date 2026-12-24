@@ -1,124 +1,80 @@
-import { DatePicker } from "@/components/ui/DatePicker";
-import { Table } from "@/components/ui/Table";
-import { Button } from "@/components/ui/Button";
-import { useMemo, useState } from 'react';
+import { FileText } from 'lucide-react';
 import { Alert } from '@/components/ui/Alert';
-import { useToast } from '@/components/ui/Toast';
-import { useLeaveRequests } from '../hooks/useLeaveRequests';
-import { fileUrl, getErrorMessage, todayIso } from '../utils';
-import { StudentAttendanceService } from '../services/studentAttendanceService';
-import type { LeaveRequestResponse } from '../interface';
-
-function StatusBadge({ status }: { status: string }) {
-  const map: Record<string, string> = { draft: 'text-bg-warning', disetujui: 'text-bg-success', ditolak: 'text-bg-danger' };
-  const label: Record<string, string> = { draft: 'Draft', disetujui: 'Disetujui', ditolak: 'Ditolak' };
-  return <span className={`badge ${map[status] ?? 'text-bg-secondary'}`}>{label[status] ?? status}</span>;
-}
+import { Button } from '@/components/ui/Button';
+import { DatePicker } from '@/components/ui/DatePicker';
+import { StateBox } from '@/components/ui/StateBox';
+import { AttendanceTabs } from '../components/AttendanceTabs';
+import { EvidencePreview } from '../components/EvidencePreview';
+import { FilterCard, FilterField } from '../components/FilterCard';
+import { LeaveDecisionModal } from '../components/LeaveDecisionModal';
+import { SectionCard } from '../components/SectionCard';
+import { SickLeaveToday } from '../components/SickLeaveToday';
+import { LeaveStatusBadge } from '../components/StatusBadge';
+import { useLeaveReview } from '../hooks/useLeaveReview';
+import { formatShortDate, LEAVE_TYPE_LABEL } from '../utils';
 
 export default function LeaveRequestReviewPage() {
-  const today = todayIso();
-  const [date, setDate] = useState(today);
-  const { classToday, loading, error, reload } = useLeaveRequests({ date, page: 1, limit: 100 }, 'classToday');
-  const [actionError, setActionError] = useState<string | null>(null);
-  const [busyId, setBusyId] = useState<number | null>(null);
-  const toast = useToast((s) => s.show);
-
-  const items = classToday?.items ?? [];
-  const sorted = useMemo(() => [...items].sort((a, b) => (a.status === 'draft' ? -1 : 1) - (b.status === 'draft' ? -1 : 1)), [items]);
-
-  const act = async (item: LeaveRequestResponse, kind: 'approve' | 'reject') => {
-    setBusyId(item.id);
-    setActionError(null);
-    try {
-      const res = kind === 'approve'
-        ? await StudentAttendanceService.approveLeaveRequest(item.id)
-        : await StudentAttendanceService.rejectLeaveRequest(item.id);
-      if (res.success) {
-        toast(res.message || (kind === 'approve' ? 'Pengajuan disetujui.' : 'Pengajuan ditolak.'), 'success');
-        await reload();
-      } else {
-        setActionError(res.message || 'Gagal memproses pengajuan.');
-      }
-    } catch (e) {
-      setActionError(getErrorMessage(e, 'Gagal memproses pengajuan.'));
-    } finally {
-      setBusyId(null);
-    }
-  };
+  const review = useLeaveReview();
+  const { items, selected, drafts } = review;
+  const name = selected?.student?.name ?? `Siswa #${selected?.student_id}`;
 
   return (
-    <div className="d-flex flex-column gap-3">
+    <div className="d-flex flex-column gap-[20px]">
       <div className="page-header">
         <div>
-          <h1 className="page-header__title">Verifikasi Izin/Sakit Kelas</h1>
-          <p className="page-header__subtitle">
-            Pengajuan izin/sakit siswa kelas perwalian pada tanggal dipilih. Draft perlu disetujui atau ditolak.
-          </p>
+          <h1 className="page-header__title">Tinjau Pengajuan Izin/Sakit</h1>
+          <p className="page-header__subtitle">{drafts > 0 ? `${drafts} pengajuan menunggu ditinjau` : 'Tidak ada pengajuan yang menunggu'}</p>
         </div>
       </div>
+      <AttendanceTabs />
 
-      {error && <Alert variant="danger">{error}</Alert>}
-      {actionError && <Alert variant="danger">{actionError}</Alert>}
+      <FilterCard>
+        <FilterField label="Tanggal" htmlFor="tinjau-tanggal">
+          <DatePicker id="tinjau-tanggal" value={review.date} onChange={review.setDate} />
+        </FilterField>
+      </FilterCard>
 
-      <div className="card border rounded-3" style={{ borderColor: 'var(--color-border-light)' }}>
-        <div className="card-body p-3">
-          <div className="row g-2 align-items-end">
-            <div className="col-12 col-md-4">
-              <label className="form-label" htmlFor="date-tanggal">Tanggal</label>
-              <DatePicker clearable id="date-tanggal" value={date} onChange={(value) => setDate(value)} />
-            </div>
-            <div className="col-12 col-md-8">
-              <div className="d-flex gap-3 flex-wrap small" style={{ color: 'var(--color-text-subtle)', fontVariantNumeric: 'tabular-nums' }}>
-                <span>Draft: <strong style={{ color: 'var(--color-brand-primary)' }}>{classToday?.total_draft ?? 0}</strong></span>
-                <span>Izin: <strong style={{ color: 'var(--color-brand-primary)' }}>{classToday?.total_izin ?? 0}</strong></span>
-                <span>Sakit: <strong style={{ color: 'var(--color-brand-primary)' }}>{classToday?.total_sakit ?? 0}</strong></span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="card border rounded-3 overflow-hidden" style={{ borderColor: 'var(--color-border-light)' }}>
-        <div className="card-body p-0">
-          {loading ? <div className="p-4 small" style={{ color: 'var(--color-text-subtle)' }}>Memuat pengajuan...</div> : (
-            <Table
-              data={sorted}
-              rowKey={(item) => item.id}
-              emptyText="Tidak ada pengajuan izin/sakit pada tanggal ini."
-              columns={[
-                { key: "Siswa", header: "Siswa", render: (item) => (
-                      <>
-                        <div className="fw-medium">{item.student?.name ?? `#${item.student_id}`}</div>
-                        <div className="small" style={{ color: 'var(--color-text-subtle)' }}>{item.student?.nisn ?? '-'}</div>
-                      </>
-                    ) },
-                { key: "Tipe", header: "Tipe", render: (item) => item.type },
-                { key: "Tanggal", header: "Tanggal", render: (item) => item.date },
-                { key: "Alasan / Bukti", header: "Alasan / Bukti", render: (item) => (
-                      <>
-                        <div>{item.reason || <span style={{ color: 'var(--color-text-subtle)' }}>-</span>}</div>
-                        {item.evidence_file_url && <a href={fileUrl(item.evidence_file_url)} target="_blank" rel="noreferrer">Lihat bukti</a>}
-                      </>
-                    ) },
-                { key: "Status", header: "Status", render: (item) => (<><StatusBadge status={item.status} /></>) },
-                { key: "Aksi", header: "Aksi", align: "right" as const, render: (item) => (
-                      <>
-                        {item.status === 'draft' ? (
-                          <div className="d-inline-flex gap-2">
-                            <Button variant="custom" className="btn btn-sm btn-dark" disabled={busyId === item.id} onClick={() => void act(item, 'approve')}>Setujui</Button>
-                            <Button variant="custom" className="btn btn-sm btn-outline-danger" disabled={busyId === item.id} onClick={() => void act(item, 'reject')}>Tolak</Button>
-                          </div>
-                        ) : (
-                          <span className="small" style={{ color: 'var(--color-text-subtle)' }}>Selesai</span>
-                        )}
-                      </>
-                    ) },
-              ]}
+      {review.error ? (
+        <StateBox kind="error" text={review.error} onRetry={() => void review.reload()} />
+      ) : review.loading ? (
+        <StateBox kind="loading" />
+      ) : (
+        <div className="row g-3">
+          <div className={selected ? 'col-12 col-lg-5' : 'col-12'}>
+            <SickLeaveToday
+              title={review.isToday ? undefined : `Izin/Sakit ${formatShortDate(review.date)}`}
+              items={items}
+              emptyText="Tidak ada pengajuan yang menunggu ditinjau. Pengajuan baru dari siswa akan tampil di sini."
+              action={(item) => (
+                <Button variant="custom" type="button" className={`btn btn-sm ${item.id === selected?.id ? 'btn-dark' : 'btn-outline-secondary'}`} aria-pressed={item.id === selected?.id} onClick={() => review.select(item.id)}>
+                  {item.status === 'draft' ? 'Tinjau' : 'Lihat'}
+                </Button>
+              )}
             />
+          </div>
+          {selected && (
+            <div className="col-12 col-lg-7">
+              <SectionCard icon={<FileText size={18} />} title={`Pratinjau bukti — ${name}`} aside={<LeaveStatusBadge status={selected.status} />}>
+                <p className="small text-secondary mb-1">
+                  {[selected.class?.name, LEAVE_TYPE_LABEL[selected.type], `Diajukan ${formatShortDate(selected.created_at, true)}`].filter(Boolean).join(' · ')}
+                </p>
+                <p className="small mb-3">Keterangan: {selected.reason || '-'}</p>
+                {selected.evidence_file_url
+                  ? <EvidencePreview path={selected.evidence_file_url} alt={`Bukti ${name}`} />
+                  : <Alert variant="warning">Pengajuan ini tidak memiliki bukti.</Alert>}
+                {selected.status === 'draft' && (
+                  <div className="d-flex gap-2 justify-content-end mt-3">
+                    <Button variant="custom" type="button" className="btn btn-outline-danger" onClick={() => review.ask('reject')}>Tolak</Button>
+                    <Button variant="custom" type="button" className="btn btn-dark" onClick={() => review.ask('approve')}>Setujui</Button>
+                  </div>
+                )}
+              </SectionCard>
+            </div>
           )}
         </div>
-      </div>
-      <p className="small mb-0" style={{ color: 'var(--color-text-subtle)' }}>Catatan: keputusan setujui/tolak bersifat final sesuai kontrak backend.</p>
+      )}
+
+      <LeaveDecisionModal review={review} />
     </div>
   );
 }

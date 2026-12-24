@@ -42,7 +42,7 @@ const routes: RouteObject[] = [
     children: [{ path: "peringatan-alpha", element: withSuspense(<AlphaWarningsPage />) }],
   },
   {
-    element: <RoleGuard allow={["guru_mapel", "wali_kelas"]} />,
+    element: <RoleGuard allow={["guru_mapel", "wali_kelas"]} message="Absensi Kelas dan form ceklis hanya untuk Guru dan Wali Kelas. Admin dapat mengubah absensi lewat halaman Absensi Siswa." />,
     children: [
       {
         path: "attendance/checklist/:scheduleId",
@@ -56,7 +56,7 @@ const routes: RouteObject[] = [
   },
   {
     element: (
-      <RoleGuard allow={["admin", "waka_kurikulum", "waka_kesiswaan"]} />
+      <RoleGuard allow={["admin", "waka_kurikulum", "waka_kesiswaan"]} message="Absensi Siswa hanya untuk Admin dan Waka. Guru dan Wali Kelas memakai halaman Absensi Kelas." />
     ),
     children: [
       {
@@ -75,6 +75,7 @@ const routes: RouteObject[] = [
           "guru_mapel",
           "wali_kelas",
         ]}
+        message="Rekap dan daftar absensi tidak tersedia untuk Siswa. Lihat Riwayat Absensi untuk kehadiran Anda."
       />
     ),
     children: [
@@ -89,7 +90,7 @@ const routes: RouteObject[] = [
     ],
   },
   {
-    element: <RoleGuard allow={["siswa", "siswa_inti"]} />,
+    element: <RoleGuard allow={["siswa", "siswa_inti"]} message="Halaman ini hanya untuk Siswa." />,
     children: [
       {
         path: "my-attendance",
@@ -114,7 +115,7 @@ const routes: RouteObject[] = [
     ],
   },
   {
-    element: <RoleGuard allow={["wali_kelas"]} />,
+    element: <RoleGuard allow={["wali_kelas"]} message="Tinjau Pengajuan hanya untuk Wali Kelas." />,
     children: [
       {
         path: "leave-requests/review",
@@ -137,6 +138,7 @@ const routes: RouteObject[] = [
           "wali_kelas",
           "siswa_inti",
         ]}
+        message="Surat Diunggah tidak tersedia untuk Siswa. Hubungi Siswa Inti di kelas Anda."
       />
     ),
     children: [
@@ -147,7 +149,7 @@ const routes: RouteObject[] = [
     ],
   },
   {
-    element: <RoleGuard allow={["siswa_inti"]} />,
+    element: <RoleGuard allow={["siswa_inti"]} message="Unggah Surat hanya untuk Siswa Inti." />,
     children: [
       {
         path: "unggah-surat",

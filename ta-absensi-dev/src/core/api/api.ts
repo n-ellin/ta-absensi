@@ -52,11 +52,11 @@ function redirectTo(path: string, state?: Record<string, unknown>) {
   }
 }
 
-// Halaman Manajemen Akun, Data Master, dan Jadwal menampilkan state gagal + "Coba Lagi" sendiri untuk pembacaan data.
-const INLINE_ERROR_PAGES = /^\/(manajemen-akun|data-master|kelas|kelas-saya|kelas-diajar|mata-pelajaran|mapel-saya|jadwal|jadwal-mengajar|jadwal-kelas|kegiatan-sekolah)(\/|$)/;
-// Simpan/hapus dari halaman jadwal menampilkan pesan gagal di modalnya, supaya isian pengguna tidak hilang.
-const INLINE_WRITE_PAGES = /^\/(jadwal|kegiatan-sekolah)(\/|$)/;
-const INLINE_WRITE_URLS = /^\/(schedules|schedule-templates|school-holidays|school-activities|activity-attendances)(\/|$)/;
+// Halaman Manajemen Akun, Data Master, Jadwal, dan Absensi Siswa menampilkan state gagal + "Coba Lagi" sendiri untuk pembacaan data.
+const INLINE_ERROR_PAGES = /^\/(manajemen-akun|data-master|kelas|kelas-saya|kelas-diajar|mata-pelajaran|mapel-saya|jadwal|jadwal-mengajar|jadwal-kelas|kegiatan-sekolah|attendance|absensi-siswa|absensi-kelas|peringatan-alpha|permission-letters|unggah-surat|tinjau-izin|izin-sakit|riwayat-absensi|my-attendance|leave-requests)(\/|$)/;
+// Simpan/hapus dari halaman jadwal dan absensi siswa menampilkan pesan gagal di tempatnya, supaya isian pengguna tidak hilang.
+const INLINE_WRITE_PAGES = /^\/(jadwal|kegiatan-sekolah|attendance|absensi-siswa|absensi-kelas|permission-letters|unggah-surat|tinjau-izin|izin-sakit|leave-requests)(\/|$)/;
+const INLINE_WRITE_URLS = /^\/(schedules|schedule-templates|school-holidays|school-activities|activity-attendances|attendances|leave-requests|permission-letters)(\/|$)/;
 
 // ---- Response: refresh / logout / error page ----
 api.interceptors.response.use(
