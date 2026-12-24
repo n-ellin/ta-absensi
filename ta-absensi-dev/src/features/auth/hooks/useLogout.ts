@@ -6,7 +6,6 @@ import { AuthServices } from "../services/authService";
 export function useLogout() {
   const navigate = useNavigate();
   const token = useAuthStore((s) => s.token);
-  const refreshToken = useAuthStore((s) => s.refreshToken);
   const clearAuth = useAuthStore((s) => s.logout);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
@@ -18,8 +17,11 @@ export function useLogout() {
   const handleLogout = async () => {
     setIsLoggingOut(true);
     try {
+      // Tab lain mungkin sudah memperbarui token.
+      await useAuthStore.persist.rehydrate();
+      const { refreshToken } = useAuthStore.getState();
       if (token && refreshToken) {
-await AuthServices.logout({ refresh_token: refreshToken });
+        await AuthServices.logout({ refresh_token: refreshToken });
       }
     } catch {
       // Token mungkin sudah tidak valid — sesi lokal tetap dibersihkan

@@ -1,7 +1,8 @@
 import axios, { type AxiosError } from "axios";
 import { useAuthStore } from "@/core/store/authStore";
 import router from "@/core/routes";
-import type { ApiResponse, AuthData } from "@/features/auth/interface/auth";
+import { REFRESH_MARGIN_MS, refreshSession } from "./refreshSession";
+import type { ApiResponse } from "@/features/auth/interface/auth";
 import type { RequestConfig } from "@/core/interface/api";
 
 const api = axios.create({
@@ -20,31 +21,6 @@ api.interceptors.request.use((config) => {
   }
   return config;
 });
-
-// ---- Refresh token (single-flight, tanpa interceptor agar tidak rekursi) ----
-let refreshPromise: Promise<string | null> | null = null;
-
-async function refreshAccessToken(): Promise<string | null> {
-  const { refreshToken } = useAuthStore.getState();
-  if (!refreshToken) return null;
-
-  try {
-    const { data } = await axios.post<ApiResponse<AuthData>>(
-      `${api.defaults.baseURL}/auth/refresh`,
-      { refresh_token: refreshToken },
-    );
-    if (data.success && data.data) {
-      const { user, access_token, refresh_token, expires_in } = data.data;
-      useAuthStore
-        .getState()
-        .setAuth(user, access_token, refresh_token, expires_in);
-      return access_token;
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
 
 function redirectTo(path: string, state?: Record<string, unknown>) {
   if (window.location.pathname !== path) {
@@ -76,19 +52,15 @@ api.interceptors.response.use(
     ) {
       original._retry = true;
 
-      if (!refreshPromise) {
-        refreshPromise = refreshAccessToken().finally(() => {
-          refreshPromise = null;
-        });
-      }
-
-      const newToken = await refreshPromise;
-      if (newToken) {
-        original.headers.Authorization = `Bearer ${newToken}`;
+      const result = await refreshSession();
+      if (result.status === "ok") {
+        original.headers.Authorization = `Bearer ${result.token}`;
         return api(original);
       }
+      // Jaringan atau server terganggu: sesi tetap disimpan, halaman menampilkan galatnya.
+      if (result.status === "unavailable") return Promise.reject(error);
 
-      // Refresh gagal → paksa login ulang
+      // Refresh ditolak → paksa login ulang
       const wasAuthenticated = useAuthStore.getState().isAuthenticated;
       useAuthStore.getState().logout();
       redirectTo("/login", wasAuthenticated ? { sessionExpired: true } : undefined);
@@ -124,7 +96,6 @@ api.interceptors.response.use(
 
 // ---- Refresh proaktif: jadwalkan refresh 60 detik sebelum access token habis ----
 // Interceptor 401 di atas tetap menjadi fallback bila jadwal ini meleset.
-const REFRESH_MARGIN_MS = 60_000;
 let refreshTimer: ReturnType<typeof setTimeout> | null = null;
 
 function scheduleProactiveRefresh() {
@@ -138,9 +109,9 @@ function scheduleProactiveRefresh() {
 
   const delay = Math.max(expiresAt - Date.now() - REFRESH_MARGIN_MS, 0);
   refreshTimer = setTimeout(async () => {
-    const newToken = await refreshAccessToken();
-    // Gagal refresh (sesi kedaluwarsa/dicabut) → paksa login ulang
-    if (!newToken) {
+    const result = await refreshSession();
+    // Token ditolak (sesi kedaluwarsa/dicabut) → paksa login ulang
+    if (result.status === "rejected") {
       const wasAuthenticated = useAuthStore.getState().isAuthenticated;
       useAuthStore.getState().logout();
       redirectTo("/login", wasAuthenticated ? { sessionExpired: true } : undefined);

@@ -10,6 +10,8 @@ export function useProfileSync() {
       if (document.hidden || !token || token.startsWith("dummy-token-")) return;
       try {
         const { data } = await AuthServices.me();
+        // Pakai token terbaru dari tab lain supaya tidak tertimpa token lama.
+        await useAuthStore.persist.rehydrate();
         const { user } = useAuthStore.getState();
         if (data && user?.id === data.id && JSON.stringify(user) !== JSON.stringify(data))
           useAuthStore.setState({ user: data });
