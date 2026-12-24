@@ -1,5 +1,4 @@
-import { DatePicker } from "@/components/ui/DatePicker";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import api from "@/core/api/api";
 import { useAuthStore } from "@/core/store/authStore";
 import "./reporting.css";
@@ -44,30 +43,6 @@ export function useData<T>(
     ...(enabled && result?.load === load ? result : {}),
     retry: () => retry((n) => n + 1),
   };
-}
-export function Dates({
-  start,
-  end,
-  change,
-}: {
-  start: string;
-  end: string;
-  change: (a: string, b: string) => void;
-}) {
-  const id = useId();
-  return (
-    <div className="report-period">
-      <label htmlFor={id}>Periode</label>
-      <DatePicker
-        id={id}
-        mode="range"
-        value={{ start, end }}
-        onChange={(range) => change(range.start, range.end)}
-        placeholder="Pilih rentang tanggal"
-        clearable
-      />
-    </div>
-  );
 }
 export function saveFile(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);

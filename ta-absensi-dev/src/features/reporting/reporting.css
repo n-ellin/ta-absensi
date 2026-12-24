@@ -135,8 +135,7 @@
 .school-report .filters {
   align-items: flex-end;
 }
-.school-report .filters label,
-.school-report .report-period {
+.school-report .filters label {
   display: grid;
   gap: 6px;
 }
