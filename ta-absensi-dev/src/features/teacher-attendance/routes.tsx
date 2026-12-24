@@ -8,7 +8,7 @@ import { ConfirmPage } from "./pages/ConfirmPage";
 
 const routes: RouteObject[] = [
   {
-    element: <RoleGuard allow={["admin", "waka_kurikulum"]} />,
+    element: <RoleGuard allow={["admin", "waka_kurikulum"]} message="Kehadiran guru hanya tersedia untuk Admin dan Waka Kurikulum." />,
     children: [{ path: "/kehadiran-guru", element: <AdminAttendancePage /> }],
   },
   {

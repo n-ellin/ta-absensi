@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
-import { useSearchParams } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import {
   AlertTriangle,
   CheckCircle2,
   Clock,
+  Info,
   RefreshCw,
   XCircle,
 } from "lucide-react";
@@ -79,18 +80,8 @@ export function PageHeader({
   );
 }
 
-// Disembunyikan dari UI agar 100% sesuai Figma; state tetap bisa diuji via ?state=...
-export function ScenarioPicker(_props: { options: readonly string[]; current: string }) {
-  return null;
-}
-
-export function ResultCard({
-  icon,
-  tone,
-  title,
-  text,
-  children,
-}: {
+/** Kartu keadaan: ikon, judul, penjelasan. Tombolnya diletakkan di luar kartu. */
+export function ResultCard({ icon, tone, title, text, children }: {
   icon: ReactNode;
   tone: "success" | "danger" | "warning" | "info" | "muted";
   title: string;
@@ -98,22 +89,38 @@ export function ResultCard({
   children?: ReactNode;
 }) {
   return (
-    <div className="ta-result-card">
+    <div className="ta-result-card" role={tone === "danger" || tone === "warning" ? "alert" : "status"}>
       <div className={`ta-result-icon ta-result-icon--${tone}`}>{icon}</div>
-      <h2 className="fw-bold mb-2" style={{ fontSize: "1rem", color: "#282333" }}>
-        {title}
-      </h2>
-      {text && (
-        <p className="text-secondary small mb-3" style={{ lineHeight: 1.5 }}>
-          {text}
-        </p>
-      )}
+      <h2 className="ta-title mb-2">{title}</h2>
       {children}
+      {text && <p className="text-secondary small mb-0">{text}</p>}
     </div>
   );
 }
 
-export function useStateParam<T extends string>(fallback: T): T {
-  const [p] = useSearchParams();
-  return (p.get("state") as T) ?? fallback;
+export function InfoStrip({ icon = <Info size={16} />, children }: { icon?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="ta-info-strip">
+      <span className="flex-shrink-0 d-inline-flex">{icon}</span>
+      <span>{children}</span>
+    </div>
+  );
+}
+
+export function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div>
+      <div className="ta-fact__label">{label}</div>
+      <div className="ta-fact__value">{children}</div>
+    </div>
+  );
+}
+
+export function TeacherTabs() {
+  return (
+    <nav className="ta-tabs" aria-label="Halaman kehadiran">
+      <NavLink to="/kehadiran-guru/riwayat" className={({ isActive }) => `ta-tab${isActive ? " is-active" : ""}`}>Riwayat Kehadiran</NavLink>
+      <NavLink to="/kehadiran" className={({ isActive }) => `ta-tab${isActive ? " is-active" : ""}`}>Scan Kehadiran</NavLink>
+    </nav>
+  );
 }

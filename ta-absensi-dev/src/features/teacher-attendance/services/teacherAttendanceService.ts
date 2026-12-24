@@ -23,9 +23,11 @@ export interface Attendance {
   schedule_id: number; scheduled_teacher_id: number;
   schedule?: Schedule;
   status: "hadir" | "guru_pengganti" | "tidak_hadir";
-  scheduled_teacher?: { name: string };
-  confirmed_teacher?: { name: string };
-  generated_by?: { name: string };
+  scheduled_teacher?: { user_id: number; name: string };
+  confirmed_teacher?: { user_id: number; name: string };
+  generated_by?: { name: string; role?: string };
+  corrected_by_user_id?: number;
+  correction_reason?: string;
   is_self_confirmed: boolean;
   confirmation_method?: string;
   confirmed_at?: string;
@@ -35,7 +37,7 @@ export interface Attendance {
 
 export const teacherAttendanceService = {
   async generateQr(payload?: { schedule_id?: number; class_id?: number }) {
-    const res = await api.post<ApiEnvelope<{ qr_token: string; backup_code: string; expires_at: string; schedule: Schedule }>>(
+    const res = await api.post<ApiEnvelope<{ qr_token: string; backup_code: string; expires_in_seconds: number; schedule: Schedule }>>(
       "/teacher-attendance/qr/generate",
       payload ?? {},
     );

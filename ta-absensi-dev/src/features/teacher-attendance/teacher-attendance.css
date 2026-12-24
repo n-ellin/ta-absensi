@@ -8,6 +8,81 @@
   gap: 16px;
 }
 
+.ta-page--list { gap: 20px; }
+
+.ta-page--phone {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.ta-narrow {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 560px;
+  margin: 4px auto 0;
+}
+
+/* Judul kecil dan pasangan label–nilai */
+.ta-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-brand-primary);
+}
+
+.ta-title--sm { font-size: 0.875rem; }
+
+.ta-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 16px;
+}
+
+.ta-facts__wide { grid-column: 1 / -1; }
+
+.ta-fact__label {
+  font-size: 0.75rem;
+  color: var(--color-text-subtle);
+}
+
+.ta-fact__value {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-brand-primary);
+  overflow-wrap: anywhere;
+}
+
+/* Tombol utama: di bawah isi (desktop), menempel di bawah layar (HP) */
+.ta-footer {
+  display: flex;
+  gap: 8px;
+}
+
+/* Button bersama selalu w-100, jadi lebarnya dibatasi lewat max-width. */
+.ta-footer .btn { max-width: max-content; padding-inline: 22px; }
+
+.ta-page--phone .ta-footer { flex-direction: column; }
+.ta-page--phone .ta-footer .btn { max-width: none; }
+
+@media (max-width: 767.98px) {
+  .ta-page--footer { padding-bottom: 136px; }
+
+  .ta-footer {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 10;
+    flex-direction: column;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background-color: var(--color-bg-card);
+    border-top: 1px solid var(--color-border-soft);
+  }
+
+  .ta-footer .btn { width: 100%; max-width: none; }
+}
+
 /* Tabs (Riwayat Kehadiran / Scan Kehadiran) */
 .ta-tabs {
   display: flex;
@@ -60,17 +135,6 @@
   white-space: nowrap;
 }
 
-.ta-btn--primary {
-  background-color: var(--color-brand-primary);
-  border-color: var(--color-brand-primary);
-  color: var(--color-bg-card);
-}
-
-.ta-btn--primary:hover:not(:disabled) {
-  background-color: var(--color-text-hover-ink);
-  color: var(--color-bg-card);
-}
-
 .ta-btn--outline {
   background-color: var(--color-bg-card);
   border-color: var(--color-border-light);
@@ -78,17 +142,6 @@
 }
 
 .ta-btn--outline:hover:not(:disabled) {
-  background-color: var(--color-surface-muted);
-  color: var(--color-brand-primary);
-}
-
-.ta-btn--outline-dark {
-  background-color: var(--color-bg-card);
-  border-color: var(--color-brand-primary);
-  color: var(--color-brand-primary);
-}
-
-.ta-btn--outline-dark:hover:not(:disabled) {
   background-color: var(--color-surface-muted);
   color: var(--color-brand-primary);
 }
@@ -183,16 +236,17 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  padding: 14px 18px;
+  gap: 12px 16px;
+  padding: 12px 16px;
 }
 
 .ta-filter-subrow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  padding: 12px 18px;
+  gap: 4px 10px;
+  margin: 0 16px;
+  padding: 12px 0;
   border-top: 1px solid var(--color-line);
   font-size: 0.8125rem;
 }
@@ -200,36 +254,6 @@
 .ta-period {
   flex: 0 1 312px;
   max-width: 100%;
-}
-
-.ta-select-pill {
-  min-width: 170px;
-}
-
-.ta-select-pill__label {
-  color: var(--color-text-subtle);
-}
-
-.ta-select-pill__val {
-  color: var(--color-brand-primary);
-  font-weight: 600;
-}
-
-.ta-select-pill__chev {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-
-.ta-select-pill__native {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
 }
 
 /* Table Card */
@@ -255,14 +279,14 @@
   color: var(--color-text-subtle);
   font-size: 0.78125rem;
   font-weight: 500;
-  padding: 14px 18px;
+  padding: 14px 11px;
   border-bottom: 1px solid var(--color-line-alt);
   white-space: nowrap;
   text-align: left;
 }
 
 .ta-table tbody td {
-  padding: 14px 18px;
+  padding: 14px 11px;
   border-bottom: 1px solid var(--color-line);
   font-size: 0.8125rem;
   color: var(--color-brand-primary);
@@ -281,6 +305,16 @@
 .ta-table__aksi {
   border-left: 1px solid var(--color-line);
   white-space: nowrap;
+}
+
+/* Tombol aksi tetap terjangkau saat tabel lebih lebar dari kartunya. */
+@media (min-width: 768px) {
+  .ta-table .ta-table__aksi {
+    position: sticky;
+    right: 0;
+  }
+
+  .ta-table tbody tr:not(:hover) .ta-table__aksi { background-color: var(--color-bg-card); }
 }
 
 .ta-note-btn {
@@ -303,16 +337,6 @@
 }
 
 /* Pagination */
-.ta-pagination {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 15px 18px;
-  border-top: 1px solid var(--color-line);
-}
-
 /* Modal & Drawer */
 .ta-backdrop {
   position: fixed;
@@ -321,32 +345,11 @@
   background-color: rgba(40, 35, 51, 0.48);
 }
 
-.ta-modal-wrap {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-modal);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-}
-
-.ta-modal {
-  width: 100%;
-  max-width: 540px;
-  max-height: 90vh;
-  overflow-y: auto;
-  background-color: var(--color-bg-card);
-  border-radius: var(--radius-xl);
-  padding: 24px;
-  box-shadow: 0 20px 50px rgba(40, 35, 51, 0.22);
-}
-
 .ta-summary-box {
   background-color: var(--color-surface-summary);
   border: 1px solid var(--color-summary-border);
   border-radius: var(--radius-lg);
-  padding: 16px 18px;
+  padding: 14px 16px;
   margin-bottom: 16px;
 }
 
@@ -365,26 +368,16 @@
   box-shadow: -12px 0 40px rgba(40, 35, 51, 0.16);
 }
 
-.ta-drawer__empty-hist {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 11px 14px;
-  border-radius: var(--radius-md);
-  background-color: var(--color-neutral-bg);
-  color: var(--color-text-tag);
-  font-size: 0.78125rem;
-}
-
 /* Result Card (Desktop Guard & Mobile Result) */
 .ta-result-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   background-color: var(--color-bg-card);
   border: 1px solid var(--color-border-soft);
   border-radius: var(--radius-xl);
-  padding: 28px 24px;
+  padding: 24px;
   text-align: center;
-  max-width: 480px;
-  margin: 0 auto;
 }
 
 .ta-result-icon {
@@ -426,6 +419,15 @@
   display: none !important;
 }
 
+.ta-scan-hint {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 8px 16px;
+  background: rgba(40, 35, 51, 0.55);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
 .ta-scan-corners {
   position: absolute;
   inset: 16%;
@@ -460,32 +462,90 @@
 /* Confirm / Generate QR Desktop 2-col (E6-144) */
 .ta-qr-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: 20px;
-  align-items: start;
+  gap: 16px;
 }
 
-@media (max-width: 991.98px) {
+.ta-qr-grid__qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1 / 1;
+}
+
+.ta-qr-grid__qr > svg[role="img"] {
+  width: 100%;
+  max-width: 312px;
+  height: auto;
+  fill: var(--color-brand-primary);
+}
+
+@media (min-width: 992px) {
   .ta-qr-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 592fr) minmax(0, 480fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 24px;
   }
+
+  .ta-qr-grid__qr {
+    grid-area: 1 / 2 / -1 / 3;
+  }
+}
+
+/* Di HP, QR harus terlihat penuh tanpa menggulir. */
+@media (max-width: 767.98px) {
+  .ta-page--qr:has(.ta-qr-grid) .page-header__title,
+  .ta-page--qr:has(.ta-qr-grid) .page-header__subtitle { display: none; }
+  .ta-page--qr:has(.ta-qr-grid) .page-header__badge { margin-top: 0; }
 }
 
 .ta-qr-card {
   background-color: var(--color-bg-card);
   border: 1px solid var(--color-border-soft);
   border-radius: var(--radius-xl);
-  padding: 20px 22px;
+  padding: 16px;
 }
 
-.ta-qr-canvas-card {
-  background-color: var(--color-bg-card);
-  border: 1px solid var(--color-border-soft);
-  border-radius: var(--radius-xl);
-  padding: 36px 24px;
+.ta-slot-strip {
   display: flex;
   align-items: center;
+  gap: 8px;
+  padding-block: 10px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.ta-slot-icon {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--color-neutral-bg);
+  color: var(--color-text-icon);
+}
+
+.ta-slot-icon.ta-result-icon--success { background: var(--color-success-bg-soft); color: var(--color-success-strong); }
+.ta-slot-icon.ta-result-icon--danger { background: var(--color-danger-bg-soft); color: var(--color-danger-strong); }
+
+.ta-backup-code {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.ta-backup-code--old {
+  margin-bottom: 8px;
+  font-size: 1.25rem;
+  color: var(--color-text-faint);
+}
+
+.ta-history-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .ta-countdown-ring {
@@ -510,11 +570,16 @@
 
 /* Bottom Sheet (E6-38 Backup Code) */
 .ta-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: var(--z-modal);
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
   background-color: var(--color-bg-card);
-  border: 1px solid var(--color-border-soft);
-  border-radius: var(--radius-2xl);
-  padding: 20px 22px 24px;
-  box-shadow: 0 12px 32px rgba(40, 35, 51, 0.12);
+  border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+  box-shadow: 0 -12px 32px rgba(40, 35, 51, 0.16);
 }
 
 .ta-sheet__handle {
@@ -523,6 +588,37 @@
   border-radius: 999px;
   background-color: var(--color-sheet-handle);
   margin: 0 auto 14px;
+}
+
+.ta-code:not(:placeholder-shown) {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.ta-table__note { min-width: 160px; max-width: 260px; }
+
+.ta-note-hint {
+  font-size: 0.6875rem;
+  color: var(--color-text-subtle);
+}
+
+.ta-redirect-bar {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background-color: var(--color-neutral-bg);
+}
+
+.ta-redirect-bar > span {
+  display: block;
+  height: 100%;
+  background-color: var(--color-success-strong);
+  transform-origin: left;
+  animation: ta-fill 2.5s linear both;
+}
+
+@keyframes ta-fill {
+  from { transform: scaleX(0); }
 }
 
 @keyframes sweep {
@@ -539,4 +635,16 @@
   box-shadow: 0 0 12px rgba(255, 255, 255, 0.55);
   pointer-events: none;
   animation: sweep 2.2s linear infinite;
+}
+
+@media (max-width: 767.98px) {
+  .ta-card--history {
+    background: none;
+    border: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ta-scan-line,
+  .ta-redirect-bar > span { animation: none; }
 }
