@@ -19,15 +19,16 @@
   align-items: center;
 }
 
-.ui-modal__dialog--sm {
+/* Dua kelas: .modal-dialog dari Bootstrap (500px) dimuat setelah berkas ini. */
+.ui-modal .ui-modal__dialog--sm {
   max-width: 400px;
 }
 
-.ui-modal__dialog--md {
+.ui-modal .ui-modal__dialog--md {
   max-width: 560px;
 }
 
-.ui-modal__dialog--lg {
+.ui-modal .ui-modal__dialog--lg {
   max-width: 720px;
 }
 
