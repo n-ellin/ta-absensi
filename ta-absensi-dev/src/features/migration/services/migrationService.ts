@@ -1,4 +1,8 @@
+import { isAxiosError } from "axios";
 import api from "@/core/api/api";
+import { useAuthStore } from "@/core/store/authStore";
+import { masterDataService } from "@/features/master-data/services/masterDataService";
+import { demoMigrationService } from "../data/migration";
 
 type ApiEnvelope<T> = {
   success: boolean;
@@ -7,19 +11,43 @@ type ApiEnvelope<T> = {
   data: T;
 };
 
-interface Year { name: string; semester: 1 | 2 }
+export type Semester = 1 | 2;
+interface Year { name: string; semester: Semester }
+export interface ClassMapping {
+  old_class_id: number;
+  old_class_name: string;
+  grade_level: number;
+  new_class_name: string;
+  status: "auto" | "existing_target" | "manual_required";
+  student_count: number;
+}
 export interface Preview {
   from_academic_year: Year;
   target_academic_year_name?: string;
   requires_manual_year_name: boolean;
   cooldown_warning: boolean;
   last_migration_at?: string;
-  impact: Record<string, number>;
-  class_mappings: {old_class_id: number; old_class_name: string; grade_level: number; new_class_name: string; status: string; student_count: number}[];
+  days_since_last_migration?: number;
+  impact: {
+    promoted_students_count: number;
+    graduated_students_count: number;
+    unaffected_classless_count: number;
+    created_classes_count: number;
+    deactivated_old_classes_count: number;
+  };
+  class_mappings: ClassMapping[];
+}
+export interface MigrationNotes {
+  skipped_existing_classes?: string[];
+  manual_class_name_overrides?: { old_class_name: string; new_class_name: string }[];
+  deactivated_old_classes_count?: number;
+  revoked_wali_kelas_roles_count?: number;
+  reset_siswa_inti_count?: number;
+  cooldown_override_used?: boolean;
 }
 export interface MigrationRecord {
   id: number;
-  type: string;
+  type: "next_semester" | "grade_promotion";
   from_academic_year: Year;
   to_academic_year?: Year;
   from_semester: number;
@@ -29,40 +57,56 @@ export interface MigrationRecord {
   created_classes_count: number;
   executed_by: { name: string };
   executed_at: string;
-  notes?: Record<string, unknown>;
+  notes?: MigrationNotes;
 }
-export const migrationService = {
+export interface MigrationHistory {
+  items: MigrationRecord[];
+  meta: { total: number; total_pages: number };
+}
+export interface RunPayload {
+  new_academic_year_name?: string;
+  class_name_overrides?: { old_class_id: number; new_class_name: string }[];
+  confirm_cooldown_override: boolean;
+}
+
+const liveMigrationService = {
   async preview() {
-    const res = await api.get<ApiEnvelope<Preview>>(
-      "/academic-year-migration/preview",
-    );
+    const res = await api.get<ApiEnvelope<Preview>>("/academic-year-migration/preview");
     return res.data.data;
   },
 
-  async run(payload: {
-    new_academic_year_name?: string;
-    class_name_overrides?: Array<{ old_class_id: number; new_class_name: string }>;
-    confirm_cooldown_override?: boolean;
-  }) {
-    const res = await api.post<ApiEnvelope<MigrationRecord>>(
-      "/academic-year-migration/run",
-      payload,
-    );
+  async run(payload: RunPayload) {
+    const res = await api.post<ApiEnvelope<MigrationRecord>>("/academic-year-migration/run", payload);
     return res.data.data;
   },
 
-  async history(params?: { page?: number; limit?: number }) {
-    const res = await api.get<ApiEnvelope<{ items: MigrationRecord[]; meta: {total_pages: number} }>>(
-      "/academic-year-migration/history",
-      { params: { page: params?.page ?? 1, limit: params?.limit ?? 20 } },
-    );
+  async history(params: { page: number; limit: number }) {
+    const res = await api.get<ApiEnvelope<MigrationHistory>>("/academic-year-migration/history", { params });
     return res.data.data;
   },
 
-  async historyDetail(id: string | number) {
-    const res = await api.get<ApiEnvelope<MigrationRecord>>(
-      `/academic-year-migration/history/${id}`,
-    );
+  async historyDetail(id: number) {
+    const res = await api.get<ApiEnvelope<MigrationRecord>>(`/academic-year-migration/history/${id}`);
     return res.data.data;
+  },
+
+  async activeYearDates() {
+    const active = (await masterDataService.listAcademicYears()).find((year) => year.aktif);
+    return active && { start: active.mulai, end: active.selesai };
   },
 };
+
+export type MigrationService = typeof liveMigrationService;
+
+export function migrationService(): MigrationService {
+  const token = useAuthStore.getState().token;
+  return !token || token.startsWith("dummy-token-") ? demoMigrationService : liveMigrationService;
+}
+
+/** Tanpa jawaban server, hasilnya tidak diketahui: migrasi mungkin sudah tersimpan. */
+export function runFailure(error: unknown): { kind: "busy" | "rejected" | "unknown"; reason?: string } {
+  const response = isAxiosError<ApiEnvelope<unknown>>(error) ? error.response : undefined;
+  if (!response) return { kind: "unknown" };
+  if (response.data?.code === "MIGRATION_IN_PROGRESS") return { kind: "busy" };
+  return { kind: "rejected", reason: response.status < 500 ? response.data?.message : undefined };
+}

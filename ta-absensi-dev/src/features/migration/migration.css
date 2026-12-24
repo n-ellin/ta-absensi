@@ -8,6 +8,10 @@
   gap: 16px;
 }
 
+.mg-page:has(> .mg-hero) {
+  gap: 20px;
+}
+
 /* White Card */
 .mg-card {
   background-color: var(--color-bg-card);
@@ -16,14 +20,18 @@
   overflow: hidden;
 }
 
+.mg-card:has(> .mg-status-grid) {
+  border-color: var(--color-border);
+}
+
 .mg-card__head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 16px 22px;
+  gap: 12px;
+  padding: 16px 20px;
   border-bottom: 1px solid var(--color-line);
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-brand-primary);
 }
 
@@ -42,8 +50,8 @@
 .mg-status-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  padding: 20px 22px;
+  gap: 20px 24px;
+  padding: 20px;
 }
 
 @media (max-width: 767.98px) {
@@ -54,32 +62,32 @@
 
 .mg-status-item__label {
   font-size: 0.75rem;
-  color: var(--color-text-subtle);
+  color: var(--color-text-secondary);
   margin-bottom: 6px;
 }
 
 .mg-status-item__val {
-  font-size: 0.9375rem;
-  font-weight: 700;
+  font-size: 1rem;
+  font-weight: 600;
   color: var(--color-brand-primary);
 }
 
 .mg-card__foot {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 22px;
+  gap: 10px;
+  padding: 12px 20px;
   background-color: var(--color-surface-soft);
   border-top: 1px solid var(--color-line);
-  font-size: 0.78125rem;
-  color: var(--color-text-tag);
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
 }
 
 /* Semester Pills */
 .mg-pill {
   display: inline-flex;
   align-items: center;
-  padding: 3px 12px;
+  padding: 2px 10px;
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 500;
@@ -88,35 +96,28 @@
 }
 
 .mg-pill--s1 {
-  background-color: var(--color-info-bg-soft);
-  border-color: var(--color-info-border-soft);
-  color: var(--color-info-strong);
+  background-color: var(--color-info-bg);
+  border-color: var(--bs-info-border-subtle);
+  color: var(--color-info);
 }
 
 .mg-pill--s2 {
-  background-color: var(--color-amber-bg);
-  border-color: var(--color-amber-border);
-  color: var(--color-amber);
+  background-color: var(--color-warning-bg);
+  border-color: #e5d4b9;
+  color: var(--color-warning);
 }
 
 .mg-pill--neutral {
   background-color: var(--color-neutral-bg);
-  border-color: var(--color-neutral-border);
-  color: var(--color-text-icon);
-}
-
-.mg-pill--note {
-  background-color: var(--color-amber-bg);
-  border-color: var(--color-amber-border);
-  color: var(--color-amber);
-  cursor: pointer;
+  border-color: var(--color-border);
+  color: var(--color-text-secondary);
 }
 
 /* Dark Hero Action Card (E10-13 / E10-14) */
 .mg-hero {
   background-color: var(--color-brand-primary);
-  border-radius: var(--radius-2xl);
-  padding: 28px 30px;
+  border-radius: var(--radius-xl);
+  padding: 28px;
   color: var(--color-bg-card);
 }
 
@@ -124,15 +125,16 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 0.78125rem;
+  font-size: 0.75rem;
+  font-weight: 500;
   color: var(--color-hero-muted);
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .mg-hero__tag-icon {
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-sm);
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
   background-color: rgba(255, 255, 255, 0.1);
   color: var(--color-bg-card);
   display: inline-flex;
@@ -141,44 +143,44 @@
 }
 
 .mg-hero__title {
-  font-size: 1.25rem;
-  font-weight: 700;
+  font-size: 1.375rem;
+  font-weight: 600;
   color: var(--color-bg-card);
-  margin: 0 0 12px;
+  margin: 0 0 16px;
 }
 
 .mg-hero__desc {
   font-size: 0.8125rem;
   color: var(--color-hero-muted);
   line-height: 1.55;
-  margin: 0 0 10px;
+  margin: 0 0 16px;
 }
 
 .mg-hero__warn {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.8125rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 500;
   color: var(--color-bg-card);
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .mg-hero__list {
   list-style: none;
   padding: 0;
-  margin: 0 0 22px;
+  margin: 0 0 16px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   font-size: 0.8125rem;
   color: var(--color-hero-muted);
 }
 
 .mg-hero__list li {
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
+  align-items: center;
+  gap: 10px;
 }
 
 /* Buttons */
@@ -188,10 +190,10 @@
   justify-content: center;
   gap: 8px;
   height: var(--control-height);
-  padding: 0 18px;
+  padding: 0 16px;
   border-radius: var(--radius-md);
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
   cursor: pointer;
   border: 1px solid transparent;
@@ -243,11 +245,18 @@
   color: var(--color-brand-primary);
 }
 
+.mg-btn:disabled {
+  background-color: var(--color-border-soft);
+  border-color: var(--color-border-soft);
+  color: var(--color-text-faint);
+  cursor: not-allowed;
+}
+
 /* Stat Cards Row (5 cols on preview, 4 cols on success) */
 .mg-stats {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 12px;
+  gap: 16px;
 }
 
 .mg-stats--4 {
@@ -263,63 +272,22 @@
 
 .mg-stat-card {
   background-color: var(--color-bg-card);
-  border: 1px solid var(--color-border-soft);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
-  padding: 16px 18px;
+  padding: 16px;
 }
 
 .mg-stat-card__num {
-  font-size: 1.375rem;
-  font-weight: 700;
+  font-size: 1.5rem;
+  font-weight: 600;
   color: var(--color-brand-primary);
-  line-height: 1.2;
+  line-height: 1.5;
   margin-bottom: 4px;
 }
 
 .mg-stat-card__label {
   font-size: 0.75rem;
-  color: var(--color-text-subtle);
-}
-
-/* Banners */
-.mg-banner {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 14px 18px;
-  border-radius: var(--radius-lg);
-  font-size: 0.8125rem;
-  line-height: 1.5;
-}
-
-.mg-banner--info {
-  background-color: var(--color-info-alt-bg);
-  border: 1px solid var(--color-info-alt-border);
-  color: var(--color-info-alt-text);
-}
-
-.mg-banner--success {
-  background-color: var(--color-success-bg-soft);
-  border: 1px solid var(--color-success-border-soft);
-  color: var(--color-success-banner-text);
-}
-
-.mg-banner--warn {
-  background-color: var(--color-amber-callout-bg);
-  border: 1px solid var(--color-amber-banner-border);
-  color: var(--color-amber-banner-text);
-}
-
-.mg-banner--neutral {
-  background-color: var(--color-neutral-bg);
-  border: 1px solid var(--color-neutral-border-alt);
-  color: var(--color-text-icon);
-}
-
-.mg-banner--danger {
-  background-color: var(--color-danger-bg-soft);
-  border: 1px solid var(--color-danger-border-soft);
-  color: var(--color-danger-deep);
+  color: var(--color-text-secondary);
 }
 
 /* Table */
@@ -336,16 +304,16 @@
 .mg-table thead th {
   background-color: var(--color-surface-soft);
   color: var(--color-text-subtle);
-  font-size: 0.78125rem;
+  font-size: 0.75rem;
   font-weight: 500;
-  padding: 14px 18px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--color-line-alt);
   text-align: left;
   white-space: nowrap;
 }
 
 .mg-table tbody td {
-  padding: 14px 18px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--color-line);
   font-size: 0.8125rem;
   color: var(--color-brand-primary);
@@ -357,49 +325,190 @@
   border-bottom: 0;
 }
 
+.mg-table .mg-table__count {
+  max-width: 110px;
+  white-space: normal;
+}
+
+.mg-table__name {
+  width: 332px;
+  min-width: 200px;
+}
+
+.mg-table__hint {
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+.mg-row-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.mg-actor {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
 /* Quick Follow-up Card (Admin Riwayat E10-01) */
 .mg-followup-card {
   background-color: var(--color-bg-card);
   border: 1px solid var(--color-border-soft);
   border-radius: var(--radius-xl);
-  padding: 18px 20px;
+  padding: 20px;
 }
 
 .mg-followup-card__title {
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-brand-primary);
   margin-bottom: 12px;
 }
 
-/* Modal */
+.mg-followup-card__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Isi Alert: judul tebal dan penjelasan di bawahnya */
+.mg-note__title {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.mg-note__text {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--color-text-secondary);
+}
+
+.mg-note__title + .mg-note__text {
+  margin-top: 4px;
+}
+
+.mg-note__list {
+  margin-bottom: 0;
+  padding-left: 16px;
+}
+
+.mg-cooldown {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ui-modal .mg-cooldown {
+  margin-bottom: 16px;
+}
+
+.mg-next {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-neutral-bg);
+}
+
+.mg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.mg-year-field {
+  max-width: 280px;
+}
+
+/* Panel detail riwayat */
+.mg-detail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.mg-detail > .ui-banner,
+.mg-detail > .placeholder-glow {
+  width: 100%;
+}
+
+.mg-detail__stats {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+  line-height: 20px;
+}
+
+/* Lapisan saat migrasi diproses */
 .mg-backdrop {
   position: fixed;
   inset: 0;
   z-index: var(--z-backdrop);
-  background-color: rgba(40, 35, 51, 0.48);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 16px;
+  background-color: rgba(40, 35, 51, 0.5);
 }
 
-.mg-modal {
+.mg-processing {
   width: 100%;
   max-width: 480px;
-  background-color: var(--color-bg-card);
-  border-radius: var(--radius-xl);
   padding: 24px;
-  box-shadow: 0 20px 50px rgba(40, 35, 51, 0.22);
+  border-radius: var(--radius-xl);
+  outline: 0;
+  background-color: var(--color-bg-card);
+  text-align: center;
 }
 
-/* Bottom Action Bar (Tinjau Kenaikan Kelas E10-23) */
+.mg-processing__spinner {
+  width: 24px;
+  height: 24px;
+  border-width: 2px;
+}
+
+.mg-processing p {
+  margin: 16px 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Baris tombol selebar halaman; margin dan bottom negatif = padding .app-content */
+.mg-page--form {
+  min-height: calc(100dvh - 132px); /* tinggi layar dikurangi header dan jarak tepi kerangka */
+}
+
 .mg-action-bar {
-  background-color: var(--color-bg-card);
-  border: 1px solid var(--color-border-soft);
-  border-radius: var(--radius-xl);
-  padding: 14px 20px;
+  position: sticky;
+  bottom: -20px;
+  z-index: 1;
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 12px;
+  margin: auto -16px -20px;
+  padding: 16px;
+  border-top: 1px solid var(--color-line);
+  background-color: var(--color-bg-card);
+}
+
+@media (min-width: 992px) {
+  .mg-action-bar {
+    bottom: -24px;
+    margin: auto -24px -24px;
+    padding: 16px 24px;
+  }
 }
