@@ -85,7 +85,17 @@ api.interceptors.response.use(
       original?.method === "get"
         ? INLINE_ERROR_PAGES.test(window.location.pathname)
         : INLINE_WRITE_PAGES.test(window.location.pathname) && INLINE_WRITE_URLS.test(original?.url ?? "");
-    if (!isBackground && !showsInlineError && (!error.response || (status ?? 0) >= 500)) {
+    if (
+      !isBackground &&
+      !showsInlineError &&
+      (!error.response || (status ?? 0) >= 500)
+    ) {
+      // Gagal koneksi (server mati) → simpan halaman terakhir agar bisa
+      // dikembalikan otomatis oleh ErrorPage setelah server hidup lagi.
+      const currentPath = window.location.pathname + window.location.search;
+      if (!error.response && !currentPath.startsWith("/error/")) {
+        sessionStorage.setItem("error:returnTo", currentPath);
+      }
       redirectTo(status === 503 ? "/error/503" : "/error/500");
     }
 
