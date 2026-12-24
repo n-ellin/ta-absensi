@@ -7,7 +7,8 @@ import type {
 } from "../interface";
 
 export const OTP_COOLDOWN_SECONDS = 60;
-export const OTP_MAX_ATTEMPTS = 3;
+// Sesuai backend (OTP_MAX_ATTEMPTS, default 5) dan PRD Epic 1 F1.6.
+export const OTP_MAX_ATTEMPTS = 5;
 
 /**
  * Simulasi sudah dihapus; service terhubung ke backend asli.
@@ -33,17 +34,49 @@ export class OtpRateLimitError extends Error {
 }
 
 export class OtpInvalidError extends Error {
-  constructor(message?: string) {
+  /** Sisa percobaan dari `attempts_remaining` backend; kosong bila tidak dikirim. */
+  readonly attemptsLeft?: number;
+
+  constructor(message?: string, attemptsLeft?: number) {
     super(message ?? "Kode OTP tidak valid");
     this.name = "OtpInvalidError";
+    this.attemptsLeft = attemptsLeft;
   }
 }
 
 export class OtpExpiredError extends Error {
-  constructor(message?: string) {
+  readonly attemptsLeft?: number;
+
+  constructor(message?: string, attemptsLeft?: number) {
     super(message ?? "Kode OTP telah kedaluwarsa");
     this.name = "OtpExpiredError";
+    this.attemptsLeft = attemptsLeft;
   }
+}
+
+/** Batas percobaan habis (backend mengirim OTP_TOO_MANY_ATTEMPTS). */
+export class OtpExhaustedError extends Error {
+  constructor(message?: string) {
+    super(message ?? "Batas percobaan untuk kode ini telah habis");
+    this.name = "OtpExhaustedError";
+  }
+}
+
+/** Petakan kode galat verifikasi backend ke pengecualian OTP, bawa sisa percobaan. */
+function toOtpError(error: unknown): unknown {
+  if (!axios.isAxiosError(error)) return error;
+  const body = error.response?.data as ApiErrorBody | undefined;
+  const attempts =
+    typeof body?.data?.attempts_remaining === "number"
+      ? body.data.attempts_remaining
+      : undefined;
+  if (body?.code === "OTP_INVALID")
+    return new OtpInvalidError(body.message, attempts);
+  if (body?.code === "OTP_EXPIRED")
+    return new OtpExpiredError(body.message, attempts);
+  if (body?.code === "OTP_TOO_MANY_ATTEMPTS")
+    return new OtpExhaustedError(body.message);
+  return error;
 }
 
 /** Detik tunggu dari header `Retry-After`, lalu pesan "tunggu N detik", lalu default. */
@@ -83,14 +116,17 @@ function isCooldownRateLimit(error: unknown): boolean {
 export async function requestPasswordResetOtp(
   email: string,
   options: RequestOtpOptions = {},
-): Promise<void> {
+): Promise<{ attemptsRemaining?: number }> {
+  let attemptsRemaining: number | undefined;
   try {
-    await api.post(
+    const res = await api.post<{ data?: { attempts_remaining?: number } }>(
       options.change
         ? `/auth/change-password/${options.isResend ? "resend" : "request"}`
         : `/auth/forgot-password${options.isResend ? "/resend" : ""}`,
       options.change ? {} : { email },
     );
+    const sent = res.data.data?.attempts_remaining;
+    if (typeof sent === "number") attemptsRemaining = sent;
   } catch (error) {
     if (isCooldownRateLimit(error)) {
       throw new OtpRateLimitError(
@@ -103,6 +139,7 @@ export async function requestPasswordResetOtp(
 
   // Kode lama sudah di-invalidate backend saat kirim ulang berhasil.
   clearPendingOtp();
+  return { attemptsRemaining };
 }
 
 // Backend memvalidasi OTP bersamaan dengan penyimpanan kata sandi baru
@@ -125,9 +162,13 @@ export async function verifyPasswordResetOtp(
   code: string,
   change: boolean,
 ): Promise<void> {
-  const { data } = await api.post<{ data: { reset_token: string } }>(
-    change ? "/auth/change-password/verify-otp" : "/auth/forgot-password/verify-otp",
-    change ? { code } : { email, code },
-  );
-  pendingOtp = { email, change, token: data.data.reset_token };
+  try {
+    const { data } = await api.post<{ data: { reset_token: string } }>(
+      change ? "/auth/change-password/verify-otp" : "/auth/forgot-password/verify-otp",
+      change ? { code } : { email, code },
+    );
+    pendingOtp = { email, change, token: data.data.reset_token };
+  } catch (error) {
+    throw toOtpError(error);
+  }
 }

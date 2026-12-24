@@ -4,6 +4,11 @@
 export interface ApiErrorBody {
   code?: string;
   message?: string;
+  data?: {
+    attempts_remaining?: number;
+    expires_at?: string;
+    retry_after_seconds?: number;
+  };
 }
 
 export interface RequestOtpOptions {

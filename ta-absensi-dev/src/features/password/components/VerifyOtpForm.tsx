@@ -124,7 +124,7 @@ export function VerifyOtpForm({ email, change, onBack, onVerified }: VerifyOtpFo
           Kode berlaku selama {formatCountdown(validFor)}
         </span>
         <span className={isExhausted ? "text-danger" : undefined}>
-          Sisa percobaan: {attemptsLeft} dari 3
+          Sisa percobaan: {attemptsLeft} kali
         </span>
 
         {secondsLeft > 0 ? (

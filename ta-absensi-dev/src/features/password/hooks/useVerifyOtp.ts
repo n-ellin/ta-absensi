@@ -10,6 +10,7 @@ import {
   OTP_COOLDOWN_SECONDS,
   OTP_MAX_ATTEMPTS,
   OtpExpiredError,
+  OtpExhaustedError,
   OtpInvalidError,
   OtpRateLimitError,
   requestPasswordResetOtp,
@@ -114,6 +115,8 @@ export function useVerifyOtp(
     } catch (error) {
       if (error instanceof OtpExpiredError) {
         // Kedaluwarsa tidak mengurangi percobaan; kirim ulang langsung tersedia.
+        if (typeof error.attemptsLeft === "number")
+          setAttemptsLeft(error.attemptsLeft);
         setStatus({ type: "expired" });
         setValidFor(0);
         setSecondsLeft(0);
@@ -121,7 +124,8 @@ export function useVerifyOtp(
       }
 
       if (error instanceof OtpInvalidError) {
-        const remaining = attemptsLeft - 1;
+        // Sisa percobaan diambil dari server; fallback hitung mundur lokal.
+        const remaining = error.attemptsLeft ?? attemptsLeft - 1;
         setAttemptsLeft(remaining);
 
         if (remaining <= 0) {
@@ -131,6 +135,14 @@ export function useVerifyOtp(
         } else {
           setStatus({ type: "invalid" });
         }
+        return;
+      }
+
+      if (error instanceof OtpExhaustedError) {
+        form.setValue("code", "");
+        setAttemptsLeft(0);
+        setSecondsLeft(0);
+        setStatus({ type: "exhausted" });
         return;
       }
 
@@ -153,6 +165,7 @@ export function useVerifyOtp(
 
   const resend = async () => {
     setIsResending(true);
+    let attempts: number | undefined;
     try {
       if (demo) {
         await pause();
@@ -162,10 +175,13 @@ export function useVerifyOtp(
           return;
         }
         setResends(count => count + 1);
-      } else await requestPasswordResetOtp(email, { isResend: true, change });
+      } else
+        attempts = (
+          await requestPasswordResetOtp(email, { isResend: true, change })
+        ).attemptsRemaining;
       setValidFor(300);
       form.reset({ code: "" });
-      setAttemptsLeft(OTP_MAX_ATTEMPTS);
+      setAttemptsLeft(attempts ?? OTP_MAX_ATTEMPTS);
       setStatus({ type: "resent" });
       setSecondsLeft(OTP_COOLDOWN_SECONDS);
     } catch (error) {
