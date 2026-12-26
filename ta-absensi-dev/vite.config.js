@@ -13,5 +13,10 @@ export default defineConfig({
   server: {
     host: true,
     allowedHosts: ["b4952a19215376.app.lhr.life"],
+    // Host asli harus diteruskan (changeOrigin false), kalau tidak CORS backend menolak login dari HP.
+    proxy: {
+      "/api": { target: "http://localhost:8080", changeOrigin: false },
+      "/uploads": { target: "http://localhost:8080", changeOrigin: false },
+    },
   },
 });
