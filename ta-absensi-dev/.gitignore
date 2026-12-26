@@ -28,7 +28,19 @@ dist-ssr
 
 # Catatan internal, hanya disimpan di komputer sendiri
 /audit/
+/AUDIT_API_UI_STATE.md
+/audit-figma.md
+/audit-figma-frames.csv
+/cek-figma.html
 /dokumentasi-absensi/data-uji/
 /dokumentasi-absensi/DOKUMENTASI_API_FRONTEND.md
 /dokumentasi-absensi/FITUR-DAN-HAK-AKSES.md
 /dokumentasi-absensi/TESTING-PLAN.md
+/dokumentasi-absensi/BRIEFING-TESTING-ENJELLINA.md
+
+# Data sensitif: konfigurasi lokal, cadangan database, kunci
+.env.*
+!.env.example
+*.bak
+*.dump
+*.pem
