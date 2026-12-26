@@ -248,7 +248,7 @@
 .ui-dropdown__search .ui-search__input:focus {
   height: 36px;
   border: 1px solid var(--color-brand-primary, #282333);
-  border-radius: 8px;
+  border-radius: 9999px;
 }
 
 .ui-dropdown__search + .ui-dropdown__list {
