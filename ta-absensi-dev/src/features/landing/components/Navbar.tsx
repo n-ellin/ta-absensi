@@ -5,12 +5,17 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { navigation } from "../content";
 import brand from "../brand.png";
+import { useAuthStore } from "@/core/store/authStore";
 
 const SCROLL_THRESHOLD = 24;
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const hasActiveToken = useAuthStore(
+    (s) => s.isAuthenticated && !!s.token && (!s.expiresAt || s.expiresAt > Date.now()),
+  );
+  const loginTarget = hasActiveToken ? "/dashboard" : "/login";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > SCROLL_THRESHOLD);
@@ -55,7 +60,7 @@ export function Navbar() {
           </nav>
 
           <div className="lp-nav-actions">
-            <Link to="/login" className="lp-btn lp-btn--dark">
+            <Link to={loginTarget} className="lp-btn lp-btn--dark">
               Masuk
             </Link>
             <Button variant="custom"
@@ -104,7 +109,7 @@ export function Navbar() {
                   {item.label}
                 </a>
               ))}
-              <Link to="/login" className="lp-btn lp-btn--dark" onClick={close}>
+              <Link to={loginTarget} className="lp-btn lp-btn--dark" onClick={close}>
                 Masuk ke Aplikasi
               </Link>
             </motion.nav>

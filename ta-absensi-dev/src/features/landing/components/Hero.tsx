@@ -10,11 +10,16 @@ import {
 import { hero, heroBadges } from "../content";
 import dashboard from "../dashboard.png";
 import { Frame, Screen } from "./shared";
+import { useAuthStore } from "@/core/store/authStore";
 
 const words = hero.title.split(" ");
 
 export function Hero() {
   const reduce = useReducedMotion();
+  const hasActiveToken = useAuthStore(
+    (s) => s.isAuthenticated && !!s.token && (!s.expiresAt || s.expiresAt > Date.now()),
+  );
+  const loginTarget = hasActiveToken ? "/dashboard" : "/login";
   const stageRef = useRef<HTMLDivElement>(null);
   const px = useMotionValue(0);
   const py = useMotionValue(0);
@@ -67,7 +72,7 @@ export function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.65 }}
         >
-          <Link to="/login" className="lp-btn lp-btn--light lp-btn--lg">
+          <Link to={loginTarget} className="lp-btn lp-btn--light lp-btn--lg">
             {hero.primaryCta}
           </Link>
           <a href="#alur" className="lp-btn lp-btn--outline lp-btn--lg">

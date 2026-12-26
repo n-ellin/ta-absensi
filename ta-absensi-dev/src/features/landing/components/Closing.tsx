@@ -9,6 +9,7 @@ import {
 } from "../content";
 import footerLogo from "../footer.png";
 import { Reveal, SectionHeading } from "./shared";
+import { useAuthStore } from "@/core/store/authStore";
 
 const downloads: readonly (string | undefined)[] = [
   undefined,
@@ -17,9 +18,12 @@ const downloads: readonly (string | undefined)[] = [
 ];
 
 function PlatformLink({ index, text }: { index: number; text: string }) {
+  const hasActiveToken = useAuthStore(
+    (s) => s.isAuthenticated && !!s.token && (!s.expiresAt || s.expiresAt > Date.now()),
+  );
   if (index === 0) {
     return (
-      <Link to="/login" className="lp-btn lp-btn--light">
+      <Link to={hasActiveToken ? "/dashboard" : "/login"} className="lp-btn lp-btn--light">
         {text}
       </Link>
     );
