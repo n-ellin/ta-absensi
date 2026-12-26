@@ -13,8 +13,8 @@ const GUIDE = [
 
 const COLUMNS = [
   ["Hari", "Format: Senin–Sabtu, contoh: Senin"],
-  ["Jam Mulai", "Format HH:MM, contoh 07:00"],
-  ["Jam Selesai", "Format HH:MM, contoh 08:30"],
+  ["Jam Mulai", "Format JJ:MM, contoh 07:00"],
+  ["Jam Selesai", "Format JJ:MM, contoh 08:30"],
   ["Nama Kelas", "Contoh: X TKJ 1"],
   ["Kode Mata Pelajaran", "Contoh: MTK-10"],
   ["Email Guru", "Contoh: budi@eabsensi.sch.id"],

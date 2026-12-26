@@ -48,8 +48,8 @@ export function AddActivityModal({
     if (!name.trim()) next.name = "Nama kegiatan wajib diisi.";
     const start = parseTime(timeStart);
     const end = parseTime(timeEnd);
-    if (start === null) next.timeStart = "Format jam tidak valid (HH:MM).";
-    if (end === null) next.timeEnd = "Format jam tidak valid (HH:MM).";
+    if (start === null) next.timeStart = "Format jam tidak valid (JJ:MM).";
+    if (end === null) next.timeEnd = "Format jam tidak valid (JJ:MM).";
     if (start !== null && end !== null && start >= end) {
       next.timeEnd = "Jam mulai harus sebelum jam selesai";
     }

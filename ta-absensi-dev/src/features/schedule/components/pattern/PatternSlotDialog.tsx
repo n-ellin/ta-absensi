@@ -60,8 +60,8 @@ export function PatternSlotDialog({
     const next: Record<string, string> = {};
     const start = parseTime(timeStart);
     const end = parseTime(timeEnd);
-    if (start === null) next.timeStart = "Format jam tidak valid (HH:MM).";
-    if (end === null) next.timeEnd = "Format jam tidak valid (HH:MM).";
+    if (start === null) next.timeStart = "Format jam tidak valid (JJ:MM).";
+    if (end === null) next.timeEnd = "Format jam tidak valid (JJ:MM).";
     if (start !== null && end !== null && start >= end) {
       next.timeStart = "Jam mulai harus sebelum jam selesai";
       next.timeEnd = "Jam selesai harus lebih besar dari jam mulai";
