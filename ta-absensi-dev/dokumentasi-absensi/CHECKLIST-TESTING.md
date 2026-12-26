@@ -16,6 +16,8 @@ Ringkasan kasus dari [TESTING-PLAN.md](TESTING-PLAN.md) untuk dicentang saat pen
 - [ ] **T01-10** · Manajemen sesi · Guru
 - [ ] **T01-12** · Sesi antar tab · Siswa
 - [ ] **T01-13** · Menu profil · Guru + Wali
+- [ ] **T01-15** · Login berhasil · Guru
+- [ ] **T01-16** · Login dengan Google · Siswa, Calon siswa
 
 ### Validasi input
 
@@ -27,6 +29,7 @@ Ringkasan kasus dari [TESTING-PLAN.md](TESTING-PLAN.md) untuk dicentang saat pen
 - [ ] **T01-08** · Login · Siswa
 - [ ] **T01-11** · Verifikasi OTP · Siswa
 - [ ] **T01-14** · Kuota kirim ulang OTP · Siswa
+- [ ] **T01-17** · Pulih setelah server mati · Admin
 
 ### Uji hak akses
 
@@ -247,6 +250,7 @@ Ringkasan kasus dari [TESTING-PLAN.md](TESTING-PLAN.md) untuk dicentang saat pen
 ### Alur gagal
 
 - [ ] **T11-03** · Ekspor dan riwayat · Peminta ekspor
+- [ ] **T11-06** · Tautan unduhan kedaluwarsa · Admin
 
 ### Uji hak akses
 
@@ -326,8 +330,8 @@ Ringkasan kasus dari [TESTING-PLAN.md](TESTING-PLAN.md) untuk dicentang saat pen
 
 ## Regresi hak akses tambahan
 
-- [ ] **E03-F03** · Guru membuka detail kelas diajar dan kelas lain
-- [ ] **E04-F05** · Bandingkan Daftar Jadwal Admin dan Waka Kurikulum
-- [ ] **E05-F03/F08** · Balik urutan role Waka Kesiswaan + Waka Kurikulum dan Siswa + Siswa Inti
-- [ ] **E11-F02** · Guru + Waka membuka rekap dan riwayat ekspor di ponsel
-- [ ] **E08-F04** · Staf pengelola mengisi baris kosong dan mengoreksi baris terisi dengan alasan
+- [ ] **R01** · E03-F03 · Guru membuka detail kelas diajar dan kelas lain
+- [ ] **R02** · E04-F05 · Bandingkan Daftar Jadwal Admin dan Waka Kurikulum
+- [ ] **R03** · E05-F03/F08 · Balik urutan role Waka Kesiswaan + Waka Kurikulum dan Siswa + Siswa Inti
+- [ ] **R04** · E11-F02 · Guru + Waka membuka rekap dan riwayat ekspor di ponsel
+- [ ] **R05** · E08-F04 · Staf pengelola mengisi baris kosong dan mengoreksi baris terisi dengan alasan
