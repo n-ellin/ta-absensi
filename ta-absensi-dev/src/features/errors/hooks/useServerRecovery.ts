@@ -1,25 +1,31 @@
 import { useEffect, useState } from "react";
 
 const RETURN_KEY = "error:returnTo";
-const POLL_MS = 3_000;
 const TIMEOUT_MS = 4_000;
 
 // Endpoint status backend: GET /api/status (di luar prefix /api/v1)
 const STATUS_URL = import.meta.env.VITE_API_URL.replace(/\/v1\/?$/, "/status");
 
+function isManualReload(): boolean {
+  const nav = performance.getEntriesByType("navigation")[0] as
+    | PerformanceNavigationTiming
+    | undefined;
+  return nav?.type === "reload";
+}
+
 export function useServerRecovery(enabled: boolean) {
-  const [armed] = useState(
-    () => enabled && !!sessionStorage.getItem(RETURN_KEY),
+  const [checking, setChecking] = useState(
+    () => enabled && !!sessionStorage.getItem(RETURN_KEY) && isManualReload(),
   );
 
   useEffect(() => {
-    if (!armed) return;
+    if (!checking) return;
 
     let stopped = false;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
     const check = async () => {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
       try {
         const res = await fetch(STATUS_URL, {
           cache: "no-store",
@@ -30,20 +36,21 @@ export function useServerRecovery(enabled: boolean) {
         sessionStorage.removeItem(RETURN_KEY);
         window.location.replace(returnTo ?? "/");
       } catch {
-        // Server masih mati → coba lagi pada interval berikutnya.
+        // Server masih mati → tunggu reload manual berikutnya.
       } finally {
         clearTimeout(timer);
+        if (!stopped) setChecking(false);
       }
     };
 
     void check();
-    const id = setInterval(() => void check(), POLL_MS);
 
     return () => {
       stopped = true;
-      clearInterval(id);
+      clearTimeout(timer);
+      controller.abort();
     };
-  }, [armed]);
+  }, [checking]);
 
-  return armed;
+  return checking;
 }
