@@ -15,7 +15,7 @@ type ApiEnvelope<T> = {
   data: T;
 };
 
-const POSITIONS: Record<string, Siswa["posisi"]> = {
+export const POSITIONS: Record<string, Siswa["posisi"]> = {
   ketua_kelas: "Ketua Kelas", wakil_ketua: "Wakil Ketua Kelas",
   sekretaris_1: "Sekretaris 1", sekretaris_2: "Sekretaris 2",
 };

@@ -14,6 +14,7 @@ import {
   LogOut,
   Menu,
   PanelLeft,
+  UserRound,
   X,
 } from "lucide-react";
 import eAbsensiLogo from "@/assets/e-absensi-logo.svg";
@@ -402,6 +403,16 @@ const LayoutContent = ({
                       ))}
                     </div>
                   </div>
+
+                  <Link
+                    to="/profil"
+                    className="app-header__dropdown-item"
+                    role="menuitem"
+                    onClick={() => setProfileOpen(false)}
+                  >
+                    <UserRound size={15} />
+                    <span>Profil</span>
+                  </Link>
 
                   <Link
                     to="/change-password"

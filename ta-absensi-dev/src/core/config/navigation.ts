@@ -436,6 +436,7 @@ export function getBreadcrumbForPath(pathname: string): string[] {
     return ["Beranda"];
   }
   if (pathname.startsWith("/notifikasi")) return ["Beranda", "Notifikasi"];
+  if (pathname.startsWith("/profil")) return ["Profil"];
   if (pathname.startsWith("/change-password")) return ["Ganti Kata Sandi"];
 
   for (const group of NAVIGATION_GROUPS) {

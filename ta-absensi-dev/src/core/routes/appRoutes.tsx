@@ -22,6 +22,10 @@ const DashboardPage = lazyWithRetry(
   () => import("@/features/dashboard/pages/DashboardPage"),
 );
 
+const ProfilePage = lazyWithRetry(
+  () => import("@/features/profile/pages/ProfilePage"),
+);
+
 const withSuspense = (element: ReactElement) => (
   <Suspense fallback={<PageSkeleton />}>{element}</Suspense>
 );
@@ -35,6 +39,7 @@ const appRoutes: RouteObject = {
       children: [
         { path: "dashboard", element: withSuspense(<DashboardPage />) },
         { path: "notifikasi", element: withSuspense(<NotificationsView />) },
+        { path: "profil", element: withSuspense(<ProfilePage />) },
         ...masterData,
         ...homeroom,
         ...reporting,
