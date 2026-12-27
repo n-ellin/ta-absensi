@@ -22,7 +22,7 @@ function confirmation({ title, kelas, holder }: Assignment, pick?: Candidate) {
   };
   return {
     heading: `Cabut posisi ${title}?`, action: "Ya, Cabut Posisi",
-    body: `Cabut posisi ${title} dari ${holder?.nama}? Hak akses Siswa Inti (generate QR & unggah surat) akan langsung dicabut secara real-time.`,
+    body: `Cabut posisi ${title} dari ${holder?.nama}? Hak akses Siswa Inti (generate QR, unggah surat pulang, dan ajukan dispensasi) akan langsung dicabut secara real-time.`,
   };
 }
 
