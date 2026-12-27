@@ -24,9 +24,19 @@ type SavedQr = { scheduleId: number; token: string; code: string; end: number };
 
 const qrKey = (userId?: number) => `teacher-qr:${userId}`;
 
+/** Hapus QR yang habis masa berlakunya; yang masih berlaku dihapus tepat saat waktunya habis, di halaman mana pun. */
+export function clearExpiredQr() {
+  for (const key of Object.keys(localStorage).filter((k) => k.startsWith("teacher-qr:"))) {
+    const left = JSON.parse(localStorage.getItem(key) ?? "null")?.end - Date.now();
+    if (left > 0) setTimeout(clearExpiredQr, left);
+    else localStorage.removeItem(key);
+  }
+}
+
 /** QR yang masih berlaku disimpan per akun, supaya keluar dari halaman tidak membuat QR baru. */
 export function saveQr(userId: number | undefined, qr: SavedQr) {
   localStorage.setItem(qrKey(userId), JSON.stringify(qr));
+  clearExpiredQr();
 }
 
 export function loadSavedQr(userId: number | undefined, scheduleId: number): SavedQr | null {

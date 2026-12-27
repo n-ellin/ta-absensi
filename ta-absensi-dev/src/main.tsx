@@ -4,6 +4,7 @@ import { RouterProvider } from "react-router-dom";
 import router from "./core/routes";
 import PageLoader from "@/components/ui/PageLoader";
 import { useSessionBootstrap } from "@/features/auth/hooks/useSessionBootstrap";
+import { clearExpiredQr } from "@/features/teacher-attendance/utils/qr";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./assets/fonts/poppins/poppins.css";
 import "./styles/index.css";
@@ -20,6 +21,9 @@ function App() {
     </Suspense>
   );
 }
+
+// Sisa QR dari sesi sebelumnya, misalnya browser ditutup sebelum waktunya habis.
+clearExpiredQr();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
