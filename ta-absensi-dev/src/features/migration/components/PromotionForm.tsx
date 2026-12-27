@@ -1,8 +1,10 @@
 import { Info } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
+import { DatePicker } from "@/components/ui/DatePicker";
 import { Input } from "@/components/ui/Input";
 import { Table } from "@/components/ui/Table";
+import { PRD_REVISI } from "@/core/prdRevisi";
 import { EFFECTS } from "../data/migration";
 import { usePromotionForm } from "../hooks/usePromotionForm";
 import type { PromotionValues } from "../schemas/promotionSchema";
@@ -15,6 +17,12 @@ const STATUS = {
   existing_target: ["Sudah Ada (Digabung)", "mg-pill mg-pill--s2"],
   manual_required: ["Perlu Nama Manual", "mg-pill mg-pill--s2"],
 } as const;
+
+const DATES = [
+  ["start", "Tanggal mulai"],
+  ["semester2", "Awal Semester 2"],
+  ["end", "Tanggal selesai"],
+] as const;
 
 const NEXT_LEVEL: Record<number, string> = { 10: "XI", 11: "XII" };
 
@@ -72,6 +80,28 @@ export function PromotionForm({
             error={errorOf("year")}
           />
         </div>
+      )}
+
+      {PRD_REVISI && (
+        <fieldset className="mg-card p-3">
+          <legend className="visually-hidden">Tanggal tahun ajaran baru</legend>
+          <div className="row g-3">
+            {DATES.map(([key, label]) => (
+              <div key={key} className="col-12 col-md-4 ui-field">
+                <label className="ui-field__label" htmlFor={`migrasi-${key}`}>
+                  {label}<span className="ui-field__required" aria-hidden="true">*</span>
+                </label>
+                <DatePicker
+                  id={`migrasi-${key}`}
+                  value={values.dates[key]}
+                  onChange={(value) => form.setDate(key, value)}
+                  onBlur={() => touch(`dates.${key}`)}
+                  error={errorOf(`dates.${key}`)}
+                />
+              </div>
+            ))}
+          </div>
+        </fieldset>
       )}
 
       <div className="mg-card">

@@ -68,6 +68,9 @@ export interface RunPayload {
   migration_type: Preview["migration_type"];
   from_academic_year_id: number;
   new_academic_year_name?: string;
+  new_start_date?: string;
+  new_semester_2_start_date?: string;
+  new_end_date?: string;
   class_name_overrides?: { old_class_id: number; new_class_name: string }[];
   confirm_cooldown_override: boolean;
 }
@@ -95,7 +98,7 @@ const liveMigrationService = {
 
   async activeYearDates() {
     const active = (await masterDataService.listAcademicYears()).find((year) => year.aktif);
-    return active && { start: active.mulai, end: active.selesai };
+    return active && { start: active.mulai, semester2: active.mulaiSemester2, end: active.selesai };
   },
 };
 

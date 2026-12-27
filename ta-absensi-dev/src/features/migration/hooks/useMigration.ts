@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useBlocker } from "react-router-dom";
+import { PRD_REVISI } from "@/core/prdRevisi";
 import type { PromotionValues } from "../schemas/promotionSchema";
 import {
   migrationService,
@@ -20,7 +21,7 @@ export type Stage =
 
 export interface Status {
   preview: Preview;
-  dates?: { start: string; end: string };
+  dates?: { start: string; semester2?: string; end: string };
   last?: MigrationRecord;
 }
 
@@ -116,6 +117,11 @@ export function useMigration() {
           confirm_cooldown_override: preview.cooldown_warning && values.acked,
           ...(preview.from_academic_year.semester === 2 && {
             new_academic_year_name: values.year || preview.target_academic_year_name,
+            ...(PRD_REVISI && {
+              new_start_date: values.dates.start,
+              new_semester_2_start_date: values.dates.semester2,
+              new_end_date: values.dates.end,
+            }),
             class_name_overrides: Object.entries(values.names).map(([id, name]) => ({
               old_class_id: Number(id),
               new_class_name: name,

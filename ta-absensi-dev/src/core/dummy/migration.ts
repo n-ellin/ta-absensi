@@ -92,6 +92,6 @@ export const demoMigrationService: MigrationService = {
   },
 
   async activeYearDates() {
-    return { start: "2026-07-13", end: "2027-06-30" };
+    return { start: "2026-07-13", semester2: "2027-01-04", end: "2027-06-30" };
   },
 };

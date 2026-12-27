@@ -1,6 +1,7 @@
 import { AlertTriangle, ArrowLeftRight, Calendar, Check, GraduationCap, History } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
+import { PRD_REVISI } from "@/core/prdRevisi";
 import { PROMOTION_POINTS, SEMESTER_TEXT } from "../data/migration";
 import type { Status } from "../hooks/useMigration";
 import { longDate, TYPE_LABEL } from "../utils";
@@ -32,6 +33,12 @@ export function StatusView({ status, onStart }: { status: Status; onStart: () =>
             <div className="mg-status-item__label">Tanggal mulai</div>
             <div className="mg-status-item__val">{dates?.start ? longDate(dates.start) : "—"}</div>
           </div>
+          {PRD_REVISI && (
+            <div>
+              <div className="mg-status-item__label">Awal Semester 2</div>
+              <div className="mg-status-item__val">{dates?.semester2 ? longDate(dates.semester2) : "—"}</div>
+            </div>
+          )}
           <div>
             <div className="mg-status-item__label">Tanggal berakhir</div>
             <div className="mg-status-item__val">{dates?.end ? longDate(dates.end) : "—"}</div>
