@@ -6,11 +6,12 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { Info, Pencil, Trash2, TriangleAlert } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { useToast } from "@/components/ui/Toast";
+import { PRD_REVISI } from "@/core/prdRevisi";
 import { useHasRole } from "@/core/session";
+import { kembaliKeSemester1, tahunAjaranSchema, type TahunAjaranValues } from "../schemas/tahunAjaranSchema";
 import { newId, useMaster, useStale, type TahunAjaran } from "../data/store";
 import {
   ButtonLink,
@@ -168,20 +169,6 @@ export function TahunAjaranList() {
   );
 }
 
-const schema = z
-  .object({
-    nama: z.string().trim().min(1, "Nama tahun ajaran wajib diisi"),
-    semester: z.string().min(1, "Semester wajib dipilih"),
-    mulai: z.string().min(1, "Tanggal mulai wajib diisi"),
-    selesai: z.string().optional(),
-    aktif: z.boolean(),
-  })
-  .refine((v) => !v.mulai || !v.selesai || v.selesai >= v.mulai, {
-    path: ["selesai"],
-    message: "Tanggal selesai tidak boleh lebih awal dari tanggal mulai",
-  });
-type FormVal = z.infer<typeof schema>;
-
 export function TahunAjaranForm() {
   const { id } = useParams();
   const nav = useNavigate();
@@ -199,17 +186,19 @@ export function TahunAjaranForm() {
     watch,
     setValue,
     formState: { errors, isSubmitting },
-  } = useForm<FormVal>({
-    resolver: zodResolver(schema),
+  } = useForm<TahunAjaranValues>({
+    resolver: zodResolver(tahunAjaranSchema({ semesterLama: existing?.semester, wajibAlasan: PRD_REVISI })),
     values: existing
       ? {
           nama: existing.nama,
           semester: existing.semester,
           mulai: existing.mulai,
+          mulaiSemester2: existing.mulaiSemester2 ?? "",
           selesai: existing.selesai,
+          alasan: "",
           aktif: existing.aktif,
         }
-      : { nama: "", semester: "", mulai: "", selesai: "", aktif: true },
+      : { nama: "", semester: "", mulai: "", mulaiSemester2: "", selesai: "", alasan: "", aktif: true },
   });
 
   if (id && !existing) {
@@ -225,7 +214,9 @@ export function TahunAjaranForm() {
   const aktifVal = watch("aktif");
   const semesterLocked = existing?.semester === "Semester 1";
 
-  const onSubmit = async (v: FormVal) => {
+  const kembali = PRD_REVISI && kembaliKeSemester1(existing?.semester, watch("semester"));
+
+  const onSubmit = async (v: TahunAjaranValues) => {
     if (isStale) return;
     if (tahun.some((t) => t.id !== id && norm(t.nama) === norm(v.nama))) {
       setError("nama", { message: "Nama tahun ajaran sudah terdaftar" });
@@ -236,7 +227,9 @@ export function TahunAjaranForm() {
       nama: v.nama,
       semester: v.semester,
       mulai: v.mulai,
+      mulaiSemester2: v.mulaiSemester2 || "",
       selesai: v.selesai || "",
+      alasan: kembali ? v.alasan : undefined,
       aktif: v.aktif,
       terkait: existing?.terkait ?? false,
     }, (message) => setError("root.server", { message }))) return;
@@ -297,6 +290,23 @@ export function TahunAjaranForm() {
           )}
         </div>
 
+        {kembali && (
+          <div className="md-field">
+            <label className="md-field__label" htmlFor="tahun-alasan">
+              Alasan <span className="md-field__req">*</span>
+            </label>
+            <Input
+              id="tahun-alasan"
+              containerClassName="mb-0"
+              type="text"
+              placeholder="Contoh: Salah memilih semester saat pengisian awal"
+              error={errors.alasan?.message}
+              {...register("alasan")}
+            />
+            {!errors.alasan && <div className="md-field__hint">Wajib diisi dan tercatat di Log Aktivitas</div>}
+          </div>
+        )}
+
         <div className="row g-3">
           <div className="col-sm-6">
             <div className="md-field">
@@ -341,6 +351,30 @@ export function TahunAjaranForm() {
               />
             </div>
           </div>
+          {PRD_REVISI && (
+            <div className="col-sm-6">
+              <div className="md-field">
+                <label className="md-field__label" htmlFor="tahun-semester-2">Awal Semester 2 (opsional)</label>
+                <Controller
+                  control={control}
+                  name="mulaiSemester2"
+                  render={({ field, fieldState }) => (
+                    <DatePicker
+                      id="tahun-semester-2"
+                      mode="single"
+                      clearable
+                      value={field.value ?? ""}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      triggerRef={field.ref}
+                      error={fieldState.error?.message}
+                    />
+                  )}
+                />
+                <div className="md-field__hint">Wajib diisi sebelum import jadwal</div>
+              </div>
+            </div>
+          )}
         </div>
 
         <ToggleSwitch

@@ -1,3 +1,4 @@
+import { PRD_REVISI } from "@/core/prdRevisi";
 import { useToast } from "@/components/ui/Toast";
 import { isAxiosError } from "axios";
 import { useEffect } from "react";
@@ -16,7 +17,7 @@ export interface Kelas { waliUserId?: string; yearId?: number; tahunAktif?: bool
 export interface Siswa { userId?: string; id: string; nama: string; nisn: string; kelasId: string | null; aktif: boolean; email: string; siswaInti: boolean; posisi?: import("@/features/homeroom/types/homeroom").Position; updatedAt: string }
 export interface Guru { userId?: string; updatedAt?: string; id: string; nama: string; nip: string; email: string; mapelIds: string[]; aktif: boolean }
 export interface AkunGuru { id: string; nama: string; email: string }
-export interface TahunAjaran { updatedAt?: string; id: string; nama: string; semester: string; mulai: string; selesai: string; aktif: boolean; terkait: boolean }
+export interface TahunAjaran { updatedAt?: string; id: string; nama: string; semester: string; mulai: string; mulaiSemester2?: string; selesai: string; alasan?: string; aktif: boolean; terkait: boolean }
 
 /** Peran yang boleh membaca GET /academic-years; peran lain ditolak 403. */
 export const YEAR_ROLES: Role[] = ["admin", "waka_kurikulum"];
@@ -135,7 +136,8 @@ export const useMaster = create<MasterStore>((set, get) => ({
     const version = previous?.updatedAt;
     let body: object;
     if ("kode" in item) body = {code: item.kode, name: item.nama, is_active: item.aktif};
-    else if ("semester" in item) body = {name: item.nama, semester: Number(item.semester.slice(-1)), start_date: item.mulai, end_date: item.selesai || null, clear_end_date: !item.selesai, is_active: item.aktif};
+    else if ("semester" in item) body = {name: item.nama, semester: Number(item.semester.slice(-1)), start_date: item.mulai, end_date: item.selesai || null, clear_end_date: !item.selesai, is_active: item.aktif,
+      ...(PRD_REVISI && { semester_2_start_date: item.mulaiSemester2 || null, correction_reason: item.alasan })};
     else if ("tingkat" in item) body = {name: item.nama, grade_level: item.tingkat, academic_year_id: item.yearId ?? Number(get().tahun.find(t => t.aktif)?.id), is_active: item.aktif};
     else if ("nip" in item) body = {user_id: previous ? undefined : Number(item.userId), nip: item.nip, subject_ids: item.mapelIds.map(Number)};
     else body = {name: item.nama, nisn: item.nisn, class_id: item.kelasId ? Number(item.kelasId) : null, unassign_class: !item.kelasId};

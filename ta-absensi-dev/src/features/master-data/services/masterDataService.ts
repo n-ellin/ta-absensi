@@ -57,6 +57,7 @@ const mappers = {
     nama: String(y.name ?? ""),
     semester: typeof y.semester === "number" ? `Semester ${y.semester}` : String(y.semester ?? "Semester 1"),
     mulai: String(y.start_date ?? "").slice(0, 10),
+    mulaiSemester2: String(y.semester_2_start_date ?? "").slice(0, 10),
     selesai: String(y.end_date ?? "").slice(0, 10),
     aktif: Boolean(y.is_active),
     terkait: Boolean(y.is_in_use ?? y.has_classes ?? false),
