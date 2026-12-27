@@ -4,5 +4,5 @@ import { PermissionLetterUpload } from '../components/PermissionLetterUpload';
 import { canUploadPermissionLetter } from '../utils/roles';
 
 export default function PermissionLetterPage() {
-  return useSessionRoles().some(canUploadPermissionLetter) ? <PermissionLetterUpload /> : <PermissionLetterList />;
+  return useSessionRoles().some(canUploadPermissionLetter) ? <PermissionLetterUpload type="pulang_tatib" /> : <PermissionLetterList />;
 }

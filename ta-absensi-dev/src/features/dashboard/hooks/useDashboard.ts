@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { useSessionRoles, type Role } from "@/core/session";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useData, useDemo } from "@/features/reporting/shared";
-import { homeroomLinks, studentLinks, teacherLinks, upload } from "../data";
+import { homeroomLinks, studentLinks, teacherLinks, coreLinks } from "../data";
 import { dashboardService } from "../services/dashboardService";
 import { demoDashboard } from "@/core/dummyData";
 import type { DashboardSource, Load, StaffRole } from "../types";
@@ -101,7 +101,7 @@ export function useDashboard() {
       ...(homeroom && !(klass.data && !classId) ? homeroomLinks : []),
       ...(teacher ? teacherLinks : []),
       ...(student ? studentLinks : []),
-      ...(core ? [upload] : []),
+      ...(core ? coreLinks : []),
     ],
     today,
     date: now.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone }),

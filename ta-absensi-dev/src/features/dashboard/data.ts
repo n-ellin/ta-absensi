@@ -5,6 +5,7 @@ import {
   ClipboardCheck,
   Database,
   FilePlus2,
+  FileBadge,
   FileUp,
   Flag,
   GraduationCap,
@@ -150,9 +151,7 @@ export const studentLinks: Shortcut[] = [
     to: "/kelas",
   },
 ];
-export const upload: Shortcut = {
-  label: "Unggah Surat Pulang/Dispensasi",
-  hint: "Untuk teman sekelas",
-  icon: FileUp,
-  to: "/unggah-surat",
-};
+export const coreLinks: Shortcut[] = [
+  { label: "Unggah Surat Pulang", hint: "Untuk teman sekelas", icon: FileUp, to: "/unggah-surat" },
+  { label: "Ajukan Dispensasi", hint: "Untuk teman sekelas", icon: FileBadge, to: "/permission-letters/ajukan" },
+];

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { PermissionLetterListFilter, PermissionLetterListResponse } from '../interface';
+import type { PermissionLetterListFilter, PermissionLetterListResponse, PermissionLetterType } from '../interface';
 import { StudentAttendanceService } from '../services/studentAttendanceService';
 import { getErrorMessage } from '../utils';
 
-export function usePermissionLetters() {
-  const [filter, setFilter] = useState<PermissionLetterListFilter>({ page: 1, limit: 20 });
+export function usePermissionLetters(type?: PermissionLetterType) {
+  const [filter, setFilter] = useState<PermissionLetterListFilter>({ page: 1, limit: 20, type });
   const [data, setData] = useState<PermissionLetterListResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

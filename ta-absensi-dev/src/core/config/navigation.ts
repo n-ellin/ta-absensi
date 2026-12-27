@@ -8,6 +8,7 @@ import {
   ClipboardCheck,
   Clock,
   Database,
+  FileBadge,
   FileCheck,
   FilePlus2,
   FileText,
@@ -201,6 +202,13 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
         label: "Unggah Surat",
         path: "/unggah-surat",
         icon: Upload,
+        roles: [ROLES.SISWA_INTI],
+      },
+      {
+        id: "ajukan-dispensasi",
+        label: "Ajukan Dispensasi",
+        path: "/permission-letters/ajukan",
+        icon: FileBadge,
         roles: [ROLES.SISWA_INTI],
       },
       {

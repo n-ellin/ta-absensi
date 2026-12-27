@@ -31,6 +31,9 @@ const LeaveRequestReviewPage = lazyWithRetry(
 const PermissionLetterPage = lazyWithRetry(
   () => import("./pages/PermissionLetterPage"),
 );
+const DispensationSubmitPage = lazyWithRetry(
+  () => import("./pages/DispensationSubmitPage"),
+);
 
 const withSuspense = (element: ReactElement) => (
   <Suspense fallback={<PageLoader />}>{element}</Suspense>
@@ -149,8 +152,12 @@ const routes: RouteObject[] = [
     ],
   },
   {
-    element: <RoleGuard allow={["siswa_inti"]} message="Unggah Surat hanya untuk Siswa Inti." />,
+    element: <RoleGuard allow={["siswa_inti"]} message="Unggah Surat dan Ajukan Dispensasi hanya untuk Siswa Inti." />,
     children: [
+      {
+        path: "permission-letters/ajukan",
+        element: withSuspense(<DispensationSubmitPage />),
+      },
       {
         path: "unggah-surat",
         element: withSuspense(<PermissionLetterPage />),
