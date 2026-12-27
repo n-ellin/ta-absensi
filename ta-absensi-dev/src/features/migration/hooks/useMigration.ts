@@ -106,11 +106,13 @@ export function useMigration() {
     let sent = false;
     try {
       const service = migrationService();
-      // Server memilih jenis migrasi dari semester saat ini, jadi pastikan masih sama dengan yang dikonfirmasi.
+      // Server juga menolak periode yang berubah; diperiksa dulu supaya pengguna kembali ke status terbaru.
       if (!samePeriod(await service.preview(), preview)) return back(CHANGED);
       sent = true;
       setRecord(
         await service.run({
+          migration_type: preview.migration_type,
+          from_academic_year_id: preview.from_academic_year.id,
           confirm_cooldown_override: preview.cooldown_warning && values.acked,
           ...(preview.from_academic_year.semester === 2 && {
             new_academic_year_name: values.year || preview.target_academic_year_name,

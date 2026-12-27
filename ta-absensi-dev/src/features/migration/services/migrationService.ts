@@ -22,7 +22,8 @@ export interface ClassMapping {
   student_count: number;
 }
 export interface Preview {
-  from_academic_year: Year;
+  migration_type: MigrationRecord["type"];
+  from_academic_year: Year & { id: number };
   target_academic_year_name?: string;
   requires_manual_year_name: boolean;
   cooldown_warning: boolean;
@@ -64,6 +65,8 @@ export interface MigrationHistory {
   meta: { total: number; total_pages: number };
 }
 export interface RunPayload {
+  migration_type: Preview["migration_type"];
+  from_academic_year_id: number;
   new_academic_year_name?: string;
   class_name_overrides?: { old_class_id: number; new_class_name: string }[];
   confirm_cooldown_override: boolean;

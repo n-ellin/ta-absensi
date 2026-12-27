@@ -34,7 +34,8 @@ export const demoMigrationService: MigrationService = {
     const last = HISTORY[0];
     const days = Math.floor((Date.now() - Date.parse(last.executed_at)) / 86_400_000);
     return {
-      from_academic_year: { name: demo.year, semester: demo.semester },
+      migration_type: demo.semester === 2 ? "grade_promotion" : "next_semester",
+      from_academic_year: { id: 1, name: demo.year, semester: demo.semester },
       target_academic_year_name: nextYear(demo.year),
       requires_manual_year_name: false,
       cooldown_warning: days < 30,
