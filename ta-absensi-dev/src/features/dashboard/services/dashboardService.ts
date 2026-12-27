@@ -12,7 +12,6 @@ interface ClassRow {
   name: string;
   wali_kelas_user_id?: number | null;
   wali_kelas?: { name: string } | null;
-  academic_year?: { name: string; semester: number; is_active: boolean };
 }
 interface ActivityRow {
   id: number;
@@ -84,11 +83,15 @@ export const dashboardService: DashboardSource = {
     return (await api.get("/dashboard/summary", { signal })).data.data;
   },
 
-  // Tahun ajaran ikut di kelas; GET /academic-years ditolak untuk sebagian besar peran.
   async myClass(userId, student, signal) {
-    const rows = await fetchAll<ClassRow>("/classes", { is_active: true }, signal);
+    const [rows, year] = await Promise.all([
+      fetchAll<ClassRow>("/classes", { is_active: true }, signal),
+      // Hanya pelengkap sapaan: kegagalannya tidak menutup kartu kelas.
+      api.get<{ data: { name: string; semester: number } }>("/academic-years/active", { signal })
+        .then((response) => response.data.data)
+        .catch(() => undefined),
+    ]);
     const mine = student ? rows[0] : rows.find((row) => row.wali_kelas_user_id === userId);
-    const year = rows.find((row) => row.academic_year?.is_active)?.academic_year;
     return {
       id: mine?.id,
       name: mine?.name,
