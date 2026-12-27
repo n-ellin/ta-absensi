@@ -137,8 +137,8 @@ const routes: RouteObject[] = [
           "guru_mapel",
           "wali_kelas",
           "siswa_inti",
+          "siswa",
         ]}
-        message="Surat Diunggah tidak tersedia untuk Siswa. Hubungi Siswa Inti di kelas Anda."
       />
     ),
     children: [

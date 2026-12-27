@@ -32,7 +32,7 @@ export function PermissionLetterList() {
           <p className="page-header__subtitle">{page.subtitle}</p>
         </div>
       </div>
-      <AttendanceTabs />
+      {!page.own && <AttendanceTabs />}
 
       <FilterCard>
         {page.showClass && (

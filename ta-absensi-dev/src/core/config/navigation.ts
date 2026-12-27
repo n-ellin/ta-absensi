@@ -10,6 +10,7 @@ import {
   Database,
   FileCheck,
   FilePlus2,
+  FileText,
   Flag,
   Home,
   Layers,
@@ -201,6 +202,14 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
         path: "/unggah-surat",
         icon: Upload,
         roles: [ROLES.SISWA_INTI],
+      },
+      {
+        id: "surat-diunggah",
+        label: "Surat Diunggah",
+        path: "/permission-letters",
+        hiddenWith: ROLES.SISWA_INTI,
+        icon: FileText,
+        roles: [ROLES.SISWA],
       },
       {
         id: "kegiatan-sekolah",
