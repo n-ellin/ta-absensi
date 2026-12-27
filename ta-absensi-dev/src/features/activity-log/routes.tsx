@@ -1,10 +1,11 @@
-import { lazy, Suspense, type ReactElement } from "react";
+import { Suspense, type ReactElement } from "react";
 import type { RouteObject } from "react-router-dom";
 import { PageSkeleton } from "@/components/ui/PageLoader";
 import { ROLES } from "@/core/config/navigation";
+import lazyWithRetry from "@/core/routes/lazyWithRetry";
 import { RoleGuard } from "@/core/routes/RoleGuard";
 
-const ActivityLogPage = lazy(() => import("./pages/ActivityLogPage"));
+const ActivityLogPage = lazyWithRetry(() => import("./pages/ActivityLogPage"));
 
 const withSuspense = (element: ReactElement) => (
   <Suspense fallback={<PageSkeleton />}>{element}</Suspense>
