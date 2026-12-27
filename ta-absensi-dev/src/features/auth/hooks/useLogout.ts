@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useToast } from "@/components/ui/Toast";
 import { useAuthStore } from "@/core/store/authStore";
 import { AuthServices } from "../services/authService";
 
@@ -33,11 +34,12 @@ export function useLogout() {
   const handleLogoutAll = async () => {
     setIsLoggingOut(true);
     try {
-  if (token) await AuthServices.logoutAll();
-    } catch {
-      // Abaikan — sesi lokal tetap dibersihkan
-    } finally {
+      if (token && !token.startsWith("dummy-token-")) await AuthServices.logoutAll();
       finish();
+    } catch {
+      // Tetap masuk: perangkat lain belum keluar, jadi pengguna harus tahu dan bisa mencoba lagi.
+      useToast.getState().show("Gagal keluar dari semua perangkat. Periksa koneksi Anda, lalu coba lagi.", "danger");
+      setIsLoggingOut(false);
     }
   };
 
