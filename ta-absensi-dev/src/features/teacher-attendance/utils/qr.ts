@@ -19,3 +19,19 @@ export async function loadQrEncoder() {
     return { path: cells.join(""), width };
   };
 }
+
+type SavedQr = { scheduleId: number; token: string; code: string; end: number };
+
+const qrKey = (userId?: number) => `teacher-qr:${userId}`;
+
+/** QR yang masih berlaku disimpan per akun, supaya keluar dari halaman tidak membuat QR baru. */
+export function saveQr(userId: number | undefined, qr: SavedQr) {
+  localStorage.setItem(qrKey(userId), JSON.stringify(qr));
+}
+
+export function loadSavedQr(userId: number | undefined, scheduleId: number): SavedQr | null {
+  const saved: SavedQr | null = JSON.parse(localStorage.getItem(qrKey(userId)) ?? "null");
+  if (saved && saved.scheduleId === scheduleId && saved.end > Date.now()) return saved;
+  localStorage.removeItem(qrKey(userId));
+  return null;
+}

@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useToast } from "@/components/ui/Toast";
 import { useHasRole } from "@/core/session";
+import { useAuthStore } from "@/core/store/authStore";
 import { getErrorCode, todayIso } from "@/features/student-attendance/utils";
 import { BACKUP_CODE, CURRENT_SLOT } from "@/core/dummyData";
 import type { ConfirmState } from "../types";
 import { teacherAttendanceService as service, type Schedule } from "../services/teacherAttendanceService";
 import { formatSlotTime } from "../utils";
-import { loadQrEncoder } from "../utils/qr";
+import { loadQrEncoder, loadSavedQr, saveQr } from "../utils/qr";
 import { useCountdown } from "./useCountdown";
 import { useDemoMode } from "./useDemoMode";
 
@@ -26,6 +27,7 @@ export function useConfirmPage() {
   const [params, setParams] = useSearchParams();
   const scenario = (params.get("state") ?? "default") as ConfirmState;
   const isWali = useHasRole("wali_kelas");
+  const userId = useAuthStore((s) => s.user?.id);
   const toast = useToast((s) => s.show);
   // "checking" = jadwal aktif belum diketahui; "loading" = QR sedang dibuat.
   const [phase, setPhase] = useState<ConfirmState | "checking">("checking");
@@ -41,10 +43,20 @@ export function useConfirmPage() {
     if (demo) return;
     let active = true;
     setPhase("checking");
-    service.getActiveSchedule().then((data) => {
+    service.getActiveSchedule().then(async (data) => {
+      if (!active) return;
+      const saved = data.schedule && !data.status ? loadSavedQr(userId, data.schedule.id) : null;
+      const encode = saved && await loadQrEncoder();
       if (!active) return;
       setSchedule(data.schedule);
       setConfirmed(data.confirmed_teacher?.name ?? "—");
+      if (saved && encode) {
+        setQr(encode(saved.token));
+        setCode(saved.code);
+        start((saved.end - Date.now()) / 1000);
+        setPhase("active30");
+        return;
+      }
       setPhase(!data.schedule ? "not-active" : data.status === "hadir" ? "recorded-hadir" :
         data.status === "guru_pengganti" ? "recorded-pengganti" : data.status === "tidak_hadir" ? "recorded-absent" : "default");
       if (data.schedule) return;
@@ -58,7 +70,7 @@ export function useConfirmPage() {
       if (active) setPhase(getErrorCode(error) === "FORBIDDEN" ? "forbidden" : "error");
     });
     return () => { active = false; };
-  }, [demo, attempt]);
+  }, [demo, attempt, userId, start]);
 
   useEffect(() => {
     const seconds = demo && DEMO_SECONDS[scenario];
@@ -83,6 +95,10 @@ export function useConfirmPage() {
     try {
       const encode = await loadQrEncoder();
       const data = await service.generateQr({ schedule_id: schedule.id });
+      saveQr(userId, {
+        scheduleId: schedule.id, token: data.qr_token, code: data.backup_code,
+        end: Date.now() + data.expires_in_seconds * 1000,
+      });
       setQr(encode(data.qr_token));
       setCode(data.backup_code);
       start(data.expires_in_seconds);
