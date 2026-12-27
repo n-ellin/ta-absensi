@@ -5,8 +5,10 @@ import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { StateBox } from '@/components/ui/StateBox';
 import { TextareaField } from '@/components/ui/TextareaField';
+import { PRD_REVISI } from '@/core/prdRevisi';
 import { ChoiceButtons } from '../components/ChoiceButtons';
 import { EvidenceField } from '../components/EvidenceField';
+import { LeaveRequestPeriodForm } from '../components/LeaveRequestPeriodForm';
 import { StateCard } from '../components/StateCard';
 import { useLeaveRequestSubmit } from '../hooks/useLeaveRequestSubmit';
 
@@ -24,6 +26,10 @@ const BLOCKED: Record<'review' | 'approved' | 'closed' | 'holiday', { icon: Reac
 };
 
 export default function LeaveRequestSubmitPage() {
+  return PRD_REVISI ? <LeaveRequestPeriodForm types={TYPES} /> : <LeaveRequestTodayForm />;
+}
+
+function LeaveRequestTodayForm() {
   const form = useLeaveRequestSubmit();
   const blocked = form.state === 'open' || form.state === 'loading' ? null : BLOCKED[form.state];
 

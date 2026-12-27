@@ -19,7 +19,7 @@ export function useMyLeaveRequests(limit = 20) {
   return {
     ...list,
     items,
-    today: items.find((item) => item.date.slice(0, 10) === today),
+    today: items.find((item) => item.date.slice(0, 10) <= today && (item.end_date ?? item.date).slice(0, 10) >= today),
     error,
     loading: !error && (list.loading || !list.data),
   };

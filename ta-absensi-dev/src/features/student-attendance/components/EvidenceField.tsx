@@ -5,10 +5,10 @@ import { ErrorText } from '@/components/ui/ErrorText';
 import { EVIDENCE_ACCEPT } from '../schemas/evidenceSchema';
 import './EvidenceField.css';
 
-type Props = { file?: File; onChange: (file?: File) => void; error?: string };
+type Props = { label?: string; file?: File; onChange: (file?: File) => void; error?: string };
 
 /** Kotak unggah bukti: seret file atau pilih dari komputer; di HP pilih dari kamera atau galeri. */
-export function EvidenceField({ file, onChange, error }: Props) {
+export function EvidenceField({ label = 'Bukti', file, onChange, error }: Props) {
   const id = useId();
   const [dragging, setDragging] = useState(false);
 
@@ -34,7 +34,7 @@ export function EvidenceField({ file, onChange, error }: Props) {
 
   return (
     <div className="ui-field" role="group" aria-labelledby={id}>
-      <span id={id} className="ui-field__label">Bukti<span className="ui-field__required" aria-hidden="true">*</span></span>
+      <span id={id} className="ui-field__label">{label}<span className="ui-field__required" aria-hidden="true">*</span></span>
       <div
         className={`evidence${dragging ? ' is-dragging' : ''}${error ? ' is-invalid' : ''}`}
         onDragOver={(e) => { e.preventDefault(); setDragging(true); }}

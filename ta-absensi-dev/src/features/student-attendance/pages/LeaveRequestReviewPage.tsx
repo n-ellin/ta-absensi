@@ -3,15 +3,17 @@ import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { DatePicker } from '@/components/ui/DatePicker';
 import { StateBox } from '@/components/ui/StateBox';
+import { PRD_REVISI } from '@/core/prdRevisi';
 import { AttendanceTabs } from '../components/AttendanceTabs';
 import { EvidencePreview } from '../components/EvidencePreview';
 import { FilterCard, FilterField } from '../components/FilterCard';
 import { LeaveDecisionModal } from '../components/LeaveDecisionModal';
+import { ReviewTabs } from '../components/ReviewTabs';
 import { SectionCard } from '../components/SectionCard';
 import { SickLeaveToday } from '../components/SickLeaveToday';
 import { LeaveStatusBadge } from '../components/StatusBadge';
 import { useLeaveReview } from '../hooks/useLeaveReview';
-import { formatShortDate, LEAVE_TYPE_LABEL } from '../utils';
+import { formatPeriod, formatShortDate, LEAVE_TYPE_LABEL } from '../utils';
 
 export default function LeaveRequestReviewPage() {
   const review = useLeaveReview();
@@ -27,6 +29,7 @@ export default function LeaveRequestReviewPage() {
         </div>
       </div>
       <AttendanceTabs />
+      {PRD_REVISI && <ReviewTabs />}
 
       <FilterCard>
         <FilterField label="Tanggal" htmlFor="tinjau-tanggal">
@@ -56,7 +59,7 @@ export default function LeaveRequestReviewPage() {
             <div className="col-12 col-lg-7">
               <SectionCard icon={<FileText size={18} />} title={`Pratinjau bukti — ${name}`} aside={<LeaveStatusBadge status={selected.status} />}>
                 <p className="small text-secondary mb-1">
-                  {[selected.class?.name, LEAVE_TYPE_LABEL[selected.type], `Diajukan ${formatShortDate(selected.created_at, true)}`].filter(Boolean).join(' · ')}
+                  {[selected.class?.name, LEAVE_TYPE_LABEL[selected.type], (selected.start_time || selected.end_date) && formatPeriod(selected), `Diajukan ${formatShortDate(selected.created_at, true)}`].filter(Boolean).join(' · ')}
                 </p>
                 <p className="small mb-3">Keterangan: {selected.reason || '-'}</p>
                 {selected.evidence_file_url
