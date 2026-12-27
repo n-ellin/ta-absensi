@@ -2,8 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StudentAttendanceService } from '../services/studentAttendanceService';
 import type { AttendanceStatus, ScheduleAttendanceFormResponse } from '../interface';
 import { useToast } from '@/components/ui/Toast';
+import { useSessionRoles } from '@/core/session';
+import { useAuthStore } from '@/core/store/authStore';
+import { currentClassId, useMaster, useMasterSync } from '@/features/master-data/data/store';
 import type { FormRow } from '../components/AttendanceChecklistForm';
-import { getErrorCode, getErrorMessage } from '../utils';
+import { getErrorCode, getErrorMessage, todayIso } from '../utils';
+import { canEditRow } from '../utils/roles';
 
 function mapRows(data: ScheduleAttendanceFormResponse): FormRow[] {
   return data.students.map((s) => {
@@ -26,6 +30,19 @@ export function useAttendanceForm(scheduleId: number, mode: 'guru' | 'fallback')
   const [errorCode, setErrorCode] = useState<string | undefined>();
   const toast = useToast((s) => s.show);
   const [success, setSuccess] = useState<string | null>(null);
+  useMasterSync();
+  const roles = useSessionRoles();
+  const userId = useAuthStore((s) => s.user?.id);
+  const homeroomId = useMaster(currentClassId);
+
+  const recorded = Boolean(data?.is_already_recorded);
+  // Form hanya terbuka untuk guru yang mengisinya, jadi created_by dianggap akun ini; server tetap memeriksa tiap baris.
+  const canEdit = recorded && !!data && canEditRow(
+    roles,
+    { class_id: data.schedule.class_id, created_by: userId ?? 0, schedule: data.schedule },
+    { userId, homeroomId, today: todayIso() },
+  );
+  const changed = recorded ? rows.filter((r) => r.attendance_id && r.selectedStatus !== r.status) : [];
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -66,10 +83,29 @@ export function useAttendanceForm(scheduleId: number, mode: 'guru' | 'fallback')
     return counts;
   }, [rows]);
 
+  /** Ceklis yang sudah tercatat tidak bisa dikirim ulang; server hanya menerima perubahan per siswa. */
+  const saveChanges = async () => {
+    setSubmitting(true);
+    const failed: string[] = [];
+    for (const r of changed) {
+      try {
+        await StudentAttendanceService.updateAttendance(r.attendance_id!, { status: r.selectedStatus as AttendanceStatus, updated_at: r.updated_at! });
+      } catch (e) {
+        failed.push(`${r.name}: ${getErrorMessage(e, 'Gagal memperbarui absensi.')}`);
+      }
+    }
+    await load();
+    if (failed.length) setError(`${failed.length} dari ${changed.length} perubahan belum tersimpan. ${failed.join(' · ')}`);
+    else setSuccess('Perubahan absensi berhasil disimpan.');
+    setSubmitting(false);
+    return !failed.length;
+  };
+
   const submit = async () => {
     setError(null);
     setErrorCode(undefined);
     setSuccess(null);
+    if (recorded) return saveChanges();
     const emptyCount = rows.filter((r) => !r.selectedStatus).length;
     if (emptyCount > 0) {
       toast(`${emptyCount} siswa belum memiliki status kehadiran`, 'danger');
@@ -77,7 +113,7 @@ export function useAttendanceForm(scheduleId: number, mode: 'guru' | 'fallback')
     }
     setSubmitting(true);
     try {
-      const payload = { items: rows.map((r) => ({ student_id: r.student_id, status: r.selectedStatus as AttendanceStatus })) };
+      const payload = { items: rows.map((r) => ({ student_id: r.student_id, status: r.selectedStatus as AttendanceStatus, note: r.note })) };
       const res = mode === 'fallback'
         ? await StudentAttendanceService.submitAttendancesFallback(scheduleId, payload)
         : await StudentAttendanceService.submitAttendances(scheduleId, payload);
@@ -97,5 +133,5 @@ export function useAttendanceForm(scheduleId: number, mode: 'guru' | 'fallback')
     }
   };
 
-  return { data, rows, loading, submitting, error, errorCode, success, summary, setStatus, selectAllPresent, submit, reload: load };
+  return { data, rows, loading, submitting, error, errorCode, success, summary, recorded, canEdit, changedCount: changed.length, setStatus, selectAllPresent, submit, reload: load };
 }

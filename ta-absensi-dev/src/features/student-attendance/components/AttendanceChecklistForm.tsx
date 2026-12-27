@@ -10,6 +10,8 @@ type Props = {
   onChange: (studentId: number, status: AttendanceStatus) => void;
   onSelectAllPresent: () => void;
   disabled?: boolean;
+  /** Sudah tercatat: hanya siswa yang punya catatan yang bisa diubah. */
+  recorded?: boolean;
 };
 
 function autoLabel(row: FormRow) {
@@ -21,16 +23,18 @@ function autoLabel(row: FormRow) {
   return null;
 }
 
-export function AttendanceChecklistForm({ rows, onChange, onSelectAllPresent, disabled }: Props) {
+export function AttendanceChecklistForm({ rows, onChange, onSelectAllPresent, disabled, recorded }: Props) {
   return (
     <div className="card border rounded-3" style={{ borderColor: 'var(--color-border-light)' }}>
       <div className="card-body p-3 p-md-4">
-        <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
-          <Button variant="custom" type="button" className="btn btn-outline-secondary" style={{ minHeight: 40 }} onClick={onSelectAllPresent} disabled={disabled}>
-            Pilih Semua Hadir
-          </Button>
-          <span className="small text-secondary">Hanya mengisi siswa yang statusnya masih kosong</span>
-        </div>
+        {!recorded && (
+          <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <Button variant="custom" type="button" className="btn btn-outline-secondary" style={{ minHeight: 40 }} onClick={onSelectAllPresent} disabled={disabled}>
+              Pilih Semua Hadir
+            </Button>
+            <span className="small text-secondary">Hanya mengisi siswa yang statusnya masih kosong</span>
+          </div>
+        )}
 
         <div className="d-grid gap-2">
           {rows.map((row, index) => {
@@ -74,7 +78,7 @@ export function AttendanceChecklistForm({ rows, onChange, onSelectAllPresent, di
                     <AttendanceStatusChips
                       value={row.selectedStatus}
                       onChange={(status) => onChange(row.student_id, status)}
-                      disabled={disabled}
+                      disabled={disabled || (recorded && !row.attendance_id)}
                     />
                   </div>
                 </div>

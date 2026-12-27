@@ -14,11 +14,11 @@ export default function AttendanceChecklistPage() {
   const navigate = useNavigate();
   const scheduleId = Number(scheduleIdParam);
   const mode = (search.get('mode') === 'fallback' ? 'fallback' : 'guru') as 'guru' | 'fallback';
-  const { data, rows, loading, submitting, error, errorCode, success, summary, setStatus, selectAllPresent, submit, reload } = useAttendanceForm(scheduleId, mode);
+  const { data, rows, loading, submitting, error, errorCode, success, summary, recorded, canEdit, changedCount, setStatus, selectAllPresent, submit, reload } = useAttendanceForm(scheduleId, mode);
 
   const blockedCode = !loading && errorCode && CHECKLIST_BLOCKED_CODES.includes(errorCode) ? errorCode : null;
   const schedule = data?.schedule;
-  const locked = submitting || !data?.can_submit || data.is_already_recorded;
+  const locked = submitting || !(recorded ? canEdit : data?.can_submit);
   const counts = ATTENDANCE_STATUS_OPTIONS.filter((o) => summary[o.value] > 0).map((o) => `${summary[o.value]} ${o.label}`).join(' · ');
 
   return (
@@ -50,9 +50,11 @@ export default function AttendanceChecklistPage() {
           {mode === 'guru' && data.teacher_attendance && (
             <Alert variant="success">Kehadiran Anda terkonfirmasi {data.teacher_attendance.status === 'guru_pengganti' ? 'sebagai Guru Pengganti' : 'Hadir'}</Alert>
           )}
-          {data.is_already_recorded && !success && (
-            <Alert variant="info" action={{ label: 'Buka Absensi Kelas', onClick: () => navigate('/absensi-kelas') }}>
-              Absensi untuk jadwal ini sudah tercatat, gunakan fitur Ubah.
+          {recorded && !success && (
+            <Alert variant="info">
+              {canEdit
+                ? 'Absensi untuk jadwal ini sudah tercatat. Ubah status siswa di bawah, lalu simpan perubahannya.'
+                : 'Absensi untuk jadwal ini sudah tercatat. Guru hanya dapat mengubahnya pada hari yang sama.'}
             </Alert>
           )}
           {error && <Alert variant="danger">{error}</Alert>}
@@ -63,6 +65,7 @@ export default function AttendanceChecklistPage() {
             onChange={setStatus}
             onSelectAllPresent={selectAllPresent}
             disabled={locked}
+            recorded={recorded}
           />
 
           <div className="card border rounded-3 sticky-bottom" style={{ bottom: 12, borderColor: 'var(--color-border-light)' }}>
@@ -73,8 +76,8 @@ export default function AttendanceChecklistPage() {
               </div>
               <div className="d-flex gap-2">
                 <Button variant="custom" type="button" className="btn btn-outline-secondary" onClick={() => navigate(-1)} disabled={submitting}>Batal</Button>
-                <Button variant="custom" type="button" className="btn btn-dark" disabled={locked} onClick={() => void submit()}>
-                  {submitting ? 'Menyimpan...' : data.is_already_recorded ? 'Sudah Tercatat' : 'Simpan Absensi'}
+                <Button variant="custom" type="button" className="btn btn-dark" disabled={locked || (recorded && !changedCount)} onClick={() => void submit()}>
+                  {submitting ? 'Menyimpan...' : recorded ? 'Simpan Perubahan' : 'Simpan Absensi'}
                 </Button>
               </div>
             </div>
