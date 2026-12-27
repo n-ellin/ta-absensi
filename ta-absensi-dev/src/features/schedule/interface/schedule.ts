@@ -392,7 +392,7 @@ export interface SchoolActivityItem {
   classIds: number[];
   classesLabel: string;
   sourceLabel: ActivitySourceLabel;
-  attendanceStatus: "Sudah terisi" | "Belum ada";
+  attendanceStatus: "Sudah terisi" | "Terisi sebagian" | "Belum ada";
   updatedAt?: string;
 }
 
@@ -423,6 +423,9 @@ export interface BeSchoolActivityResponse {
   name: string;
   start_time: string;
   end_time: string;
+  /** `source` dan `attendance_status` hanya dikirim di daftar, tidak di detail. */
+  source?: "from_schedules" | "manual";
+  attendance_status?: "belum_diisi" | "sebagian" | "selesai";
   updated_at: string;
   class_ids: number[];
   classes?: Array<{ id: number; name: string; grade_level: number; is_active: boolean }>;

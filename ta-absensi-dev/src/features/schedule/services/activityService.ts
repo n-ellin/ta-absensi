@@ -25,6 +25,8 @@ function toColonTime(t: string): string {
   return clean.length === 5 ? `${clean}:00` : clean;
 }
 
+const ATTENDANCE_STATUS = { belum_diisi: "Belum ada", sebagian: "Terisi sebagian", selesai: "Sudah terisi" } as const;
+
 function mapActivity(row: BeSchoolActivityResponse): SchoolActivityItem {
   const timeStart = toDotTime(row.start_time);
   const timeEnd = toDotTime(row.end_time);
@@ -45,8 +47,8 @@ function mapActivity(row: BeSchoolActivityResponse): SchoolActivityItem {
     name: row.name,
     classIds: row.class_ids ?? [],
     classesLabel,
-    sourceLabel: "Kegiatan khusus",
-    attendanceStatus: "Belum ada",
+    sourceLabel: row.source === "from_schedules" ? "Konversi jadwal" : "Kegiatan khusus",
+    attendanceStatus: ATTENDANCE_STATUS[row.attendance_status ?? "belum_diisi"],
     updatedAt: row.updated_at,
   };
 }
