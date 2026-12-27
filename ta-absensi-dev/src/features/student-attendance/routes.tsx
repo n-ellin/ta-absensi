@@ -39,6 +39,9 @@ const DispensationSubmitPage = lazyWithRetry(
 const DispensationHistoryPage = lazyWithRetry(
   () => import("./pages/DispensationHistoryPage"),
 );
+const LateAttendancePage = lazyWithRetry(
+  () => import("./pages/LateAttendancePage"),
+);
 const DispensationReviewPage = lazyWithRetry(
   () => import("./pages/DispensationReviewPage"),
 );
@@ -174,6 +177,10 @@ const routes: RouteObject[] = [
   },
   ...(PRD_REVISI
     ? [
+        {
+          element: <RoleGuard allow={["admin", "waka_kurikulum"]} message="Mencatat absensi yang sudah lewat 7 hari hanya untuk Admin dan Waka Kurikulum." />,
+          children: [{ path: "absensi-siswa/catat/:scheduleId", element: withSuspense(<LateAttendancePage />) }],
+        },
         {
           element: <RoleGuard allow={["wali_kelas"]} message="Tinjau Pengajuan hanya untuk Wali Kelas." />,
           children: [{ path: "tinjau-dispensasi", element: withSuspense(<DispensationReviewPage />) }],

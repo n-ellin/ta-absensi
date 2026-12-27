@@ -7,6 +7,7 @@ import { useAuthStore } from '@/core/store/authStore';
 import { currentClassId, useMaster, useMasterSync } from '@/features/master-data/data/store';
 import type { FormRow } from '../components/AttendanceChecklistForm';
 import { getErrorCode, getErrorMessage, pendingLabel, todayIso } from '../utils';
+import { lateReasonSchema } from '../schemas/lateAttendanceSchema';
 import { canEditRow } from '../utils/roles';
 
 function mapRows(data: ScheduleAttendanceFormResponse): FormRow[] {
@@ -21,7 +22,9 @@ function mapRows(data: ScheduleAttendanceFormResponse): FormRow[] {
   });
 }
 
-export function useAttendanceForm(scheduleId: number, mode: 'guru' | 'fallback') {
+export type ChecklistMode = 'guru' | 'fallback' | 'terlambat';
+
+export function useAttendanceForm(scheduleId: number, mode: ChecklistMode) {
   const [data, setData] = useState<ScheduleAttendanceFormResponse | null>(null);
   const [rows, setRows] = useState<FormRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -30,6 +33,8 @@ export function useAttendanceForm(scheduleId: number, mode: 'guru' | 'fallback')
   const [errorCode, setErrorCode] = useState<string | undefined>();
   const toast = useToast((s) => s.show);
   const [success, setSuccess] = useState<string | null>(null);
+  const [reason, setReason] = useState('');
+  const [reasonError, setReasonError] = useState<string>();
   useMasterSync();
   const roles = useSessionRoles();
   const userId = useAuthStore((s) => s.user?.id);
@@ -111,9 +116,14 @@ export function useAttendanceForm(scheduleId: number, mode: 'guru' | 'fallback')
       toast(`${emptyCount} siswa belum memiliki status kehadiran`, 'danger');
       return false;
     }
+    if (mode === 'terlambat') {
+      const check = lateReasonSchema.safeParse(reason);
+      setReasonError(check.error?.issues[0].message);
+      if (!check.success) return false;
+    }
     setSubmitting(true);
     try {
-      const payload = { items: rows.map((r) => ({ student_id: r.student_id, status: r.selectedStatus as AttendanceStatus, note: r.note })) };
+      const payload = { ...(mode === 'terlambat' && { correction_reason: reason.trim() }), items: rows.map((r) => ({ student_id: r.student_id, status: r.selectedStatus as AttendanceStatus, note: r.note })) };
       const res = mode === 'fallback'
         ? await StudentAttendanceService.submitAttendancesFallback(scheduleId, payload)
         : await StudentAttendanceService.submitAttendances(scheduleId, payload);
@@ -133,5 +143,5 @@ export function useAttendanceForm(scheduleId: number, mode: 'guru' | 'fallback')
     }
   };
 
-  return { data, rows, loading, submitting, error, errorCode, success, summary, recorded, canEdit, changedCount: changed.length, setStatus, selectAllPresent, submit, reload: load };
+  return { data, rows, loading, submitting, error, errorCode, success, summary, recorded, canEdit, changedCount: changed.length, setStatus, selectAllPresent, submit, reload: load, reason, reasonError, setReason: (value: string) => { setReason(value); setReasonError(undefined); } };
 }

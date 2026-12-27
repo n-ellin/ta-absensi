@@ -107,6 +107,8 @@ export interface StudentAttendanceResponse {
 }
 
 export interface SubmitScheduleAttendancesPayload {
+  /** Wajib saat Admin/Waka Kurikulum mencatat absensi yang sudah lewat 7 hari. */
+  correction_reason?: string;
   items: Array<{ student_id: number; status: AttendanceStatus; note?: string | null }>;
 }
 
