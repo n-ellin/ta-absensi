@@ -1,3 +1,4 @@
+import { EditButton } from "@/components/ui/ActionButtons";
 import { Button } from "@/components/ui/Button";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
@@ -110,15 +111,13 @@ export default function WeeklyPatternPage() {
               render: (row: PatternSlot) => (
                 <div className="d-flex align-items-center gap-2">
                   {canEdit && (
-                    <Button variant="custom"
-                      type="button"
-                      className={OUTLINE_BTN}
-                      style={OUTLINE_BTN_STYLE}
-                      aria-label={`Ubah slot ${row.subject} ${row.day}`}
+                    <EditButton
+                      size="sm"
+                      label="Ubah"
+                      ariaLabel={`Ubah slot ${row.subject} ${row.day}`}
+                      title={`Ubah slot ${row.subject} ${row.day}`}
                       onClick={() => void openEdit(row)}
-                    >
-                      Ubah
-                    </Button>
+                    />
                   )}
                   {canToggle && (
                     <Button variant="custom"

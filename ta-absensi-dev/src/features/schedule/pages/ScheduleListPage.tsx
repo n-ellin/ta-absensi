@@ -1,7 +1,8 @@
+import { EditButton } from "@/components/ui/ActionButtons";
 import { Button } from "@/components/ui/Button";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
-import { ClipboardCheck, Pencil, Trash2, Undo2 } from "lucide-react";
+import { ClipboardCheck, Trash2, Undo2 } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Pagination } from "@/components/ui/Pagination";
 import { useToast } from "@/components/ui/Toast";
@@ -122,15 +123,12 @@ export default function ScheduleListPage() {
               render: (row: ScheduleItem) => (
                 <div className="d-flex align-items-center justify-content-center gap-1.5">
                   {canRowEdit && (
-                    <Button variant="custom"
-                      type="button"
-                      className={`${ICON_BTN} border-[#282333] hover:bg-[#F9F5F5]`}
-                      style={{ ...ICON_BTN_STYLE, color: "#282333" }}
-                      aria-label={`Ubah jadwal ${row.subject} ${row.dateLabel}`}
+                    <EditButton
+                      size="sm"
+                      ariaLabel={`Ubah jadwal ${row.subject} ${row.dateLabel}`}
+                      title={`Ubah jadwal ${row.subject} ${row.dateLabel}`}
                       onClick={() => void (row.type === "kegiatan" ? openActivity({ id: String(row.schoolActivityId) }) : openEdit(row))}
-                    >
-                      <Pencil size={14} aria-hidden="true" />
-                    </Button>
+                    />
                   )}
                   {PRD_REVISI && canManage && row.type === "pelajaran" && row.date.slice(0, 10) < addDays(todayIso(), -7) && (
                     <Button variant="custom"

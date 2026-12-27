@@ -1,3 +1,4 @@
+import { EditButton } from "@/components/ui/ActionButtons";
 import { Button } from "@/components/ui/Button";
 import { useHasRole } from "@/core/session";
 import { useAuthStore } from "@/core/store/authStore";
@@ -7,7 +8,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Ban, CheckCircle2, Pencil, Trash2 } from "lucide-react";
+import { Ban, CheckCircle2, Trash2 } from "lucide-react";
 import { useToast } from "@/components/ui/Toast";
 import { useMapelSaya } from "../hooks/useMapelSaya";
 import { newId, useMaster, useStale, type Mapel } from "../data/store";
@@ -86,12 +87,7 @@ export function MapelList() {
       header: "Aksi",
       render: (m) => (
         <div className="md-aksi-group">
-          <Link
-            to={`/data-master/mata-pelajaran/${m.id}/ubah`}
-            className="md-btn md-btn--outline md-btn--sm"
-          >
-            <Pencil size={13} /> Ubah
-          </Link>
+          <EditButton to={`/data-master/mata-pelajaran/${m.id}/ubah`} label="Ubah" size="sm" />
           <Button variant="custom"
             type="button"
             className="md-btn md-btn--outline md-btn--sm"

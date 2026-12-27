@@ -1,3 +1,4 @@
+import { EditButton } from "@/components/ui/ActionButtons";
 import { Button } from "@/components/ui/Button";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Alert } from "@/components/ui/Alert";
@@ -131,15 +132,13 @@ export default function HolidayPage() {
               render: (row: Holiday) => (
                 <div className="d-flex align-items-center gap-2">
                   {canEdit && (
-                    <Button variant="custom"
-                      type="button"
-                      className={OUTLINE_BTN}
-                      style={OUTLINE_BTN_STYLE}
-                      aria-label={`Edit hari libur ${row.name}`}
+                    <EditButton
+                      size="sm"
+                      label="Edit"
+                      ariaLabel={`Edit hari libur ${row.name}`}
+                      title={`Edit hari libur ${row.name}`}
                       onClick={() => setEditing(row)}
-                    >
-                      Edit
-                    </Button>
+                    />
                   )}
                   {canDelete && row.source === "sekolah" && (
                     <Button variant="custom"

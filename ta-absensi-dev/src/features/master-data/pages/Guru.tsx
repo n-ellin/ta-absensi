@@ -1,3 +1,4 @@
+import { EditButton } from "@/components/ui/ActionButtons";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Dropdown } from "@/components/ui/Dropdown";
@@ -7,7 +8,7 @@ import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Info, Lock, Pencil } from "lucide-react";
+import { Info, Lock } from "lucide-react";
 import { useToast } from "@/components/ui/Toast";
 import { newId, useMaster, useStale, type Guru } from "../data/store";
 import {
@@ -91,9 +92,7 @@ export function GuruList() {
     ...(canWrite ? [{
       header: "Aksi",
       render: (g) => (
-        <Link to={`/data-master/guru/${g.id}/ubah`} className="md-btn md-btn--outline md-btn--sm">
-          <Pencil size={13} /> Ubah
-        </Link>
+        <EditButton to={`/data-master/guru/${g.id}/ubah`} label="Ubah" size="sm" />
       ),
     }] : []),
   ];

@@ -1,4 +1,5 @@
-import { Download, Pencil, Users } from "lucide-react";
+import { Download, Users } from "lucide-react";
+import { EditButton } from "@/components/ui/ActionButtons";
 import { Button } from "@/components/ui/Button";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { Dropdown } from "@/components/ui/Dropdown";
@@ -138,9 +139,13 @@ export function ActivityRecap({ recap, correct = false }: { recap: Recap; correc
                 </>
               ) },
               ...(correct ? [{ key: "aksi", header: "Aksi", render: (row: ActivityAttendanceRow) => (
-                <Button variant="custom" type="button" className="btn btn-outline-secondary activity-small-btn" aria-label={`Koreksi ${row.student?.name ?? ""}`} onClick={() => recap.setCorrecting(toTarget(row))}>
-                  <Pencil size={14} aria-hidden="true" /> Koreksi
-                </Button>
+                <EditButton
+                  size="sm"
+                  label="Koreksi"
+                  ariaLabel={`Koreksi ${row.student?.name ?? ""}`}
+                  title={`Koreksi ${row.student?.name ?? ""}`}
+                  onClick={() => recap.setCorrecting(toTarget(row))}
+                />
               ) }] : []),
             ]}
           />

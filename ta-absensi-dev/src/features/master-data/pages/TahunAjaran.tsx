@@ -1,12 +1,13 @@
+import { EditButton } from "@/components/ui/ActionButtons";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Info, Pencil, Trash2, TriangleAlert } from "lucide-react";
+import { Info, Trash2, TriangleAlert } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { useToast } from "@/components/ui/Toast";
 import { PRD_REVISI } from "@/core/prdRevisi";
@@ -73,12 +74,7 @@ export function TahunAjaranList() {
             header: "Aksi",
             render: (t: TahunAjaran) => (
               <div className="md-aksi-group">
-                <Link
-                  to={`/data-master/tahun-ajaran/${t.id}/ubah`}
-                  className="md-btn md-btn--outline md-btn--sm"
-                >
-                  <Pencil size={13} /> Ubah
-                </Link>
+                <EditButton to={`/data-master/tahun-ajaran/${t.id}/ubah`} label="Ubah" size="sm" />
                 {!t.terkait && (
                   <Button variant="custom"
                     type="button"

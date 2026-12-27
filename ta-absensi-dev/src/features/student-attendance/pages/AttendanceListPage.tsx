@@ -1,4 +1,5 @@
-import { History, Pencil } from 'lucide-react';
+import { History } from 'lucide-react';
+import { EditButton } from '@/components/ui/ActionButtons';
 import { Button } from '@/components/ui/Button';
 import { DatePicker } from '@/components/ui/DatePicker';
 import { Dropdown } from '@/components/ui/Dropdown';
@@ -95,9 +96,7 @@ export default function AttendanceListPage() {
                   <StatusBadge status={item.status} />
                   {item.source === 'manual_edit' && <History size={14} role="img" aria-label="Pernah diubah manual" />}
                   {page.canEditItem(item) && (
-                    <Button variant="custom" type="button" className="btn btn-outline-secondary d-inline-flex align-items-center gap-2 ms-auto" onClick={() => page.edit.open(item)}>
-                      <Pencil size={14} /> Ubah
-                    </Button>
+                    <EditButton size="sm" label="Ubah" className="ms-auto" onClick={() => page.edit.open(item)} />
                   )}
                 </div>
               </>
@@ -130,9 +129,7 @@ export default function AttendanceListPage() {
                 </span>
               ) },
               ...(page.canEdit ? [{ key: 'aksi', header: 'Aksi', render: (item: StudentAttendanceResponse) => page.canEditItem(item) && (
-                <Button variant="custom" type="button" className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2" onClick={() => page.edit.open(item)}>
-                  <Pencil size={14} /> Ubah
-                </Button>
+                <EditButton size="sm" label="Ubah" onClick={() => page.edit.open(item)} />
               ) }] : []),
             ]}
           />
