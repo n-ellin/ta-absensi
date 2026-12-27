@@ -587,6 +587,7 @@
   flex-direction: column;
   align-items: stretch;
   justify-content: flex-start;
+  align-self: start;
   gap: 14px;
 }
 .db-scan .db-qr-copy {

@@ -104,10 +104,10 @@ export function Toaster() {
 
   return (
     <div
-      className={`toast-host position-fixed bottom-0 end-0 m-3 ${
+      className={`toast-host position-fixed end-0 me-3 ${
         leaving ? "is-leaving" : "is-entering"
       }`}
-      style={{ zIndex: "var(--z-toast)" }}
+      style={{ top: "80px", zIndex: "var(--z-toast)" }}
     >
       <Toast
         message={message}
