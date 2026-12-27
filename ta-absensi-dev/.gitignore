@@ -27,6 +27,8 @@ dist-ssr
 *.sw?
 
 # Catatan internal, hanya disimpan di komputer sendiri
+/AGENTS.md
+/CLAUDE.md
 /audit/
 /AUDIT_API_UI_STATE.md
 /audit-figma.md
