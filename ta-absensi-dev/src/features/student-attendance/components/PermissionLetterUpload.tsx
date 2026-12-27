@@ -5,9 +5,11 @@ import { Dropdown } from '@/components/ui/Dropdown';
 import { Input } from '@/components/ui/Input';
 import { Pagination } from '@/components/ui/Pagination';
 import { StateBox } from '@/components/ui/StateBox';
+import { TimeInput } from '@/components/ui/TimeInput';
+import { PRD_REVISI } from '@/core/prdRevisi';
 import { usePermissionLetterUpload } from '../hooks/usePermissionLetterUpload';
 import type { PermissionLetterType } from '../interface';
-import { fileUrl, formatShortDate } from '../utils';
+import { dotTime, fileUrl, formatShortDate } from '../utils';
 import { EvidenceField } from './EvidenceField';
 import { SectionCard } from './SectionCard';
 
@@ -43,6 +45,9 @@ export function PermissionLetterUpload({ type }: { type: PermissionLetterType })
             <Dropdown label="Siswa" searchable placeholder="Pilih siswa" options={form.studentOptions} value={form.studentId} onChange={form.setStudent} error={form.errors.studentId?.message} />
           </div>
           <Input label="Tanggal surat" required containerClassName="" type="date" error={form.errors.letterDate?.message} {...form.dateField} />
+          {PRD_REVISI && type === 'pulang_tatib' && (
+            <TimeInput label="Jam pulang" required containerClassName="" value={form.leaveTime} onChange={form.setLeaveTime} error={form.errors.leaveTime?.message} />
+          )}
           <EvidenceField file={form.evidence} onChange={form.setEvidence} error={form.errors.evidence?.message} />
           <Input label={text.note} required={type === 'dispensasi'} containerClassName="" placeholder={text.placeholder} error={form.errors.note?.message} {...form.noteField} />
           <div className="d-flex justify-content-end">
@@ -68,7 +73,7 @@ export function PermissionLetterUpload({ type }: { type: PermissionLetterType })
                   <div className="me-auto">
                     <div className="small fw-medium">{item.student?.name ?? `#${item.student_id}`}</div>
                     <div className="small text-secondary">
-                      Tgl surat {formatShortDate(item.letter_date)} · Unggah {formatShortDate(item.created_at, true)}
+                      Tgl surat {formatShortDate(item.letter_date)}{item.leave_time && ` · pulang ${dotTime(item.leave_time)}`} · Unggah {formatShortDate(item.created_at, true)}
                       {item.note && ` · ${item.note}`}
                     </div>
                   </div>

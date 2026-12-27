@@ -6,9 +6,10 @@ import { Modal } from '@/components/ui/Modal/Modal';
 import { Pagination } from '@/components/ui/Pagination';
 import { StateBox } from '@/components/ui/StateBox';
 import { Table } from '@/components/ui/Table';
+import { PRD_REVISI } from '@/core/prdRevisi';
 import { usePermissionLetterListPage } from '../hooks/usePermissionLetterListPage';
 import type { PermissionLetterType } from '../interface';
-import { formatShortDate, LETTER_TYPE_LABEL } from '../utils';
+import { dotTime, formatShortDate, LETTER_TYPE_LABEL } from '../utils';
 import { AttendanceTabs } from './AttendanceTabs';
 import { EvidencePreview } from './EvidencePreview';
 import { FilterCard, FilterField } from './FilterCard';
@@ -43,9 +44,9 @@ export function PermissionLetterList() {
         <FilterField label="Tanggal" htmlFor="surat-tanggal">
           <DatePicker id="surat-tanggal" mode="range" clearable value={{ start: filter.date_from ?? '', end: filter.date_to ?? '' }} onChange={({ start, end }) => change({ date_from: start || undefined, date_to: end || undefined })} />
         </FilterField>
-        <FilterField>
+        {!PRD_REVISI && <FilterField>
           <Dropdown label="Jenis surat" searchable={false} options={TYPE_OPTIONS} value={filter.type ?? ''} onChange={(type) => change({ type: type as PermissionLetterType | '' })} />
-        </FilterField>
+        </FilterField>}
       </FilterCard>
 
       {page.error ? (
@@ -63,7 +64,7 @@ export function PermissionLetterList() {
                 <div className="d-grid gap-1 justify-items-start min-w-0">
                   <strong className="fw-semibold">{item.student?.name ?? `#${item.student_id}`}</strong>
                   <div><LetterTypeBadge type={item.type} /></div>
-                  <div className="text-secondary">{page.className(item.class_id)} · Tgl surat {formatShortDate(item.letter_date)} · unggah {formatShortDate(item.created_at, true)} · oleh {item.uploader_name || `#${item.uploaded_by}`}</div>
+                  <div className="text-secondary">{page.className(item.class_id)} · Tgl surat {formatShortDate(item.letter_date)}{item.leave_time && ` · pulang ${dotTime(item.leave_time)}`} · unggah {formatShortDate(item.created_at, true)} · oleh {item.uploader_name || `#${item.uploaded_by}`}</div>
                   {item.note && <div className="text-secondary">Catatan: {item.note}</div>}
                   {item.evidence_file_url && (
                     <Button variant="custom" type="button" className="btn btn-outline-secondary d-inline-flex align-items-center gap-2 mt-1 justify-self-start" onClick={() => page.setPreview(item)}>
@@ -82,7 +83,9 @@ export function PermissionLetterList() {
                 </>
               ) },
               { key: 'kelas', header: 'Kelas', render: (item) => page.className(item.class_id) },
-              { key: 'jenis', header: 'Jenis surat', render: (item) => <LetterTypeBadge type={item.type} /> },
+              PRD_REVISI
+                ? { key: 'pulang', header: 'Jam pulang', render: (item) => item.leave_time ? dotTime(item.leave_time) : '-' }
+                : { key: 'jenis', header: 'Jenis surat', render: (item) => <LetterTypeBadge type={item.type} /> },
               { key: 'tanggal', header: 'Tanggal surat', render: (item) => formatShortDate(item.letter_date) },
               { key: 'unggah', header: 'Tanggal unggah', render: (item) => formatShortDate(item.created_at, true) },
               { key: 'oleh', header: 'Diunggah oleh', render: (item) => item.uploader_name || `#${item.uploaded_by}` },

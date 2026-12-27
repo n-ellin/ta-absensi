@@ -18,7 +18,7 @@ export function usePermissionLetterUpload(type: PermissionLetterType) {
   const [failure, setFailure] = useState<string | null>(null);
   const { register, handleSubmit, control, setValue, reset, formState } = useForm<PermissionLetterValues>({
     resolver: zodResolver(permissionLetterSchema(type)),
-    defaultValues: { studentId: '', letterDate: todayIso(), note: '' },
+    defaultValues: { studentId: '', letterDate: todayIso(), leaveTime: '', note: '' },
   });
   const evidence = useWatch({ control, name: 'evidence' }) as File | undefined;
   const studentId = useWatch({ control, name: 'studentId' });
@@ -30,6 +30,7 @@ export function usePermissionLetterUpload(type: PermissionLetterType) {
       fd.append('student_id', values.studentId);
       fd.append('type', type);
       fd.append('letter_date', values.letterDate);
+      if (values.leaveTime) fd.append('leave_time', values.leaveTime.replace('.', ':'));
       if (values.note) fd.append('note', values.note);
       fd.append('evidence_file', values.evidence);
       await StudentAttendanceService.uploadPermissionLetter(fd);
@@ -44,6 +45,8 @@ export function usePermissionLetterUpload(type: PermissionLetterType) {
   return {
     letters,
     studentId,
+    leaveTime: useWatch({ control, name: 'leaveTime' }),
+    setLeaveTime: (value: string) => setValue('leaveTime', value, { shouldValidate: formState.isSubmitted }),
     failure,
     evidence,
     submit,

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { PRD_REVISI } from '@/core/prdRevisi';
 import { useSessionRoles } from '@/core/session';
 import { useMaster, useMasterSync } from '@/features/master-data/data/store';
 import type { PermissionLetterResponse } from '../interface';
@@ -14,13 +15,14 @@ export function usePermissionLetterListPage() {
   const teaches = roles.includes('guru_mapel');
   // Server hanya mengirim surat milik siswa itu sendiri.
   const own = roles.includes('siswa');
+  const letters = PRD_REVISI ? 'Surat pulang' : 'Surat pulang dan dispensasi';
 
   return {
-    ...usePermissionLetters(),
+    ...usePermissionLetters(PRD_REVISI ? 'pulang_tatib' : undefined),
     preview,
     setPreview,
     own,
-    subtitle: own ? 'Surat pulang dan dispensasi atas nama Anda' : staff ? 'Surat pulang dan dispensasi seluruh kelas' : teaches ? 'Surat pulang dan dispensasi dari Siswa Inti' : 'Surat dari kelas perwalian Anda',
+    subtitle: own ? `${letters} atas nama Anda` : staff ? `${letters} seluruh kelas` : teaches ? `${letters} dari Siswa Inti` : 'Surat dari kelas perwalian Anda',
     showClass: staff || teaches,
     classOptions: [{ value: '', label: 'Semua kelas' }, ...kelas.map((k) => ({ value: k.id, label: k.nama }))],
     className: (id: number) => kelas.find((k) => k.id === String(id))?.nama ?? '-',
