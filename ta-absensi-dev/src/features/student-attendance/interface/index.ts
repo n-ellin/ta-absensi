@@ -1,5 +1,5 @@
 export type AttendanceStatus = 'hadir' | 'izin' | 'sakit' | 'alpha' | 'dispensasi';
-export type AttendanceSource = 'ceklis_guru' | 'fallback_wali_kelas' | 'auto_from_leave_request' | 'manual_edit' | 'manual_guru';
+export type AttendanceSource = 'ceklis_guru' | 'fallback_wali_kelas' | 'auto_from_leave_request' | 'auto_from_dispensation' | 'manual_edit' | 'manual_guru';
 export type LeaveRequestType = 'izin' | 'sakit';
 export type LeaveRequestStatus = 'draft' | 'disetujui' | 'ditolak';
 export type PermissionLetterType = 'pulang_tatib' | 'dispensasi';
@@ -74,6 +74,9 @@ export interface AttendanceFormStudentItem {
   is_locked_by_leave_request: boolean;
   leave_request_id?: number | null;
   leave_request_status?: LeaveRequestStatus | null;
+  dispensation_status?: LeaveRequestStatus | null;
+  /** Jam pulang dari surat pulang; hanya untuk jam pelajaran sesudahnya. */
+  leave_time?: string | null;
   updated_at?: string | null;
 }
 
@@ -194,6 +197,9 @@ export interface LeaveRequestResponse {
   class?: ScheduleClassSummary;
   type: LeaveRequestType;
   date: string;
+  end_date?: string | null;
+  start_time?: string | null;
+  end_time?: string | null;
   reason?: string;
   evidence_file_url?: string;
   status: LeaveRequestStatus;
@@ -235,6 +241,7 @@ export interface PermissionLetterResponse {
   student?: StudentSummary;
   type: PermissionLetterType;
   letter_date: string;
+  leave_time?: string | null;
   uploaded_by: number;
   uploader_name?: string;
   evidence_file_url: string;

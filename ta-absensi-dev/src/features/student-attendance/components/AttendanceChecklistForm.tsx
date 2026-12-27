@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/Button";
 import type { AttendanceStatus, AttendanceFormStudentItem } from '../interface';
 import { AttendanceStatusChips } from './AttendanceStatusChips';
-import { STATUS_LABEL } from '../utils';
+import { pendingLabel, STATUS_LABEL } from '../utils';
 
 export type FormRow = AttendanceFormStudentItem & { selectedStatus: AttendanceStatus | '' };
 
@@ -15,6 +15,7 @@ type Props = {
 };
 
 function autoLabel(row: FormRow) {
+  if (row.source === 'auto_from_dispensation') return 'Otomatis dari dispensasi disetujui';
   if (!row.is_locked_by_leave_request && row.source !== 'auto_from_leave_request') return null;
   if (row.leave_request_status === 'ditolak') return 'Otomatis dari pengajuan ditolak';
   if (row.leave_request_status === 'disetujui') return 'Otomatis dari pengajuan disetujui';
@@ -32,13 +33,14 @@ export function AttendanceChecklistForm({ rows, onChange, onSelectAllPresent, di
             <Button variant="custom" type="button" className="btn btn-outline-secondary" style={{ minHeight: 40 }} onClick={onSelectAllPresent} disabled={disabled}>
               Pilih Semua Hadir
             </Button>
-            <span className="small text-secondary">Hanya mengisi siswa yang statusnya masih kosong</span>
+            <span className="small text-secondary">Hanya mengisi siswa yang statusnya masih kosong. Siswa dengan pengajuan menunggu atau surat pulang dipilih sendiri.</span>
           </div>
         )}
 
         <div className="d-grid gap-2">
           {rows.map((row, index) => {
             const label = autoLabel(row);
+            const pending = pendingLabel(row);
             const missing = !row.selectedStatus;
             return (
               <div
@@ -67,6 +69,7 @@ export function AttendanceChecklistForm({ rows, onChange, onSelectAllPresent, di
                     <div>
                       <div className="fw-medium" style={{ color: 'var(--color-brand-primary)' }}>{row.name}</div>
                       <div className="small" style={{ color: 'var(--color-text-subtle)' }}>NISN: {row.nisn || '-'}</div>
+                      {pending && <div className="small mt-1" style={{ color: 'var(--color-info-strong)' }}>{pending}</div>}
                       {label && (
                         <div className="small mt-1" style={{ color: 'var(--color-info-strong)' }}>
                           {label}{row.selectedStatus ? ` (${STATUS_LABEL[row.selectedStatus]})` : ''}

@@ -1,4 +1,4 @@
-﻿import type { AttendanceStatus, LeaveRequestType, PermissionLetterType } from '../interface';
+﻿import type { AttendanceFormStudentItem, AttendanceStatus, LeaveRequestType, PermissionLetterType } from '../interface';
 
 export const ATTENDANCE_STATUS_OPTIONS: Array<{ value: AttendanceStatus; label: string; short: string }> = [
   { value: 'hadir', label: 'Hadir', short: 'H' },
@@ -60,6 +60,24 @@ export function formatShortDate(value?: string | null, withTime = false) {
 export function formatTime(value?: string | null) {
   if (!value) return '-';
   return value.slice(0, 5);
+}
+
+/** "7 Des 2026 · 10.30–13.45"; tanpa jam berarti sehari penuh, jadi jamnya tidak ditulis. */
+export function formatPeriod(item: { date: string; end_date?: string | null; start_time?: string | null; end_time?: string | null }) {
+  const days = item.end_date && !isSameDayIso(item.date, item.end_date)
+    ? `${formatShortDate(item.date.slice(0, 10))} – ${formatShortDate(item.end_date.slice(0, 10))}`
+    : formatShortDate(item.date.slice(0, 10));
+  return item.start_time ? `${days} · ${dotTime(item.start_time)}–${dotTime(item.end_time)}` : days;
+}
+
+export const dotTime = (value?: string | null) => formatTime(value).replace(':', '.');
+
+/** Hal yang masih menunggu keputusan; statusnya harus dipilih sendiri oleh pengisi absensi. */
+export function pendingLabel(row: Pick<AttendanceFormStudentItem, 'leave_request_status' | 'dispensation_status' | 'leave_time'>) {
+  if (row.leave_request_status === 'draft') return 'Pengajuan izin/sakit menunggu ditinjau';
+  if (row.dispensation_status === 'draft') return 'Dispensasi menunggu persetujuan';
+  if (row.leave_time) return `Ada surat pulang, pukul ${dotTime(row.leave_time)}`;
+  return null;
 }
 
 export function todayIso() {

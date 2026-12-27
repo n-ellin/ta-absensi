@@ -6,7 +6,7 @@ import { useSessionRoles } from '@/core/session';
 import { useAuthStore } from '@/core/store/authStore';
 import { currentClassId, useMaster, useMasterSync } from '@/features/master-data/data/store';
 import type { FormRow } from '../components/AttendanceChecklistForm';
-import { getErrorCode, getErrorMessage, todayIso } from '../utils';
+import { getErrorCode, getErrorMessage, pendingLabel, todayIso } from '../utils';
 import { canEditRow } from '../utils/roles';
 
 function mapRows(data: ScheduleAttendanceFormResponse): FormRow[] {
@@ -71,7 +71,7 @@ export function useAttendanceForm(scheduleId: number, mode: 'guru' | 'fallback')
   };
 
   const selectAllPresent = () => {
-    setRows((prev) => prev.map((r) => (!r.selectedStatus ? { ...r, selectedStatus: 'hadir' } : r)));
+    setRows((prev) => prev.map((r) => (!r.selectedStatus && !pendingLabel(r) ? { ...r, selectedStatus: 'hadir' } : r)));
   };
 
   const summary = useMemo(() => {
