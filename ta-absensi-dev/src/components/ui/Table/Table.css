@@ -71,8 +71,8 @@
   border-bottom: none;
 }
 
-.ui-table tbody tr:hover {
-  background: #faf9fc;
+.ui-table tbody tr:hover td {
+  background-color: var(--color-row-hover);
 }
 
 .ui-table tbody tr.is-clickable {

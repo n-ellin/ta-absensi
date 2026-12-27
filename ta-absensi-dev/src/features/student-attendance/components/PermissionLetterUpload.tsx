@@ -1,6 +1,7 @@
 import { History } from 'lucide-react';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
+import { DatePicker } from '@/components/ui/DatePicker';
 import { Dropdown } from '@/components/ui/Dropdown';
 import { Input } from '@/components/ui/Input';
 import { Pagination } from '@/components/ui/Pagination';
@@ -44,7 +45,17 @@ export function PermissionLetterUpload({ type }: { type: PermissionLetterType })
           <div className="-mb-4">
             <Dropdown label="Siswa" searchable placeholder="Pilih siswa" options={form.studentOptions} value={form.studentId} onChange={form.setStudent} error={form.errors.studentId?.message} />
           </div>
-          <Input label="Tanggal surat" required containerClassName="" type="date" error={form.errors.letterDate?.message} {...form.dateField} />
+          <div>
+            <label htmlFor="permission-letter-date" className="form-label small fw-medium mb-1">
+              Tanggal surat <span className="text-danger">*</span>
+            </label>
+            <DatePicker
+              id="permission-letter-date"
+              value={form.letterDate}
+              onChange={form.setLetterDate}
+              error={form.errors.letterDate?.message}
+            />
+          </div>
           {PRD_REVISI && type === 'pulang_tatib' && (
             <TimeInput label="Jam pulang" required containerClassName="" value={form.leaveTime} onChange={form.setLeaveTime} error={form.errors.leaveTime?.message} />
           )}

@@ -45,6 +45,8 @@ export function usePermissionLetterUpload(type: PermissionLetterType) {
   return {
     letters,
     studentId,
+    letterDate: useWatch({ control, name: 'letterDate' }),
+    setLetterDate: (value: string) => setValue('letterDate', value, { shouldValidate: formState.isSubmitted }),
     leaveTime: useWatch({ control, name: 'leaveTime' }),
     setLeaveTime: (value: string) => setValue('leaveTime', value, { shouldValidate: formState.isSubmitted }),
     failure,
