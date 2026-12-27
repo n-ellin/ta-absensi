@@ -116,10 +116,6 @@
     flex: 1;
     min-width: 125px;
   }
-  .school-report .panel,
-  .school-report .filters {
-    padding: 12px;
-  }
   .school-report header {
     align-items: flex-start;
   }

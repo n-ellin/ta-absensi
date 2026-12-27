@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight, CircleAlert } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { RouteTabs } from "@/components/ui/RouteTabs";
+import { Tabs } from "@/components/ui/Tabs";
 import { StateCard } from "@/features/student-attendance/components/StateCard";
 import { TeachingDayList } from "../components/grid/TeachingDayList";
 import { TeachingGrid } from "../components/grid/TeachingGrid";
@@ -35,27 +36,10 @@ const MOBILE_FULL_BTN_STYLE: CSSProperties = {
   "--bs-btn-hover-bg": "var(--color-bg-soft)",
 } as CSSProperties;
 
-const VIEW_TAB_STYLE: CSSProperties = {
-  display: "inline-flex",
-  gap: "4px",
-  padding: "4px",
-  backgroundColor: "var(--color-bg-card)",
-  border: "1px solid var(--color-border-light)",
-  borderRadius: "var(--radius-lg)",
-};
-
-const viewBtn = (active: boolean) => ({
-  className: "btn d-inline-flex align-items-center",
-  style: {
-    fontSize: "13px",
-    fontWeight: 500,
-    padding: "6px 14px",
-    borderRadius: "8px",
-    color: active ? "var(--color-text-light)" : "var(--color-text-primary)",
-    backgroundColor: active ? "var(--color-brand-primary)" : "transparent",
-    border: "none",
-  } as CSSProperties,
-});
+const VIEW_TABS: { value: "harian" | "mingguan"; label: string }[] = [
+  { value: "harian", label: "Harian" },
+  { value: "mingguan", label: "Mingguan" },
+];
 
 const DUAL_TABS = [
   { to: "/jadwal-mengajar", label: "Jadwal Mengajar" },
@@ -103,28 +87,7 @@ export default function TeachingSchedulePage({ kelas = false }: { kelas?: boolea
           Minggu Berikutnya
           <ChevronRight size={15} aria-hidden="true" />
         </Button>
-        <div role="tablist" aria-label="Mode tampilan jadwal" style={VIEW_TAB_STYLE}>
-          <Button variant="custom"
-            type="button"
-            role="tab"
-            className={viewBtn(view === "harian").className}
-            style={viewBtn(view === "harian").style}
-            aria-selected={view === "harian"}
-            onClick={() => setView("harian")}
-          >
-            Harian
-          </Button>
-          <Button variant="custom"
-            type="button"
-            role="tab"
-            className={viewBtn(view === "mingguan").className}
-            style={viewBtn(view === "mingguan").style}
-            aria-selected={view === "mingguan"}
-            onClick={() => setView("mingguan")}
-          >
-            Mingguan
-          </Button>
-        </div>
+        <Tabs label="Mode tampilan jadwal" tabs={VIEW_TABS} value={view} onChange={setView} />
       </div>
 
       <div className="d-flex d-md-none flex-column gap-3">

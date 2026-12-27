@@ -11,6 +11,7 @@ import {
 import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
+import { TextLink } from "@/components/ui/TextLink";
 import type { Load, Shortcut, Tone } from "../types";
 
 export function Badge({
@@ -161,9 +162,9 @@ export function Shortcuts({ title, items }: { title: string; items: Shortcut[] }
 
 export function More({ to, state, children }: { to: string; state?: object; children: ReactNode }) {
   return (
-    <Link to={to} state={state} className="db-more">
+    <TextLink to={to} state={state} className="db-more">
       {children}
       <ArrowRight size={14} aria-hidden="true" />
-    </Link>
+    </TextLink>
   );
 }

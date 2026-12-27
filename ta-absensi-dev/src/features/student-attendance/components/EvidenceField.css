@@ -48,6 +48,7 @@
 }
 
 .evidence__pick:focus-within {
-  outline: 2px solid var(--color-brand-primary);
-  outline-offset: 2px;
+  outline: none;
+  border-color: var(--color-border-focus);
+  box-shadow: none;
 }

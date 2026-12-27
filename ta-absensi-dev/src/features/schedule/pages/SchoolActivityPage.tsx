@@ -2,6 +2,7 @@ import { ActivityRecap, RecapExportButton } from "../components/ActivityRecap";
 import { TodayActivities } from "../components/activity/TodayActivities";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
+import { Tabs } from "@/components/ui/Tabs";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { Dropdown } from "@/components/ui/Dropdown";
@@ -42,44 +43,11 @@ const DARK_BTN_STYLE: CSSProperties = {
   borderRadius: "10px",
 } as CSSProperties;
 
-const tabStyle = (active: boolean): CSSProperties => ({
-  fontSize: "12px",
-  fontWeight: 500,
-  padding: "7px 14px",
-  borderRadius: "10px",
-  color: active ? "var(--color-text-light)" : "var(--color-text-secondary)",
-  backgroundColor: active ? "var(--color-brand-primary)" : "var(--color-bg-card)",
-  borderColor: active ? "var(--color-brand-primary)" : "var(--color-border)",
-});
-
 type ActivityTab = "daftar" | "absensi";
 const TABS: { value: ActivityTab; label: string }[] = [
   { value: "daftar", label: "Daftar Kegiatan" },
   { value: "absensi", label: "Absensi Kegiatan" },
 ];
-
-function ActivityTabs({ value, onChange }: {
-  value: ActivityTab;
-  onChange: (tab: ActivityTab) => void;
-}) {
-  return (
-    <div role="tablist" aria-label="Tampilan kegiatan sekolah" className="d-flex flex-wrap gap-2">
-      {TABS.map((tab) => (
-        <Button variant="custom"
-          key={tab.value}
-          type="button"
-          role="tab"
-          aria-selected={value === tab.value}
-          className="btn"
-          style={tabStyle(value === tab.value)}
-          onClick={() => onChange(tab.value)}
-        >
-          {tab.label}
-        </Button>
-      ))}
-    </div>
-  );
-}
 
 function HomeroomActivityPage() {
   return (
@@ -227,7 +195,7 @@ function StaffActivityPage({ canManage, wali }: { canManage: boolean; wali: bool
         )}
       </div>
 
-      <ActivityTabs value={tab} onChange={setTab} />
+      <Tabs label="Tampilan kegiatan sekolah" tabs={TABS} value={tab} onChange={setTab} />
 
       {tab === "absensi" ? (
         <>

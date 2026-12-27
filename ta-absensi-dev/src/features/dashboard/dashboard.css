@@ -325,14 +325,18 @@
   background: none;
   font-size: 13px;
   font-weight: 500;
+  text-decoration: none;
+  opacity: 0.72;
+  transition: opacity 150ms ease, color 150ms ease;
 }
 .db .db-more,
 .db-retry {
   color: var(--muted);
 }
-.db-more:hover,
-.db-retry:hover {
-  text-decoration: underline;
+.db-more:is(:hover, :focus-visible, :active),
+.db-retry:is(:hover, :focus-visible, :active) {
+  opacity: 1;
+  color: var(--color-text-primary);
 }
 .db-line + .db-more {
   margin-top: 8px;
@@ -706,12 +710,6 @@
   .db .db-desktop {
     display: none;
   }
-  .db h1 {
-    font-size: 22px;
-  }
-  .db-welcome {
-    padding: 20px;
-  }
   .db-welcome::before {
     width: 130px;
     height: 130px;
@@ -739,10 +737,6 @@
     flex-direction: column;
     align-items: stretch;
     gap: 14px;
-    padding: 16px;
-  }
-  .db-qr p {
-    font-size: 12px;
   }
   .db .db-action,
   .db .db-qr .db-action {
@@ -775,7 +769,6 @@
   }
   .db-shortcut {
     grid-template-columns: auto 1fr auto;
-    padding: 14px;
   }
   .db-shortcut > div {
     grid-column: auto;

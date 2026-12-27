@@ -300,12 +300,6 @@
   .ac-detail {
     padding: 0;
   }
-  .ac-detail .md-card {
-    padding: 16px;
-  }
-  .ac-detail .md-btn {
-    padding-inline: 9px;
-  }
   .ui-modal .md-form-actions {
     flex-wrap: wrap;
   }

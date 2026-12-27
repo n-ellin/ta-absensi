@@ -52,9 +52,11 @@ export function DatePicker(props: DatePickerProps) {
   const saved = props.mode === "range" ? props.value : { start: props.value, end: "" };
   const [draft, setDraft] = useState(saved);
   const [month, setMonth] = useState(() => new Date());
+  const [view, setView] = useState<"days" | "months" | "years">("days");
   const { start, end } = draft;
   const y = month.getFullYear();
   const m = month.getMonth();
+  const yearStart = Math.floor(y / 12) * 12;
   const offset = mondayOffset(new Date(y, m, 1));
   const count = Math.ceil((offset + new Date(y, m + 1, 0).getDate()) / 7) * 7;
   const [today, setToday] = useState(() => new Date());
@@ -137,6 +139,7 @@ export function DatePicker(props: DatePickerProps) {
           setToday(now);
           setDraft(saved);
           setMonth(saved.start ? parse(saved.start) : now);
+          setView("days");
         }}
       >
         <Calendar size={16} />
@@ -181,34 +184,96 @@ export function DatePicker(props: DatePickerProps) {
           </>
         )}
         <div className="dp-nav">
-          <button type="button" aria-label="Bulan sebelumnya" onClick={() => setMonth(new Date(y, m - 1, 1))}><ChevronLeft size={14} /></button>
-          <strong aria-live="polite">{months[m]} {y}</strong>
-          <button type="button" aria-label="Bulan berikutnya" onClick={() => setMonth(new Date(y, m + 1, 1))}><ChevronRight size={14} /></button>
+          <button
+            type="button"
+            aria-label={view === "days" ? "Bulan sebelumnya" : view === "months" ? "Tahun sebelumnya" : "12 tahun sebelumnya"}
+            onClick={() =>
+              setMonth(new Date(view === "days" ? y : view === "months" ? y - 1 : y - 12, view === "days" ? m - 1 : m, 1))
+            }
+          >
+            <ChevronLeft size={14} />
+          </button>
+          <button
+            type="button"
+            className="dp-nav-title"
+            aria-live="polite"
+            disabled={view === "years"}
+            onClick={() => setView(view === "days" ? "months" : "years")}
+          >
+            {view === "days" ? `${months[m]} ${y}` : view === "months" ? y : `${yearStart} – ${yearStart + 11}`}
+          </button>
+          <button
+            type="button"
+            aria-label={view === "days" ? "Bulan berikutnya" : view === "months" ? "Tahun berikutnya" : "12 tahun berikutnya"}
+            onClick={() =>
+              setMonth(new Date(view === "days" ? y : view === "months" ? y + 1 : y + 12, view === "days" ? m + 1 : m, 1))
+            }
+          >
+            <ChevronRight size={14} />
+          </button>
         </div>
-        <div className="dp-grid">
-          {weekdays.map((label) => <span key={label}>{label}</span>)}
-          {Array.from({ length: count }, (_, index) => {
-            const date = new Date(y, m, index + 1 - offset);
-            const day = iso(date);
-            const edge = day === start || day === end;
-            const inside = range && !!start && day >= start && day <= end;
-            return (
-              <button type="button" key={day} aria-label={format(day)}
-                aria-current={day === iso(today) ? "date" : undefined}
-                aria-pressed={edge || inside}
-                className={[
-                  date.getMonth() !== m && "dp-muted",
-                  inside && "dp-inside",
-                  inside && day === start && "dp-start",
-                  inside && day === end && "dp-end",
-                  edge && "dp-edge",
-                ].filter(Boolean).join(" ")}
-                onClick={() => select(day)}>
-                {date.getDate()}
+        {view === "days" && (
+          <div className="dp-grid">
+            {weekdays.map((label) => <span key={label}>{label}</span>)}
+            {Array.from({ length: count }, (_, index) => {
+              const date = new Date(y, m, index + 1 - offset);
+              const day = iso(date);
+              const edge = day === start || day === end;
+              const inside = range && !!start && day >= start && day <= end;
+              return (
+                <button type="button" key={day} aria-label={format(day)}
+                  aria-current={day === iso(today) ? "date" : undefined}
+                  aria-pressed={edge || inside}
+                  className={[
+                    date.getMonth() !== m && "dp-muted",
+                    inside && "dp-inside",
+                    inside && day === start && "dp-start",
+                    inside && day === end && "dp-end",
+                    edge && "dp-edge",
+                  ].filter(Boolean).join(" ")}
+                  onClick={() => select(day)}>
+                  {date.getDate()}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {view === "months" && (
+          <div className="dp-grid-picker">
+            {months.map((label, index) => (
+              <button
+                type="button"
+                key={label}
+                aria-pressed={index === m}
+                className={index === m ? "dp-edge" : undefined}
+                onClick={() => {
+                  setMonth(new Date(y, index, 1));
+                  setView("days");
+                }}
+              >
+                {label.slice(0, 3)}
               </button>
-            );
-          })}
-        </div>
+            ))}
+          </div>
+        )}
+        {view === "years" && (
+          <div className="dp-grid-picker">
+            {Array.from({ length: 12 }, (_, i) => yearStart + i).map((year) => (
+              <button
+                type="button"
+                key={year}
+                aria-pressed={year === y}
+                className={year === y ? "dp-edge" : undefined}
+                onClick={() => {
+                  setMonth(new Date(year, m, 1));
+                  setView("months");
+                }}
+              >
+                {year}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="dp-actions">
           {range ? (
             <>

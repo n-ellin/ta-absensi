@@ -633,13 +633,6 @@
   animation: sweep 2.2s linear infinite;
 }
 
-@media (max-width: 767.98px) {
-  .ta-card--history {
-    background: none;
-    border: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .ta-scan-line,
   .ta-redirect-bar > span { animation: none; }

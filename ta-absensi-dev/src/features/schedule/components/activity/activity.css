@@ -411,14 +411,6 @@
 }
 
 @media (max-width: 767.98px) {
-  .activity-back {
-    padding: 0;
-    border-color: transparent;
-    background: none;
-  }
-  .activity-today {
-    padding: 16px;
-  }
   .activity-history__actions {
     width: 100%;
   }
@@ -445,13 +437,9 @@
   .activity-choice__item {
     flex: 1 1 auto;
     padding: 0 4px;
-    font-size: 12px;
   }
   .activity-table :is(th, td):not(.ui-table__empty) {
     white-space: nowrap;
-  }
-  .activity-choice__item:has(:checked) svg {
-    display: none;
   }
   .activity-save {
     position: sticky;

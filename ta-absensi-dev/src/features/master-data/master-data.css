@@ -711,9 +711,6 @@
   .md-info-grid {
     grid-template-columns: 1fr;
   }
-  .md-form-card {
-    padding: 20px 18px;
-  }
 }
 
 .md-kv-row {

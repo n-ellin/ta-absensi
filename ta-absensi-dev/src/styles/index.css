@@ -249,6 +249,7 @@
 .btn-dark {
   --bs-btn-bg: var(--color-brand-primary);
   --bs-btn-border-color: var(--color-brand-primary);
+  --bs-btn-border-radius: var(--radius-md);
   --bs-btn-hover-bg: var(--color-brand-secondary);
   --bs-btn-hover-border-color: var(--color-brand-secondary);
   --bs-btn-active-bg: var(--color-brand-secondary);
@@ -687,6 +688,19 @@ input:-webkit-autofill:active {
   color: var(--color-text-disabled);
 }
 
+.link-underline,
+.auth-form .auth-form__link {
+  text-decoration: none;
+  opacity: 0.72;
+  transition: opacity 150ms ease, color 150ms ease;
+}
+
+.link-underline:is(:hover, :focus-visible, :active),
+.auth-form .auth-form__link:is(:hover, :focus-visible, :active) {
+  opacity: 1;
+  color: var(--color-text-primary);
+}
+
 .auth-form .auth-form__link {
   padding: 0;
   border: 0;
@@ -694,7 +708,6 @@ input:-webkit-autofill:active {
   font-weight: 500;
   vertical-align: baseline;
   color: var(--color-text-primary);
-  text-decoration: underline;
 }
 
 /* =========================================================
@@ -835,17 +848,15 @@ input:-webkit-autofill:active {
   transform: scale(0.97);
 }
 
-/* Ring fokus untuk kontrol yang mematikan outline */
-:where(.md-search__input, .md-field__input, .md-field__select, .otp-input__box, .ta-date-pill input):focus-visible {
-  outline: 2px solid var(--color-border-focus);
-  outline-offset: 1px;
-}
+/* Satu garis saja saat fokus (sama seperti search bar) */
+:where(.md-search__input, .md-field__input, .md-field__select, .otp-input__box, .ta-date-pill input):focus-visible,
 input:not(.ui-search__input):focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 [type="search"]:not(.ui-search__input):focus-visible {
-  outline: 2px solid var(--color-border-focus);
-  outline-offset: 2px;
+  outline: none;
+  border-color: var(--color-border-focus);
+  box-shadow: none;
 }
 
 /* Affordance kursor seragam (R-39) */
