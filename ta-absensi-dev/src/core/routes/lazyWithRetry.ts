@@ -8,9 +8,11 @@ const lazyWithRetry = (importFn: () => Promise<any>) =>
         err?.message?.includes("Loading chunk") ||
         err?.message?.includes("dynamically imported module");
 
-      if (isChunkError && !sessionStorage.getItem("chunk_reloaded")) {
-        sessionStorage.setItem("chunk_reloaded", "1");
+      // Jeda 10 detik mencegah muat ulang berulang bila berkasnya memang rusak.
+      if (isChunkError && Date.now() - Number(sessionStorage.getItem("chunk_reloaded")) > 10_000) {
+        sessionStorage.setItem("chunk_reloaded", String(Date.now()));
         window.location.reload();
+        return new Promise<never>(() => {}); // tetap di tampilan memuat, bukan 500 sekejap
       }
 
       throw err;

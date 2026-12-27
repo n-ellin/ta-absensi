@@ -1,17 +1,18 @@
-import { lazy, Suspense, type ReactElement } from "react";
+import { Suspense, type ReactElement } from "react";
 import type { RouteObject } from "react-router-dom";
 import { PageSkeleton } from "@/components/ui/PageLoader";
 import { ROLES, type RoleCode } from "@/core/config/navigation";
+import lazyWithRetry from "@/core/routes/lazyWithRetry";
 import { RoleGuard } from "@/core/routes/RoleGuard";
 
-const ScheduleListPage = lazy(() => import("./pages/ScheduleListPage"));
-const WeeklyPatternPage = lazy(() => import("./pages/WeeklyPatternPage"));
-const HolidayPage = lazy(() => import("./pages/HolidayPage"));
-const TeachingSchedulePage = lazy(() => import("./pages/TeachingSchedulePage"));
-const SchoolActivityPage = lazy(() => import("./pages/SchoolActivityPage"));
-const ActivityHistoryPage = lazy(() => import("./pages/ActivityHistoryPage"));
-const ActivityChecklistPage = lazy(() => import("./pages/ActivityChecklistPage"));
-const ImportSchedulePage = lazy(
+const ScheduleListPage = lazyWithRetry(() => import("./pages/ScheduleListPage"));
+const WeeklyPatternPage = lazyWithRetry(() => import("./pages/WeeklyPatternPage"));
+const HolidayPage = lazyWithRetry(() => import("./pages/HolidayPage"));
+const TeachingSchedulePage = lazyWithRetry(() => import("./pages/TeachingSchedulePage"));
+const SchoolActivityPage = lazyWithRetry(() => import("./pages/SchoolActivityPage"));
+const ActivityHistoryPage = lazyWithRetry(() => import("./pages/ActivityHistoryPage"));
+const ActivityChecklistPage = lazyWithRetry(() => import("./pages/ActivityChecklistPage"));
+const ImportSchedulePage = lazyWithRetry(
   () => import("@/features/schedule-import/pages/ImportSchedulePage"),
 );
 
