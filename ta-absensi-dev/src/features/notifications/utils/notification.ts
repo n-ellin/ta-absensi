@@ -9,6 +9,8 @@ const PATHS: Record<NotificationKind, string> = {
   cancelled: "/jadwal-kelas",
   approved: "/leave-requests/status",
   rejected: "/leave-requests/status",
+  dispensationApproved: "/dispensasi",
+  dispensationRejected: "/dispensasi",
   joined: "/kelas",
   appointed: "/kelas",
   revoked: "/kelas",

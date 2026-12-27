@@ -187,12 +187,12 @@
   background: #e8e3e8;
 }
 
-.nt-icon:is([data-kind="alpha"], [data-kind="rejected"], [data-kind="exportFailed"]) {
+.nt-icon:is([data-kind="alpha"], [data-kind="rejected"], [data-kind="dispensationRejected"], [data-kind="exportFailed"]) {
   background: var(--color-danger-bg);
   color: var(--color-danger);
 }
 
-.nt-icon:is([data-kind="approved"], [data-kind="joined"], [data-kind="appointed"]) {
+.nt-icon:is([data-kind="approved"], [data-kind="dispensationApproved"], [data-kind="joined"], [data-kind="appointed"]) {
   background: var(--color-success-bg);
   color: var(--color-success);
 }

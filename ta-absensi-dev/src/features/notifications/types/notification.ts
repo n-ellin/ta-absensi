@@ -7,6 +7,8 @@ export type NotificationKind =
   | "revoked"
   | "activity"
   | "approved"
+  | "dispensationApproved"
+  | "dispensationRejected"
   | "joined"
   | "cancelled"
   | "alpha";

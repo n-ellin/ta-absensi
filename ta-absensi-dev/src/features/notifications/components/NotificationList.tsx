@@ -11,6 +11,7 @@ const icons = {
   journal: BookOpen, alpha: TriangleAlert, activity: Calendar, cancelled: CalendarX,
   joined: Users, appointed: UserCheck, revoked: UserMinus, exportReady: Download,
   exportFailed: CircleAlert, approved: FileCheck, rejected: FileX,
+  dispensationApproved: FileCheck, dispensationRejected: FileX,
 };
 
 export function MarkAll({ disabled }: { disabled?: boolean }) {

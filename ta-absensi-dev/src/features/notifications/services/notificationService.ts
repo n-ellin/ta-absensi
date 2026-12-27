@@ -9,7 +9,7 @@ import { sampleNotifications } from "@/core/dummyData";
 const kinds: Record<string, NotificationKind> = {
   JOURNAL_REMINDER: "journal", ALPHA_WARNING: "alpha", SCHEDULE_TO_ACTIVITY: "activity",
   ACTIVITY_CANCELLED: "cancelled", LEAVE_REQUEST_APPROVED: "approved",
-  LEAVE_REQUEST_REJECTED: "rejected", CLASS_INVITE: "joined", SISWA_INTI_ASSIGNED: "appointed",
+  LEAVE_REQUEST_REJECTED: "rejected", DISPENSATION_APPROVED: "dispensationApproved", DISPENSATION_REJECTED: "dispensationRejected", CLASS_INVITE: "joined", SISWA_INTI_ASSIGNED: "appointed",
   SISWA_INTI_REVOKED: "revoked", EXPORT_COMPLETED: "exportReady", EXPORT_FAILED: "exportFailed",
 };
 
