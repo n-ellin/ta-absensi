@@ -223,6 +223,7 @@ export function TahunAjaranForm() {
   }
 
   const aktifVal = watch("aktif");
+  const semesterLocked = existing?.semester === "Semester 1";
 
   const onSubmit = async (v: FormVal) => {
     if (isStale) return;
@@ -287,10 +288,13 @@ export function TahunAjaranForm() {
                 triggerRef={field.ref}
                 placeholder="Pilih semester"
                 error={fieldState.error?.message}
-                options={["Semester 1", "Semester 2"].map((value) => ({ value, label: value }))}
+                options={(semesterLocked ? ["Semester 1"] : ["Semester 1", "Semester 2"]).map((value) => ({ value, label: value }))}
               />
             )}
           />
+          {semesterLocked && (
+            <div className="md-field__hint">Pindah ke Semester 2 hanya lewat Migrasi Tahun Ajaran oleh Waka Kurikulum</div>
+          )}
         </div>
 
         <div className="row g-3">
