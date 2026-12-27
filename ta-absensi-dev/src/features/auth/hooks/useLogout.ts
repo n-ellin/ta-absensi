@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { isAxiosError } from "axios";
 import { useToast } from "@/components/ui/Toast";
 import { useAuthStore } from "@/core/store/authStore";
 import { AuthServices } from "../services/authService";
+
+export const LOGOUT_UNCONFIRMED_STORAGE_KEY = "auth:logoutUnconfirmed";
 
 export function useLogout() {
   const navigate = useNavigate();
@@ -24,8 +27,11 @@ export function useLogout() {
       if (token && refreshToken) {
         await AuthServices.logout({ refresh_token: refreshToken });
       }
-    } catch {
-      // Token mungkin sudah tidak valid — sesi lokal tetap dibersihkan
+    } catch (error) {
+      // Token mungkin sudah tidak valid — sesi lokal tetap dibersihkan.
+      // Lewat sessionStorage karena ProtectedRoute bisa lebih dulu membuka /login tanpa state.
+      if (isAxiosError(error) && (error.response?.status ?? 500) >= 500)
+        sessionStorage.setItem(LOGOUT_UNCONFIRMED_STORAGE_KEY, "1");
     } finally {
       finish();
     }

@@ -12,6 +12,7 @@ import {
 } from "../utils/authError";
 import { useAuth } from "./useAuth";
 import { useGoogleAuth } from "./useGoogleAuth";
+import { LOGOUT_UNCONFIRMED_STORAGE_KEY } from "./useLogout";
 import { SESSION_EXPIRED_STORAGE_KEY } from "./useSessionBootstrap";
 import type { AuthData, GoogleProfileData } from "../interface/auth";
 import type { LoginAlert } from "../interface/hooks";
@@ -29,6 +30,14 @@ interface LoginLocationState {
 }
 
 function resolveInitialAlert(state: LoginLocationState | null): LoginAlert | null {
+  if (sessionStorage.getItem(LOGOUT_UNCONFIRMED_STORAGE_KEY) === "1") {
+    sessionStorage.removeItem(LOGOUT_UNCONFIRMED_STORAGE_KEY);
+    return {
+      variant: "warning",
+      message:
+        "Anda sudah keluar dari perangkat ini, tetapi server tidak dapat dihubungi. Sesi di server mungkin masih aktif.",
+    };
+  }
   const hasExpiredFlag =
     sessionStorage.getItem(SESSION_EXPIRED_STORAGE_KEY) === "1";
   if (hasExpiredFlag) {
