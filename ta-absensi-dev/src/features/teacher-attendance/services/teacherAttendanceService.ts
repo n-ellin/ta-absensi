@@ -77,6 +77,16 @@ export const teacherAttendanceService = {
     return res.data.data;
   },
 
+  /** Semua kehadiran yang dikonfirmasi guru ini, termasuk sebagai pengganti. */
+  async listConfirmedBy(userId: number, date_from: string, date_to: string) {
+    const rows: Attendance[] = [];
+    for (let page = 1; ; page++) {
+      const { items, meta } = await this.list({ date_from, date_to, page, limit: 100 });
+      rows.push(...(items ?? []).filter((r) => r.status !== "tidak_hadir" && r.confirmed_teacher?.user_id === userId));
+      if (page >= meta.total_pages) return rows;
+    }
+  },
+
   async getById(id: string | number) {
     const res = await api.get<ApiEnvelope<Attendance>>(
       `/teacher-attendance/${id}`,

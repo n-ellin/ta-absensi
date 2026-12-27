@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useSessionRoles } from '@/core/session';
 import { useAuthStore } from '@/core/store/authStore';
 import { currentClassId, useMaster, useMasterSync } from '@/features/master-data/data/store';
+import { useData } from '@/features/reporting/shared';
 import type { StudentAttendanceResponse } from '../interface';
+import { StudentAttendanceService } from '../services/studentAttendanceService';
 import { todayIso } from '../utils';
 import { canEditRow, hasRole } from '../utils/roles';
 import { useAttendanceList } from './useAttendanceList';
@@ -39,6 +41,12 @@ export function useAttendanceListPage() {
   const list = useAttendanceList({ page: 1, limit: 20, date_from: today, date_to: today, status: from?.status }, dual ? Number(activeClass) || null : undefined);
   const { filter, setFilter } = list;
   const edit = useEditAttendance(list.reload);
+  const dateFrom = filter.date_from ?? today;
+  const dateTo = filter.date_to ?? today;
+  const unfilled = useData(
+    useCallback(() => StudentAttendanceService.listUnfilled(Number(userId), dateFrom, dateTo), [userId, dateFrom, dateTo]),
+    !demo && !schoolView && teaches && !!userId,
+  );
 
   const canEdit = schoolView ? hasRole(roles, ['admin', 'waka_kurikulum']) : hasRole(roles, ['guru_mapel', 'wali_kelas']);
   // Wali hanya punya satu kelas; daftar siswa ditolak server (403) untuk guru mapel.
@@ -49,6 +57,7 @@ export function useAttendanceListPage() {
   return {
     ...list,
     edit,
+    unfilled,
     schoolView,
     scope: dual ? scope : undefined,
     setScope: (next: 'ajar' | 'wali') => {

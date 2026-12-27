@@ -45,17 +45,6 @@ function emptyCells(slotCount: number): TeachingCell[][] {
   );
 }
 
-/** Jadwal yang kehadirannya sudah dikonfirmasi guru ini, termasuk sebagai pengganti. */
-async function fetchConfirmedIds(from: string, to: string, userId: number): Promise<Set<number>> {
-  const ids = new Set<number>();
-  for (let page = 1; ; page++) {
-    const { items, meta } = await teacherAttendanceService.list({ date_from: from, date_to: to, page, limit: 100 });
-    for (const row of items ?? [])
-      if (row.status !== "tidak_hadir" && row.confirmed_teacher?.user_id === userId) ids.add(row.schedule_id);
-    if (page >= meta.total_pages) return ids;
-  }
-}
-
 /**
  * `teacherUserId`: tandai jadwal yang sudah bisa diabsen guru ini; kosong untuk jadwal kelas (server menolak 403).
  * `only`: untuk guru yang juga wali, karena server mencampur jadwal mengajar dan jadwal kelas perwaliannya.
@@ -79,7 +68,9 @@ export async function fetchTeachingWeek(startIso: string, teacherUserId?: number
   const endIso = addDaysIso(startIso, 5);
   // Status kehadiran gagal dimuat: jadwal tetap tampil, hanya tanpa tombol absen.
   const confirmed = teacherUserId
-    ? fetchConfirmedIds(startIso, endIso, teacherUserId).catch(() => new Set<number>())
+    ? teacherAttendanceService.listConfirmedBy(teacherUserId, startIso, endIso)
+        .then((rows) => new Set(rows.map((row) => row.schedule_id)))
+        .catch(() => new Set<number>())
     : new Set<number>();
   const response = await api.get<ApiEnvelope<BeScheduleListPayload>>("/schedules", {
     params: {

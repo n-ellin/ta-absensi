@@ -9,6 +9,7 @@ import { AttendanceTabs } from '../components/AttendanceTabs';
 import { EditAttendanceModal } from '../components/EditAttendanceModal';
 import { FilterCard, FilterField } from '../components/FilterCard';
 import { StatusBadge } from '../components/StatusBadge';
+import { UnfilledAttendance } from '../components/UnfilledAttendance';
 import { useAttendanceListPage } from '../hooks/useAttendanceListPage';
 import type { AttendanceStatus, StudentAttendanceResponse } from '../interface';
 import { ATTENDANCE_STATUS_OPTIONS, formatShortDate, formatTime, STATUS_BADGE_CLASS } from '../utils';
@@ -58,6 +59,8 @@ export default function AttendanceListPage() {
           <Dropdown label="Status" searchable={false} options={STATUS_OPTIONS} value={filter.status ?? ''} onChange={(status) => change({ status: status as AttendanceStatus | '' })} />
         </FilterField>
       </FilterCard>
+
+      <UnfilledAttendance {...page.unfilled} />
 
       {page.notice ? (
         <StateBox kind="empty" text={page.notice} />

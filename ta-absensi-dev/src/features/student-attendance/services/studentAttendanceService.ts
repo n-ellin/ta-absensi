@@ -32,6 +32,7 @@ import {
   USE_DUMMY_ATTENDANCE as USE_DUMMY,
 } from '@/core/dummyData';
 import { useAuthStore } from '@/core/store/authStore';
+import { teacherAttendanceService } from '@/features/teacher-attendance/services/teacherAttendanceService';
 
 const delay = (ms = 250) => new Promise((r) => setTimeout(r, ms));
 
@@ -75,6 +76,16 @@ export const StudentAttendanceService = {
     if (USE_DUMMY) { await delay(); return ok<ScheduleAttendanceFormResponse>(mockAttendanceForm); }
     const res = await api.get<ApiResponse<ScheduleAttendanceFormResponse>>(`/schedules/${_scheduleId}/attendance-form`);
     return res.data;
+  },
+
+  /**
+   * Jadwal yang kehadirannya sudah dikonfirmasi guru ini, tetapi absensi siswanya belum disimpan.
+   * shortcut: hanya 20 jadwal terbaru yang diperiksa karena server tidak punya saringannya; pindahkan ke server bila perlu rentang panjang.
+   */
+  async listUnfilled(userId: number, from: string, to: string) {
+    const confirmed = (await teacherAttendanceService.listConfirmedBy(userId, from, to)).slice(0, 20);
+    const forms = await Promise.all(confirmed.map((row) => this.getAttendanceForm(row.schedule_id)));
+    return forms.flatMap(({ data }) => (data && !data.is_already_recorded ? [data.schedule] : []));
   },
 
   async submitAttendances(_scheduleId: number, _payload: SubmitScheduleAttendancesPayload) {
