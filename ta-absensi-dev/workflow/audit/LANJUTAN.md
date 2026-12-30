@@ -4,6 +4,27 @@ Dibaca di awal dan diperbarui di akhir setiap tugas. Aturan dan format entri ada
 
 ## Log perubahan
 
+### 31 Des 2026 02.16 · Antigravity · fix(ui): auto-tutup grup sidebar saat pindah menu & bebaskan kursor TimeInput
+- Diminta: (1) saat pindah ke menu lain, grup menu Jadwal di sidebar otomatis tertutup; (2) form jam (`TimeInput`) bisa diedit/dihapus bebas di posisi kursor mana saja, tidak harus dari belakang
+- Berkas: src/components/layout/MainLayout.tsx, src/components/ui/TimeInput/TimeInput.tsx
+- Perubahan: `MainLayout` mereset `expandedGroups` pada perubahan `location.pathname` sehingga hanya grup menu aktif yang terbuka. `TimeInput` menghapus pemaksaan `setSelectionRange` ke akhir input (`useLayoutEffect` dan `onFocus`), serta memperbaiki `Backspace` di sebelah `:` agar menghapus digit tepat sebelum `:` bukan digit paling belakang
+- Diperiksa: `rtk bypass npm run lint` sedang dijalankan; belum dites di browser 1440/390
+- Sisa: cek manual di browser untuk perilaku sidebar dan edit/hapus di tengah `TimeInput`; jalankan `npm run build` di terminal lokal; lalu commit
+
+### 31 Des 2026 01.47 · Antigravity · feat(student-attendance): aktifkan tampilan fitur dispensasi (FP-01, FP-08, FP-11, FP-12)
+- Diminta: cek ketersediaan fitur dispensasi di BE lalu tampilkan kembali menu/halaman dispensasi di FE yang sebelumnya disembunyikan flag `PRD_REVISI`
+- Berkas: src/features/student-attendance/routes.tsx, src/features/student-attendance/components/AttendanceTabs.tsx, src/features/student-attendance/pages/DispensationSubmitPage.tsx, src/features/student-attendance/pages/LeaveRequestReviewPage.tsx, src/features/student-attendance/pages/LeaveRequestStatusPage.tsx, src/features/schedule/components/ActivityRecap.tsx, src/features/student-attendance/hooks/usePermissionLetterListPage.ts
+- Perubahan: BE (`D:\TA ABSENSI\TA\e-absensi-backend`) sudah memiliki `dispensation_controller.go` (`/api/v1/dispensations`), `dispensation_status`, dan `auto_from_dispensation`. Guard `PRD_REVISI` dilepas khusus untuk fitur dispensasi (route `/dispensasi`, `/tinjau-dispensasi`, tab Dispensasi, form pengajuan dispensasi, tab tinjau, tautan Dispensasi Saya, filter `auto_from_dispensation`, serta pemisahan daftar surat pulang `pulang_tatib`). Fitur non-dispensasi seperti `LateAttendancePage` tetap di balik `PRD_REVISI`
+- Diperiksa: `rtk bypass npm run lint` lolos (53 warnings, 0 errors); `npm run build` gagal di sandbox (`EPERM` pada `node_modules\.vite-temp\`); belum dites di browser 1440/390
+- Sisa: jalankan `npm run build` di terminal lokal, tes end-to-end dispensasi di browser (pengajuan, tinjau, riwayat, notifikasi, log), lalu commit
+
+### 31 Des 2026 01.36 · Antigravity · test(schedule): verifikasi FE & tambah smoke test regresi T04-11
+- Diminta: verifikasi 6 titik FE untuk bug sinkronisasi jam kegiatan (T04-11 / E04-F06) dan tambah 1 smoke test regresi di `e-absensi-tests/tests/epic-04-jadwal.spec.ts`
+- Berkas: e-absensi-tests/tests/epic-04-jadwal.spec.ts (untracked)
+- Perubahan: kode aplikasi FE sudah benar dan tidak diubah. Ditambahkan 1 test Playwright `T04-11: ubah jam kegiatan di Daftar Jadwal ikut sinkron ke Kegiatan Sekolah` memakai `masuk(page, 'ADMIN')` dengan nama unik timestamp
+- Diperiksa: `rtk bypass npm run lint` lolos (53 warnings, 0 errors); Playwright `epic-04-jadwal.spec.ts` dijalankan user: 18 passed, 1 skipped (T04-11 skip karena belum ada baris bertipe kegiatan di rentang tanggal default `/jadwal/daftar`)
+- Sisa: tambahkan 1 kegiatan di `/jadwal/daftar` lalu jalankan ulang `-g "T04-11"`; belum di-commit (folder `e-absensi-tests/` untracked)
+
 ### 31 Des 2026 00.43 · Antigravity · fix(student-attendance): perbaiki keterangan guru tidak hadir di ceklis (belum diverifikasi)
 - Diminta: T05-38/E05-F02 — muncul "Kehadiran Anda terkonfirmasi Hadir" saat guru tercatat tidak hadir dan Wali Kelas membuka form ceklis
 - Berkas: src/features/student-attendance/components/AttendanceChecklist.tsx
