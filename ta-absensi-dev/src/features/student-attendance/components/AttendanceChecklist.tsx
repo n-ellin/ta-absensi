@@ -59,7 +59,9 @@ export function AttendanceChecklist({ mode }: { mode: ChecklistMode }) {
             </>
           )}
           {mode === 'guru' && data.teacher_attendance && (
-            <Alert variant="success">Kehadiran Anda terkonfirmasi {data.teacher_attendance.status === 'guru_pengganti' ? 'sebagai Guru Pengganti' : 'Hadir'}</Alert>
+            data.teacher_attendance.status === 'tidak_hadir'
+              ? <Alert variant="warning">Guru tercatat tidak hadir. Anda mengisi absensi sebagai pengganti.</Alert>
+              : <Alert variant="success">Kehadiran Anda terkonfirmasi {data.teacher_attendance.status === 'guru_pengganti' ? 'sebagai Guru Pengganti' : 'Hadir'}</Alert>
           )}
           {recorded && !success && (
             <Alert variant="info">
