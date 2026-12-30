@@ -1,4 +1,4 @@
-import { forwardRef, useLayoutEffect, useRef } from "react";
+import { forwardRef, useRef } from "react";
 import { Input, type InputProps } from "../Input";
 
 export type TimeInputProps = Omit<InputProps, "value" | "onChange" | "type"> & {
@@ -9,18 +9,10 @@ export type TimeInputProps = Omit<InputProps, "value" | "onChange" | "type"> & {
 };
 
 export const TimeInput = forwardRef<HTMLInputElement, TimeInputProps>(
-  ({ value, onChange, onKeyDown, onFocus, placeholder = "JJ:MM", ...props }, ref) => {
+  ({ value, onChange, onKeyDown, placeholder = "JJ:MM", ...props }, ref) => {
     const inputRef = useRef<HTMLInputElement | null>(null);
     const digits = value.replace(/\D/g, "").slice(0, 4);
     const displayValue = `${digits.slice(0, 2)}:${digits.slice(2, 4)}`;
-    const caretPos = digits.length < 2 ? digits.length : digits.length + 1;
-
-    useLayoutEffect(() => {
-      const el = inputRef.current;
-      if (el && document.activeElement === el) {
-        el.setSelectionRange(caretPos, caretPos);
-      }
-    }, [caretPos, displayValue]);
 
     const emitDigits = (next: string) => {
       const clean = next.replace(/\D/g, "").slice(0, 4);
@@ -41,10 +33,6 @@ export const TimeInput = forwardRef<HTMLInputElement, TimeInputProps>(
         autoComplete="off"
         placeholder={placeholder}
         value={displayValue}
-        onFocus={(e) => {
-          onFocus?.(e);
-          e.currentTarget.setSelectionRange(caretPos, caretPos);
-        }}
         onKeyDown={(e) => {
           onKeyDown?.(e);
           if (e.defaultPrevented || e.key !== "Backspace") return;
@@ -55,7 +43,7 @@ export const TimeInput = forwardRef<HTMLInputElement, TimeInputProps>(
             el.value[el.selectionStart - 1] === ":"
           ) {
             e.preventDefault();
-            emitDigits(digits.slice(0, -1));
+            emitDigits(`${digits.slice(0, 1)}${digits.slice(2)}`);
           }
         }}
         onChange={(e) => emitDigits(e.target.value)}
