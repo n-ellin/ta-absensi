@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { DetailButton } from '@/components/ui/ActionButtons';
+import { Dropdown } from '@/components/ui/Dropdown';
 import { Pagination } from '@/components/ui/Pagination';
 import { StateBox } from '@/components/ui/StateBox';
 import { Table } from '@/components/ui/Table';
@@ -17,6 +18,7 @@ const STEPS = [
   { threshold: 5, from: 4 },
   { threshold: 9, from: 6 },
 ] as const;
+const THRESHOLD_OPTIONS = STEPS.map((s) => ({ value: String(s.threshold), label: `${s.threshold} hari` }));
 
 async function fetchWarnings(params: Parameters<typeof StudentAttendanceService.listAlphaWarnings>[0]) {
   const { data } = await StudentAttendanceService.listAlphaWarnings(params);
@@ -60,8 +62,19 @@ export default function AlphaWarningsPage() {
             Siswa yang jumlah hari alpha-nya mencapai 3, 5, atau 9 hari pada tahun ajaran ini.
           </p>
         </div>
-        {staff && (
-          <ReportFilter list="classes" label="Kelas" value={classId} change={(id) => { setClassId(id); setPage(1); }} />
+        {(allowed || staff) && (
+          <div className="d-flex gap-2 flex-wrap">
+            <Dropdown
+              variant="filter"
+              filterLabel="Ambang"
+              value={String(threshold)}
+              onChange={(v) => { setThreshold(Number(v)); setPage(1); }}
+              options={THRESHOLD_OPTIONS}
+            />
+            {staff && (
+              <ReportFilter list="classes" label="Kelas" value={classId} change={(id) => { setClassId(id); setPage(1); }} />
+            )}
+          </div>
         )}
       </div>
 
@@ -69,14 +82,13 @@ export default function AlphaWarningsPage() {
         <StateBox kind="empty" text="Anda belum ditetapkan sebagai wali kelas. Hubungi Admin untuk penugasannya." />
       ) : (
         <>
-          <div className="alpha-ruler" data-level={threshold} role="group" aria-label="Pilih ambang hari alpha">
+          <div className="alpha-ruler" data-level={threshold} role="list" aria-label="Jumlah siswa per ambang hari alpha">
             {STEPS.map((step, i) => (
-              <button
+              <div
                 key={step.threshold}
-                type="button"
                 className="alpha-ruler__step"
-                aria-pressed={threshold === step.threshold}
-                onClick={() => { setThreshold(step.threshold); setPage(1); }}
+                data-active={threshold === step.threshold || undefined}
+                role="listitem"
               >
                 <span className="alpha-ruler__days" aria-hidden="true">
                   {Array.from({ length: step.threshold - step.from + 1 }, (_, day) => (
@@ -87,7 +99,7 @@ export default function AlphaWarningsPage() {
                   <strong>{step.threshold} hari</strong>
                   {counts.data ? `${counts.data[i]} siswa` : counts.error ? '– siswa' : 'Memuat…'}
                 </span>
-              </button>
+              </div>
             ))}
           </div>
           <p className="alpha-note">
@@ -115,7 +127,7 @@ export default function AlphaWarningsPage() {
                   { key: 'kelas', header: 'Kelas', render: (row) => kelas.find((k) => k.id === String(row.student?.class_id))?.nama ?? 'Tanpa kelas' },
                   { key: 'tanggal', header: `Mencapai ${threshold} hari pada`, render: (row) => new Date(row.triggered_at).toLocaleDateString('id-ID', { dateStyle: 'long' }) },
                   ...(staff ? [{ key: 'aksi', header: 'Aksi', render: (row: (typeof data.items)[number]) => (
-                    <Link className="btn btn-sm btn-outline-secondary" to={`/data-master/siswa/${row.student_id}`}>Lihat Siswa</Link>
+                    <DetailButton size="sm" label="Lihat Siswa" to={`/data-master/siswa/${row.student_id}`} />
                   ) }] : []),
                 ]}
               />

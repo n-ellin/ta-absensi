@@ -1,4 +1,4 @@
-/* Penggaris alpha: 1 kotak = 1 hari, lebar ruas mengikuti jarak antar ambang (3, 2, 4 hari). */
+/* Penggaris alpha: 1 kotak = 1 hari, lebar ruas mengikuti jarak antar ambang (3, 2, 4 hari). Tampilan saja — filter ada di dropdown Ambang. */
 .alpha-ruler {
   display: grid;
   grid-template-columns: 3fr 2fr 4fr;
@@ -17,15 +17,8 @@
   gap: 12px;
   min-width: 0;
   padding: 0 0 8px;
-  border: 0;
-  background: none;
   color: var(--color-text-subtle);
   text-align: right;
-  border-radius: var(--radius-sm);
-}
-.alpha-ruler__step:focus-visible {
-  outline: 2px solid var(--color-brand-primary);
-  outline-offset: 4px;
 }
 .alpha-ruler__days { display: flex; gap: 4px; }
 .alpha-ruler__days i {
@@ -36,7 +29,6 @@
   transition: background-color 160ms ease;
 }
 .alpha-ruler__days i.is-filled { background: var(--level); }
-.alpha-ruler__step:hover .alpha-ruler__days i:not(.is-filled) { background: var(--color-border); }
 .alpha-ruler__label { font-size: 13px; line-height: 1.4; }
 .alpha-ruler__label strong {
   display: block;
@@ -46,8 +38,8 @@
   color: var(--color-text-primary);
   font-variant-numeric: tabular-nums;
 }
-.alpha-ruler__step[aria-pressed="true"] { color: var(--color-text-primary); font-weight: 600; }
-.alpha-ruler__step[aria-pressed="true"] strong { color: var(--level); }
+.alpha-ruler__step[data-active] { color: var(--color-text-primary); font-weight: 600; }
+.alpha-ruler__step[data-active] strong { color: var(--level); }
 
 .alpha-note { margin: 0; max-width: 72ch; font-size: 13px; color: var(--color-text-subtle); }
 
