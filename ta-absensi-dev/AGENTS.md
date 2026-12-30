@@ -127,7 +127,7 @@ Saat meminta izin, sebutkan apa yang berubah, alasannya, dan dampaknya. Izin ber
 
 ## 6. Git
 
-- Bekerja di branch `enjellina`. Jangan commit ke `main` atau `dev`.
+- Bekerja di branch `dev`. Jangan commit ke `main`.
 - Boleh commit sendiri setelah pemeriksaan bagian 7 lolos. **Push menunggu perintah user.**
 - Stage berkas satu per satu, jangan `git add .` atau `git add -A`. Cek `git diff --cached` sebelum commit.
 - Satu commit satu tujuan. Format: `<tipe>(<fitur>): <deskripsi bahasa Indonesia>`, contoh `fix(auth): perbaiki hitung mundur OTP`. Tipe: `feat`, `fix`, `refactor`, `style`, `docs`, `chore`.
