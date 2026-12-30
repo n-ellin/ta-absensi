@@ -12,6 +12,8 @@ export default defineConfig({
   },
   server: {
     host: true,
+    port: 5173,
+    strictPort: true,
     allowedHosts: ["b4952a19215376.app.lhr.life"],
     // Host asli harus diteruskan (changeOrigin false), kalau tidak CORS backend menolak login dari HP.
     proxy: {
