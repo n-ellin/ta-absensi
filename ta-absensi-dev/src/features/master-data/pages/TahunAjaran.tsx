@@ -38,8 +38,13 @@ import {
 import { useAuthStore } from "@/core/store/authStore";
 import { masterDataService } from "../services/masterDataService";
 
-const fmtDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+const fmtDate = (iso: string) => {
+  if (!iso) return "Belum diatur";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime())
+    ? "Belum diatur"
+    : d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+};
 
 export function TahunAjaranList() {
   const { tahun, remove } = useMaster();
