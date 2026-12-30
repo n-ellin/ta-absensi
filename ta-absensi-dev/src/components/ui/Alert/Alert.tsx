@@ -1,25 +1,50 @@
 import type { ReactNode } from "react";
 
-export interface AlertProps {
-  variant?: "danger" | "warning" | "success";
-  icon?: ReactNode;
-  children: ReactNode;
+export type AlertVariant =
+  | "danger"
+  | "warning"
+  | "success"
+  | "info"
+  | "holiday";
+
+export interface AlertAction {
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
 }
 
-const VARIANT_CLASS = {
-  danger: "alert-danger",
-  warning: "alert-warning",
-  success: "alert-success",
-} as const;
+export interface AlertProps {
+  variant?: AlertVariant;
+  icon?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  action?: AlertAction;
+}
 
-export function Alert({ variant = "danger", icon, children }: AlertProps) {
+export function Alert({
+  variant = "danger",
+  icon,
+  children,
+  className = "",
+  action,
+}: AlertProps) {
   return (
     <div
-      className={`alert ${VARIANT_CLASS[variant]} py-2 small d-flex align-items-center gap-2`}
+      className={`ui-banner ui-banner--${variant} ${className}`.trim()}
       role="alert"
     >
-      {icon && <span className="d-flex flex-shrink-0">{icon}</span>}
-      <span>{children}</span>
+      {icon && <span className="ui-banner__icon">{icon}</span>}
+      <span className="ui-banner__body">{children}</span>
+      {action && (
+        <button
+          type="button"
+          className="ui-banner__action"
+          onClick={action.onClick}
+          disabled={action.disabled}
+        >
+          {action.label}
+        </button>
+      )}
     </div>
   );
 }

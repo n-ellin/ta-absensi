@@ -1,0 +1,18 @@
+<!doctype html>
+<html>
+  <body>
+    <script>
+      localStorage.setItem("e-absensi-auth", JSON.stringify({
+        state: {
+          user: { id: 1, name: "Admin Sekolah", email: "admin@smk.sch.id", is_active: true, roles: ["admin"] },
+          token: "dummy-token-1",
+          refreshToken: "",
+          expiresAt: Date.now() + 86400000,
+          isAuthenticated: true
+        },
+        version: 0
+      }));
+      location.replace("/data-master/siswa/s1/ubah");
+    </script>
+  </body>
+</html>

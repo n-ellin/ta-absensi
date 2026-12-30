@@ -12,6 +12,7 @@ export interface OtpInputProps {
   value: string;
   onChange: (value: string) => void;
   length?: number;
+  alphanumeric?: boolean;
   disabled?: boolean;
   /** Border merah. */
   invalid?: boolean;
@@ -29,15 +30,17 @@ export function OtpInput({
   value,
   onChange,
   length = 6,
+  alphanumeric = false,
   disabled = false,
   invalid = false,
   valid = false,
   muted = false,
   autoFocus = false,
-  label = `Kode OTP ${length} digit`,
+  label = `Kode OTP ${length} karakter`,
   describedBy,
 }: OtpInputProps) {
   const inputs = useRef<Array<HTMLInputElement | null>>([]);
+  const clean = (text: string) => alphanumeric ? text.toUpperCase().replace(/[^A-Z0-9]/g, "") : text.replace(/\D/g, "");
   const isEmpty = value === "";
 
   // Nilai terbaru yang sinkron dengan event. Memindahkan fokus terjadi di dalam
@@ -71,7 +74,7 @@ export function OtpInput({
 
   const handleChange =
     (index: number) => (event: ChangeEvent<HTMLInputElement>) => {
-      const digits = event.target.value.replace(/\D/g, "");
+      const digits = clean(event.target.value);
       if (!digits) return; // bukan angka: abaikan
 
       if (digits.length > 2) {
@@ -81,7 +84,7 @@ export function OtpInput({
       // Ketik biasa: ganti satu digit di posisi ini, digit sesudahnya tetap.
       // `data` = karakter yang baru diketik (akurat walau kursor di kiri digit lama).
       const typed = (event.nativeEvent as InputEvent).data;
-      const digit = typed && /^\d$/.test(typed) ? typed : digits.slice(-1);
+      const digit = typed && clean(typed).length === 1 ? clean(typed) : digits.slice(-1);
       const current = latest.current;
       const next = current.slice(0, index) + digit + current.slice(index + 1);
       commit(next.slice(0, length));
@@ -121,7 +124,7 @@ export function OtpInput({
   const handlePaste =
     (index: number) => (event: ClipboardEvent<HTMLInputElement>) => {
       event.preventDefault();
-      const digits = event.clipboardData.getData("text").replace(/\D/g, "");
+      const digits = clean(event.clipboardData.getData("text"));
       if (digits) fillFrom(index, digits);
     };
 
@@ -152,12 +155,12 @@ export function OtpInput({
             }}
             className={boxClass}
             type="text"
-            inputMode="numeric"
+            inputMode={alphanumeric ? "text" : "numeric"}
             autoComplete={index === 0 ? "one-time-code" : "off"}
             placeholder="·"
             value={value[index] ?? ""}
             disabled={disabled}
-            aria-label={`Digit ${index + 1} dari ${length}`}
+            aria-label={`Karakter ${index + 1} dari ${length}`}
             aria-invalid={invalid || undefined}
             onChange={handleChange(index)}
             onKeyDown={handleKeyDown(index)}

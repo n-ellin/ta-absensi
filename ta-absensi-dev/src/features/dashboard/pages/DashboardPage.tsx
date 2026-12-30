@@ -1,82 +1,55 @@
-import { Link } from "react-router-dom";
-import { KeyRound, ShieldCheck, UserRound } from "lucide-react";
-import { useAuth } from "@/features/auth/hooks/useAuth";
-import { useLogout } from "@/features/auth/hooks/useLogout";
+import { Fragment } from "react";
+import { UserRound } from "lucide-react";
+import type { Role } from "@/core/session";
+import { DashboardHeader } from "../components/DashboardHeader";
+import { StaffDashboard } from "../components/StaffDashboard";
+import { HomeroomDashboard, StudentDashboard, TeacherDashboard } from "../components/ClassDashboard";
+import { Badge, Empty, Shortcuts } from "../components/Widgets";
+import { roleLabels } from "../data";
+import { isStaff, useDashboard } from "../hooks/useDashboard";
+import "../dashboard.css";
+
+const titles: Partial<Record<Role, string>> = {
+  admin: "Administrasi Sekolah",
+  waka_kurikulum: "Kurikulum",
+  waka_kesiswaan: "Kesiswaan",
+  wali_kelas: "Kelas Wali",
+  guru_mapel: "Aktivitas Mengajar",
+};
 
 export function DashboardPage() {
-  const { user } = useAuth();
-  const { handleLogoutAll, isLoggingOut } = useLogout();
-
+  const dashboard = useDashboard();
+  const { sections, klass, summary, shortcuts, demo } = dashboard;
   return (
-    <div className="container-fluid px-0">
-      <div className="row g-4">
-          {/* Kartu sapaan */}
-          <div className="col-12 col-lg-8">
-            <div className="card border-0 shadow-sm rounded-4">
-              <div className="card-body p-4">
-                <h1 className="h4 fw-bold mb-1">
-                  Halo, {user?.name ?? "Pengguna"}!
-                </h1>
-                <p className="text-secondary small mb-3">
-                  Selamat datang di dasbor E-Absensi. Modul absensi belum
-                  tersedia — halaman ini masih tempat kosong.
-                </p>
-
-                <div className="d-flex flex-wrap gap-2 mb-3">
-                  {user?.roles?.length ? (
-                    user.roles.map((role) => (
-                      <span
-                        key={role}
-                        className="badge rounded-pill text-bg-dark text-capitalize"
-                      >
-                        {role.replace(/_/g, " ")}
-                      </span>
-                    ))
-                  ) : (
-                    <span className="badge rounded-pill text-bg-secondary">
-                      tanpa peran
-                    </span>
-                  )}
-                </div>
-
-                <ul className="list-unstyled small text-secondary mb-0">
-                  <li className="d-flex align-items-center gap-2 mb-1">
-                    <UserRound size={14} />
-                    {user?.email}
-                    {user?.nisn ? ` · NISN ${user.nisn}` : ""}
-                  </li>
-                  <li className="d-flex align-items-center gap-2">
-                    <ShieldCheck size={14} />
-                    Status: {user?.is_active ? "Aktif" : "Nonaktif"}
-                  </li>
-                </ul>
-              </div>
+    <div className="db db-stack">
+      <DashboardHeader dashboard={dashboard} />
+      {!sections.length && (
+        <section className="db-card">
+          <Empty icon={UserRound}>
+            Akun belum memiliki peran. Hubungi admin sekolah untuk mendapatkan akses.
+          </Empty>
+        </section>
+      )}
+      {sections.map((role) => (
+        <Fragment key={role}>
+          {sections.length > 1 && (
+            <div className="db-section-title">
+              <h2>
+                {titles[role] ?? roleLabels[role]}
+                {role === "wali_kelas" && klass.data?.name && <span className="db-desktop"> — {klass.data.name}</span>}
+              </h2>
+              <Badge className={"db-role-" + role}>{roleLabels[role]}</Badge>
             </div>
-          </div>
-
-          {/* Kartu pengaturan akun */}
-          <div className="col-12 col-lg-4">
-            <div className="card border-0 shadow-sm rounded-4">
-              <div className="card-body p-4 d-grid gap-2">
-                <h2 className="h6 fw-bold mb-1">Pengaturan akun</h2>
-                <Link
-                  to="/change-password"
-                  className="btn btn-outline-secondary d-flex align-items-center justify-content-center gap-2"
-                >
-                  <KeyRound size={15} /> Ganti Kata Sandi
-                </Link>
-                <button
-                  type="button"
-                  className="btn btn-outline-secondary d-flex align-items-center justify-content-center gap-2"
-                  onClick={handleLogoutAll}
-                  disabled={isLoggingOut}
-                >
-                  Keluar dari Semua Perangkat
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+          )}
+          {isStaff(role) ? <StaffDashboard role={role} summary={summary} />
+            : role === "wali_kelas" ? <HomeroomDashboard dashboard={dashboard} />
+            : role === "guru_mapel" ? <TeacherDashboard dashboard={dashboard} />
+            : <StudentDashboard dashboard={dashboard} core={role === "siswa_inti"} />}
+        </Fragment>
+      ))}
+      <Shortcuts title="Pintasan" items={shortcuts} />
+      {demo && <small className="db-note">Data simulasi untuk pratinjau tampilan per peran.</small>}
+    </div>
   );
 }
+export default DashboardPage;

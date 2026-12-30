@@ -1,3 +1,4 @@
+import { demo, pause } from "@/features/auth/utils/demo";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -17,7 +18,7 @@ const FAILED_FALLBACK_MESSAGE =
 
 export function useResetPassword(
   email: string,
-  { onSuccess }: UseResetPasswordOptions,
+  { onSuccess, change }: UseResetPasswordOptions,
 ) {
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -30,7 +31,8 @@ export function useResetPassword(
     setServerError(null);
 
     try {
-      await resetPassword(email, password);
+      if (demo) await pause();
+      else await resetPassword(email, password, change);
       onSuccess();
     } catch (error) {
       if (error instanceof PasswordReusedError) {

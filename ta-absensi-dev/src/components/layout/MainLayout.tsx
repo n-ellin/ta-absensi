@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import {
   useEffect,
   useMemo,
@@ -7,17 +8,20 @@ import {
 } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import {
-  Bell,
+  ArrowLeft,
   ChevronDown,
-  KeyRound,
+  LockKeyhole,
   LogOut,
   Menu,
   PanelLeft,
+  UserRound,
   X,
 } from "lucide-react";
 import eAbsensiLogo from "@/assets/e-absensi-logo.svg";
 import {
   formatRoleLabel,
+  ROLE_LABELS,
+  type RoleCode,
   getBreadcrumbForPath,
   getNavigationForRoles,
   getUserInitials,
@@ -25,35 +29,63 @@ import {
 } from "@/core/config/navigation";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useLogout } from "@/features/auth/hooks/useLogout";
+import { useProfileSync } from "@/features/auth/hooks/useProfileSync";
+import { Modal } from "@/components/ui/Modal/Modal";
+import { Toaster } from "@/components/ui/Toast";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { usePresence } from "@/hooks/usePresence";
 import "./MainLayout.css";
+import NotificationBell from "@/features/notifications/components/NotificationBell";
+import { NotificationContext, useNotificationFeed } from "@/features/notifications/hooks/useNotifications";
 
 export interface MainLayoutProps {
   children?: ReactNode;
   breadcrumb?: string[];
-  notificationCount?: number;
   pendingLeaveCount?: number;
-  onNotificationClick?: () => void;
+  /** Di HP: panah kembali ke alamat ini menggantikan menu, lonceng, dan avatar. */
+  mobileBack?: string;
 }
 
-const MainLayout = ({
+const MainLayout = (props: MainLayoutProps) => {
+  const { user, token } = useAuth();
+  const scope = [user?.id, token?.startsWith("dummy-token-"), ...user?.roles ?? []].join(":");
+  return <LayoutSession key={scope} {...props} />;
+};
+
+const LayoutSession = (props: MainLayoutProps) => {
+  const notifications = useNotificationFeed();
+  return (
+    <NotificationContext.Provider value={notifications}>
+      <LayoutContent {...props} />
+    </NotificationContext.Provider>
+  );
+};
+
+const LayoutContent = ({
   children,
   breadcrumb,
-  notificationCount = 0,
   pendingLeaveCount = 0,
-  onNotificationClick,
+  mobileBack,
 }: MainLayoutProps) => {
   const { user } = useAuth();
-  const { handleLogout, handleLogoutAll, isLoggingOut } = useLogout();
+  const { handleLogout, isLoggingOut } = useLogout();
+  useProfileSync();
   const location = useLocation();
 
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  // Jendela laptop yang sempit: sidebar menciut supaya isi halaman tetap lega, sampai pengguna memilih sendiri.
+  const narrowDesktop = useMediaQuery("(min-width: 840px) and (max-width: 991.98px)");
+  const [collapsedChoice, setCollapsed] = useState<boolean | null>(null);
+  const collapsed = collapsedChoice ?? narrowDesktop;
   const [profileOpen, setProfileOpen] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false);
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(
     {},
   );
 
   const profileRef = useRef<HTMLDivElement>(null);
+  const backdropPresence = usePresence(mobileOpen);
+  const dropdownPresence = usePresence(profileOpen);
 
   const navGroups = useMemo(
     () => getNavigationForRoles(user?.roles),
@@ -126,10 +158,12 @@ const MainLayout = ({
   return (
     <div className="app-shell">
       {/* Backdrop mobile drawer */}
-      {mobileOpen && (
-        <button
+      {backdropPresence.mounted && (
+        <Button variant="custom"
           type="button"
-          className="app-sidebar__backdrop"
+          className={`app-sidebar__backdrop presence-backdrop ${
+            backdropPresence.state === "entering" ? "is-entering" : "is-leaving"
+          }`}
           aria-label="Tutup menu navigasi"
           onClick={() => setMobileOpen(false)}
         />
@@ -144,7 +178,7 @@ const MainLayout = ({
       >
         <div className="app-sidebar__brand">
           <Link
-            to="/"
+            to="/dashboard"
             className="app-sidebar__brand-link"
             onClick={() => setMobileOpen(false)}
           >
@@ -155,24 +189,24 @@ const MainLayout = ({
           </Link>
 
           {/* Tombol collapse di desktop */}
-          <button
+          <Button variant="custom"
             type="button"
-            className="app-sidebar__toggle d-none d-lg-inline-flex"
+            className="app-sidebar__toggle app-sidebar__toggle--collapse"
             aria-label={collapsed ? "Perluas sidebar" : "Ciutkan sidebar"}
-            onClick={() => setCollapsed((prev) => !prev)}
+            onClick={() => setCollapsed(!collapsed)}
           >
             <PanelLeft size={16} />
-          </button>
+          </Button>
 
           {/* Tombol tutup di mobile */}
-          <button
+          <Button variant="custom"
             type="button"
-            className="app-sidebar__toggle d-inline-flex d-lg-none"
+            className="app-sidebar__toggle app-sidebar__toggle--close"
             aria-label="Tutup menu"
             onClick={() => setMobileOpen(false)}
           >
             <X size={18} />
-          </button>
+          </Button>
         </div>
 
         <nav className="app-sidebar__nav">
@@ -190,11 +224,11 @@ const MainLayout = ({
 
                   return (
                     <div key={item.id}>
-                      <button
+                      <Button variant="custom"
                         type="button"
                         className={`app-sidebar__item${
-                          activeParent && collapsed ? " is-active" : ""
-                        }`}
+                          expanded && !collapsed ? " is-expanded-parent" : ""
+                        }${activeParent && collapsed ? " is-active" : ""}`}
                         aria-expanded={expanded}
                         title={collapsed ? item.label : undefined}
                         onClick={() => toggleGroup(item.id)}
@@ -211,7 +245,7 @@ const MainLayout = ({
                             expanded ? " is-expanded" : ""
                           }`}
                         />
-                      </button>
+                      </Button>
 
                       {expanded && (
                         <div className="app-sidebar__submenu">
@@ -238,12 +272,12 @@ const MainLayout = ({
                 return (
                   <NavLink
                     key={item.id}
-                    to={item.path ?? "/"}
-                    end={item.path === "/"}
+                    to={item.path ?? "/dashboard"}
+                    end={item.path === "/dashboard"}
                     onClick={() => setMobileOpen(false)}
                     title={collapsed ? item.label : undefined}
                     className={({ isActive }) =>
-                      `app-sidebar__item${isActive ? " is-active" : ""}`
+                      `app-sidebar__item${isActive || item.activePaths?.includes(location.pathname) ? " is-active" : ""}`
                     }
                   >
                     <span className="app-sidebar__item-main">
@@ -266,28 +300,30 @@ const MainLayout = ({
 
         <div className="app-sidebar__footer">
           <div className="app-sidebar__divider" />
-          <button
+          <Button variant="custom"
             type="button"
             className="app-sidebar__item app-sidebar__logout"
-            onClick={handleLogout}
-            disabled={isLoggingOut}
+            onClick={() => setConfirmLogout(true)}
             title={collapsed ? "Keluar" : undefined}
           >
             <span className="app-sidebar__item-main">
               <LogOut size={18} className="app-sidebar__item-icon" />
-              <span className="app-sidebar__item-label">
-                {isLoggingOut ? "Keluar..." : "Keluar"}
-              </span>
+              <span className="app-sidebar__item-label">Keluar</span>
             </span>
-          </button>
+          </Button>
         </div>
       </aside>
 
       {/* Panel Kanan: Header (Topbar) + Konten */}
       <div className="app-panel">
-        <header className="app-header">
+        <header className={`app-header${mobileBack ? " has-back" : ""}`}>
           <div className="app-header__left">
-            <button
+            {mobileBack && (
+              <Link to={mobileBack} className="app-header__back" aria-label="Kembali">
+                <ArrowLeft size={20} />
+              </Link>
+            )}
+            <Button variant="custom"
               type="button"
               className="app-header__hamburger"
               aria-label="Buka menu navigasi"
@@ -295,7 +331,7 @@ const MainLayout = ({
               onClick={() => setMobileOpen(true)}
             >
               <Menu size={20} />
-            </button>
+            </Button>
 
             <span className="app-header__title-mobile">{pageTitle}</span>
 
@@ -309,7 +345,7 @@ const MainLayout = ({
                   className="d-inline-flex align-items-center gap-2"
                 >
                   {idx > 0 && (
-                    <span className="app-header__breadcrumb-sep">/</span>
+                    <span className="app-header__breadcrumb-sep">&rsaquo;</span>
                   )}
                   <span className="app-header__breadcrumb-current">
                     {crumb}
@@ -320,24 +356,12 @@ const MainLayout = ({
           </div>
 
           <div className="app-header__right">
-            <button
-              type="button"
-              className="app-header__bell"
-              aria-label="Notifikasi"
-              onClick={onNotificationClick}
-            >
-              <Bell size={20} />
-              {notificationCount > 0 && (
-                <span className="app-header__bell-badge">
-                  {notificationCount > 99 ? "99+" : notificationCount}
-                </span>
-              )}
-            </button>
+            <NotificationBell key={location.key} />
 
             <div className="app-header__vdivider" aria-hidden="true" />
 
             <div className="app-header__profile-wrap" ref={profileRef}>
-              <button
+              <Button variant="custom"
                 type="button"
                 className="app-header__profile-btn"
                 aria-expanded={profileOpen}
@@ -361,21 +385,38 @@ const MainLayout = ({
                   size={16}
                   className="app-header__profile-chevron"
                 />
-              </button>
+              </Button>
 
-              {profileOpen && (
-                <div className="app-header__dropdown" role="menu">
+              {dropdownPresence.mounted && (
+                <>
+                <div className="app-header__sheet-backdrop" aria-hidden="true" onClick={() => setProfileOpen(false)} />
+                <div
+                  className={`app-header__dropdown presence-dropdown ${
+                    dropdownPresence.state === "entering" ? "is-entering" : "is-leaving"
+                  }`}
+                  role="menu"
+                >
                   <div className="app-header__dropdown-header">
                     <div className="fw-semibold small text-truncate">
                       {user?.name ?? "Pengguna"}
                     </div>
-                    <div
-                      className="text-truncate"
-                      style={{ fontSize: "0.75rem", color: "#5e5562" }}
-                    >
-                      {roleLabel}
+                    <div className="app-header__dropdown-email">{user?.email}</div>
+                    <div className="app-header__dropdown-roles">
+                      {user?.roles?.map((role) => (
+                        <span key={role}>{ROLE_LABELS[role as RoleCode] ?? role}</span>
+                      ))}
                     </div>
                   </div>
+
+                  <Link
+                    to="/profil"
+                    className="app-header__dropdown-item"
+                    role="menuitem"
+                    onClick={() => setProfileOpen(false)}
+                  >
+                    <UserRound size={15} />
+                    <span>Profil</span>
+                  </Link>
 
                   <Link
                     to="/change-password"
@@ -383,39 +424,50 @@ const MainLayout = ({
                     role="menuitem"
                     onClick={() => setProfileOpen(false)}
                   >
-                    <KeyRound size={15} />
+                    <LockKeyhole size={15} />
                     <span>Ganti Kata Sandi</span>
                   </Link>
 
-                  <button
-                    type="button"
-                    className="app-header__dropdown-item"
-                    role="menuitem"
-                    onClick={handleLogoutAll}
-                    disabled={isLoggingOut}
-                  >
-                    <LogOut size={15} />
-                    <span>Keluar Semua Perangkat</span>
-                  </button>
-
-                  <button
+                  <Button variant="custom"
                     type="button"
                     className="app-header__dropdown-item app-header__dropdown-item--danger"
                     role="menuitem"
-                    onClick={handleLogout}
-                    disabled={isLoggingOut}
+                    onClick={() => { setProfileOpen(false); setConfirmLogout(true); }}
                   >
                     <LogOut size={15} />
                     <span>Keluar</span>
-                  </button>
+                  </Button>
                 </div>
+                </>
               )}
             </div>
           </div>
         </header>
 
-        <main className="app-content">{children ?? <Outlet />}</main>
+        <main className="app-content">
+          <div key={location.pathname} className="route-fade">
+            {children ?? <Outlet />}
+          </div>
+        </main>
       </div>
+      <Modal
+        open={confirmLogout}
+        variant="start"
+        title="Yakin ingin keluar dari perangkat ini?"
+        description="Sesi Anda di perangkat lain tetap aktif."
+        onClose={() => { if (!isLoggingOut) setConfirmLogout(false); }}
+        footer={
+          <>
+            <Button variant="custom" type="button" className="app-logout-btn" disabled={isLoggingOut} onClick={() => setConfirmLogout(false)}>
+              Batal
+            </Button>
+            <Button variant="custom" type="button" className="app-logout-btn app-logout-btn--danger" disabled={isLoggingOut} onClick={handleLogout}>
+              {isLoggingOut ? "Keluar..." : "Keluar"}
+            </Button>
+          </>
+        }
+      />
+      <Toaster />
     </div>
   );
 };

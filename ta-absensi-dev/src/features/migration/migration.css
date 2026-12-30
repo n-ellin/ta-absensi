@@ -1,0 +1,514 @@
+/* =========================================================
+   Epic 10 · Academic Year Migration — Figma 1:1 Styles
+   ========================================================= */
+
+.mg-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mg-page:has(> .mg-hero) {
+  gap: 20px;
+}
+
+/* White Card */
+.mg-card {
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+
+.mg-card:has(> .mg-status-grid) {
+  border-color: var(--color-border);
+}
+
+.mg-card__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-brand-primary);
+}
+
+.mg-icon-box {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-icon-mg-bg);
+  color: var(--color-text-icon);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mg-status-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px 24px;
+  padding: 20px;
+}
+
+@media (max-width: 767.98px) {
+  .mg-status-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.mg-status-item__label {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  margin-bottom: 6px;
+}
+
+.mg-status-item__val {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-brand-primary);
+}
+
+.mg-card__foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  background-color: var(--color-surface-soft);
+  border-top: 1px solid var(--color-line);
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+/* Semester Pills */
+.mg-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.mg-pill--s1 {
+  background-color: var(--color-info-bg);
+  border-color: var(--bs-info-border-subtle);
+  color: var(--color-info);
+}
+
+.mg-pill--s2 {
+  background-color: var(--color-warning-bg);
+  border-color: #e5d4b9;
+  color: var(--color-warning);
+}
+
+.mg-pill--neutral {
+  background-color: var(--color-neutral-bg);
+  border-color: var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+/* Dark Hero Action Card (E10-13 / E10-14) */
+.mg-hero {
+  background-color: var(--color-brand-primary);
+  border-radius: var(--radius-xl);
+  padding: 28px;
+  color: var(--color-bg-card);
+}
+
+.mg-hero__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-hero-muted);
+  margin-bottom: 16px;
+}
+
+.mg-hero__tag-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--color-bg-card);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mg-hero__title {
+  font-size: 1.375rem;
+  font-weight: 600;
+  color: var(--color-bg-card);
+  margin: 0 0 16px;
+}
+
+.mg-hero__desc {
+  font-size: 0.8125rem;
+  color: var(--color-hero-muted);
+  line-height: 1.55;
+  margin: 0 0 16px;
+}
+
+.mg-hero__warn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-bg-card);
+  margin-bottom: 16px;
+}
+
+.mg-hero__list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: var(--color-hero-muted);
+}
+
+.mg-hero__list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Buttons */
+.mg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--control-height);
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+}
+
+.mg-btn--light {
+  background-color: var(--color-neutral-bg);
+  border-color: var(--color-neutral-bg);
+  color: var(--color-brand-primary);
+}
+
+.mg-btn--light:hover {
+  background-color: var(--color-bg-card);
+  color: var(--color-brand-primary);
+}
+
+.mg-btn--danger {
+  background-color: var(--color-danger-btn-bg);
+  border-color: var(--color-danger-btn-border);
+  color: var(--color-bg-card);
+}
+
+.mg-btn--danger:hover {
+  background-color: var(--color-danger-btn-hover);
+  color: var(--color-bg-card);
+}
+
+.mg-btn--primary {
+  background-color: var(--color-brand-primary);
+  border-color: var(--color-brand-primary);
+  color: var(--color-bg-card);
+}
+
+.mg-btn--primary:hover {
+  background-color: var(--color-text-hover-ink);
+  color: var(--color-bg-card);
+}
+
+.mg-btn--outline {
+  background-color: var(--color-bg-card);
+  border-color: var(--color-brand-primary);
+  color: var(--color-brand-primary);
+}
+
+.mg-btn--outline:hover {
+  background-color: var(--color-surface-muted);
+  color: var(--color-brand-primary);
+}
+
+.mg-btn:disabled {
+  background-color: var(--color-border-soft);
+  border-color: var(--color-border-soft);
+  color: var(--color-text-faint);
+  cursor: not-allowed;
+}
+
+/* Stat Cards Row (5 cols on preview, 4 cols on success) */
+.mg-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.mg-stats--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 991.98px) {
+  .mg-stats,
+  .mg-stats--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.mg-stat-card {
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: 16px;
+}
+
+.mg-stat-card__num {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--color-brand-primary);
+  line-height: 1.5;
+  margin-bottom: 4px;
+}
+
+.mg-stat-card__label {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+/* Table */
+.mg-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.mg-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.mg-table thead th {
+  background-color: var(--color-surface-soft);
+  color: var(--color-text-subtle);
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-line-alt);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.mg-table tbody td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 0.8125rem;
+  color: var(--color-brand-primary);
+  vertical-align: middle;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.mg-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.mg-table .mg-table__count {
+  max-width: 110px;
+  white-space: normal;
+}
+
+.mg-table__name {
+  width: 332px;
+  min-width: 200px;
+}
+
+.mg-table__hint {
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+.mg-row-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.mg-actor {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+/* Quick Follow-up Card (Admin Riwayat E10-01) */
+.mg-followup-card {
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-xl);
+  padding: 20px;
+}
+
+.mg-followup-card__title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-brand-primary);
+  margin-bottom: 12px;
+}
+
+.mg-followup-card__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Isi Alert: judul tebal dan penjelasan di bawahnya */
+.mg-note__title {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.mg-note__text {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--color-text-secondary);
+}
+
+.mg-note__title + .mg-note__text {
+  margin-top: 4px;
+}
+
+.mg-note__list {
+  margin-bottom: 0;
+  padding-left: 16px;
+}
+
+.mg-cooldown {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ui-modal .mg-cooldown {
+  margin-bottom: 16px;
+}
+
+.mg-next {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-neutral-bg);
+}
+
+.mg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.mg-year-field {
+  max-width: 280px;
+}
+
+/* Panel detail riwayat */
+.mg-detail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.mg-detail > .ui-banner,
+.mg-detail > .placeholder-glow {
+  width: 100%;
+}
+
+.mg-detail__stats {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+  line-height: 20px;
+}
+
+/* Lapisan saat migrasi diproses */
+.mg-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-backdrop);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background-color: rgba(40, 35, 51, 0.5);
+}
+
+.mg-processing {
+  width: 100%;
+  max-width: 480px;
+  padding: 24px;
+  border-radius: var(--radius-xl);
+  outline: 0;
+  background-color: var(--color-bg-card);
+  text-align: center;
+}
+
+.mg-processing__spinner {
+  width: 24px;
+  height: 24px;
+  border-width: 2px;
+}
+
+.mg-processing p {
+  margin: 16px 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Baris tombol selebar halaman; margin dan bottom negatif = padding .app-content */
+.mg-page--form {
+  min-height: calc(100dvh - 132px); /* tinggi layar dikurangi header dan jarak tepi kerangka */
+}
+
+.mg-action-bar {
+  position: sticky;
+  bottom: -20px;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: auto -16px -20px;
+  padding: 16px;
+  border-top: 1px solid var(--color-line);
+  background-color: var(--color-bg-card);
+}
+
+@media (min-width: 992px) {
+  .mg-action-bar {
+    bottom: -24px;
+    margin: auto -24px -24px;
+    padding: 16px 24px;
+  }
+}

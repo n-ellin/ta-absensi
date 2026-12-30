@@ -12,11 +12,12 @@ import { PasswordStrength } from "@/features/auth/components/PasswordStrength";
 const RULES_ID = "reset-password-rules";
 
 interface ResetPasswordFormProps {
+  change: boolean;
   email: string;
   onSuccess: () => void;
 }
 
-export function ResetPasswordForm({ email, onSuccess }: ResetPasswordFormProps) {
+export function ResetPasswordForm({ email, onSuccess, change }: ResetPasswordFormProps) {
   const [showStrength, setShowStrength] = useState(false);
   const {
     form: {
@@ -27,7 +28,7 @@ export function ResetPasswordForm({ email, onSuccess }: ResetPasswordFormProps) 
     onSubmit,
     serverError,
     isSubmitting,
-  } = useResetPassword(email, { onSuccess });
+  } = useResetPassword(email, { onSuccess, change });
 
   const password = useWatch({ control, name: "password" }) ?? "";
 
@@ -38,7 +39,7 @@ export function ResetPasswordForm({ email, onSuccess }: ResetPasswordFormProps) 
       </AuthFormHeader>
 
       {serverError && (
-        <Alert variant="danger" icon={<TriangleAlert size={16} />}>
+        <Alert variant="danger" icon={<TriangleAlert size={16} />} className="auth-form__alert">
           {serverError}
         </Alert>
       )}
@@ -59,11 +60,13 @@ export function ResetPasswordForm({ email, onSuccess }: ResetPasswordFormProps) 
       />
 
       {showStrength && (
-        <PasswordStrength
-          id={RULES_ID}
-          value={password}
-          rules={RESET_PASSWORD_RULES}
-        />
+        <div className="mb-3">
+          <PasswordStrength
+            id={RULES_ID}
+            value={password}
+            rules={RESET_PASSWORD_RULES}
+          />
+        </div>
       )}
 
       <PasswordInput
@@ -76,10 +79,8 @@ export function ResetPasswordForm({ email, onSuccess }: ResetPasswordFormProps) 
         {...register("confirmPassword")}
       />
 
-      {/* Label mengikuti Figma. PRD menyebut "Simpan & Masuk", tetapi alurnya
-          berakhir di Login (bukan masuk otomatis), jadi label itu menyesatkan. */}
       <Button type="submit" className="auth-form__btn" isLoading={isSubmitting}>
-        {isSubmitting ? "Memproses..." : "Simpan Kata Sandi Baru"}
+        {isSubmitting ? "Menyimpan..." : change ? "Simpan Kata Sandi" : "Simpan Kata Sandi Baru"}
       </Button>
     </form>
   );

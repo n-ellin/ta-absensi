@@ -1,0 +1,100 @@
+import { Button } from "@/components/ui/Button";
+import type { CSSProperties } from "react";
+import { Alert } from "@/components/ui/Alert";
+import { Modal } from "@/components/ui/Modal/Modal";
+import type { Holiday } from "../../interface/schedule";
+import { useModalAction } from "../../hooks/useModalAction";
+import { SummaryRow } from "../shared/SummaryRow";
+import { formatShortDate } from "../../utils/date";
+import { holidaySourceLabel } from "../../services/holidayService";
+
+// Inline style: bootstrap (unlayered) menimpa font-size/radius/padding/
+// warna kelas Tailwind pada elemen <Button variant="custom" class="btn">.
+const CANCEL_BTN_STYLE: CSSProperties = {
+  fontSize: "13px",
+  fontWeight: 600,
+  padding: "8px 16px",
+  borderRadius: "10px",
+  color: "#282333",
+  backgroundColor: "#fff",
+  borderColor: "#D1C7D1",
+  "--bs-btn-hover-bg": "#F9F5F5",
+} as CSSProperties;
+
+const DANGER_BTN_STYLE: CSSProperties = {
+  fontSize: "13px",
+  fontWeight: 600,
+  padding: "8px 18px",
+  borderRadius: "10px",
+  border: "0",
+  backgroundColor: "#B82E2E",
+  color: "#fff",
+  "--bs-btn-hover-bg": "#9C2626",
+} as CSSProperties;
+
+export interface DeleteHolidayDialogProps {
+  holiday: Holiday;
+  onClose: () => void;
+  onConfirm: (id: string) => Promise<void>;
+}
+
+export function DeleteHolidayDialog({
+  holiday,
+  onClose,
+  onConfirm,
+}: DeleteHolidayDialogProps) {
+  const { saving, error, run } = useModalAction(onClose, "Gagal menghapus hari libur. Coba lagi.");
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title="Hapus Hari Libur Sekolah?"
+      description="Hanya hari libur internal bersumber Sekolah yang dapat dihapus permanen."
+      variant="dialog"
+      size="md"
+      footer={
+        <>
+          <Button variant="custom"
+            type="button"
+            className="btn d-inline-flex align-items-center gap-2"
+            style={CANCEL_BTN_STYLE}
+            onClick={onClose}
+            disabled={saving}
+          >
+            Batal
+          </Button>
+          <Button variant="custom"
+            type="button"
+            className="btn d-inline-flex align-items-center gap-2"
+            style={DANGER_BTN_STYLE}
+            onClick={() => void run(() => onConfirm(holiday.id))}
+            disabled={saving}
+          >
+            {saving && (
+              <span
+                className="spinner-border spinner-border-sm me-1"
+                aria-hidden="true"
+              />
+            )}
+            Hapus Permanen
+          </Button>
+        </>
+      }
+    >
+      {error && <Alert className="mb-3">{error}</Alert>}
+      <div className="rounded-[10px] border border-[#E8E3E8] bg-[#F9F5F5] p-3 d-flex flex-column gap-1.5 mb-3">
+        <SummaryRow
+          label="Tanggal"
+          value={`${holiday.dayName}, ${formatShortDate(holiday.date)}`}
+        />
+        <SummaryRow label="Nama Hari Libur" value={holiday.name} />
+        <SummaryRow label="Sumber" value={holidaySourceLabel(holiday.source)} />
+      </div>
+      <Alert>
+        Menghapus hari libur ini akan otomatis men-generate kembali jadwal
+        pelajaran harian dari Pola Mingguan untuk tanggal tersebut.
+      </Alert>
+    </Modal>
+  );
+}

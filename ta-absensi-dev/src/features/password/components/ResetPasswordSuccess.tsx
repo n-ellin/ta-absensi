@@ -13,7 +13,7 @@ interface ResetPasswordSuccessProps {
 // Layar "selesai" dari Figma. Hanya dirender setelah service mengembalikan sukses.
 export function ResetPasswordSuccess({
   onContinue,
-  description = "Silakan masuk menggunakan kata sandi baru Anda.",
+  description = "Silakan masuk dengan kata sandi baru Anda.",
   buttonLabel = "Kembali ke Halaman Masuk",
 }: ResetPasswordSuccessProps) {
   return (
@@ -21,7 +21,7 @@ export function ResetPasswordSuccess({
       <AuthFormHeader
         icon={<Check size={26} />}
         iconClassName="auth-form__icon--success"
-        title="Kata sandi berhasil diperbarui"
+        title="Kata sandi berhasil diatur ulang"
       >
         {description}
       </AuthFormHeader>

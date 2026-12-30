@@ -1,3 +1,4 @@
+import { needsWebOnlyNotice } from "@/features/auth/utils/deviceInfo";
 import type { LucideIcon } from "lucide-react";
 import {
   Activity,
@@ -7,14 +8,17 @@ import {
   ClipboardCheck,
   Clock,
   Database,
+  FileBadge,
   FileCheck,
   FilePlus2,
+  FileText,
   Flag,
   Home,
   Layers,
   QrCode,
   RefreshCw,
   Shield,
+  TriangleAlert,
   Upload,
   UserCheck,
   Users,
@@ -77,6 +81,10 @@ export interface NavItem {
   icon: LucideIcon;
   roles: RoleCode[];
   badgeKey?: "pendingLeave";
+  /** Menu disembunyikan bila akun juga punya peran ini; halamannya dibuka lewat tab. */
+  hiddenWith?: RoleCode;
+  /** Alamat lain yang ikut menyorot menu ini. */
+  activePaths?: string[];
   children?: NavSubItem[];
 }
 
@@ -94,7 +102,7 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
       {
         id: "beranda",
         label: "Beranda",
-        path: "/",
+        path: "/dashboard",
         icon: Home,
         roles: ALL_ROLES,
       },
@@ -128,6 +136,7 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
         id: "jadwal-mengajar",
         label: "Jadwal Mengajar",
         path: "/jadwal-mengajar",
+        activePaths: ["/jadwal-kelas"],
         icon: Calendar,
         roles: [ROLES.GURU_MAPEL],
       },
@@ -135,6 +144,7 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
         id: "jadwal-kelas",
         label: "Jadwal Kelas",
         path: "/jadwal-kelas",
+        hiddenWith: ROLES.GURU_MAPEL,
         icon: Calendar,
         roles: [ROLES.WALI_KELAS, ROLES.SISWA_INTI, ROLES.SISWA],
       },
@@ -158,6 +168,13 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
         roles: [ROLES.GURU_MAPEL, ROLES.WALI_KELAS],
       },
       {
+        id: "peringatan-alpha",
+        label: "Peringatan Alpha",
+        path: "/peringatan-alpha",
+        icon: TriangleAlert,
+        roles: [ROLES.ADMIN, ROLES.WAKA_KURIKULUM, ROLES.WAKA_KESISWAAN, ROLES.WALI_KELAS],
+      },
+      {
         id: "riwayat-absensi",
         label: "Riwayat Absensi",
         path: "/riwayat-absensi",
@@ -168,6 +185,7 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
         id: "tinjau-izin",
         label: "Tinjau Izin",
         path: "/tinjau-izin",
+        activePaths: ["/tinjau-dispensasi"],
         icon: FileCheck,
         roles: [ROLES.WALI_KELAS],
         badgeKey: "pendingLeave",
@@ -176,6 +194,7 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
         id: "izin-sakit",
         label: "Izin & Sakit",
         path: "/izin-sakit",
+        activePaths: ["/leave-requests/status", "/dispensasi"],
         icon: FilePlus2,
         roles: [ROLES.SISWA_INTI, ROLES.SISWA],
       },
@@ -185,6 +204,21 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
         path: "/unggah-surat",
         icon: Upload,
         roles: [ROLES.SISWA_INTI],
+      },
+      {
+        id: "ajukan-dispensasi",
+        label: "Ajukan Dispensasi",
+        path: "/permission-letters/ajukan",
+        icon: FileBadge,
+        roles: [ROLES.SISWA_INTI],
+      },
+      {
+        id: "surat-diunggah",
+        label: "Surat Diunggah",
+        path: "/permission-letters",
+        hiddenWith: ROLES.SISWA_INTI,
+        icon: FileText,
+        roles: [ROLES.SISWA],
       },
       {
         id: "kegiatan-sekolah",
@@ -209,6 +243,7 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
         id: "kehadiran-saya",
         label: "Kehadiran",
         path: "/kehadiran",
+        activePaths: ["/kehadiran-guru/riwayat"],
         icon: UserCheck,
         roles: [ROLES.GURU_MAPEL],
       },
@@ -369,7 +404,7 @@ export function hasAnyRole(
   allowedRoles: readonly RoleCode[],
 ): boolean {
   if (!userRoles?.length) return false;
-  return userRoles.some((r) => allowedRoles.includes(r as RoleCode));
+  return userRoles.some((r) => allowedRoles.includes(r as RoleCode) && !needsWebOnlyNotice([r], navigator));
 }
 
 export function getNavigationForRoles(userRoles?: string[]): NavGroup[] {
@@ -379,6 +414,7 @@ export function getNavigationForRoles(userRoles?: string[]): NavGroup[] {
     const items: NavItem[] = [];
     for (const item of group.items) {
       if (!hasAnyRole(userRoles, item.roles)) continue;
+      if (item.hiddenWith && hasAnyRole(userRoles, [item.hiddenWith])) continue;
       if (item.children) {
         const visibleChildren = item.children.filter((sub) =>
           hasAnyRole(userRoles, sub.roles),
@@ -414,8 +450,11 @@ export function getUserInitials(name?: string): string {
 }
 
 export function getBreadcrumbForPath(pathname: string): string[] {
-  if (pathname === "/" || pathname === "") return ["Beranda"];
-  if (pathname.startsWith("/notifikasi")) return ["Notifikasi"];
+  if (pathname === "/dashboard" || pathname === "/" || pathname === "") {
+    return ["Beranda"];
+  }
+  if (pathname.startsWith("/notifikasi")) return ["Beranda", "Notifikasi"];
+  if (pathname.startsWith("/profil")) return ["Profil"];
   if (pathname.startsWith("/change-password")) return ["Ganti Kata Sandi"];
 
   for (const group of NAVIGATION_GROUPS) {

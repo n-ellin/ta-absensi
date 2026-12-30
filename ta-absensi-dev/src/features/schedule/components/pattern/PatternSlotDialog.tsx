@@ -1,0 +1,219 @@
+import { Button } from "@/components/ui/Button";
+import { useState } from "react";
+import type { CSSProperties } from "react";
+import { Alert } from "@/components/ui/Alert";
+import { Modal } from "@/components/ui/Modal/Modal";
+import { useModalAction } from "../../hooks/useModalAction";
+import { DatePicker } from "@/components/ui/DatePicker";
+import { Dropdown } from "@/components/ui/Dropdown";
+import { TimeInput } from "@/components/ui/TimeInput";
+import {
+  PATTERN_DAYS,
+  type PatternDay,
+  type PatternSlot,
+  type PatternSlotDraft,
+} from "../../interface/schedule";
+import { patternTeacherOption } from "../../services/patternService";
+import { parseTime, todayIso } from "../../utils/date";
+
+export interface PatternSlotDialogProps {
+  /** Null/undefined = mode tambah; terisi = mode ubah. */
+  slot?: PatternSlot | null;
+  classes: string[];
+  subjects: string[];
+  teachers: string[];
+  onClose: () => void;
+  onSave: (draft: PatternSlotDraft, id?: string) => Promise<void>;
+}
+
+// Inline style: bootstrap (unlayered) menimpa font-size/radius/padding
+// kelas Tailwind pada elemen <Button variant="custom" class="btn">.
+const DIALOG_BTN_STYLE: CSSProperties = {
+  fontSize: "13px",
+  fontWeight: 600,
+  padding: "8px 14px",
+  borderRadius: "10px",
+} as CSSProperties;
+
+export function PatternSlotDialog({
+  slot,
+  classes,
+  subjects,
+  teachers,
+  onClose,
+  onSave,
+}: PatternSlotDialogProps) {
+  const isEdit = Boolean(slot);
+  const [day, setDay] = useState<PatternDay>(slot?.day ?? "Senin");
+  const [timeStart, setTimeStart] = useState(slot?.timeStart ?? "07.00");
+  const [timeEnd, setTimeEnd] = useState(slot?.timeEnd ?? "08.30");
+  const [className, setClassName] = useState(slot?.className ?? "");
+  const [subject, setSubject] = useState(slot?.subject ?? "");
+  const [teacher, setTeacher] = useState(slot?.teacher ?? "");
+  const [effectiveFrom, setEffectiveFrom] = useState(
+    slot?.effectiveFrom ?? todayIso(),
+  );
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const { saving, error, run } = useModalAction(onClose, "Gagal menyimpan perubahan. Coba lagi.");
+
+  const validate = (): boolean => {
+    const next: Record<string, string> = {};
+    const start = parseTime(timeStart);
+    const end = parseTime(timeEnd);
+    if (start === null) next.timeStart = "Format jam tidak valid (JJ:MM).";
+    if (end === null) next.timeEnd = "Format jam tidak valid (JJ:MM).";
+    if (start !== null && end !== null && start >= end) {
+      next.timeStart = "Jam mulai harus sebelum jam selesai";
+      next.timeEnd = "Jam selesai harus lebih besar dari jam mulai";
+    }
+    if (!className) next.className = "Kelas wajib dipilih.";
+    if (!subject) next.subject = "Mata pelajaran wajib dipilih.";
+    if (!teacher) next.teacher = "Guru pengampu wajib dipilih.";
+    if (isEdit) {
+      if (!effectiveFrom) next.effectiveFrom = "Tanggal wajib diisi.";
+      else if (effectiveFrom < todayIso())
+        next.effectiveFrom = "Tanggal tidak boleh sebelum hari ini.";
+    }
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  };
+
+  const handleSubmit = async () => {
+    if (!validate()) return;
+    await run(() =>
+      onSave(
+        {
+          day,
+          timeStart,
+          timeEnd,
+          className,
+          subject,
+          teacher,
+          ...(isEdit ? { effectiveFrom, updatedAt: slot?.updatedAt } : {}),
+        },
+        slot?.id,
+      ),
+    );
+  };
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title={
+        isEdit && slot
+          ? `Edit Pola Mingguan — ${slot.className}, ${slot.day}`
+          : "Tambah Slot Pola Mingguan"
+      }
+      description={
+        isEdit
+          ? "Perbarui guru pengampu, jam, atau mata pelajaran untuk slot pola rutin."
+          : undefined
+      }
+      variant="dialog"
+      size="md"
+      footer={
+        <>
+          <Button variant="custom"
+            type="button"
+            className="btn btn-outline-secondary d-inline-flex align-items-center gap-2"
+            style={DIALOG_BTN_STYLE}
+            onClick={onClose}
+            disabled={saving}
+          >
+            Batal
+          </Button>
+          <Button variant="custom"
+            type="button"
+            className="btn btn-dark d-inline-flex align-items-center gap-2"
+            style={DIALOG_BTN_STYLE}
+            onClick={() => void handleSubmit()}
+            disabled={saving}
+          >
+            {saving && (
+              <span
+                className="spinner-border spinner-border-sm me-1"
+                aria-hidden="true"
+              />
+            )}
+            Simpan Perubahan
+          </Button>
+        </>
+      }
+    >
+      {error && <Alert className="mb-3">{error}</Alert>}
+      <Dropdown
+        label="Hari"
+        options={PATTERN_DAYS.map((value) => ({ value, label: value }))}
+        value={day}
+        onChange={(value) => setDay(value as PatternDay)}
+      />
+      <div className="row g-2">
+        <div className="col-sm-6">
+          <TimeInput
+            label={isEdit ? "Jam Mulai" : "Jam mulai"}
+            value={timeStart}
+            error={errors.timeStart}
+            onChange={setTimeStart}
+          />
+        </div>
+        <div className="col-sm-6">
+          <TimeInput
+            label={isEdit ? "Jam Selesai" : "Jam selesai"}
+            value={timeEnd}
+            error={errors.timeEnd}
+            onChange={setTimeEnd}
+          />
+        </div>
+      </div>
+      <Dropdown
+        label={isEdit ? "Kelas (TA Aktif)" : "Kelas"}
+        placeholder="Pilih kelas"
+        options={classes.map((value) => ({ value, label: value }))}
+        value={className}
+        error={errors.className}
+        onChange={setClassName}
+      />
+      <Dropdown
+        label={isEdit ? "Mata Pelajaran" : "Mata pelajaran"}
+        placeholder="Pilih mata pelajaran"
+        options={subjects.map((value) => ({ value, label: value }))}
+        value={subject}
+        error={errors.subject}
+        onChange={setSubject}
+      />
+      <Dropdown
+        label={isEdit ? "Guru Pengampu" : "Guru pengampu"}
+        placeholder="Pilih guru"
+        options={teachers.map((value) => ({
+          value,
+          label: patternTeacherOption(value),
+        }))}
+        value={teacher}
+        error={errors.teacher}
+        onChange={setTeacher}
+      />
+      {isEdit ? (
+        <>
+          <div className="mb-3">
+            <label className="ui-dropdown__label">Tanggal Mulai Efektif</label>
+            <DatePicker
+              value={effectiveFrom}
+              error={errors.effectiveFrom}
+              onChange={setEffectiveFrom}
+            />
+          </div>
+          <Alert variant="info">
+            Jadwal masa lalu (date &lt; today) dan jadwal hari ini yang sudah
+            memiliki absensi/kehadiran guru/jurnal tidak akan diubah demi
+            integritas rekap.
+          </Alert>
+        </>
+      ) : (
+        <p className="text-[12px] text-[var(--color-text-subtle)] mb-0 mt-1">
+          Berlaku mulai hari ini; jadwal masa lalu tetap utuh.
+        </p>
+      )}
+    </Modal>
+  );
+}

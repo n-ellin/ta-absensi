@@ -1,8 +1,6 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
-  ArrowLeft,
-  ArrowRight,
-  Key,
+  Info,
   Mail,
   MailCheck,
   ShieldCheck,
@@ -15,7 +13,7 @@ import { useForgotPassword } from "../hooks/useForgotPassword";
 import { PASSWORD_FLOWS } from "../config/passwordFlow";
 import type { PasswordFlow } from "../interface";
 import { AuthFormHeader } from "./AuthFormHeader";
-import { SecurityNote } from "./SecurityNote";
+import { maskEmail } from "../utils/otpFormat";
 
 interface ForgotPasswordFormProps {
   /** Alur pemakai; menentukan rute, teks, dan apakah surel bisa diketik. */
@@ -30,7 +28,6 @@ export function ForgotPasswordForm({
   flow = "forgot",
   accountEmail,
 }: ForgotPasswordFormProps) {
-  const navigate = useNavigate();
   const config = PASSWORD_FLOWS[flow];
   const isEmailLocked = config.usesAccountEmail;
   const {
@@ -43,94 +40,76 @@ export function ForgotPasswordForm({
     isSubmitting,
     isCooldown,
   } = useForgotPassword({
+    change: flow === "change",
     verifyPath: config.paths.verify,
     defaultEmail: accountEmail,
   });
 
+  const statusAlert =
+    status.type === "sent" ? (
+      <Alert variant="info" icon={<Info size={16} />} className="auth-form__alert">
+        {config.start.sentMessage}
+      </Alert>
+    ) : status.type === "rate_limited" ? (
+      <Alert variant="warning" icon={<TriangleAlert size={16} />} className="auth-form__alert">
+        Terlalu banyak permintaan. Silakan tunggu beberapa saat sebelum mencoba lagi.
+      </Alert>
+    ) : status.type === "failed" ? (
+      <Alert variant="danger" icon={<TriangleAlert size={16} />} className="auth-form__alert">
+        {status.message}
+      </Alert>
+    ) : null;
+
   return (
     <form onSubmit={onSubmit} noValidate className="auth-form">
       <AuthFormHeader
-        icon={
-          isEmailLocked ? (
-            <ShieldCheck size={26} />
-          ) : (
-            // Ikon kunci horizontal seperti Figma: lucide Key diputar 45°
-            <Key size={26} style={{ transform: "rotate(45deg)" }} />
-          )
-        }
+        icon={isEmailLocked ? <ShieldCheck size={26} /> : <MailCheck size={26} />}
         title={config.start.title}
       >
         {config.start.description}
       </AuthFormHeader>
 
-      {status.type === "sent" && (
-        <Alert variant="success" icon={<MailCheck size={16} />}>
-          {config.start.sentMessage}
-        </Alert>
-      )}
+      {!isEmailLocked && statusAlert}
 
       <Input
-        label="Surel"
+        label={isEmailLocked ? "Surel akun Anda" : "Surel"}
         type="email"
         icon={<Mail size={16} />}
-        placeholder={isEmailLocked ? undefined : "Masukkan surel"}
+        placeholder={isEmailLocked ? undefined : "nama@sekolah.sch.id"}
         autoComplete="email"
         spellCheck={false}
         // PRD: form terkunci saat submit. Pada Ganti Kata Sandi selalu dikunci.
-        readOnly={isEmailLocked || isSubmitting}
-        className={isEmailLocked ? "auth-form__input--locked" : undefined}
+        readOnly={isEmailLocked || isSubmitting || status.type === "sent"}
+        locked={isEmailLocked}
         error={errors.email?.message}
-        {...register("email")}
+        {...(isEmailLocked ? { value: maskEmail(accountEmail ?? "") } : register("email"))}
       />
 
-      {status.type === "rate_limited" && (
-        <Alert
-          variant="warning"
-          icon={
-            <TriangleAlert
-              size={16}
-              fill="currentColor"
-              stroke="var(--color-warning-bg)"
-            />
-          }
-        >
-          Terlalu sering meminta kode. Tunggu 1 menit sebelum mencoba lagi.
+      {isEmailLocked && (statusAlert ?? (
+        <Alert variant="warning" icon={<TriangleAlert size={16} />} className="mb-3">
+          Setelah kata sandi diganti, seluruh sesi login Anda di perangkat lain akan
+          otomatis berakhir, sedangkan sesi pada perangkat ini tetap aktif.
         </Alert>
-      )}
-
-      {status.type === "failed" && (
-        <Alert variant="danger" icon={<TriangleAlert size={16} />}>
-          {status.message}
-        </Alert>
-      )}
-
+      ))}
       <Button
         type="submit"
         className={`auth-form__btn ${isCooldown ? "is-cooldown" : ""}`}
         isLoading={isSubmitting}
-        disabled={isCooldown}
+        disabled={isCooldown || status.type === "sent"}
       >
-        {isSubmitting ? (
-          "Memproses..."
-        ) : (
+        {isSubmitting ? "Mengirim..." : isEmailLocked ? (
           <>
-            Kirim Kode OTP
-            <ArrowRight size={16} />
+            <span className="d-none d-md-inline">Kirim Kode Verifikasi ke Surel</span>
+            <span className="d-md-none">Kirim Verifikasi ke Surel</span>
           </>
-        )}
+        ) : "Kirim Kode Verifikasi"}
       </Button>
 
-      <Button
-        type="button"
-        variant="outline"
-        className="auth-form__btn mt-2"
-        onClick={() => navigate(config.exitPath)}
-      >
-        <ArrowLeft size={16} />
-        {config.start.backLabel}
-      </Button>
-
-      <SecurityNote />
+      {!isEmailLocked && (
+        <Link to={config.exitPath} className="auth-form__back">
+          {config.start.backLabel}
+        </Link>
+      )}
     </form>
   );
 }

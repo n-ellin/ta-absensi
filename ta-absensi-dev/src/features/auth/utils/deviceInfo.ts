@@ -1,3 +1,14 @@
+const webOnlyRoles = new Set(["admin", "waka_kurikulum", "waka_kesiswaan"]);
+
+export function needsWebOnlyNotice(
+  roles: string[],
+  device: Pick<Navigator, "userAgent" | "maxTouchPoints">,
+) {
+  const mobile = /Android|iPhone|iPad|iPod/i.test(device.userAgent) ||
+    (/Macintosh/.test(device.userAgent) && device.maxTouchPoints > 1);
+  return mobile && roles.length > 0 && roles.every(role => webOnlyRoles.has(role));
+}
+
 export function getDeviceInfo(): string {
   const ua = navigator.userAgent;
 

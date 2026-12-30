@@ -1,9 +1,22 @@
 /* Layout auth satu kolom (alur multi-langkah): stepper di atas, kartu di tengah.
    MOBILE-FIRST: nilai dasar untuk layar HP; breakpoint min-width memperbesar
    ke tablet (md) dan web (lg). */
+html:has(.auth-centered),
+body:has(.auth-centered) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 .auth-centered {
-  min-height: 100vh;
-  min-height: 100dvh; /* HP: tidak terpotong bilah alamat browser */
+  height: 100vh;
+  height: 100dvh; /* HP: tidak terpotong bilah alamat browser */
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.auth-centered::-webkit-scrollbar {
+  display: none;
 }
 
 .auth-centered__header {

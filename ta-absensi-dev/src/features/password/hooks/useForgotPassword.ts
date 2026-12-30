@@ -1,3 +1,4 @@
+import { demo, pause, requestLimit } from "@/features/auth/utils/demo";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
@@ -20,6 +21,7 @@ const FAILED_FALLBACK_MESSAGE =
 const SENT_ALERT_DURATION_MS = 1500;
 
 export function useForgotPassword({
+  change,
   verifyPath,
   defaultEmail = "",
 }: UseForgotPasswordOptions) {
@@ -57,7 +59,16 @@ export function useForgotPassword({
     setStatus({ type: "idle" });
 
     try {
-      await requestPasswordResetOtp(email);
+      if (demo) {
+        await pause();
+        const scenario = new URLSearchParams(window.location.search).get("simulate") ?? email.split("@")[0];
+        if (scenario === "limit") throw new OtpRateLimitError();
+        if (scenario === "inactive" || scenario === "quota") {
+          setStatus({ type: "failed", message: scenario === "quota" ? requestLimit :
+            "Akun Anda sedang dinonaktifkan. Silakan hubungi Admin Sekolah untuk bantuan lebih lanjut." });
+          return;
+        }
+      } else await requestPasswordResetOtp(email, { change });
       setStatus({ type: "sent", email });
     } catch (error) {
       if (error instanceof OtpRateLimitError) {

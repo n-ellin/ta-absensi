@@ -21,7 +21,7 @@ export function AuthFormHeader({
       <div className={`auth-form__icon ${iconClassName}`.trim()} aria-hidden="true">
         {icon}
       </div>
-      <h1 className="h4 fw-bold text-center mb-2">{title}</h1>
+      <h1>{title}</h1>
       <p className="auth-form__desc">{children}</p>
     </>
   );

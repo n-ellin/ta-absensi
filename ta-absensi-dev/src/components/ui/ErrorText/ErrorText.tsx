@@ -1,12 +1,17 @@
 interface ErrorTextProps {
   message?: string;
+  id?: string;
 }
 
-export function ErrorText({ message }: ErrorTextProps) {
+export function ErrorText({ message, id }: ErrorTextProps) {
   if (!message) return null;
 
   return (
-    <p className="text-danger small mt-1 mb-0" role="alert">
+    <p
+      id={id}
+      className="ui-field__error"
+      role="alert"
+    >
       {message}
     </p>
   );
