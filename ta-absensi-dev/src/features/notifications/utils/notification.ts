@@ -24,8 +24,11 @@ export function destination(kind: NotificationKind, exportScope?: string) {
 }
 
 export function canOpen(path: string, roles: string[]) {
-  const item = NAVIGATION_GROUPS.flatMap((group) => group.items).find((entry) => entry.path === path || entry.activePaths?.includes(path));
-  return !!item && hasAnyRole(roles, item.roles);
+  return NAVIGATION_GROUPS.flatMap((group) => group.items).some(
+    (entry) =>
+      (entry.path === path || entry.activePaths?.includes(path)) &&
+      hasAnyRole(roles, entry.roles),
+  );
 }
 
 export function relativeTime(minutes: number) {
