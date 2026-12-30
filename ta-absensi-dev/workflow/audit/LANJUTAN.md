@@ -4,6 +4,27 @@ Dibaca di awal dan diperbarui di akhir setiap tugas. Aturan dan format entri ada
 
 ## Log perubahan
 
+### 31 Des 2026 00.43 · Antigravity · fix(student-attendance): perbaiki keterangan guru tidak hadir di ceklis (belum diverifikasi)
+- Diminta: T05-38/E05-F02 — muncul "Kehadiran Anda terkonfirmasi Hadir" saat guru tercatat tidak hadir dan Wali Kelas membuka form ceklis
+- Berkas: src/features/student-attendance/components/AttendanceChecklist.tsx
+- Perubahan: jika `data.teacher_attendance.status === 'tidak_hadir'`, tampilkan `Alert variant="warning"` berisi "Guru tercatat tidak hadir. Anda mengisi absensi sebagai pengganti." (bukan `Alert variant="success"` Hadir)
+- Diperiksa: belum diverifikasi di sandbox (lint/build kendala sandbox sebelumnya); belum dites di browser 1440/390
+- Sisa: jalankan `npm run lint`, `npm run build`, tes browser sebagai Wali Kelas pada jadwal dengan guru Tidak Hadir, lalu commit
+
+### 31 Des 2026 00.42 · Antigravity · fix(master-data): tangani tanggal kosong di fmtDate Tahun Ajaran (belum diverifikasi)
+- Diminta: T03-13/E03-F05 — tanggal selesai yang kosong tampil sebagai "Invalid Date" pada Tahun Ajaran 2026/2027
+- Berkas: src/features/master-data/pages/TahunAjaran.tsx
+- Perubahan: `fmtDate` mengembalikan `"Belum diatur"` jika `iso` kosong atau bukan tanggal valid (`Number.isNaN(d.getTime())`)
+- Diperiksa: belum diverifikasi di sandbox (lint/build kendala sandbox sebelumnya); belum dites di browser 1440/390
+- Sisa: jalankan `npm run lint`, `npm run build`, tes browser Data Master > Tahun Ajaran, lalu commit
+
+### 31 Des 2026 00.28 · Antigravity · fix(notifications): perbaiki canOpen untuk notifikasi kegiatan (belum diverifikasi)
+- Diminta: T12-08/E12-F01 — notifikasi kegiatan tidak bisa dibuka oleh Siswa dan Siswa Inti karena pesan "Halaman tujuan tidak tersedia untuk akun atau perangkat Anda"
+- Berkas: src/features/notifications/utils/notification.ts
+- Perubahan: ubah `canOpen` dari `.find(...)` ke `.some(...)` agar mengecek semua item menu yang cocok dengan `path` atau `activePaths`, tidak berhenti di `jadwal-mengajar` (milik `guru_mapel`) sebelum `jadwal-kelas` (milik `wali_kelas`, `siswa_inti`, `siswa`)
+- Diperiksa: belum lolos verifikasi. Di sandbox: `npm run lint` dan `npx eslint` mengembalikan JSON parse error tanpa output (exit 1), `npm run build` gagal `EPERM` saat menulis `node_modules\.vite-temp\`. Belum dites di browser 1440/390
+- Sisa: jalankan `npm run lint`, `npm run build`, tes browser (Siswa, Siswa Inti, Wali Kelas tanpa Guru, Guru), lalu commit
+
 ### 30 Des 2026 08.27 · OpenCode · fix(student-attendance): pisahkan filter ambang dari kotak jumlah siswa
 - Diminta: T05-11/E05-F10 — filter ada di ambang (ruler); harus filter sendiri terpisah dari kotak jumlah siswa; pakai komponen reusable
 - Berkas: src/features/student-attendance/pages/AlphaWarningsPage.tsx, src/features/student-attendance/pages/alphaWarnings.css
