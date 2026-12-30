@@ -60,6 +60,15 @@ Stack: React 19, TypeScript, Vite, Tailwind 4, Bootstrap 5, React Router 7, Zust
 - Data contoh hanya lewat `src/core/dummyData.ts`. Jangan mengimpor `src/core/dummy` langsung dan jangan mengganti data asli dengan data contoh.
 - Teks untuk pengguna berbahasa Indonesia. Komentar hanya untuk alasan yang tidak terlihat dari kode.
 
+### React Coding SOP
+
+- **Page:** hanya menyusun tampilan dari custom hook dan component. Dilarang fetch API/axios langsung, business logic, validasi manual, membuat Zustand store, atau menaruh `useEffect`/`useState`/`useReducer` langsung.
+- **Component:** fokus untuk tampilan. Dilarang fetch API/axios langsung, validasi manual, dan business logic berat.
+- **Custom Hook:** tempat logic UI (`useState`, `useEffect`, `useReducer`, memanggil service dan store). Dilarang JSX.
+- **Service:** tempat logic API (axios/fetch, mapping request/response dasar). Dilarang JSX dan logic tampilan.
+- **Store:** global state wajib menggunakan Zustand. `create` hanya boleh berada di `src/stores` atau `src/features/**/stores`.
+- **Validation:** validasi form wajib menggunakan schema (Zod / Yup / React Hook Form resolver). Validasi manual di page/component dilarang.
+
 ### Kode lama yang melanggar
 
 Kalau tugas menyentuh berkas yang melanggar tabel di atas, rapikan **berkas itu saja**, dengan batas:
