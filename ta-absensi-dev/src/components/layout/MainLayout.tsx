@@ -136,6 +136,11 @@ const LayoutContent = ({
       item.children?.some((sub) => location.pathname.startsWith(sub.path)),
     );
 
+  // Tutup grup menu lain saat berpindah halaman; grup aktif tetap terbuka.
+  useEffect(() => {
+    setExpandedGroups({});
+  }, [location.pathname]);
+
   const isGroupExpanded = (item: NavItem) =>
     expandedGroups[item.id] ?? isParentActive(item);
 
