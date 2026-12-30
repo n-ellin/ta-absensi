@@ -1,6 +1,6 @@
 /* Split auth layout (Login, Register, Complete Google Profile).
    Mobile-first: full-bleed white layout on small screens, elevated floating
-   card on tablet+, and 2-column split panel on desktop (>= 992px). */
+   card on tablet+, and 2-column split panel on desktop (>= 840px). */
 
 html:has(.auth-split),
 body:has(.auth-split) {
@@ -96,7 +96,7 @@ body:has(.auth-split) {
 }
 
 /* Desktop+: 2-column split panel with #E8E3E8 aside */
-@media (min-width: 992px) {
+@media (min-width: 840px) {
   .auth-split {
     flex-direction: row;
   }

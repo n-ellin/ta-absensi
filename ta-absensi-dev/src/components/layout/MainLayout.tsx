@@ -32,6 +32,7 @@ import { useLogout } from "@/features/auth/hooks/useLogout";
 import { useProfileSync } from "@/features/auth/hooks/useProfileSync";
 import { Modal } from "@/components/ui/Modal/Modal";
 import { Toaster } from "@/components/ui/Toast";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { usePresence } from "@/hooks/usePresence";
 import "./MainLayout.css";
 import NotificationBell from "@/features/notifications/components/NotificationBell";
@@ -72,7 +73,10 @@ const LayoutContent = ({
   const location = useLocation();
 
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  // Jendela laptop yang sempit: sidebar menciut supaya isi halaman tetap lega, sampai pengguna memilih sendiri.
+  const narrowDesktop = useMediaQuery("(min-width: 840px) and (max-width: 991.98px)");
+  const [collapsedChoice, setCollapsed] = useState<boolean | null>(null);
+  const collapsed = collapsedChoice ?? narrowDesktop;
   const [profileOpen, setProfileOpen] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(
@@ -187,9 +191,9 @@ const LayoutContent = ({
           {/* Tombol collapse di desktop */}
           <Button variant="custom"
             type="button"
-            className="app-sidebar__toggle d-none d-lg-inline-flex"
+            className="app-sidebar__toggle app-sidebar__toggle--collapse"
             aria-label={collapsed ? "Perluas sidebar" : "Ciutkan sidebar"}
-            onClick={() => setCollapsed((prev) => !prev)}
+            onClick={() => setCollapsed(!collapsed)}
           >
             <PanelLeft size={16} />
           </Button>
@@ -197,7 +201,7 @@ const LayoutContent = ({
           {/* Tombol tutup di mobile */}
           <Button variant="custom"
             type="button"
-            className="app-sidebar__toggle d-inline-flex d-lg-none"
+            className="app-sidebar__toggle app-sidebar__toggle--close"
             aria-label="Tutup menu"
             onClick={() => setMobileOpen(false)}
           >

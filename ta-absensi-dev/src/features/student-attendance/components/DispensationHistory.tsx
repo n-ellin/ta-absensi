@@ -1,4 +1,5 @@
-import { Eye, History } from 'lucide-react';
+import { History } from 'lucide-react';
+import { DetailButton } from '@/components/ui/ActionButtons';
 import { Button } from '@/components/ui/Button';
 import { DatePicker } from '@/components/ui/DatePicker';
 import { Dropdown } from '@/components/ui/Dropdown';
@@ -46,9 +47,7 @@ export function DispensationHistory({ page }: { page: Page }) {
   const { data, filter, change, preview } = page;
   const nameOf = (item: DispensationResponse) => item.student?.name ?? `#${item.student_id}`;
   const lihat = (item: DispensationResponse) => item.evidence_file_url ? (
-    <Button variant="custom" type="button" className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2" aria-label={`Lihat surat tugas ${nameOf(item)}`} onClick={() => page.setPreview(item)}>
-      <Eye size={14} /> Lihat
-    </Button>
+    <DetailButton size="sm" label="Lihat" ariaLabel={`Lihat surat tugas ${nameOf(item)}`} title={`Lihat surat tugas ${nameOf(item)}`} onClick={() => page.setPreview(item)} />
   ) : '-';
 
   return (

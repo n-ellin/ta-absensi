@@ -1,4 +1,4 @@
-import { History } from 'lucide-react';
+import { Calendar, FileText, History, Paperclip, Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Pagination } from '@/components/ui/Pagination';
 import { StateBox } from '@/components/ui/StateBox';
@@ -23,7 +23,10 @@ export default function LeaveRequestStatusPage() {
         </div>
         <div className="d-flex flex-wrap gap-2">
           {PRD_REVISI && <Link to="/dispensasi" className="btn btn-outline-secondary">Dispensasi Saya</Link>}
-          <Link to="/leave-requests/new" className="btn btn-dark">Ajukan Izin/Sakit</Link>
+          <Link to="/leave-requests/new" className="btn btn-dark d-inline-flex align-items-center gap-2">
+            <Plus size={16} aria-hidden="true" />
+            Ajukan Izin/Sakit
+          </Link>
         </div>
       </div>
 
@@ -40,15 +43,55 @@ export default function LeaveRequestStatusPage() {
             {items.length === 0 ? (
               <StateBox kind="empty" text="Belum ada riwayat pengajuan. Ajukan izin atau sakit sebelum pukul 09.00." />
             ) : (
-              <ul className="list-group list-group-flush">
+              <ul className="list-unstyled d-flex flex-column gap-2 mb-0">
                 {items.map((item) => (
-                  <li key={item.id} className="list-group-item bg-transparent d-flex align-items-center gap-3 px-0">
-                    <div className="me-auto">
-                      <div className="small fw-medium">{LEAVE_TYPE_LABEL[item.type]}</div>
-                      <div className="small text-secondary">{formatPeriod(item)}{item.reason && ` · ${item.reason}`}</div>
+                  <li
+                    key={item.id}
+                    className="d-flex flex-column flex-sm-row align-items-sm-center gap-3 p-3 border rounded-3"
+                    style={{ borderColor: 'var(--color-border-light)', backgroundColor: 'var(--color-bg-card)' }}
+                  >
+                    <div className="d-flex align-items-start gap-3 me-auto min-w-0">
+                      <span
+                        className="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
+                        style={{
+                          width: 38,
+                          height: 38,
+                          backgroundColor: 'var(--color-bg-soft)',
+                          color: 'var(--color-brand-primary)',
+                        }}
+                        aria-hidden="true"
+                      >
+                        <FileText size={18} />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="fw-semibold" style={{ fontSize: '0.875rem', color: 'var(--color-text-primary)' }}>
+                          {LEAVE_TYPE_LABEL[item.type]}
+                        </div>
+                        <div className="d-flex align-items-center gap-1 text-secondary mt-1" style={{ fontSize: '0.78rem' }}>
+                          <Calendar size={13} aria-hidden="true" />
+                          <span>{formatPeriod(item)}</span>
+                        </div>
+                        {item.reason && (
+                          <div className="text-secondary mt-1 text-truncate" style={{ fontSize: '0.8125rem' }}>
+                            {item.reason}
+                          </div>
+                        )}
+                      </div>
                     </div>
-                    {item.evidence_file_url && <a className="small text-nowrap" href={fileUrl(item.evidence_file_url)} target="_blank" rel="noreferrer">Lihat bukti</a>}
-                    <LeaveStatusBadge status={item.status} />
+                    <div className="d-flex align-items-center gap-2 flex-shrink-0">
+                      {item.evidence_file_url && (
+                        <a
+                          className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1 text-nowrap"
+                          href={fileUrl(item.evidence_file_url)}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          <Paperclip size={14} aria-hidden="true" />
+                          Lihat bukti
+                        </a>
+                      )}
+                      <LeaveStatusBadge status={item.status} />
+                    </div>
                   </li>
                 ))}
               </ul>

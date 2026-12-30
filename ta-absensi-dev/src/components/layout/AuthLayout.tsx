@@ -9,7 +9,7 @@ interface AuthLayoutProps {
 export function AuthLayout({ children }: AuthLayoutProps) {
   return (
     <div className="auth-split">
-      {/* Panel kiri: branding (hanya tampil di desktop >= 992px) */}
+      {/* Panel kiri: branding (hanya tampil di desktop >= 840px) */}
       <aside className="auth-split__aside">
         <div className="auth-split__aside-inner">
           <div className="auth-split__aside-brand">

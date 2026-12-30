@@ -607,7 +607,7 @@ body:has(.app-shell) {
   }
 }
 
-@media (max-width: 991.98px) {
+@media (max-width: 839.98px) {
   .app-header__sheet-backdrop {
     position: fixed;
     inset: 0;
@@ -644,16 +644,24 @@ body:has(.app-shell) {
     color: var(--color-text-primary);
   }
 
-  .app-sidebar__toggle.d-inline-flex {
+  .app-sidebar__toggle--collapse {
+    display: none;
+  }
+
+  .app-sidebar__toggle--close {
     width: 44px;
     height: 44px;
   }
 }
 
 /* =========================================================
-   Desktop (>= 992px): dark shell + rounded inner panel
+   Desktop (>= 840px, di atas lebar tablet tegak): dark shell + rounded inner panel
    ========================================================= */
-@media (min-width: 992px) {
+@media (min-width: 840px) {
+  .app-sidebar__toggle--close {
+    display: none;
+  }
+
   .app-shell {
     background-color: var(--color-brand-primary);
   }

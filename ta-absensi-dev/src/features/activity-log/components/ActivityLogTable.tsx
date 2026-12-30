@@ -1,4 +1,5 @@
 import { AlertTriangle, RefreshCw, RotateCcw } from "lucide-react";
+import { DetailButton } from "@/components/ui/ActionButtons";
 import { Button } from "@/components/ui/Button";
 import { Table } from "@/components/ui/Table";
 import emptySchool from "../assets/empty-school.svg";
@@ -56,9 +57,7 @@ export function ActivityLogTable({ items, status, selectedId, filtered, onOpen, 
                 <td><ActivityTypeBadge type={item.type} /></td>
                 <td className="al-summary" title={item.summary}>{item.summary}</td>
                 <td>
-                  <Button variant="custom" type="button" className="al-detail-btn" aria-label={`Detail: ${item.summary}`} onClick={() => onOpen(item)}>
-                    Detail
-                  </Button>
+                  <DetailButton size="sm" label="Detail" ariaLabel={`Detail: ${item.summary}`} title={`Detail: ${item.summary}`} onClick={() => onOpen(item)} />
                 </td>
               </tr>
             ))}

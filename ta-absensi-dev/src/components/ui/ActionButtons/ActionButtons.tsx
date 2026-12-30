@@ -56,23 +56,40 @@ export function EditButton({
 
 export function DetailButton({
   onClick,
+  to,
   disabled = false,
   title = "Detail",
   label,
+  ariaLabel,
   size = "md",
   className = "",
 }: ActionButtonProps) {
+  const cls = `ui-action-btn ui-action-btn--detail${size === "sm" ? " ui-action-btn--sm" : ""}${className ? ` ${className}` : ""}`;
+  const content = (
+    <>
+      <Eye size={size === "sm" ? 13 : 14} aria-hidden="true" />
+      {label && <span>{label}</span>}
+    </>
+  );
+
+  if (to && !disabled) {
+    return (
+      <Link to={to} className={cls} title={title} aria-label={ariaLabel ?? label ?? title}>
+        {content}
+      </Link>
+    );
+  }
+
   return (
     <button
       type="button"
-      className={`ui-action-btn ui-action-btn--detail${size === "sm" ? " ui-action-btn--sm" : ""}${className ? ` ${className}` : ""}`}
+      className={cls}
       onClick={onClick}
       disabled={disabled}
       title={title}
-      aria-label={label ?? title}
+      aria-label={ariaLabel ?? label ?? title}
     >
-      <Eye size={size === "sm" ? 13 : 14} />
-      {label && <span>{label}</span>}
+      {content}
     </button>
   );
 }

@@ -1,4 +1,5 @@
-import { Eye, FileText } from 'lucide-react';
+import { FileText } from 'lucide-react';
+import { DetailButton } from '@/components/ui/ActionButtons';
 import { Button } from '@/components/ui/Button';
 import { DatePicker } from '@/components/ui/DatePicker';
 import { Dropdown } from '@/components/ui/Dropdown';
@@ -67,9 +68,7 @@ export function PermissionLetterList() {
                   <div className="text-secondary">{page.className(item.class_id)} · Tgl surat {formatShortDate(item.letter_date)}{item.leave_time && ` · pulang ${dotTime(item.leave_time)}`} · unggah {formatShortDate(item.created_at, true)} · oleh {item.uploader_name || `#${item.uploaded_by}`}</div>
                   {item.note && <div className="text-secondary">Catatan: {item.note}</div>}
                   {item.evidence_file_url && (
-                    <Button variant="custom" type="button" className="btn btn-outline-secondary d-inline-flex align-items-center gap-2 mt-1 justify-self-start" onClick={() => page.setPreview(item)}>
-                      <Eye size={14} /> Lihat
-                    </Button>
+                    <DetailButton size="sm" label="Lihat" className="mt-1 justify-self-start" onClick={() => page.setPreview(item)} />
                   )}
                 </div>
               </div>
@@ -90,9 +89,7 @@ export function PermissionLetterList() {
               { key: 'unggah', header: 'Tanggal unggah', render: (item) => formatShortDate(item.created_at, true) },
               { key: 'oleh', header: 'Diunggah oleh', render: (item) => item.uploader_name || `#${item.uploaded_by}` },
               { key: 'pratinjau', header: 'Pratinjau', render: (item) => item.evidence_file_url ? (
-                <Button variant="custom" type="button" className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2" onClick={() => page.setPreview(item)}>
-                  <Eye size={14} /> Lihat
-                </Button>
+                <DetailButton size="sm" label="Lihat" onClick={() => page.setPreview(item)} />
               ) : '-' },
             ]}
           />

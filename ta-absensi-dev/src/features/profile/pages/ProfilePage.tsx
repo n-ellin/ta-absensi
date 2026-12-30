@@ -9,7 +9,7 @@ export default function ProfilePage() {
   const page = useProfilePage();
   return (
     <div className="pf-page">
-      <h1 className="page-header__title d-none d-lg-block">Profil</h1>
+      <h1 className="page-header__title hidden min-[840px]:block">Profil</h1>
       <div className="pf-layout">
         <IdentityCard name={page.user?.name ?? "Pengguna"} avatarUrl={page.user?.avatar_url} roles={page.roles} />
         <div className="pf-panel">

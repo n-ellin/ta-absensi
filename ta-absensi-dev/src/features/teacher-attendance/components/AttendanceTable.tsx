@@ -1,5 +1,6 @@
 import { Lock, Pencil, Plus } from "lucide-react";
 import { useRef } from "react";
+import { DetailButton } from "@/components/ui/ActionButtons";
 import { Button } from "@/components/ui/Button";
 import { NotePopover } from "@/components/ui/NotePopover";
 import { Table } from "@/components/ui/Table";
@@ -78,7 +79,7 @@ export function AttendanceTable({ rows, note, demo, onDetail, onCorrect }: {
               </td>
               <td className="ta-table__aksi">
                 <div className="d-inline-flex align-items-center gap-2">
-                  <Button variant="custom" type="button" className="ta-btn ta-btn--outline ta-btn--sm" onClick={() => onDetail(r)}>Detail</Button>
+                  <DetailButton size="sm" label="Detail" onClick={() => onDetail(r)} />
                   <Button variant="custom" type="button" className="ta-btn ta-btn--amber ta-btn--sm" onClick={() => onCorrect(r)}>
                     {r.status === "Belum Tercatat" ? <><Plus size={13} /> Catat Manual</> : <><Lock size={12} /> Koreksi Status</>}
                   </Button>

@@ -793,6 +793,8 @@ html:has(.lp) {
 }
 .lp .lp-alpha-row {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 10px;
 }
 .lp .lp-alpha-pill {
@@ -849,6 +851,7 @@ html:has(.lp) {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   padding: 10px 14px;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -1388,6 +1391,13 @@ html:has(.lp) {
 }
 
 @media (max-width: 575.98px) {
+  .lp {
+    --qr-size: 156px;
+    --qr-pad: 12px;
+  }
+  .lp .lp-wrap {
+    width: calc(100% - 24px);
+  }
   .lp .lp-nav-host {
     padding-inline: 10px;
   }
@@ -1398,34 +1408,61 @@ html:has(.lp) {
     min-height: 56px;
     padding: 0 6px 0 12px;
   }
+  .lp .lp-brand {
+    gap: 8px;
+    font-size: 14px;
+  }
   .lp .lp-brand small {
     display: none;
   }
   .lp .lp-nav-actions .lp-btn {
     min-height: 40px;
-    padding: 0 16px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+  .lp .lp-btn {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
   }
 
   .lp .lp-hero {
     width: calc(100% - 16px);
-    margin-top: 80px;
-    padding: 24px 18px 32px;
+    margin-top: 76px;
+    padding: 24px 16px 24px;
+    gap: 24px;
     border-radius: 20px;
+  }
+  .lp .lp-hero-desc {
+    margin-top: 14px;
+    font-size: 14.5px;
+  }
+  .lp .lp-hero-cta {
+    margin-top: 20px;
   }
   .lp .lp-hero-cta .lp-btn {
     flex: 1 1 100%;
   }
+  .lp .lp-stage {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  .lp .lp-stage > div:first-child {
+    width: 100%;
+    margin-bottom: 4px;
+  }
   .lp .lp-badge {
+    position: static;
     padding: 6px 11px;
     font-size: 11.5px;
-  }
-  .lp .lp-badge--2 {
-    left: 4px;
-  }
-  .lp .lp-badge--1 {
-    right: 4px;
+    transform: none !important;
   }
 
+  .lp .lp-heading-desc {
+    font-size: 14.5px;
+  }
   .lp .lp-toggle {
     display: flex;
     width: 100%;
@@ -1433,6 +1470,32 @@ html:has(.lp) {
   .lp .lp-toggle button {
     flex: 1;
     padding: 0 12px;
+    font-size: 13.5px;
+  }
+  .lp .lp-problem,
+  .lp .lp-role-panel,
+  .lp .lp-tile {
+    padding: 18px 16px;
+    border-radius: 18px;
+  }
+  .lp .lp-sample {
+    padding: 14px;
+  }
+  .lp .lp-sample-head,
+  .lp .lp-import li {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .lp .lp-rekap {
+    overflow-x: auto;
+  }
+  .lp .lp-rekap-table th,
+  .lp .lp-rekap-table td {
+    padding: 8px 3px;
+    font-size: 12px;
+  }
+  .lp .lp-rekap-table :is(th, td):first-child {
+    white-space: normal;
   }
 
   .lp .lp-flow-track {
@@ -1445,6 +1508,17 @@ html:has(.lp) {
   }
   .lp .lp-flow-line {
     left: 15px;
+  }
+
+  .lp .lp-cta {
+    padding: 24px 18px;
+    border-radius: 20px;
+  }
+  .lp .lp-platform {
+    padding: 18px;
+  }
+  .lp .lp-platform .lp-btn {
+    width: 100%;
   }
 
   .lp .lp-columns {

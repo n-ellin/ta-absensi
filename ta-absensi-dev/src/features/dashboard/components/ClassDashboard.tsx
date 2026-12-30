@@ -63,22 +63,57 @@ export function StudentDashboard({ dashboard, core }: { dashboard: Dashboard; co
   const { activeLesson, classDay, leaves, month, klass, holiday } = dashboard;
   return (
     <>
+      <Panel
+        load={month}
+        title="Absensi Bulan Ini"
+        icon={ClipboardCheck}
+        skeletonRows={1}
+      >
+        {(total) => (
+          <dl className="db-month">
+            {MONTH.map(([key, label]) => (
+              <div key={key}>
+                <dt>{label}</dt>
+                <dd>{total[key]}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </Panel>
       {core && <GenerateCard load={activeLesson} />}
       <div className="db-split">
         <Schedule
-          load={holiday ? { ...classDay, data: classDay.data?.filter(row => row.status === "Kegiatan") } : classDay}
+          load={
+            holiday
+              ? {
+                  ...classDay,
+                  data: classDay.data?.filter(
+                    (row) => row.status === "Kegiatan",
+                  ),
+                }
+              : classDay
+          }
           title="Jadwal Hari Ini"
           className={klass.data?.name}
           empty="Tidak ada jadwal pada hari ini"
           more
           max={4}
         />
-        <Panel load={leaves} title="Status Izin/Sakit Sekelas" icon={FilePlus2} skeletonRows={3}>
+        <Panel
+          load={leaves}
+          title="Status Izin/Sakit Sekelas"
+          icon={FilePlus2}
+          skeletonRows={3}
+        >
           {(rows) =>
             !rows ? (
-              <Empty icon={GraduationCap}>Anda belum tergabung di kelas manapun</Empty>
+              <Empty icon={GraduationCap}>
+                Anda belum tergabung di kelas manapun
+              </Empty>
             ) : !rows.length ? (
-              <Empty icon={FilePlus2}>Belum ada pengajuan izin/sakit hari ini</Empty>
+              <Empty icon={FilePlus2}>
+                Belum ada pengajuan izin/sakit hari ini
+              </Empty>
             ) : (
               rows.map((row) => (
                 <div className="db-line" key={row.id}>
@@ -86,22 +121,15 @@ export function StudentDashboard({ dashboard, core }: { dashboard: Dashboard; co
                     {row.name}
                     <small>{row.type}</small>
                   </div>
-                  <Badge tone={LEAVE_STATUS[row.status].tone}>{LEAVE_STATUS[row.status].label}</Badge>
+                  <Badge tone={LEAVE_STATUS[row.status].tone}>
+                    {LEAVE_STATUS[row.status].label}
+                  </Badge>
                 </div>
               ))
             )
           }
         </Panel>
       </div>
-      <Panel load={month} title="Absensi Bulan Ini" icon={ClipboardCheck} skeletonRows={1}>
-        {(total) => (
-          <dl className="db-month">
-            {MONTH.map(([key, label]) => (
-              <div key={key}><dt>{label}</dt><dd>{total[key]}</dd></div>
-            ))}
-          </dl>
-        )}
-      </Panel>
     </>
   );
 }
