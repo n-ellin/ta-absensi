@@ -1,0 +1,3 @@
+| No | Prioritas (Kritis/Tinggi/Sedang/Rendah) | Aturan | Menurut PRD (baris) | Di aplikasi (file:baris) | Dampak | Saran |
+|---|---|---|---|---|---|---|
+| 1 | Tinggi | Satu catatan log per kejadian | F13.1 baris 92, 99 dan 110 mewajibkan satu baris per kejadian, dengan kunci tetap yang berasal dari kejadian itu. | Pembuatan akun mengirim log tanpa kunci (`services/user_service.go:192–197`). Dalam kondisi itu pencatat membuat UUID baru setiap kali dipanggil. Basis data mengabaikan duplikat hanya jika kuncinya sama (`services/audit_logger.go:266–269,286`). | Jika kejadian yang sama dikirim ulang ke pencatat, log dapat menampilkan dua pembuatan akun. | Gunakan ID tetap dari kejadian asal pada setiap percobaan pencatatan. |

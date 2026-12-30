@@ -1,0 +1,3 @@
+| No | Prioritas (Kritis/Tinggi/Sedang/Rendah) | Aturan | Menurut PRD (baris) | Di aplikasi (file:baris) | Dampak | Saran |
+|---|---|---|---|---|---|---|
+| 1 | Sedang | Satu notifikasi per perubahan keanggotaan atau jabatan siswa | F12.5 baris 343–345 dan 356 memakai ID kejadian yang sama untuk mengenali pengiriman ulang. | Backend memakai waktu saat membuat notifikasi untuk undangan, penetapan, dan pencabutan jabatan (`services/notification_service.go:405,417,423,429`). Penyimpanan hanya mengabaikan kunci yang sama (`services/notification_service.go:210–213`). | Jika kejadian yang sama diproses ulang di waktu berbeda, siswa bisa menerima dua notifikasi untuk satu perubahan. | Gunakan ID kejadian asal agar pengiriman ulang tidak menambah notifikasi. |

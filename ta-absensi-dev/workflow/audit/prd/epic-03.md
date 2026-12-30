@@ -1,0 +1,3 @@
+| No | Prioritas (Kritis/Tinggi/Sedang/Rendah) | Aturan | Menurut PRD (baris) | Di aplikasi (file:baris) | Dampak | Saran |
+|---|---|---|---|---|---|---|
+| 1 | Tinggi | Siapa yang boleh memindahkan semester aktif | F3.5 baris 613 menyatakan transisi hanya lewat Epic 10, tetapi mengizinkan Admin mengoreksi semester. | Form mengirim semester (`src/features/master-data/data/store.ts:180`). Backend menerima perubahan dari 1 ke 2 sebagai koreksi (`services/academic_year_service.go:218–223`). | Hasil koreksi pada tahun aktif sama dengan pindah semester, sehingga kewenangan Admin dan Waka Kurikulum tumpang tindih. | Tetapkan kapan perubahan semester aktif dianggap koreksi dan kapan harus lewat migrasi. |

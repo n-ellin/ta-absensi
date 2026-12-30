@@ -1,0 +1,3 @@
+| No | Prioritas (Kritis/Tinggi/Sedang/Rendah) | Aturan | Menurut PRD (baris) | Di aplikasi (file:baris) | Dampak | Saran |
+|---|---|---|---|---|---|---|
+| 1 | Tinggi | Penugasan wali kelas pada tahun ajaran lama | F9.1 baris 98 dan 117 melarang perubahan pada tahun ajaran nonaktif, tetapi menyamakan status tahun dengan status kelas. | Penugasan hanya memeriksa status kelas (`services/homeroom_service.go:78–83`). Saat Admin mengganti tahun aktif, backend menonaktifkan tahun lain tanpa mengubah kelasnya (`services/academic_year_service.go:270–274`, `repositories/academic_year_repository.go:131–136`). | Kelas yang masih aktif pada tahun nonaktif dapat lolos pemeriksaan penugasan. | Bedakan kedua status di PRD dan periksa keduanya jika kelas tahun lama wajib dikunci. |

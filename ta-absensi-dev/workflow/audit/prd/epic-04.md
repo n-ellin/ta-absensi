@@ -1,0 +1,3 @@
+| No | Prioritas (Kritis/Tinggi/Sedang/Rendah) | Aturan | Menurut PRD (baris) | Di aplikasi (file:baris) | Dampak | Saran |
+|---|---|---|---|---|---|---|
+| 1 | Tinggi | Pemulihan jadwal saat libur internal dihapus | F4.7 baris 868 membatasi pemulihan ke tanggal hari ini atau sesudahnya. | Backend memulihkan jadwal setiap kali libur aktif dihapus (`services/school_holiday_service.go:289–295`). Tanggal libur langsung dipakai untuk membuat jadwal dari pola aktif (`services/schedule_expansion.go:168–172,232–251`). | Menghapus libur yang sudah lewat bisa menambahkan jam pelajaran ke riwayat kelas. | Periksa tanggal sebelum memulihkan jadwal. |
