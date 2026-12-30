@@ -1,0 +1,79 @@
+﻿ID Test	Fitur	Role	Prasyarat	Langkah	Hasil Diharapkan	Status	Hasil Aktual	Mode	Bukti	Tanggal Tes	Tester	Penghalang / Catatan	Prioritas	PIC Perbaikan	Status Perbaikan	Hasil Retest	Epic	Jenis Uji	ID Fitur
+T12-02	Kegiatan dan pembatalan	Siswa	Kegiatan BARU untuk kelas siswa, belum ada absensinya	"1. Sebagai Admin, konversi slot kelas siswa menjadi kegiatan
+2. Sebagai Siswa, buka Pusat Notifikasi
+3. Sebagai Admin, batalkan kegiatan itu di Kegiatan Sekolah
+4. Sebagai Siswa, muat ulang Pusat Notifikasi
+5. Ulangi dengan kegiatan baru yang dikembalikan lewat Daftar Jadwal"	"Pesan ""Jadwal Kegiatan Sekolah"" masuk saat dibuat. Setelah dibatalkan, masuk pesan ""Kegiatan Sekolah Dibatalkan"" dan pesan yang pertama hilang. Siswa kelas lain tidak menerimanya."	Perlu Retest		BE lokal			Enjellina	RETEST temuan 26/12/2026. Pembatalan lama tidak dikirim ulang. Acuan KEKURANGAN-BE 39	Tinggi	Christopher	Sudah diperbaiki, perlu retest		E12 · Notifikasi	Alur normal	E12-F04
+T11-03	Ekspor dan riwayat	Peminta ekspor	Terdapat pekerjaan ekspor gagal milik akun	"1. Buka Riwayat Export
+2. Pilih pekerjaan gagal"	"Hasil gagal berlabel ""Gagal"" dengan sebab dan tombol ""Export Ulang"", berbeda dari ""Siap diunduh""."	Perlu Retest		BE lokal			Enjellina	RETEST temuan 26/12/2026. Baru sebagian selesai: export kecil (sampai 5.000 baris) yang gagal belum tercatat. Gunakan export besar yang gagal. Acuan KEKURANGAN-BE 28 dan 62	Tinggi	Christoper	Sebagian		E11 · Rekap terpadu dan ekspor	Alur gagal	E11-F02
+T11-07	Export kecil tercatat di riwayat	Admin	Data absensi tersedia, hasil kurang dari 5.000 baris	"1. Buka Rekap Terpadu dan pilih periode
+2. Klik Export Excel
+3. Buka Riwayat Export
+4. Klik Unduh pada baris terbaru
+5. Ulangi sebagai Guru di Rekap dan Wali Kelas di Rekap Kelas"	"Berkas langsung terunduh, lalu muncul di Riwayat Export dengan status ""Siap diunduh"" dan bisa diunduh lagi. Tiap akun hanya melihat export miliknya."	Belum Diuji		BE lokal			Enjellina	Export sebelum pembaruan tidak muncul. Acuan KEKURANGAN-BE 28	Tinggi				E11 · Rekap terpadu dan ekspor	Alur normal	E11-F02
+T10-06	Pindah ke Semester 2	Waka Kurikulum	Tahun ajaran aktif berada di Semester 1	"1. Buka Migrasi Tahun Ajaran
+2. Buka tab Network di browser
+3. Klik Pindahkan ke Semester 2 lalu Jalankan
+4. Periksa isi permintaan POST /academic-year-migration/run
+5. Buka Riwayat Migrasi"	"Migrasi berhasil. Permintaan memuat migration_type ""next_semester"" dan from_academic_year_id. Semester aktif menjadi 2, kelas dan siswa tidak berubah."	Belum Diuji		BE lokal			Enjellina	Cadangkan database dulu. Mengubah semester seluruh sekolah. Acuan KEKURANGAN-BE 18	Tinggi				E10 · Migrasi semester dan tahun ajaran	Alur normal	E10-F01
+T10-07	Naik kelas ke tahun ajaran yang sudah ada	Waka Kurikulum	Tahun ajaran aktif di Semester 2. Tahun ajaran berikutnya sudah dibuat Admin dan berisi satu kelas tujuan, misalnya XI RPL 1	"1. Buka Migrasi Tahun Ajaran
+2. Klik Jalankan Kenaikan Kelas & Buka Tahun Ajaran Baru
+3. Periksa tabel pemetaan kelas
+4. Isi yang diminta lalu Jalankan
+5. Buka Data Master Kelas"	"Kelas tujuan yang sudah ada berstatus ""Sudah Ada (Digabung)"". Migrasi berhasil tanpa pesan ""Nama tahun ajaran sudah terdaftar"", tanpa kelas ganda, dan siswa masuk ke kelas yang sudah ada."	Belum Diuji		BE lokal			Enjellina	Cadangkan database dulu. Lakukan setelah T10-06. Acuan KEKURANGAN-BE 19	Tinggi				E10 · Migrasi semester dan tahun ajaran	Alur normal	E10-F01
+T10-08	Migrasi ditolak kalau periode sudah berubah	Waka Kurikulum	Halaman konfirmasi migrasi yang sama terbuka di dua sesi	"1. Jalankan migrasi di sesi pertama sampai berhasil
+2. Klik Jalankan di sesi kedua"	Sesi kedua tidak menjalankan migrasi. Halaman kembali ke status dengan pesan bahwa tahun ajaran atau semester sudah berubah. Riwayat hanya bertambah satu.	Belum Diuji		BE lokal			Enjellina	Cadangkan database dulu. Gabungkan dengan T10-06. Acuan KEKURANGAN-BE 18	Tinggi				E10 · Migrasi semester dan tahun ajaran	Alur gagal	E10-F01
+T10-09	Koneksi putus saat migrasi	Waka Kurikulum	Migrasi siap dijalankan	"1. Klik Jalankan
+2. Segera tutup tab atau putuskan jaringan
+3. Buka kembali Riwayat Migrasi"	Migrasi tetap selesai utuh di server dan tercatat satu kali.	Belum Diuji		BE lokal			Enjellina	Cadangkan database dulu. Sulit diatur kalau data sedikit karena prosesnya cepat. Acuan KEKURANGAN-BE 21	Sedang				E10 · Migrasi semester dan tahun ajaran	Alur gagal	E10-F01
+T04-15	Sumber dan status absensi kegiatan	Admin	Satu kegiatan dibuat manual dan satu dari konversi jadwal. Absensinya: belum diisi, terisi sebagian, dan terisi semua	"1. Buka Kegiatan Sekolah
+2. Bandingkan kolom Sumber dan Absensi tiap kegiatan"	"Sumber tertulis ""Kegiatan khusus"" untuk yang manual dan ""Konversi jadwal"" untuk hasil konversi. Absensi tertulis ""Belum ada"", ""Terisi sebagian"", atau ""Sudah terisi"" sesuai data."	Belum Diuji		BE lokal			Enjellina	Data baru dari GET /school-activities. Acuan KEKURANGAN-BE 17	Sedang				E04 · Manajemen jadwal	Alur normal	E04-F06
+T04-16	Hari libur yang sudah lewat	Admin	Satu hari libur sekolah di tanggal lampau dan satu di tanggal mendatang, keduanya hari yang punya pola pelajaran	"1. Hapus hari libur lampau
+2. Buka Daftar Jadwal pada tanggal itu
+3. Hapus hari libur mendatang
+4. Buka Daftar Jadwal pada tanggal itu"	Tanggal lampau tetap tanpa jadwal pelajaran baru. Tanggal mendatang jadwalnya muncul kembali.	Belum Diuji		BE lokal			Enjellina	Cadangkan database dulu. Acuan KEKURANGAN-BE 44	Tinggi				E04 · Manajemen jadwal	Alur normal	E04-F07
+T05-18	Surat milik sendiri	Siswa	Siswa Inti sudah mengunggah satu surat untuk siswa ini dan satu untuk teman sekelas	"1. Masuk sebagai Siswa
+2. Buka menu Surat Diunggah
+3. Klik Lihat pada surat
+4. Coba filter tanggal dan jenis surat"	Hanya surat atas nama siswa itu yang tampil dan buktinya bisa dibuka. Surat teman sekelas tidak ada.	Belum Diuji		BE lokal			Enjellina	Halaman baru untuk siswa. Keputusan user nomor 30	Tinggi				E05 · Absensi siswa	Uji hak akses	E05-F08
+T05-19	Surat sekelas	Siswa Inti	Surat untuk beberapa siswa di kelas yang sama dan satu surat di kelas lain	"1. Masuk sebagai Siswa Inti
+2. Periksa menu
+3. Buka Unggah Surat
+4. Lihat Riwayat unggahan"	Semua surat teman sekelas tampil, surat kelas lain tidak. Menu Surat Diunggah tidak muncul untuk Siswa Inti.	Belum Diuji		BE lokal			Enjellina	Keputusan user nomor 30: memang boleh melihat surat sekelas	Tinggi				E05 · Absensi siswa	Uji hak akses	E05-F08
+T05-20	Surat hanya dari kelas yang diajar	Guru	Surat di kelas yang diajar dan di kelas yang tidak diajar	"1. Masuk sebagai Guru
+2. Buka Absensi Kelas lalu tab Surat Diunggah"	Hanya surat dari kelas yang diajar yang tampil.	Belum Diuji		BE lokal			Enjellina	Kelas yang pernah diajar atau ada di pola aktif ikut dihitung. Acuan KEKURANGAN-BE 16	Tinggi				E05 · Absensi siswa	Uji hak akses	E05-F08
+T05-21	Koreksi ulang status izin otomatis	Guru	Izin siswa hari ini sudah disetujui, guru sudah konfirmasi hadir di jam itu	"1. Buka ceklis dan ganti status Izin menjadi Hadir, lalu simpan
+2. Buka Absensi Kelas
+3. Klik Ubah pada siswa itu dan ganti lagi statusnya"	Tombol Ubah muncul dan perubahan kedua tersimpan, tidak ditolak.	Belum Diuji		BE lokal			Enjellina	Hanya bisa pada hari yang sama. Acuan KEKURANGAN-BE 42	Tinggi				E05 · Absensi siswa	Alur normal	E05-F03
+T05-22	Data pribadi di ringkasan izin sekelas	Siswa	Teman sekelas mengajukan izin hari ini	"1. Buka Beranda dan lihat Status Izin/Sakit Sekelas
+2. Buka tab Network, pilih permintaan leave-summary
+3. Periksa Response"	Layar menampilkan nama, jenis, dan status. Response tidak memuat NISN, ID siswa, ID akun, alasan, atau bukti teman.	Belum Diuji		BE lokal			Enjellina	Permintaan dengan ?date= tanggal lain juga harus tetap berisi data hari ini. Acuan KEKURANGAN-BE 40 dan 43	Tinggi				E05 · Absensi siswa	Uji hak akses	E05-F09
+T05-23	Rekap hanya siswa yang diajar	Guru	Ada kelas yang tidak diajar guru ini. Akun bukan Wali Kelas	"1. Buka Absensi Kelas lalu tab Rekap Absensi
+2. Pilih periode yang ada datanya
+3. Periksa kelas dan siswa di tabel"	Hanya siswa dari kelas yang diajar, dan jumlahnya hanya dari pelajaran guru itu.	Belum Diuji		BE lokal			Enjellina	Jam sebagai guru pengganti belum ikut dihitung (KEKURANGAN-BE 61). Acuan KEKURANGAN-BE 22	Tinggi				E05 · Absensi siswa	Uji hak akses	E05-F05
+T05-24	Rekap kelas perwalian semua mapel	Guru + Wali	Kelas perwalian punya absensi dari guru lain. Pakai akun Guru + Wali	"1. Buka Absensi Kelas lalu tab Rekap Absensi
+2. Pilih kelas perwalian dan periode
+3. Bandingkan jumlahnya dengan daftar absensi kelas itu"	Rekap menghitung semua mata pelajaran di kelas perwalian.	Belum Diuji		BE lokal			Enjellina	DIPERKIRAKAN GAGAL: dari kode, hanya pelajaran yang diajar sendiri yang dihitung. Acuan KEKURANGAN-BE 61	Tinggi				E05 · Absensi siswa	Alur normal	E05-F05
+T05-25	Bukti izin wajib berkas asli	Siswa	Sebelum 09.00, ada jadwal hari ini. Alat pengirim API seperti Postman	"1. Ajukan izin dengan foto lewat aplikasi
+2. Dengan akun siswa lain, kirim POST /leave-requests berisi evidence_file_url berupa tautan sembarang tanpa berkas"	Pengajuan dengan foto diterima. Pengajuan dengan tautan sembarang ditolak dengan pesan bukti wajib berupa file yang diunggah.	Belum Diuji		BE lokal			Enjellina	Langkah 2 tidak bisa dari layar aplikasi. Acuan KEKURANGAN-BE 41	Sedang				E05 · Absensi siswa	Validasi input	E05-F06
+T02-10	Peringatan jadwal sebelum menonaktifkan	Admin	Akun guru yang masih punya jadwal mendatang di tahun ajaran aktif	"1. Buka detail akun guru
+2. Pilih Nonaktifkan
+3. Baca dialog, lalu Batal"	Dialog menyebut jumlah jadwal mengajar yang masih aktif sebelum akun dinonaktifkan.	Belum Diuji		BE lokal			Enjellina	Tidak perlu dikonfirmasi. Acuan KEKURANGAN-BE 8	Tinggi				E02 · Manajemen akun dan role	Alur normal	E02-F04
+T02-11	Hapus akun yang punya riwayat	Admin	Akun guru aktif yang pernah mengajar atau mengisi jurnal	"1. Buka detail akun
+2. Pilih Hapus
+3. Ketik surel akun lalu klik Hapus Permanen"	"Penghapusan ditolak dengan pesan akun memiliki riwayat, dan tersedia tombol ""Nonaktifkan akun ini""."	Belum Diuji		BE lokal			Enjellina	Pakai akun uji. Acuan KEKURANGAN-BE 8	Tinggi				E02 · Manajemen akun dan role	Alur gagal	E02-F06
+T09-06	Wali kelas di tahun ajaran nonaktif	Admin	Form ganti wali kelas terbuka untuk kelas di tahun ajaran aktif	"1. Di sesi kedua, aktifkan tahun ajaran lain lewat Data Master
+2. Di sesi pertama, simpan pergantian wali"	Pergantian ditolak dengan pesan wali kelas tidak dapat diubah pada tahun ajaran nonaktif.	Belum Diuji		BE lokal			Enjellina	Cadangkan database dulu. Aktifkan kembali tahun ajaran semula setelah selesai. Acuan KEKURANGAN-BE 46	Sedang				E09 · Manajemen wali dan anggota kelas	Alur gagal	E09-F01
+T07-06	Jumlah jurnal guru yang digantikan	Admin	Jadwal guru A yang jurnalnya diisi guru pengganti B	"1. Buka Kelola Jurnal
+2. Pilih filter guru A
+3. Di tab Network, periksa jumlah jadwal dan jurnal terisi pada respons /journals
+4. Ulangi untuk guru B"	Jadwal yang digantikan dihitung pada guru B, bukan guru A. Barisnya masih boleh tampil di daftar guru A.	Belum Diuji		BE lokal			Enjellina	Angkanya hanya terlihat di Network. Acuan KEKURANGAN-BE 26	Tinggi				E07 · Jurnal mengajar	Alur normal	E07-F03
+T14-09	Tahun ajaran di Beranda	Guru	Ada tahun ajaran aktif. Guru belum punya kelas atau jadwal	"1. Masuk dan buka Beranda di desktop
+2. Bandingkan dengan Data Master Tahun Ajaran
+3. Ulangi sebagai Siswa, Wali Kelas, dan Waka Kesiswaan"	"Tulisan ""TA ... · Semester ..."" tampil dan sama dengan tahun ajaran aktif di semua peran."	Belum Diuji		BE lokal			Enjellina	Memakai GET /academic-years/active. Tidak tampil di ukuran HP. Acuan KEKURANGAN-BE 37	Sedang				E14 · Dashboard	Alur normal	E14-F04
+T14-10	Guru belum konfirmasi kehadiran	Admin	Hari sekolah. Satu guru punya dua jam yang sudah mulai dan belum konfirmasi, satu guru lain jamnya belum mulai	"1. Buka Beranda
+2. Lihat kartu Guru Belum Konfirmasi Kehadiran
+3. Konfirmasi salah satu guru lalu muat ulang"	Yang dihitung guru, bukan jam: guru dengan dua jam dihitung satu, guru yang jamnya belum mulai tidak dihitung. Guru yang sudah tercatat Tidak Hadir juga tidak dihitung.	Belum Diuji		BE lokal			Enjellina	Tidak bisa di hari Minggu atau libur. Acuan KEKURANGAN-BE 36	Tinggi				E14 · Dashboard	Alur normal	E14-F05
+T11-08	Rekap siswa tahun ajaran lama	Admin	Siswa sudah naik kelas dan punya absensi di kelas lamanya	"1. Buka Rekap Terpadu
+2. Pilih periode tahun ajaran lama
+3. Periksa tabel Absensi Siswa"	Siswa tampil dengan jumlah absensi dari kelas lamanya.	Belum Diuji		BE lokal			Enjellina	DIPERKIRAKAN GAGAL: siswa bisa muncul, tetapi angkanya kosong. Lakukan setelah T10-07. Acuan KEKURANGAN-BE 27	Sedang				E11 · Rekap terpadu dan ekspor	Alur normal	E11-F01
