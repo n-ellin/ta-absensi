@@ -40,7 +40,7 @@ export function Classroom() {
     (signal: AbortSignal) => masterDataService.listEligibleStudents(classId, search, signal),
     [classId, search],
   );
-  const eligible = useData(loadEligible, !demo && inviting && !!classId && !!search);
+  const eligible = useData(loadEligible, !demo && inviting && !!classId);
   const [busy, setBusy] = useState(false);
 
   async function add(student: Siswa) {
@@ -117,15 +117,15 @@ export function Classroom() {
           <SearchBox value={query} onChange={setQuery} placeholder="Cari nama, NISN, atau surel siswa" />
           <small><Info size={14} /> Siswa yang diundang langsung tergabung ke kelas Anda tanpa perlu konfirmasi persetujuan dan otomatis menerima notifikasi.</small>
         </div>
-        {!query.trim()
-          ? <Notice icon={School} title="Cari siswa untuk diundang" hint="Cari nama atau NISN siswa aktif untuk mengundangnya ke kelas Anda" />
-          : eligible.error
-            ? <Notice kind="error" title="Pencarian siswa tidak dapat dimuat" hint="Terjadi kesalahan saat mencari siswa. Periksa koneksi Anda lalu coba lagi." action="Coba lagi" onAction={eligible.retry} />
-            : !demo && !eligible.data
-              ? <StateBox kind="loading" />
-              : rows.length === 0
+        {eligible.error
+          ? <Notice kind="error" title="Daftar siswa tidak dapat dimuat" hint="Terjadi kesalahan saat mengambil daftar siswa. Periksa koneksi Anda lalu coba lagi." action="Coba lagi" onAction={eligible.retry} />
+          : !demo && !eligible.data
+            ? <StateBox kind="loading" />
+            : rows.length === 0
+              ? query.trim()
                 ? <Notice title="Tidak ditemukan siswa aktif tanpa kelas dengan kata kunci ini" hint="Siswa tersebut mungkin sudah memiliki kelas atau akunnya belum aktif kembali." />
-                : <Table rows={rows} columns={columns} query={query} unit="siswa" empty="" />}
+                : <Notice icon={School} title="Belum ada siswa aktif tanpa kelas" hint="Siswa yang sudah memiliki kelas tidak dapat diundang melalui jalur ini." />
+              : <Table rows={rows} columns={columns} query={query} unit="siswa" empty="" />}
       </div>}
       {tab === 2 && <Officers room={room} members={members} />}
     </div>
