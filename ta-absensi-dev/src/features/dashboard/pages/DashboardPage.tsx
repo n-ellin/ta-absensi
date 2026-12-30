@@ -30,8 +30,10 @@ export function DashboardPage() {
           </Empty>
         </section>
       )}
-      {sections.map((role) => (
-        <Fragment key={role}>
+      {sections.map((role) => {
+        const desktopOnly = isStaff(role) && sections.some((section) => !isStaff(section));
+        const section = (
+          <>
           {sections.length > 1 && (
             <div className="db-section-title">
               <h2>
@@ -45,8 +47,12 @@ export function DashboardPage() {
             : role === "wali_kelas" ? <HomeroomDashboard dashboard={dashboard} />
             : role === "guru_mapel" ? <TeacherDashboard dashboard={dashboard} />
             : <StudentDashboard dashboard={dashboard} core={role === "siswa_inti"} />}
-        </Fragment>
-      ))}
+          </>
+        );
+        return desktopOnly
+          ? <div key={role} className="db-staff-section">{section}</div>
+          : <Fragment key={role}>{section}</Fragment>;
+      })}
       <Shortcuts title="Pintasan" items={shortcuts} />
       {demo && <small className="db-note">Data simulasi untuk pratinjau tampilan per peran.</small>}
     </div>

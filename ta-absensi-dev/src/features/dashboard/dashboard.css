@@ -780,7 +780,14 @@
   }
 }
 
+.db .db-staff-section {
+  display: contents;
+}
+
 @media (max-width: 767px) {
+  .db .db-staff-section {
+    display: none;
+  }
   .db {
     padding: 0 0 24px;
   }
