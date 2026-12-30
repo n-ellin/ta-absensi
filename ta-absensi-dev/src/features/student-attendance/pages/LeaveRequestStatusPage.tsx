@@ -2,7 +2,6 @@ import { Calendar, FileText, History, Paperclip, Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Pagination } from '@/components/ui/Pagination';
 import { StateBox } from '@/components/ui/StateBox';
-import { PRD_REVISI } from '@/core/prdRevisi';
 import { LeaveRequestCard } from '../components/LeaveRequestCard';
 import { SectionCard } from '../components/SectionCard';
 import { LeaveStatusBadge } from '../components/StatusBadge';
@@ -22,7 +21,7 @@ export default function LeaveRequestStatusPage() {
           <p className="page-header__subtitle">Pantau hasil tinjauan Wali Kelas</p>
         </div>
         <div className="d-flex flex-wrap gap-2">
-          {PRD_REVISI && <Link to="/dispensasi" className="btn btn-outline-secondary">Dispensasi Saya</Link>}
+          <Link to="/dispensasi" className="btn btn-outline-secondary">Dispensasi Saya</Link>
           <Link to="/leave-requests/new" className="btn btn-dark d-inline-flex align-items-center gap-2">
             <Plus size={16} aria-hidden="true" />
             Ajukan Izin/Sakit

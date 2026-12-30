@@ -6,7 +6,6 @@ import { Dropdown } from "@/components/ui/Dropdown";
 import { Pagination } from "@/components/ui/Pagination";
 import { StateBox } from "@/components/ui/StateBox";
 import { Table } from "@/components/ui/Table";
-import { PRD_REVISI } from "@/core/prdRevisi";
 import { ReportFilter } from "@/features/reporting/ReportFilter";
 import { ATTENDANCE_STATUS_OPTIONS } from "@/features/student-attendance/utils";
 import { RECAP_PAGE_SIZE, type useActivityRecap } from "../hooks/useActivityRecap";
@@ -22,7 +21,7 @@ const SOURCES = [
   { value: "", label: "Semua" },
   { value: "manual_wali_kelas", label: "Manual Wali Kelas" },
   { value: "auto_from_leave_request", label: "Otomatis dari Izin/Sakit" },
-  ...(PRD_REVISI ? [{ value: "auto_from_dispensation", label: "Otomatis dari Dispensasi" }] : []),
+  { value: "auto_from_dispensation", label: "Otomatis dari Dispensasi" },
   { value: "manual_correction", label: "Dikoreksi Admin/Waka" },
 ];
 

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { PRD_REVISI } from '@/core/prdRevisi';
 import { useSessionRoles } from '@/core/session';
 import { useMaster, useMasterSync } from '@/features/master-data/data/store';
 import type { PermissionLetterResponse } from '../interface';
@@ -15,10 +14,10 @@ export function usePermissionLetterListPage() {
   const teaches = roles.includes('guru_mapel');
   // Server hanya mengirim surat milik siswa itu sendiri.
   const own = roles.includes('siswa');
-  const letters = PRD_REVISI ? 'Surat pulang' : 'Surat pulang dan dispensasi';
+  const letters = 'Surat pulang';
 
   return {
-    ...usePermissionLetters(PRD_REVISI ? 'pulang_tatib' : undefined),
+    ...usePermissionLetters('pulang_tatib'),
     preview,
     setPreview,
     own,

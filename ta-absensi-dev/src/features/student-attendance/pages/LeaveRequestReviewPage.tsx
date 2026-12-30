@@ -3,7 +3,6 @@ import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { DatePicker } from '@/components/ui/DatePicker';
 import { StateBox } from '@/components/ui/StateBox';
-import { PRD_REVISI } from '@/core/prdRevisi';
 import { AttendanceTabs } from '../components/AttendanceTabs';
 import { EvidencePreview } from '../components/EvidencePreview';
 import { FilterCard, FilterField } from '../components/FilterCard';
@@ -29,7 +28,7 @@ export default function LeaveRequestReviewPage() {
         </div>
       </div>
       <AttendanceTabs />
-      {PRD_REVISI && <ReviewTabs />}
+      <ReviewTabs />
 
       <FilterCard>
         <FilterField label="Tanggal" htmlFor="tinjau-tanggal">

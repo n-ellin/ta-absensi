@@ -175,19 +175,19 @@ const routes: RouteObject[] = [
       },
     ],
   },
+  {
+    element: <RoleGuard allow={["wali_kelas"]} message="Tinjau Pengajuan hanya untuk Wali Kelas." />,
+    children: [{ path: "tinjau-dispensasi", element: withSuspense(<DispensationReviewPage />) }],
+  },
+  {
+    element: <RoleGuard allow={["admin", "waka_kurikulum", "waka_kesiswaan", "guru_mapel", "wali_kelas", "siswa_inti", "siswa"]} />,
+    children: [{ path: "dispensasi", element: withSuspense(<DispensationHistoryPage />) }],
+  },
   ...(PRD_REVISI
     ? [
         {
           element: <RoleGuard allow={["admin", "waka_kurikulum"]} message="Mencatat absensi yang sudah lewat 7 hari hanya untuk Admin dan Waka Kurikulum." />,
           children: [{ path: "absensi-siswa/catat/:scheduleId", element: withSuspense(<LateAttendancePage />) }],
-        },
-        {
-          element: <RoleGuard allow={["wali_kelas"]} message="Tinjau Pengajuan hanya untuk Wali Kelas." />,
-          children: [{ path: "tinjau-dispensasi", element: withSuspense(<DispensationReviewPage />) }],
-        },
-        {
-          element: <RoleGuard allow={["admin", "waka_kurikulum", "waka_kesiswaan", "guru_mapel", "wali_kelas", "siswa_inti", "siswa"]} />,
-          children: [{ path: "dispensasi", element: withSuspense(<DispensationHistoryPage />) }],
         },
       ]
     : []),
