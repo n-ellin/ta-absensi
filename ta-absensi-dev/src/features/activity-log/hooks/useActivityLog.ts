@@ -11,10 +11,16 @@ import { activityDetails } from "../utils/describeActivity";
 
 const PAGE_SIZE = 10;
 
-const INITIAL_FILTER: ActivityLogFilter = { actorId: "all", type: "all", dateFrom: "", dateTo: "" };
+function getInitialFilter(): ActivityLogFilter {
+  const fmt = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const end = new Date();
+  const start = new Date(end);
+  start.setDate(end.getDate() - 29);
+  return { actorId: "all", type: "all", dateFrom: fmt(start), dateTo: fmt(end) };
+}
 
 export function useActivityLog() {
-  const [filter, setFilter] = useState<ActivityLogFilter>(INITIAL_FILTER);
+  const [filter, setFilter] = useState<ActivityLogFilter>(getInitialFilter);
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedLog, setSelectedLog] = useState<ActivityLogItem | null>(null);
 
@@ -96,7 +102,7 @@ export function useActivityLog() {
     filter, actors, types: Object.values(categories),
     filtered: localFilter || filter.type !== "all",
     changeFilter,
-    resetFilter: () => changeFilter(INITIAL_FILTER),
+    resetFilter: () => changeFilter(getInitialFilter()),
     status: logs ? "ready" as const : result.error ? "error" as const : "loading" as const,
     retry: result.retry,
     items: paged ? filteredLogs : filteredLogs.slice(offset, offset + PAGE_SIZE),
