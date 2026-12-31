@@ -9,6 +9,8 @@ import {
 } from "../schemas/registerSchema";
 import { AuthServices } from "../services/authService";
 import { getFieldErrors, getServerMessage } from "../utils/authError";
+import { useAuth } from "./useAuth";
+import { getDeviceInfo } from "../utils/deviceInfo";
 
 const FIELD_MAP: Record<string, keyof RegisterFormValues> = {
   name: "name",
@@ -26,6 +28,7 @@ const CODE_MESSAGE_MAP: Record<string, string> = {
 
 export function useRegister() {
   const navigate = useNavigate();
+  const { setAuth } = useAuth();
   const [serverError, setServerError] = useState<string | null>(null);
 
   const form = useForm<RegisterFormValues>({
@@ -62,6 +65,25 @@ export function useRegister() {
           password: values.password,
           confirm_password: values.confirmPassword,
         });
+        try {
+          const loginRes = await AuthServices.login({
+            identifier: values.email,
+            password: values.password,
+            device_info: getDeviceInfo(),
+          });
+          if (loginRes.success && loginRes.data) {
+            setAuth(
+              loginRes.data.user,
+              loginRes.data.access_token,
+              loginRes.data.refresh_token,
+              loginRes.data.expires_in,
+            );
+            navigate("/dashboard", { replace: true });
+            return;
+          }
+        } catch {
+          // Fallback ke halaman login jika auto-login gagal.
+        }
       }
       navigate("/login", {
         replace: true,

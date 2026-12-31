@@ -61,8 +61,16 @@ const MONTH: [keyof MonthSummary, string][] = [["hadir", "Hadir"], ["sakit", "Sa
 
 export function StudentDashboard({ dashboard, core }: { dashboard: Dashboard; core: boolean }) {
   const { activeLesson, classDay, leaves, month, klass, holiday } = dashboard;
+  const noClass = !klass.loading && !klass.error && !klass.data;
   return (
     <>
+      {noClass && (
+        <section className="db-card">
+          <Empty icon={GraduationCap}>
+            Anda belum tergabung di kelas manapun. Silakan tunggu wali kelas atau admin memasukkan Anda ke dalam kelas.
+          </Empty>
+        </section>
+      )}
       <Panel
         load={month}
         title="Absensi Bulan Ini"
